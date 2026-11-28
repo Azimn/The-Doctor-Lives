@@ -140,6 +140,8 @@ class SensusCandidatePilot:
         # Single canonical BrainStore: atomic conflict receipt + concern.
         brain = self._organ._port.brain
         with brain.store.transaction() as conn:
+            from .tower_ipseity import TowerIpseity
+            TowerIpseity(brain).require_prior_state(conn, "concerns")
             existing = conn.execute(
                 "SELECT source,actor,description FROM concerns WHERE id=?",
                 (identifier,),
@@ -178,6 +180,8 @@ class SensusCandidatePilot:
                     "PREVIEW_HOST", "preview_sensus_conflict",
                 ),
             )
+            TowerIpseity(brain).state_line(conn, "concerns", (identifier,),
+                                          tick=brain.store.tick, cause="verified_sensus_conflict")
             brain.store.bump_state_version(conn)
         return identifier
 

@@ -69,6 +69,8 @@ def reconcile_fatigue(bridge: DoctorHomeBridge, observation_id: str) -> bool:
                 raise PermissionError("Body projection cannot go backwards in physical time")
             if all(prior[k] == v for k, v in snapshot.items()):
                 return False
+        from .tower_ipseity import TowerIpseity
+        TowerIpseity(brain).require_prior_state(db, "needs")
         need = db.execute("SELECT actual,felt FROM needs WHERE key='fatigue'").fetchone()
         if need is None:
             raise RuntimeError("Canonical fatigue regulation is missing")
@@ -76,6 +78,8 @@ def reconcile_fatigue(bridge: DoctorHomeBridge, observation_id: str) -> bool:
                      0.05, 0.95)
         db.execute("UPDATE needs SET actual=?,felt=?,last_tick=? WHERE key='fatigue'",
                    (target, felt, store.tick))
+        TowerIpseity(brain).state_line(db, "needs", ("fatigue",), tick=store.tick,
+                                      cause="verified_laboratory_body:" + observation_id)
         store.set_meta(KEY, json.dumps({**snapshot,
             "observation_id": observation_id, "schema": KEY}, sort_keys=True), db)
         store.bump_state_version(db)

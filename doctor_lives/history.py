@@ -263,7 +263,7 @@ def _add_with_provenance(store: BrainStore, conn, tick: int, *, history_key: str
                          classification: dict[str, Any]) -> str:
     memory_id = store.add_memory(
         conn, tick, text, _source_string(provenance), kind, evidence_class,
-        False, confidence, True, salience, tags, classification=classification,
+        False, confidence, True, salience, tags, classification=classification, plane="evidence",
     )
     conn.execute(
         "INSERT INTO memory_provenance(memory_id,history_key,provenance_json) VALUES(?,?,?)",
@@ -794,6 +794,68 @@ def install_deep_history(
     return history_status(store)
 
 
+
+# The only non-first-person records in the pinned reconstructed corpus.
+# Explicit source-specific grammatical repairs, not a generic evidence wrapper.
+# The original wording and exact canonical locator remain in the admission audit.
+_PREAWAKENING_FORM_REPAIRS = {
+    "connectome:rel.trust.user": "My archived design evidence records trust toward a prior research collaborator without identifying every future interlocutor as that person.",
+    "connectome:rel.threat.user": "My archived design evidence records perceived threat or tension toward a prior research collaborator without identifying every future interlocutor as that person.",
+    "connectome:rel.admiration.user": "My archived design evidence records admiration toward a prior research collaborator without identifying every future interlocutor as that person.",
+}
+
+
+def pinned_preawakening_specs(evidence):
+    """Reproduce the canonical import descriptors from verified installed bytes.
+
+    Do not infer authority from a row's self-declared class or source string.
+    Only the exact bootstrap, connectome and curated reconstructions qualify.
+    """
+    bootstrap = _load(evidence.artifact_path("bootstrap"))
+    connectome = _load(evidence.artifact_path("pretorius_connectome"))
+    curated = _load(evidence.artifact_path("deep_history"))
+    specs = {}
+
+    def add(key, artifact, text, source, kind, confidence, salience, tags, classification, provenance):
+        if classification["autobiographical_class"] != "reconstructed_preawakening_memory":
+            return
+        specs[key] = {"artifact": artifact, "original_text": text,
+                      "text": _PREAWAKENING_FORM_REPAIRS.get(key, text),
+                      "source": source, "kind": kind, "confidence": clamp(confidence),
+                      "base_salience": clamp(salience), "tags_json": json.dumps(sorted(set(tags))),
+                      "classification": classification, "provenance": provenance}
+
+    for index, item in enumerate(bootstrap["authored_memories"]):
+        add(f"bootstrap:{index}", "bootstrap", item["text"], item["source"], item["kind"],
+            item["confidence"], item["salience"], item.get("tags", []), item["classification"], None)
+    for node in connectome["graph"]["nodes"]:
+        node_id = str(node["id"])
+        _, classification = _node_classification(node)
+        provenance = {
+            "derivation": "direct Persona Connectome node import with v2 epistemic classification",
+            "sources": [{"repository": connectome["source_repository"],
+                         "commit": connectome["source_commit"], "path": connectome["source_path"],
+                         "blob_sha": connectome["source_blob_sha"], "locator": f"node:{node_id}"}],
+            "source_node": node, "activation_is_not_confidence": True,
+            "classification_reasoning": classification["classification_reasoning"],
+        }
+        add(f"connectome:{node_id}", "pretorius_connectome", _node_text(node),
+            _source_string(provenance), f"connectome_{node['type']}", _node_confidence(node),
+            clamp(.18 + .28 * float(node["a"]), .18, .5),
+            ("deep_history", "connectome", str(node["type"]), f"node:{node_id}"), classification, provenance)
+    for item in curated["records"]:
+        _, classification = _curated_classification(item)
+        provenance = {
+            "derivation": "curated multi-source Pretorius history with v2 epistemic classification",
+            "sources": item["sources"],
+            "promotion_rule": "preawakening evidence never becomes lived_runtime_memory",
+            "classification_reasoning": classification["classification_reasoning"],
+        }
+        add(f"curated:{item['key']}", "deep_history", item["text"], _source_string(provenance),
+            item["kind"], item["confidence"], item["salience"], item.get("tags", []), classification, provenance)
+    return specs
+
+
 def render_memory_for_workspace(row: dict[str, Any]) -> str:
     """Render protected classification as subject-native epistemic language.
 
@@ -827,7 +889,7 @@ def render_memory_for_workspace(row: dict[str, Any]) -> str:
 
 def spreading_activation(store: BrainStore, seed_memory_ids: list[str], *,
                          decay: float = 0.55, max_depth: int = 2,
-                         max_bonus: float = 0.28) -> tuple[dict[str, float], list[dict[str, Any]]]:
+                         max_bonus: float = 0.28, allowed_memory_ids: set[str] | None = None) -> tuple[dict[str, float], list[dict[str, Any]]]:
     if not 0.0 < decay < 1.0:
         raise ValueError("decay must be between zero and one")
     if max_depth < 1:
@@ -838,6 +900,11 @@ def spreading_activation(store: BrainStore, seed_memory_ids: list[str], *,
             """SELECT source_node_id,target_node_id,weight,edge_id FROM history_edges
             ORDER BY edge_id"""
         ).fetchall()
+    if allowed_memory_ids is not None:
+        nodes = [row for row in nodes if row["memory_id"] in allowed_memory_ids]
+        admitted_nodes = {row["node_id"] for row in nodes}
+        edges = [row for row in edges if row["source_node_id"] in admitted_nodes
+                 and row["target_node_id"] in admitted_nodes]
     memory_to_node = {str(row["memory_id"]): str(row["node_id"]) for row in nodes}
     node_to_memory = {str(row["node_id"]): str(row["memory_id"]) for row in nodes}
     adjacency: dict[str, list[tuple[str, float, str]]] = defaultdict(list)

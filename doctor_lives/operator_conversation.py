@@ -247,7 +247,7 @@ class OperatorConversation:
                     "My outgoing message to the operator: " + reply[:1200],
                     "pretorius:conversation-speech","communication",
                     "external_statement",True,1.0,True,0.35,
-                    tags=("self-spoken","conversation-report"))
+                    tags=("self-spoken","conversation-report"), plane="evidence")
                 db.execute("""INSERT INTO operator_conversation_turns
                     (turn_id,role,source_memory_id,text,claims_json,model_called,
                      model_tokens,model_latency_ms,beat,created_utc,simulation_day)
@@ -351,10 +351,11 @@ class OperatorConversation:
                         "self_observed_expression", False, 1.0)
                     memory_id = store.add_memory(db, tick, event.text, source, event.kind,
                         "self_observed_expression", False, 1.0, False, .35,
-                        tags=event.tags, source_event_id=event_id)
+                        tags=event.tags, source_event_id=event_id, plane="owned")
                     owned_event=subject.event("Expression",event.text,PhenomenalMode.SELF_PERCEPTION,
                         (memory_id,event_id),attribution=SubjectiveSourceKind.SELF_OBSERVED,tick=tick)
-                    subject.record(db,"acquisition:"+memory_id,(owned_event,),phase="acquisition",tick=tick)
+                    subject.record(db,"acquisition:"+memory_id,(owned_event,),phase="acquisition",tick=tick,
+                                   memory_id=memory_id)
                     store.bump_state_version(db)
             return {"turn_id": turn_id, "memory_id": memory_id,
                     "content_sha256": receipt.content_sha256, "sink_id": receipt.sink_id,

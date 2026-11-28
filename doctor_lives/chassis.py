@@ -88,6 +88,8 @@ class PretoriusBrainPort:
             if db.execute("SELECT 1 FROM meta WHERE key=?", (LABORATORY_OWNERSHIP,)).fetchone() is None:
                 self.brain.store.set_meta(LABORATORY_OWNERSHIP, "required", db)
                 self.brain.store.bump_state_version(db)
+            TowerIpseity(self.brain).initialize_owned_state(db)
+            TowerIpseity(self.brain).admit_pinned_preawakening(db)
         self._verified_laboratory_bridges.add(bridge)
 
     def _ingest_verified_laboratory(self, event: Mapping[str, Any], *,

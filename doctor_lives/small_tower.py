@@ -175,6 +175,9 @@ def _bind(runtime, provider, snapshot):
     with store.transaction() as db:
         store.set_meta(BINDING, expected, db)
         store.bump_state_version(db)
+        from .tower_ipseity import TowerIpseity
+        TowerIpseity(runtime._port.brain).initialize_owned_state(db)
+        TowerIpseity(runtime._port.brain).admit_pinned_preawakening(db)
 
 
 def _admit_events(runtime, provider, port):

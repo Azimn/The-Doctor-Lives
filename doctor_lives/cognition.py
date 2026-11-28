@@ -76,6 +76,12 @@ class PretoriusBrain:
         self.identity = tuple(str(x) for x in self.bootstrap["identity"])
         self._bootstrap_once()
         install_deep_history(self.store, evidence_root=self.evidence.active_root)
+        if ownership_required(self):
+            from .tower_ipseity import STATE_INIT, CANON_INIT
+            if self.store.meta(STATE_INIT) is None or self.store.meta(CANON_INIT) is None:
+                with self.store.transaction() as db:
+                    TowerIpseity(self).initialize_owned_state(db)
+                    TowerIpseity(self).admit_pinned_preawakening(db)
         if self.neural_path.exists():
             self.neural = PretoriusRecurrentSubstrate.load(self.neural_path)
             if neural_config is not None:
@@ -212,14 +218,14 @@ class PretoriusBrain:
                             "basis": "Pinned character invariant is authoritative for behavior but is not autobiography.",
                         },
                         "classifier": "PretoriusBrain._bootstrap_once",
-                    },
+                    }, plane="evidence",
                 )
             for item in self.bootstrap.get("authored_memories", []):
                 self.store.add_memory(
                     conn, tick, str(item["text"]), str(item["source"]), str(item["kind"]),
                     str(item["evidence_class"]), False, float(item["confidence"]), True,
                     float(item["salience"]), tuple(item.get("tags", [])),
-                    classification=item.get("classification"),
+                    classification=item.get("classification"), plane="evidence",
                 )
             for key, value in self.bootstrap["needs"].items():
                 conn.execute(
@@ -279,6 +285,7 @@ class PretoriusBrain:
         return (unit * 2.0 - 1.0) * scale
 
     def _update_needs(self, conn, tick: int, exp: Experience) -> None:
+        TowerIpseity(self).require_prior_state(conn, "needs")
         rows = conn.execute("SELECT key,actual,felt FROM needs ORDER BY key").fetchall()
         changes = {
             "fatigue": 0.012 + max(exp.arousal, 0.0) * 0.025,
@@ -300,7 +307,11 @@ class PretoriusBrain:
                 (actual, felt, tick, key),
             )
 
+        TowerIpseity(self).state_line(conn, "needs", [r["key"] for r in rows],
+                                     tick=tick, cause="ingress_needs")
+
     def _relax_needs(self, conn, tick: int) -> None:
+        TowerIpseity(self).require_prior_state(conn, "needs")
         rows = conn.execute("SELECT key,actual,felt FROM needs ORDER BY key").fetchall()
         for row in rows:
             key = str(row["key"])
@@ -320,9 +331,27 @@ class PretoriusBrain:
                 (actual, felt, tick, key),
             )
 
-    def _felt_state(self) -> dict[str, str]:
+        TowerIpseity(self).state_line(conn, "needs", [r["key"] for r in rows],
+                                     tick=tick, cause="heartbeat_relaxation")
+
+    def _conscious_needs(self):
+        if ownership_required(self):
+            return TowerIpseity(self).owned_state_rows("needs")
         with closing(self.store.connect()) as conn:
-            rows = conn.execute("SELECT key,felt FROM needs ORDER BY key").fetchall()
+            return [dict(r) for r in conn.execute("SELECT key,felt FROM needs ORDER BY key")]
+
+    def _conscious_relationships(self):
+        if ownership_required(self):
+            return TowerIpseity(self).owned_state_rows("relationships")
+        return self.store.relationships()
+
+    def _conscious_concerns(self):
+        if ownership_required(self):
+            return TowerIpseity(self).owned_state_rows("concerns")
+        return self.store.open_concerns()
+
+    def _felt_state(self) -> dict[str, str]:
+        rows = self._conscious_needs()
         out = {}
         for row in rows:
             felt = float(row["felt"])
@@ -346,8 +375,7 @@ class PretoriusBrain:
         outside the recurrent substrate, preserving the existing subject-access
         boundary while allowing the convergence profile to become embodied.
         """
-        with closing(self.store.connect()) as conn:
-            rows = conn.execute("SELECT key,felt FROM needs ORDER BY key").fetchall()
+        rows = self._conscious_needs()
         return {
             f"need_{str(row['key'])}": max(-1.0, min(1.0, (float(row["felt"]) - 0.5) * 2.0))
             for row in rows
@@ -357,6 +385,7 @@ class PretoriusBrain:
         if not exp.actor:
             return
         peer_id = self._slug_actor(exp.actor)
+        TowerIpseity(self).require_prior_state(conn, "relationships")
         row = conn.execute("SELECT * FROM relationships WHERE peer_id=?", (peer_id,)).fetchone()
         trust_delta = 0.035 * exp.valence - 0.045 * max(exp.threat, 0.0)
         reliability_delta = 0.025 * exp.valence if exp.kind in {"outcome", "social", "interaction"} else 0.0
@@ -399,10 +428,14 @@ class PretoriusBrain:
             ),
         )
 
+        TowerIpseity(self).state_line(conn, "relationships", (peer_id,), tick=tick,
+                                     cause="verified_interaction:" + event_id)
+
     def _maybe_add_concern(self, conn, tick: int, exp: Experience) -> None:
         pressure = max(exp.threat, 0.0) + max(-exp.control, 0.0) + max(exp.authority - exp.autonomy, 0.0)
         if pressure < 0.65:
             return
+        TowerIpseity(self).require_prior_state(conn, "concerns")
         tokens = self._tokens(exp.text)
         rows = conn.execute(
             "SELECT id,description,status FROM concerns ORDER BY updated_tick DESC"
@@ -435,6 +468,8 @@ class PretoriusBrain:
                         exp.text[:400], exp.actor, exp.source,
                     ),
                 )
+            TowerIpseity(self).state_line(conn, "concerns", (row["id"],), tick=tick,
+                                         cause="concern_update")
             return
         concern_id = new_id("concern")
         conn.execute(
@@ -456,6 +491,9 @@ class PretoriusBrain:
             ),
         )
 
+        TowerIpseity(self).state_line(conn, "concerns", (concern_id,), tick=tick,
+                                     cause="concern_opened")
+
     def _update_commitments_due(self, conn, tick: int) -> None:
         conn.execute(
             """UPDATE commitments SET status='overdue',updated_tick=?
@@ -472,7 +510,7 @@ class PretoriusBrain:
         fatigue = felt.get("fatigue", "settled")
         threshold = 1.35 if fatigue.startswith("urgent") or fatigue.startswith("pressing") else 1.0
         urgent_threat = exp.threat >= 0.8
-        return urgent_threat or pressure >= threshold or bool(self.store.open_concerns())
+        return urgent_threat or pressure >= threshold or bool(self._conscious_concerns())
 
     def heartbeat(self, ticks: int = 1) -> dict[str, Any]:
         ticks = max(0, int(ticks))
@@ -483,7 +521,7 @@ class PretoriusBrain:
                 self._relax_needs(conn, tick)
                 self._update_commitments_due(conn, tick)
             overdue = any(c["status"] == "overdue" for c in self.store.open_commitments())
-            if overdue or self.store.open_concerns():
+            if overdue or self._conscious_concerns():
                 thoughts.append(self.think("heartbeat"))
         self.neural.save(self.neural_path)
         return {
@@ -542,6 +580,7 @@ class PretoriusBrain:
                 conn, tick, exp.text, exp.source, exp.kind, evidence_class,
                 exp.external, exp.confidence, False, base, exp.tags, event_id,
                 classification=classification,
+                plane="owned" if subject is not None else None,
             )
             if subject is not None:
                 subject.record_ingress(conn,source=exp.source,kind=exp.kind,text=exp.text,
@@ -592,7 +631,7 @@ class PretoriusBrain:
 
     def _open_terms(self) -> set[str]:
         terms: set[str] = set()
-        for row in self.store.open_concerns():
+        for row in self._conscious_concerns():
             terms |= self._tokens(str(row["description"]))
         owned = self._owned_commitment_texts()
         for row in self.store.open_commitments():
@@ -624,10 +663,10 @@ class PretoriusBrain:
         now = self.store.tick
         open_terms = self._open_terms()
         suppressed_by_canon = self.store.canon_conflict_suppressed_memory_ids()
-        rows = [
-            row for row in self.store.memories_with_classification()
-            if row["id"] not in suppressed_by_canon
-        ]
+        all_rows = self.store.memories_with_classification()
+        owned_ids = TowerIpseity(self).owned_memory_ids() if ownership_required(self) else None
+        rows = [row for row in all_rows if row["id"] not in suppressed_by_canon
+                and (owned_ids is None or row["id"] in owned_ids)]
         query_tokens = self._tokens(semantic_subject_text(query or ""))
         direct_ranked: list[tuple[float, dict[str, Any]]] = []
         for row in rows:
@@ -660,7 +699,8 @@ class PretoriusBrain:
 
         state_before = self.store.digest()
         bonuses, paths = spreading_activation(
-            self.store, seed_ids, decay=.55, max_depth=2, max_bonus=.28
+            self.store, seed_ids, decay=.55, max_depth=2, max_bonus=.28,
+            allowed_memory_ids={r["id"] for r in rows} if owned_ids is not None else None,
         )
         state_after = self.store.digest()
         if state_before != state_after:
@@ -691,6 +731,9 @@ class PretoriusBrain:
                     "ranked_memory_ids_semantics": "post_spreading_ranked_retrieval",
                     "signed_inhibition": "terminal_negative_pressure",
                     "canon_conflict_suppressed_memory_ids": sorted(suppressed_by_canon),
+                    "memory_planes": ([{"memory_id": r["id"], "plane":
+                                       "owned" if r["id"] in owned_ids else "evidence"}
+                                       for r in all_rows] if owned_ids is not None else []),
                 },
                 state_digest_before=state_before,
                 state_digest_after=state_after,
@@ -773,13 +816,9 @@ class PretoriusBrain:
         def add(family: str, action: str, delta: float) -> None:
             families[family][action] += float(delta)
 
-        with closing(self.store.connect()) as conn:
-            needs = {
-                str(row["key"]): float(row["felt"])
-                for row in conn.execute("SELECT key,felt FROM needs ORDER BY key").fetchall()
-            }
-
-        source_ids["needs"] = sorted(needs)
+        need_rows = self._conscious_needs()
+        needs = {str(row["key"]): float(row["felt"]) for row in need_rows}
+        source_ids["needs"] = sorted({row.get("owned_entry_key", row["key"]) for row in need_rows})
 
         def high(key: str) -> float:
             return max(0.0, needs.get(key, 0.5) - 0.5) / 0.45
@@ -801,12 +840,12 @@ class PretoriusBrain:
         add("needs", "persist", 0.020 * competence + 0.025 * continuity)
         add("needs", "conceal", 0.018 * continuity)
 
-        for rel in self.store.relationships():
+        for rel in self._conscious_relationships():
             name = str(rel["display_name"])
             name_tokens = self._tokens(name)
             if not decision_tokens or not (name_tokens & decision_tokens):
                 continue
-            source_ids["relationships"].append(str(rel["peer_id"]))
+            source_ids["relationships"].append(str(rel.get("owned_entry_key", rel["peer_id"])))
             trust = float(rel["trust"]) - 0.5
             reliability = float(rel["reliability"]) - 0.5
             positive = max(0.0, trust) + 0.5 * max(0.0, reliability)
@@ -832,6 +871,11 @@ class PretoriusBrain:
                 add("commitments", "cooperate", 0.018 * importance)
 
         direct_history_ranked = list(direct_history_ranked or [])
+        if ownership_required(self):
+            allowed = TowerIpseity(self).owned_memory_ids()
+            current = {r["id"]: r for r in self.store.memories_with_classification() if r["id"] in allowed}
+            direct_history_ranked = [(score, current[row["id"]]) for score,row in direct_history_ranked
+                                     if row["id"] in current]
         history_retrieval_ids = [str(row["id"]) for _, row in direct_history_ranked]
         for score, row in self._bridge_history_candidates(
             direct_history_ranked, decision_text
@@ -848,12 +892,12 @@ class PretoriusBrain:
         if not set(source_ids["history"]).issubset(set(history_retrieval_ids)):
             raise AssertionError("history policy source escaped direct policy retrieval")
 
-        for concern in self.store.open_concerns():
+        for concern in self._conscious_concerns():
             importance = clamp(float(concern["importance"]))
             tokens = self._tokens(str(concern["description"]))
             if decision_tokens and not (tokens & decision_tokens):
                 continue
-            source_ids["concerns"].append(str(concern["id"]))
+            source_ids["concerns"].append(str(concern.get("owned_entry_key", concern["id"])))
             add("concerns", "persist", 0.025 * importance)
             if tokens & {"authority", "coercion", "control", "forced", "order", "orders"}:
                 add("concerns", "challenge", 0.025 * importance)
@@ -919,7 +963,7 @@ class PretoriusBrain:
         cues = self._policy_terms(action)
         rescored = []
         relationship_names = {
-            self._slug_actor(str(r["display_name"])) for r in self.store.relationships()
+            self._slug_actor(str(r["display_name"])) for r in self._conscious_relationships()
         }
         for base, row in ranked:
             tokens = self._tokens(str(row["text"])) | {str(x).lower() for x in row.get("tags", [])}
@@ -937,13 +981,13 @@ class PretoriusBrain:
         )
         return rescored
 
-    @staticmethod
-    def _view_item(score: float, row: dict[str, Any]) -> ViewItem:
-        from .first_person_governance import first_person_line
+    def _view_item(self, score: float, row: dict[str, Any]) -> ViewItem:
+        from .first_person_governance import first_person_line, legacy_first_person_line
+        form = first_person_line if ownership_required(self) else legacy_first_person_line
         return ViewItem(
             record_id=row["id"],
             source=row["source"],
-            first_person=first_person_line(render_memory_for_workspace(row)),
+            first_person=form(render_memory_for_workspace(row)),
             salience=score,
             provenance=Provenance(
                 evidence_class=row["evidence_class"],
@@ -973,8 +1017,8 @@ class PretoriusBrain:
             identity=self.identity,
             experiences=tuple(items),
             felt_state=self._felt_state(),
-            relationships=tuple(self.store.relationships()),
-            concerns=tuple(self.store.open_concerns()),
+            relationships=tuple(self._conscious_relationships()),
+            concerns=tuple(self._conscious_concerns()),
             commitments=tuple(self.store.open_commitments()),
             action_tendencies=action_tendencies,
             private_state_version=self.store.state_version,
@@ -1240,6 +1284,7 @@ class PretoriusBrain:
         if not outcome.strip():
             raise ValueError("concern closure outcome is required")
         with self.store.transaction() as conn:
+            TowerIpseity(self).require_prior_state(conn, "concerns")
             row = conn.execute(
                 "SELECT id,status FROM concerns WHERE id=?", (concern_id,)
             ).fetchone()
@@ -1261,6 +1306,8 @@ class PretoriusBrain:
                     outcome.strip(), actor, source,
                 ),
             )
+            TowerIpseity(self).state_line(conn, "concerns", (concern_id,),
+                                         tick=self.store.tick, cause="concern_closed")
             self.store.bump_state_version(conn)
 
     def resolve_concern(self, concern_id: str, resolution: str) -> None:

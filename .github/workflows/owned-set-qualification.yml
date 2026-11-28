@@ -1,0 +1,72 @@
+name: Issue 133 owned-set and canonical authoring qualification
+on:
+  pull_request:
+    paths:
+      - 'doctor_lives/**'
+      - 'tests/test_owned_set_*.py'
+      - 'tools/authoring/**'
+      - 'ARCHITECTURE_CONTRACT.md'
+      - 'docs/product-v1/ownership-recovery.md'
+      - '.github/workflows/owned-set-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owned-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Pretorius-Laboratory
+          ref: 6e49795752835d64fa6fd63d16359669a1ca2ba7
+          path: donor-laboratory
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/synthetic-ipseity
+          ref: e2d1dc3978c952e59d270a29e84704c8a1fe264a
+          path: donor-ipseity
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Septimus---Web-Sim
+          ref: 2e2ffb0658dea77da4b6cece1b783ad236bf30ff
+          path: pinned-tower
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact source dependencies and verify required inputs
+        run: |
+          python -m pip install ./donor-laboratory ./donor-ipseity .
+          python -c "from pretorius_lab.subject_port import SubjectPort"
+          python -c "from doctor_lives.small_tower import verify_source; verify_source('pinned-tower')"
+      - name: Run all focused ownership controls and pinned canon audit
+        env:
+          PRETORIUS_ISSUE133_CANON: pinned-tower/canon/Pretorius_v12_450_Events_Complete.jsonl
+        run: |
+          python -m unittest discover -s tests -p 'test_owned_set_*.py' -v
+          python tools/authoring/canon_lint.py "$PRETORIUS_ISSUE133_CANON" --audit "$RUNNER_TEMP/canon-lint-audit.json"
+      - name: Confirm reviewer and authoring files excluded from built runtime
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/owned-wheel" .
+          python - <<'PY'
+          import os, pathlib, zipfile
+          wheel, = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'owned-wheel').glob('*.whl')
+          with zipfile.ZipFile(wheel) as z:
+              names = z.namelist()
+          for name in names:
+              assert not name.startswith(('evidence/', 'tools/authoring/')), name
+              assert not any(s in name for s in ('Master_Persona_Framework', 'character_invariants', 'critic_vocabulary', 'canon_lint')), name
+          print('REVIEWER_FILES_EXCLUDED')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-133-pinned-canon-lint-audit
+          path: ${{ runner.temp }}/canon-lint-audit.json
+          if-no-files-found: error
