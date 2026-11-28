@@ -281,7 +281,7 @@ def sync_phantasmagorium(bridge, archive):
             mid = store.add_memory(
                 db, store.tick, text, SOURCE + digest, "dream_recollection",
                 "dreamed_not_lived", True, 1.0, False, .35,
-                tags=("dream", "fictional", "nonfactual"),
+                tags=("dream", "fictional", "nonfactual"), plane="owned",
             )
             report["recollection_memory_id"] = mid
             # Match the existing Tower donor ownership boundary: the memory,
@@ -300,7 +300,8 @@ def sync_phantasmagorium(bridge, archive):
                                             attribution=SubjectiveSourceKind.IMAGINED,
                                             external=True, digest=subject_digest))
         if events:
-            admission = subject.record(db, "imagination:" + digest, events, phase="imagination")
+            admission = subject.record(db, "imagination:" + digest, events, phase="imagination",
+                                       memory_id=report["recollection_memory_id"])
             report["ipseity_admission_sha256"] = admission["sha256"]
         store.set_meta(STATE, _stable(envelope), db)
         store.set_meta(key, _stable(report), db)

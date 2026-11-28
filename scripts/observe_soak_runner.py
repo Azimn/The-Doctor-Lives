@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -191,6 +192,13 @@ def observe(*, pid: int, evidence_log: Path, disk_path: Path, seconds: float,
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
     fd = os.open(evidence_log, flags, 0o600)
     start = time.monotonic_ns()
+    # Duration and coverage are independent: slow telemetry or fsync must
+    # not substitute elapsed time for genuine samples. Use integer nanoseconds
+    # to avoid floating point rounding at exact interval boundaries.
+    duration_ns = math.ceil(seconds * 1e9)
+    interval_ns = round(interval * 1e9)
+    minimum_samples = (duration_ns + interval_ns - 1) // interval_ns
+    deadline = start + duration_ns
     last = None
     count = 0
     previous_cpu = None
@@ -209,10 +217,15 @@ def observe(*, pid: int, evidence_log: Path, disk_path: Path, seconds: float,
                 stream.flush()
                 os.fsync(stream.fileno())
                 count += 1
-                elapsed = (last - start) / 1e9
-                if elapsed >= seconds:
+                if last >= deadline and count >= minimum_samples:
                     break
-                time.sleep(min(interval, max(0, seconds - elapsed)))
+                # Schedule from the last real sample, accounting for durable
+                # write latency. If coverage is short, continue at the normal
+                # cadence even after the deadline; never synthesize rows.
+                next_sample = last + interval_ns
+                if count >= minimum_samples:
+                    next_sample = min(next_sample, deadline)
+                time.sleep(max(0, next_sample - time.monotonic_ns()) / 1e9)
     except BaseException:
         # Keep the partial append-only evidence for independent investigation.
         raise

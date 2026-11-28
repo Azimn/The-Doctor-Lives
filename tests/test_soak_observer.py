@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 import tempfile
+import time
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "observe_soak_runner.py"
@@ -40,6 +41,34 @@ class ObserverTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 observer.observe(pid=os.getpid(), evidence_log=log,
                                  disk_path=Path(root), seconds=0.01, interval=0.01)
+
+    def test_slow_durable_write_does_not_shorten_sample_coverage(self):
+        with tempfile.TemporaryDirectory() as root:
+            log = Path(root) / "slow-runner.jsonl"
+            real_fsync = os.fsync
+            sync_count = 0
+
+            def slow_first_sync(fd):
+                nonlocal sync_count
+                real_fsync(fd)
+                sync_count += 1
+                if sync_count == 1:
+                    time.sleep(0.15)  # Longer than the requested observation.
+
+            with patch.object(observer.os, "fsync", side_effect=slow_first_sync):
+                result = observer.observe(pid=os.getpid(), evidence_log=log,
+                                          disk_path=Path(root), seconds=0.12,
+                                          interval=0.04)
+            rows = [json.loads(line) for line in log.read_text().splitlines()]
+            self.assertGreaterEqual(len(rows), 3)
+            self.assertEqual(result["samples"], len(rows))
+            self.assertEqual(sync_count, len(rows))
+            self.assertGreaterEqual(result["monotonic_elapsed_seconds"], 0.12)
+            self.assertTrue(all(a["monotonic_ns"] < b["monotonic_ns"]
+                                for a, b in zip(rows, rows[1:])))
+            self.assertFalse(result["r5_qualified"])
+            self.assertTrue(all(row["runner_health_only"] and not
+                                row["independent_source_attestation"] for row in rows))
 
     def test_refuses_missing_process_without_creating_log(self):
         with tempfile.TemporaryDirectory() as root:

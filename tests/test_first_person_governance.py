@@ -15,8 +15,17 @@ class FirstPersonTests(unittest.TestCase):
         def render(text):
             lines.append(text)
             return "Pretorius is tired."
-        out = govern_renderer(render)("A historical account.\nI feel tired.\nstate_pressure=0.3")
-        self.assertTrue(all(x.startswith("I ") for x in lines[0].splitlines()))
-        self.assertNotIn("state_pressure", lines[0])
+        guarded = govern_renderer(render)
+        # #133: reject unowned evidence and unsafe control input, rather than
+        # manufacturing a first-person report or silently altering it.
+        for text in ("A historical account.\nI feel tired.", "I feel tired.\nstate_pressure=0.3"):
+            with self.subTest(text=text):
+                with self.assertRaises(PermissionError):
+                    guarded(text)
+                self.assertEqual(lines, [])
+        with self.assertRaises(PermissionError):
+            first_person_line("A historical account.")
+        out = guarded("I feel tired.")
+        self.assertEqual(lines, ["I feel tired."])
         self.assertTrue(admissible_output(out))
-        self.assertIn("without claiming I witnessed it", first_person_line("A historical account."))
+        self.assertNotEqual(out, "Pretorius is tired.")

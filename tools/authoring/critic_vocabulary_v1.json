@@ -1,0 +1,58 @@
+{
+  "schema": "pretorius.authoring-critic-vocabulary.v1",
+  "version": 1,
+  "status": "owner_approved_frozen",
+  "source": "Owner-supplied seven-term list, 2026-11-28, Issue #133",
+  "scope": "Authoring-time review of canonical memory_text only; not a runtime filter, censorship rule, or automatic rewrite.",
+  "terms": [
+    "camp",
+    "queer",
+    "Mephistopheles",
+    "tempter",
+    "antagonist",
+    "Thesiger",
+    "Whale"
+  ],
+  "matching": {
+    "case_sensitive": false,
+    "whole_word": true,
+    "contextual_review_required": true
+  },
+  "canon": {
+    "repository": "Azimn/Pretorius-Connectome",
+    "commit": "60c8ee8dd78158a8f2d7c73b9eccb3b1f121291f",
+    "path": "memories/current/Pretorius_v12_450_Events_Complete.jsonl",
+    "git_blob_sha1": "718dcc2d5ba4feccdef1690d447edfcebaa9bfb5",
+    "expected_events": 450
+  },
+  "approved_exceptions": [
+    {
+      "event_id": "E15-003",
+      "term": "villain",
+      "start": 613,
+      "end": 620,
+      "memory_text_sha256": "f2dba13bf1e451c491b934b24debf77a9a563361804e6681ed0e565c148be130",
+      "approval": "Owner explicitly approved all three E15 occurrences, 2026-11-28; retain exact authored wording."
+    },
+    {
+      "event_id": "E15-003",
+      "term": "villains",
+      "start": 642,
+      "end": 650,
+      "memory_text_sha256": "f2dba13bf1e451c491b934b24debf77a9a563361804e6681ed0e565c148be130",
+      "approval": "Owner explicitly approved all three E15 occurrences, 2026-11-28; retain exact authored wording."
+    },
+    {
+      "event_id": "E15-015",
+      "term": "villain",
+      "start": 185,
+      "end": 192,
+      "memory_text_sha256": "ec05640ccb1b395c3d2fbbeae0e2d0d4bc947a74bb2426a0a480640555bb8328",
+      "approval": "Owner explicitly approved all three E15 occurrences, 2026-11-28; retain exact authored wording."
+    }
+  ],
+  "review_terms": [
+    "villain",
+    "villains"
+  ]
+}

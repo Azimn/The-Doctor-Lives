@@ -99,11 +99,8 @@ class MnemosyneEndogenousPilot:
         if type(cooldown_ticks) is not int or not 1 <= cooldown_ticks <= 100:
             raise ValueError("Cooldown must be in [1,100]")
         brain = self._port.brain
+        needs = {str(row["key"]): float(row["felt"]) for row in brain._conscious_needs()}
         with closing(brain.store.connect()) as conn:
-            needs = {
-                str(row["key"]): float(row["felt"])
-                for row in conn.execute("SELECT key,felt FROM needs")
-            }
             last = conn.execute(
                 """SELECT tick FROM policy_decisions
                 WHERE trigger=? AND selected_action='recall'
@@ -117,7 +114,7 @@ class MnemosyneEndogenousPilot:
         curiosity = bounded((needs.get("curiosity", 0.5) - 0.5) / 0.45)
         fatigue = bounded((needs.get("fatigue", 0.5) - 0.5) / 0.45)
         candidates = []
-        for concern in brain.store.open_concerns():
+        for concern in brain._conscious_concerns():
             if concern["source"] != _SOURCE or concern["actor"] != _ACTOR:
                 continue
             description = " ".join(str(concern["description"]).split()).rstrip(".?")

@@ -97,7 +97,7 @@ def selected_recall_question(brain, recall_id):
     selected = audit.get("selected_gap_ids")
     if not isinstance(selected, list) or len(selected) != 1:
         return None
-    concern = next((c for c in brain.store.open_concerns() if c["id"] == selected[0]
+    concern = next((c for c in brain._conscious_concerns() if c["id"] == selected[0]
                     and c["source"] == CONCERN_SOURCE and c["actor"] == _ACTOR), None)
     if concern is None:
         return None

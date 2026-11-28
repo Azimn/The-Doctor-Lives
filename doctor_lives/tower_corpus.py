@@ -62,6 +62,8 @@ def reconcile_fatigue(runtime, provider, snapshot, receipt, memory_id, scene):
                   "projection_applied": target is not None,
                   "world_authority": False, "motor_authority": False}
         if target is not None:
+            from .tower_ipseity import TowerIpseity
+            TowerIpseity(runtime._port.brain).require_prior_state(db, "needs")
             need = db.execute("SELECT actual,felt FROM needs WHERE key='fatigue'").fetchone()
             if need is None:
                 raise RuntimeError("Original canonical fatigue need absent")
@@ -71,6 +73,8 @@ def reconcile_fatigue(runtime, provider, snapshot, receipt, memory_id, scene):
                          .05, .95)
             db.execute("UPDATE needs SET actual=?,felt=?,last_tick=? WHERE key='fatigue'",
                        (target, felt, store.tick))
+            TowerIpseity(runtime._port.brain).state_line(db, "needs", ("fatigue",), tick=store.tick,
+                                          cause="verified_tower_body:" + memory_id)
             report.update(actual_projection=target, felt_projection=felt)
         store.set_meta(key, json.dumps(report, sort_keys=True), db)
         store.bump_state_version(db)
