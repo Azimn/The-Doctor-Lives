@@ -562,6 +562,13 @@ class PretoriusBrain:
             subject_digest=self.store.digest()
             subject.validate_ingress(exp, projected_event)
         with self.store.transaction() as conn:
+            if subject is not None:
+                # An already-declared fresh ownership boundary may not yet have
+                # its initial state lines. Authenticate the pinned bootstrap
+                # before the first tick, in the same transaction as ingress.
+                # The initializer refuses inhabited or modified legacy state.
+                subject.initialize_owned_state(conn)
+                subject.admit_pinned_preawakening(conn)
             tick = self.store.advance_tick(conn)
             evidence_class = "external_statement" if exp.external else "lived_runtime_memory"
             event_id = self.store.event(

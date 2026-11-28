@@ -59,24 +59,37 @@ class LaboratoryOwnershipHardeningTests(unittest.TestCase):
         with ThreadPoolExecutor(2) as pool:
             bridges = list(pool.map(lambda _: register(), range(2)))
         self.assertEqual(len(bridges),2)
-        self.assertEqual(self.brain.store.state_version,version+1)
+        history=self.subject.verify_history()
+        self.assertEqual([e['phase'] for e in history],['state_line']*2+['preawakening_import']*15)
+        self.assertEqual(len(self.subject.owned_memory_ids()),15)
+        self.assertEqual(self.brain.store.state_version,version+20)
         self.assertEqual(self.brain.store.meta(LABORATORY_OWNERSHIP),'required')
-        self.assertEqual(self.subject.verify_history(),[])
+        digest=self.brain.store.digest()
+        current_version=self.brain.store.state_version
+        self.bind()
+        self.assertEqual(self.subject.verify_history(),history)
+        self.assertEqual(self.brain.store.digest(),digest)
+        self.assertEqual(self.brain.store.state_version,current_version)
 
     def test_full_ingress_order_and_nonlab_projection(self):
         bridge=self.bind()
+        prefix=self.subject.verify_history()
         with patch.object(self.brain,'_warrants_cognition',return_value=True):
             result=bridge.observe()
         history=self.subject.verify_history()
-        self.assertEqual([e['phase'] for e in history],['acquisition','thought_context','private_thought'])
-        self.assertEqual(history[0]['key'],RECORD+'acquisition:'+result['memory_id'])
+        self.assertEqual(history[:len(prefix)],prefix)
+        additions=history[len(prefix):]
+        self.assertEqual([e['phase'] for e in additions if e['phase']!='state_line'],['acquisition','thought_context','private_thought'])
+        self.assertEqual(additions[0]['key'],RECORD+'acquisition:'+result['memory_id'])
+        self.assertTrue(any(e['phase']=='state_line' for e in additions))
         self.assertEqual(bridge.observe()['status'],'already_admitted')
         self.assertEqual(self.subject.verify_history(),history)
         real=self.brain.neural.step
         observed=[]
         def step(text,*a,**kw):
-            latest=self.subject.verify_history()[-1]
-            self.assertEqual(latest['phase'],'acquisition')
+            history_now=self.subject.verify_history()
+            latest=next(e for e in reversed(history_now) if e['phase']=='acquisition')
+            self.assertTrue(all(e['phase']=='state_line' for e in history_now[latest['sequence']:]))
             self.assertEqual(latest['content'][0]['text'],text)
             self.assertTrue(latest['content'][0]['external'])
             self.assertEqual(latest['content'][0]['attribution'],'told')
@@ -100,23 +113,25 @@ class LaboratoryOwnershipHardeningTests(unittest.TestCase):
         self.assertEqual((self.brain.store.digest(),self.neural_state()),before)
         self.brain.think('test',decision_text='I cannot make sense of this puzzle.')
         self.assertEqual(self.subject.verify_history()[-2]['content'][0]['text'],'I cannot make sense of this puzzle.')
-        text='A brass vessel is blue.'
+        # #133 forbids laundering an unowned third-person account through
+        # a first-person wrapper. Valid owned wording still reaches policy.
+        before=self.brain.store.digest(),self.neural_state()
+        with patch.object(self.brain,'_state_policy_scores') as score:
+            with self.assertRaises(PermissionError):
+                self.brain.think('test',decision_text='A brass vessel is blue.')
+            score.assert_not_called()
+        self.assertEqual((self.brain.store.digest(),self.neural_state()),before)
+        text='I wonder about the blue brass vessel.'
         thought=self.brain.think('test',decision_text=text)
         context=self.subject.verify_history()[-2]
-        line=context['content'][0]['text']
-        self.assertTrue(line.startswith('I have this account in mind'))
-        self.assertEqual(semantic_subject_text(line),text)
+        self.assertEqual(context['content'][0]['text'],text)
         self.assertEqual(thought['state_pressure']['raw_decision_text_sha256'],hashlib.sha256(text.encode()).hexdigest())
-        self.assertEqual(thought['state_pressure']['decision_text_sha256'],hashlib.sha256(line.encode()).hexdigest())
-        # Boilerplate terms must not select an otherwise matching commitment.
-        self.assertNotIn('witnessed', self.brain._tokens(semantic_subject_text(line)))
-        raw_ranked=self.brain._ranked_memory_sets(12,query=text,audit=False)
-        owned_ranked=self.brain._ranked_memory_sets(12,query=line,audit=False)
-        self.assertEqual(raw_ranked,owned_ranked)
+        self.assertEqual(thought['state_pressure']['decision_text_sha256'],hashlib.sha256(text.encode()).hexdigest())
         self.assertEqual(json.loads(self.brain.store.meta(DELIBERATION+context['sha256']))['status'],'completed')
 
     def test_denied_admission_and_failed_policy_preserve_distinct_states(self):
         self.bind()
+        prefix=self.subject.verify_history()
         before=self.brain.store.digest(),self.neural_state()
         with patch.object(TowerIpseity,'record',side_effect=PermissionError('denied')), patch.object(self.brain,'_state_policy_scores') as score:
             with self.assertRaisesRegex(PermissionError,'denied'):
@@ -127,8 +142,9 @@ class LaboratoryOwnershipHardeningTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'policy fault'):
                 self.brain.think('test',decision_text='I wonder about the vessel.')
         h=self.subject.verify_history()
-        self.assertEqual([e['phase'] for e in h],['thought_context'])
-        self.assertEqual(json.loads(self.brain.store.meta(DELIBERATION+h[0]['sha256']))['status'],'failed')
+        self.assertEqual(h[:len(prefix)],prefix)
+        self.assertEqual([e['phase'] for e in h[len(prefix):]],['thought_context'])
+        self.assertEqual(json.loads(self.brain.store.meta(DELIBERATION+h[-1]['sha256']))['status'],'failed')
         self.assertEqual(self.neural_state(),before[1])
         with self.brain.store.connect() as db:
             self.assertEqual(db.execute('SELECT count(*) FROM thoughts').fetchone()[0],0)
@@ -239,7 +255,7 @@ class LaboratoryOwnershipHardeningTests(unittest.TestCase):
             false_mid=self.brain.store.add_memory(db,self.brain.store.tick,memory['text'],
                 'laboratory-home:observe:unowned-fixture','observation','lived_runtime_memory',
                 False,1.0,False,.4,source_event_id=memory['source_event_id'],
-                classification=self.brain._runtime_classification('observation','laboratory-home:observe:unowned-fixture'))
+                classification=self.brain._runtime_classification('observation','laboratory-home:observe:unowned-fixture'),plane='evidence')
         before=self.brain.store.digest(),self.neural_state()
         args={'observation_memory_id':false_mid, 'eligible_read_memory_ids':(),
               'feasible_actions':('experiment','repair')}
@@ -306,7 +322,10 @@ class LaboratoryOwnershipHardeningTests(unittest.TestCase):
     def concern(self):
         self.bind()
         with self.brain.store.transaction() as db:
+            # Explicit trusted synthetic fixture, not a production raw SQL admission.
+            self.subject.require_prior_state(db,'concerns')
             db.execute('INSERT INTO concerns(id,created_tick,updated_tick,description,status,importance,uncertainty,actor,source) VALUES(?,?,?,?,?,?,?,?,?)',('test-gap',self.brain.store.tick,self.brain.store.tick,'lavender brass','open',.99,.99,'PREVIEW_HOST','preview_sensus_conflict'))
+            self.subject.state_line(db,'concerns',('test-gap',),tick=self.brain.store.tick,cause='test_verified_conflict')
             self.brain.store.bump_state_version(db)
         return MnemosyneEndogenousPilot(self.port,enabled=True)
     def policy_count(self):
