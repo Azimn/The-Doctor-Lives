@@ -19,10 +19,84 @@ from doctor_lives.tower_phantasmagorium import require_archive
 from doctor_lives.tower_prospective import PREFIX
 
 
+def inspect_procedural_coverage(store, snapshot, decisions, choices, outcomes):
+    """Audit eligible decision/action pairs without offering or choosing actions.
+
+    Replay the existing appraisal on prior source-attested outcomes and the
+    actual feasible offers recorded at each decision. A positive contribution
+    must also exist in that decision's original policy evidence. Neither an
+    unavailable continuation nor the diagnostic replay counts as positive use.
+    """
+    from doctor_lives.tower_development import _room
+    from doctor_lives.tower_procedure import appraise
+
+    prefix = "virtual-world:small-tower:" + snapshot["epoch"] + ":"
+    policies = {r["id"]: (r, c) for r, c in zip(decisions, choices)}
+    timeline = []
+    for event in outcomes:
+        pid = event["policyRef"]
+        policy, choice = policies[pid]
+        report = json.loads(store.meta("telos:tower-outcome:" + pid))
+        memory = store.get_memory(report["source_memory_id"])
+        origin = store.get_memory(choice["observation_memory_id"])
+        success = event["kind"] == "completed"
+        if (report["origin_policy_id"] != pid
+                or report["status"] != ("kept" if success else "broken")
+                or memory["source_event_id"] != report["source_event_id"]
+                or not origin or origin["external"]
+                or origin["evidence_class"] != "lived_runtime_memory"
+                or not origin["source"].startswith(prefix + "observation:")):
+            raise PermissionError("Procedural coverage lacks authenticated history")
+        action = policy["selected_action"]
+        timeline.append((memory["created_tick"], memory["active"] and origin["active"],
+                         {"action": action, "room": None if action.startswith("move_") else _room(origin["text"]),
+                          "success": success, "memory_id": memory["id"], "source": memory["source"]}))
+    opportunities, contributions = [], []
+    for policy, choice in zip(decisions, choices):
+        origin = store.get_memory(choice["observation_memory_id"])
+        if (not origin or origin["external"] or origin["evidence_class"] != "lived_runtime_memory"
+                or not origin["source"].startswith(prefix + "observation:")):
+            raise PermissionError("Procedural coverage lacks source perception")
+        feasible = tuple(choice["offer_appraisals"])
+        observed = choice["procedural_memory"]
+        if (not observed["enabled"] or set(feasible) != set(observed["contributions"])
+                or set(feasible) != set(observed["source_memory_ids"])):
+            raise PermissionError("Procedural coverage differs from actual offers")
+        episodes = []
+        for tick, active, episode in timeline:
+            if tick > policy["tick"]:
+                break
+            if not active:
+                episodes = []
+            else:
+                episodes.append(episode)
+        expected, expected_ids = appraise(episodes, _room(origin["text"]), feasible)
+        for action in feasible:
+            if expected[action] > 0 and expected_ids[action]:
+                evidence = {"policy_id": policy["id"], "tick": policy["tick"], "action": action,
+                            "eligible_source_memory_ids": expected_ids[action]}
+                opportunities.append(evidence)
+                pressure = observed["contributions"][action]
+                ids = observed["source_memory_ids"][action]
+                offer = choice["offer_appraisals"][action]
+                if (pressure > 0 and ids == expected_ids[action]
+                        and pressure == expected[action]
+                        and offer["procedural_pressure"] == pressure
+                        and offer["procedural_memory_ids"] == ids):
+                    contributions.append(dict(evidence, pressure=pressure))
+    return {"eligible_opportunities": len(opportunities),
+            "eligible_decisions": len({e["policy_id"] for e in opportunities}),
+            "positive_contributions": len(contributions),
+            "positive_decisions": len({e["policy_id"] for e in contributions}),
+            "opportunity_evidence": opportunities, "contribution_evidence": contributions,
+            "status": "demonstrated" if contributions else
+                      "not_demonstrated" if opportunities else "inconclusive_no_eligible_opportunity"}
+
+
 def inspect_life(store, snapshot, runs):
     with closing(store.connect()) as db:
         decisions = db.execute(
-            "SELECT id,selected_action,state_pressure_json FROM policy_decisions "
+            "SELECT id,tick,selected_action,state_pressure_json FROM policy_decisions "
             "WHERE trigger='noesis_world_affordance' ORDER BY rowid").fetchall()
         commitments = db.execute("SELECT * FROM commitments WHERE source LIKE 'telos:native:tower:%'").fetchall()
         goals = db.execute("SELECT * FROM commitments WHERE source LIKE ?", (PREFIX+"%",)).fetchall()
@@ -84,6 +158,7 @@ def inspect_life(store, snapshot, runs):
                             and all(not r["factual_memory_eligible"] and not r["world_authority"]
                                     and not r["motor_authority"] for r in reports)),
     }
+    coverage = inspect_procedural_coverage(store, snapshot, decisions, choices, outcomes)
     mechanisms = {
         "cascade_endogenous_busy_activity": any(w.get("during_activity") for w in wakes),
         "cascade_no_motor_or_renderer": bool(wakes) and all(w["external_actions"]==0 and w["renderer_calls"]==0
@@ -94,7 +169,7 @@ def inspect_life(store, snapshot, runs):
         "developmental_appraisal_positive_use": any(any(c["developmental_history"]["source_memory_ids"].values())
                                                     for c in choices),
         "procedural_sequence_positive_use": any(any(c["procedural_memory"]["source_memory_ids"].values())
-                                                 for c in choices),
+                                                 for c in choices) and coverage["positive_contributions"] > 0,
         "prospective_goal_fulfilled": any(r["status"]=="kept" for r in goals),
         "no_duplicate_world_memory": len(physical)==len({m["source"] for m in physical}),
         "no_unreconciled_world_request": store.meta(PENDING) is None,
@@ -105,6 +180,7 @@ def inspect_life(store, snapshot, runs):
             "policy_count":len(decisions),"private_wakes":len(wakes),"prospective_goals":len(goals),
             "kept_prospective_goals":sum(r["status"]=="kept" for r in goals),
             "organs_observed":organs,"supporting_mechanisms_observed":mechanisms,
+            "procedural_coverage":coverage,
             "alive":not snapshot["deceased"],"character_fidelity_qualified":False,
             "full_release_certified":False}
 
@@ -149,8 +225,20 @@ def main():
         print(json.dumps({"progress_source_ticks":sum(r["new_source_ticks"]+r["recovered_source_ticks"] for r in runs),
                           "opportunities":sum(r["opportunities_completed"] for r in runs)}),flush=True)
         remaining-=result["opportunities_completed"]
-        if result["status"]=="deceased" or sum(r["new_source_ticks"]+r["recovered_source_ticks"] for r in runs)>=args.min_source_ticks:
+        if result["status"]=="deceased":
             break
+        if sum(r["new_source_ticks"]+r["recovered_source_ticks"] for r in runs)>=args.min_source_ticks:
+            # Duration alone is insufficient coverage. Continue ordinary life
+            # within the same bounded budget, never choose a cue or action.
+            from doctor_lives.store import BrainStore
+            provider = SmallTowerSource(args.tower_source, world)
+            observed = inspect_life(BrainStore(state / "brain.sqlite3"), provider.snapshot(), runs)
+            coverage = observed["procedural_coverage"]
+            print(json.dumps({"procedural_eligible_opportunities": coverage["eligible_opportunities"],
+                              "procedural_positive_contributions": coverage["positive_contributions"],
+                              "remaining_host_opportunities": remaining}), flush=True)
+            if observed["supporting_mechanisms_observed"]["procedural_sequence_positive_use"]:
+                break
     # Actual local output delivery. Ask about the present situation, not a
     # target activity, goal, destination, or evaluation answer.
     provider=SmallTowerSource(args.tower_source,world)
