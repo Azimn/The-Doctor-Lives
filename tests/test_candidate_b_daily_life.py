@@ -463,6 +463,37 @@ class CandidateBDailyLifeIntegration(unittest.TestCase):
             for m in cold._port.brain.store.memories(False)
         ), 1)
 
+    def _owned_rest_fatigue_fixture(self, runtime):
+        """Explicit synthetic test condition; not a physical or R4 receipt."""
+        from doctor_lives.tower_ipseity import TowerIpseity
+        brain = runtime._port.brain
+        subject = TowerIpseity(brain)
+        with brain.store.transaction() as db:
+            subject.require_prior_state(db, "needs")
+            db.execute("UPDATE needs SET actual=0.95,felt=0.95 WHERE key='fatigue'")
+            entry = subject.state_line(db, "needs", ("fatigue",),
+                                       tick=brain.store.tick,
+                                       cause="synthetic_candidate_b_rest_fixture")
+            self.assertIsNotNone(entry)
+            brain.store.bump_state_version(db)
+        fatigue = next(row for row in subject.owned_state_rows("needs")
+                       if row["key"] == "fatigue")
+        self.assertEqual(fatigue["felt"], 0.95)
+        self.assertEqual(fatigue["owned_entry_key"], entry["key"])
+
+    def test_tampered_initial_needs_still_refused(self):
+        from pretorius_lab.subject_port import SubjectPort
+        from doctor_lives.tower_ipseity import TowerIpseity
+        runtime = SixOrganRuntime.open(self.state)
+        brain = runtime._port.brain
+        with brain.store.transaction() as db:
+            db.execute("UPDATE needs SET actual=0.95,felt=0.95 WHERE key='fatigue'")
+        digest = brain.store.digest()
+        with self.assertRaisesRegex(PermissionError, "Initial needs differ from verified bootstrap"):
+            runtime.bind_laboratory(SubjectPort(self.lab), authorized=True)
+        self.assertEqual(brain.store.digest(), digest)
+        self.assertEqual(TowerIpseity(brain).verify_history(), [])
+
     def _original_six_rest_session(self):
         """Real original neural policy and pinned world, no autonomy claim."""
         from pretorius_lab.subject_port import SubjectPort
@@ -474,8 +505,10 @@ class CandidateBDailyLifeIntegration(unittest.TestCase):
         # precondition reproduce the observed AVOID attractor. This is a
         # targeted original-neural regression, NOT an uncoached R4 trial.
         runtime = SixOrganRuntime.open(self.state)
-        with runtime._port.brain.store.transaction() as db:
-            db.execute("UPDATE needs SET actual=0.95,felt=0.95 WHERE key='fatigue'")
+        # First verify the unmodified pinned bootstrap and admit its state.
+        # Only then establish the explicit, owned synthetic test condition.
+        runtime.bind_laboratory(subject, authorized=True)
+        self._owned_rest_fatigue_fixture(runtime)
         session = SixOrganLaboratoryCycle(
             runtime, subject, affectus_source=self.source,
             renderer=lambda _: "I remember the room.", authorized=True,
@@ -502,8 +535,7 @@ class CandidateBDailyLifeIntegration(unittest.TestCase):
 
         runtime, session, proposal = self._original_six_rest_session()
         store = runtime._port.brain.store
-        with store.transaction() as db:
-            db.execute("UPDATE needs SET actual=0.95,felt=0.95 WHERE key='fatigue'")
+        self._owned_rest_fatigue_fixture(runtime)
         session._reserve_rest(proposal)
         event_id = session._rest_event_id(proposal.policy_decision_id)
         before = store.tick
