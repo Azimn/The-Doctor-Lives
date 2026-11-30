@@ -1,0 +1,82 @@
+{
+  "status": "stage_A_pass_only",
+  "ticks": 64,
+  "trace_frames": 128,
+  "max_abs": {
+    "v": 4.76837158203125e-7,
+    "rate": 8.940696716308594e-8,
+    "bias": 0,
+    "w": 7.450580596923828e-9,
+    "eligibility": 1.6763806343078613e-8,
+    "motor_w": 7.450580596923828e-9,
+    "motor_b": 1.4551915228366852e-10,
+    "probabilities": 5.228816113422852e-8
+  },
+  "native_restart_exact": true,
+  "negative_controls": 5,
+  "recurrent_edges": 130595,
+  "input_edges": 41303,
+  "neurons": 4096,
+  "python_engine_wall": {
+    "median_seconds": 0.06574408500000573,
+    "p95_seconds": 0.07312084219997814,
+    "runs": [
+      0.06990637900003094,
+      0.06158394399994904,
+      0.06547495299992079,
+      0.06574408500000573,
+      0.07392445799996494
+    ]
+  },
+  "python_npz_save_load_wall": {
+    "median_seconds": 0.20112242699997296,
+    "p95_seconds": 0.22658713680007167,
+    "runs": [
+      0.22803704600005403,
+      0.20112242699997296,
+      0.19626806599990232,
+      0.22078750000014224,
+      0.19911827200007792
+    ]
+  },
+  "native_engine_cpu": {
+    "median_seconds": 0.016391,
+    "p95_seconds": 0.017546,
+    "runs": [
+      0.017606,
+      0.016299,
+      0.017306,
+      0.016391,
+      0.015053
+    ]
+  },
+  "native_end_to_end_wall": {
+    "median_seconds": 0.02450417499994728,
+    "p95_seconds": 0.025952684599997156,
+    "runs": [
+      0.024734998999974778,
+      0.02338049299987688,
+      0.02450417499994728,
+      0.023247233999882155,
+      0.02625710600000275
+    ]
+  },
+  "native_checkpoint_bytes": 2147492,
+  "python_npz_bytes": 1345462,
+  "executable_bytes": 25600,
+  "native_state_bytes": 2156224,
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "compiler_flags": "-std=c99 -O2 -ffp-contract=off -fno-fast-math",
+  "limitations": [
+    "Encoded vectors only; no native text encoder.",
+    "Native replay checkpoint is not a production checkpoint.",
+    "RNG and action-population metadata external; default consumes no RNG after construction.",
+    "Native clock measures CPU, Python clock measures wall; do not equate them.",
+    "Peak RSS, per-tick p95, legacy build, P99 baseline and Tower parity remain open."
+  ]
+}

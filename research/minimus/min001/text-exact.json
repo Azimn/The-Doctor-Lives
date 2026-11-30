@@ -1,0 +1,22 @@
+{
+  "status": "text_vector_integration_pass",
+  "oracle": "certified_full_module",
+  "initial_checkpoint_sha256": "23ca94f6628d314a25507e9c43eb5727ec05bfe4f87ec24b411d2ef203e1e1a2",
+  "fixtures": [
+    {
+      "fixture": "frozen",
+      "steps": 64,
+      "trace_bytes": 161008640,
+      "checkpoint_sha256": "60cc0817372e82def5feb2daee0ea0de1fb831fcd433ab65b4cad2810dc4dd1f"
+    },
+    {
+      "fixture": "held",
+      "steps": 32,
+      "trace_bytes": 80504320,
+      "checkpoint_sha256": "b271342087d3e18b169c7b9924fb418c2c2e0c28345dc1e9bd01a302edd50583"
+    }
+  ],
+  "split_exact": true,
+  "negative_controls": 4,
+  "executable_bytes": 25600
+}

@@ -1,0 +1,12 @@
+{
+  "status": "component_pass",
+  "oracle": "certified_full_module",
+  "hash_cases": 208,
+  "texts": 227,
+  "encoder_cases": 2497,
+  "max_abs_error": 0,
+  "negative_controls": 10,
+  "unicode_version": "15.1.0",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "numpy": "2.3.5"
+}
