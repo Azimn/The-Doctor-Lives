@@ -219,7 +219,7 @@ if __name__=="__main__":
         exe=work/"minimus"
         subprocess.run([os.environ.get("CC","cc"),"-std=c99","-O2","-ffp-contract=off",
                         "-fno-fast-math","-Wall","-Wextra","-Werror",str(HERE/"minimus.c"),
-                        "-lm","-o",str(exe)],check=True)
+                        str(HERE/"encoder.c"),"-lm","-o",str(exe)],check=True)
         report=run(exe,work)
         rendered=json.dumps(report,indent=2)+"\n"
         if args.output:

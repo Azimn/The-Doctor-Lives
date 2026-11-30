@@ -7,6 +7,8 @@
 #include <float.h>
 #include <time.h>
 
+int minimus_encode(const unsigned char *,size_t,const double *,int,float *);
+
 enum { N=4096, D=534, A=10, WMAX=N*32, IMAX=N*10+720 };
 typedef struct {
     uint32_t nw, ni;
@@ -136,19 +138,33 @@ static int trace(FILE *fp) {
       writen(fp,s.mw,sizeof s.mw)&&writen(fp,s.mb,sizeof s.mb)&&
       writen(fp,p,sizeof p);
 }
+/* Text stream: MINT0001, count, then length-prefixed UTF-8 and scalar doubles.
+ * Verify length against the actual file before allocating. No silent truncation. */
+static int read_text(FILE *fp) {
+    uint32_t n; unsigned char *raw; double scalars[12]; long at,end; int ok;
+    if(!readn(fp,&n,4)) return 0;
+    at=ftell(fp); if(at<0 || fseek(fp,0,SEEK_END)!=0) return 0;
+    end=ftell(fp); if(end<at || (uint64_t)(end-at)<(uint64_t)n+sizeof scalars+16 ||
+       fseek(fp,at,SEEK_SET)!=0) return 0;
+    raw=malloc(n?n:1); if(!raw) return 0;
+    ok=readn(fp,raw,n)&&readn(fp,scalars,sizeof scalars)&&
+       minimus_encode(raw,n,scalars,-1,x)==0;
+    free(raw);return ok;
+}
 int main(int argc,char **argv) {
     FILE *ops,*out=NULL; uint32_t count,i,endian=1; float reward,strength;
     int32_t learn,action; clock_t start; double elapsed=0;
-    if(argc!=5 || sizeof(float)!=4 || sizeof(double)!=8 || FLT_RADIX!=2 ||
+    int text_mode=argc==6 && !strcmp(argv[5],"--text"); unsigned char tm[8];
+    if((argc!=5 && !text_mode) || sizeof(float)!=4 || sizeof(double)!=8 || FLT_RADIX!=2 ||
        *(unsigned char*)&endian!=1) {
-        fprintf(stderr,"usage: minimus input.bin ops.bin output.bin trace.bin|none\n"); return 2;
+        fprintf(stderr,"usage: minimus input.bin ops.bin output.bin trace.bin|none [--text]\n"); return 2;
     }
     if(!load(argv[1])) { fprintf(stderr,"invalid checkpoint\n"); return 2; }
     ops=fopen(argv[2],"rb");
-    if(!ops || !readn(ops,&count,4) || count>10000000u || UINT64_MAX-s.tick<count) return 2;
+    if(!ops || (text_mode && (!readn(ops,tm,8)||memcmp(tm,"MINT0001",8))) || !readn(ops,&count,4) || count>10000000u || UINT64_MAX-s.tick<count) return 2;
     if(strcmp(argv[4],"none")) { out=fopen(argv[4],"wb"); if(!out) return 2; }
     for(i=0;i<count;i++) {
-        if(!readn(ops,x,sizeof x)||!readn(ops,&reward,4)||!readn(ops,&learn,4)||
+        if(!(text_mode?read_text(ops):readn(ops,x,sizeof x))||!readn(ops,&reward,4)||!readn(ops,&learn,4)||
            !readn(ops,&action,4)||!readn(ops,&strength,4)||!finite_array(x,D)||
            !isfinite(reward)||fabsf(reward)>1||!isfinite(strength)||
            (learn!=0&&learn!=1)||action< -1||action>=A) {
