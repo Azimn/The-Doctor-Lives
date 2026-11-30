@@ -1,0 +1,47 @@
+{
+  "status": "posix_durable_component_pass",
+  "initial_tick": 96,
+  "final_tick": 160,
+  "raw_bytes": 2147492,
+  "envelope_bytes": 2149096,
+  "metadata_bytes": 1584,
+  "overhead_bytes": 1604,
+  "executable_bytes": 30696,
+  "raw_payload_exact": true,
+  "metadata_exact": true,
+  "split_exact": true,
+  "zero_restart_exact": true,
+  "return_npz_reexport_exact": true,
+  "crash_controls": {
+    "partial": "prior",
+    "synced": "prior",
+    "renamed": "new"
+  },
+  "negative_controls": [
+    "truncated",
+    "crc",
+    "profile",
+    "population",
+    "rng",
+    "tick",
+    "malformed_ops",
+    "malformed_inplace",
+    "output_exists",
+    "output_ops_alias",
+    "trace_checkpoint_alias",
+    "trace_output_alias",
+    "hardlink_alias"
+  ],
+  "source_unchanged": true,
+  "source_sha256": "165c8de1b87f6692d570051b924389f36d3a8c98ceed232fc87b7692a80b9e02",
+  "native_sha256": "9c23172dfdc19a6c0783b5acf05d575ade377c2453364d3fe051a555424c6b37",
+  "durable_wall_runs": [
+    0.0405496610001137,
+    0.057417357999838714,
+    0.05181715399976383,
+    0.04950187600024947,
+    0.04231617499999629
+  ],
+  "durable_wall_median": 0.04950187600024947,
+  "orphan_staging_files": 2
+}

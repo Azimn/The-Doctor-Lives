@@ -1,4 +1,7 @@
-/* MIN-001 stage A: certified legacy_v04, encoded-vector replay only. */
+/* MIN-001: certified legacy_v04 replay, optional native durable envelope. */
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -6,6 +9,12 @@
 #include <math.h>
 #include <float.h>
 #include <time.h>
+#ifndef _WIN32
+#include <unistd.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#endif
 
 int minimus_encode(const unsigned char *,size_t,const double *,int,float *);
 
@@ -52,22 +61,7 @@ static int valid(void) {
  OP(fp,s.w,4*s.nw)&&OP(fp,s.in,4*s.ni)&&OP(fp,s.elig,4*s.nw)&& \
  OP(fp,s.v,sizeof s.v)&&OP(fp,s.rate,sizeof s.rate)&&OP(fp,s.bias,sizeof s.bias)&& \
  OP(fp,s.mw,sizeof s.mw)&&OP(fp,s.mb,sizeof s.mb))
-static int load(const char *path) {
-    unsigned char m[8]; FILE *fp=fopen(path,"rb"); int ok;
-    if(!fp) return 0;
-    ok=readn(fp,m,8)&&!memcmp(m,magic,8)&&readn(fp,&s.nw,4)&&
-       readn(fp,&s.ni,4)&&readn(fp,&s.tick,8)&&s.nw<=WMAX&&s.ni<=IMAX&&
-       IO_FIELDS(readn)&&fgetc(fp)==EOF&&!ferror(fp)&&valid();
-    fclose(fp); return ok;
-}
-static int save(const char *path) {
-    FILE *fp=fopen(path,"wb"); int ok;
-    if(!fp) return 0;
-    ok=writen(fp,magic,8)&&writen(fp,&s.nw,4)&&writen(fp,&s.ni,4)&&
-       writen(fp,&s.tick,8)&&IO_FIELDS(writen);
-    if(fclose(fp)!=0) ok=0;
-    return ok;
-}
+#include "durable.h"
 static float clip(float a,float lo,float hi) { return a<lo?lo:(a>hi?hi:a); }
 static float dot(const float *a,const float *b,uint32_t n) {
     float sum=0; uint32_t i;
@@ -160,8 +154,9 @@ int main(int argc,char **argv) {
         fprintf(stderr,"usage: minimus input.bin ops.bin output.bin trace.bin|none [--text]\n"); return 2;
     }
     if(!load(argv[1])) { fprintf(stderr,"invalid checkpoint\n"); return 2; }
+    if(durable&&!paths_safe(argv)) { fprintf(stderr,"unsafe checkpoint/operation/trace paths\n"); return 2; }
     ops=fopen(argv[2],"rb");
-    if(!ops || (text_mode && (!readn(ops,tm,8)||memcmp(tm,"MINT0001",8))) || !readn(ops,&count,4) || count>10000000u || UINT64_MAX-s.tick<count) return 2;
+    if(!ops || (text_mode && (!readn(ops,tm,8)||memcmp(tm,"MINT0001",8))) || !readn(ops,&count,4) || count>10000000u || UINT64_MAX-s.tick<count || (durable && (uint64_t)INT64_MAX-s.tick<count)) return 2;
     if(strcmp(argv[4],"none")) { out=fopen(argv[4],"wb"); if(!out) return 2; }
     for(i=0;i<count;i++) {
         if(!(text_mode?read_text(ops):readn(ops,x,sizeof x))||!readn(ops,&reward,4)||!readn(ops,&learn,4)||
