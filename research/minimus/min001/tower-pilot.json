@@ -1,0 +1,120 @@
+{
+  "status": "bounded_tower_substitution_pass",
+  "prelude_choices": [
+    "move_library",
+    "move_kitchen"
+  ],
+  "starting_neural_tick": 4,
+  "starting_checkpoint_sha256": "88bcc50b89f2135b7b0cf2a55feefa8768d22e3ada1df5988d8672becae9c12d",
+  "matched_pulses": [
+    {
+      "choice": "eat",
+      "subject_narrative": [
+        "I am in my kitchen and hearth.",
+        "I can see Hearth.",
+        "I can see Kettle.",
+        "I can see Stores shelf.",
+        "I can see Stove.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "background_clock": {
+        "pending_wake": null,
+        "since_wake": 16,
+        "source_ticks": 16
+      },
+      "phantasmagorium_configured": false,
+      "elapsed": 10,
+      "cursor": 12,
+      "busy": false,
+      "deceased": false,
+      "replayed": false
+    },
+    {
+      "choice": "move_garden",
+      "subject_narrative": [
+        "I am in my garden path.",
+        "I can see Garden path.",
+        "I can see Garden plot.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "background_clock": {
+        "pending_wake": null,
+        "since_wake": 19,
+        "source_ticks": 19
+      },
+      "phantasmagorium_configured": false,
+      "elapsed": 3,
+      "cursor": 16,
+      "busy": false,
+      "deceased": false,
+      "replayed": false
+    },
+    {
+      "choice": "walk",
+      "subject_narrative": [
+        "I am in my garden path.",
+        "I can see Garden path.",
+        "I can see Garden plot.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "background_clock": {
+        "pending_wake": null,
+        "since_wake": 37,
+        "source_ticks": 37
+      },
+      "phantasmagorium_configured": false,
+      "elapsed": 18,
+      "cursor": 18,
+      "busy": false,
+      "deceased": false,
+      "replayed": false
+    },
+    {
+      "choice": "walk",
+      "subject_narrative": [
+        "I am in my garden path.",
+        "I can see Garden path.",
+        "I can see Garden plot.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "background_clock": {
+        "pending_wake": null,
+        "since_wake": 55,
+        "source_ticks": 55
+      },
+      "phantasmagorium_configured": false,
+      "elapsed": 18,
+      "cursor": 20,
+      "busy": false,
+      "deceased": false,
+      "replayed": false
+    }
+  ],
+  "matched_policy_records": 8,
+  "matched_situated_decisions": 4,
+  "native_calls": {
+    "step": 8,
+    "reinforce": 0,
+    "scores": 36
+  },
+  "max_base_abs": 1.1979750719204318e-08,
+  "max_final_score_abs": 1.0523698981690366e-08,
+  "final_neural_max_abs": {
+    "v": 2.384185791015625e-07,
+    "rate": 5.960464477539063e-08,
+    "bias": 0.0,
+    "w": 3.725290298461914e-09,
+    "eligibility": 2.2351741790771484e-08,
+    "motor_w": 0.0,
+    "motor_b": 0.0,
+    "probabilities": 1.5921643170546673e-09
+  },
+  "final_neural_tick": 12,
+  "final_waking_tick": 12,
+  "final_memory_count": 113,
+  "final_owned_history_count": 83,
+  "source_unchanged": true,
+  "original_state_unchanged": true,
+  "rng_preserved": true
+}
