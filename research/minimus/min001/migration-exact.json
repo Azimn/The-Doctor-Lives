@@ -1,0 +1,55 @@
+{
+  "status": "synthetic_developed_migration_pass",
+  "initial_tick": 96,
+  "native_final_tick": 160,
+  "python_resumed_tick": 192,
+  "exact_roundtrip_npz_fields": 19,
+  "native_trace_frames": 128,
+  "development_changed_elements": {
+    "w": 130595,
+    "elig": 130595,
+    "mw": 40960
+  },
+  "native_changed_elements": {
+    "w": 130595,
+    "elig": 130595,
+    "mw": 40960
+  },
+  "native_max_abs": {
+    "v": 4.76837158203125e-7,
+    "rate": 5.21540641784668e-8,
+    "bias": 0,
+    "w": 3.725290298461914e-9,
+    "eligibility": 2.7939677238464355e-9,
+    "motor_w": 1.3737007975578308e-8,
+    "motor_b": 3.4924596548080444e-10,
+    "probabilities": 4.724573597625348e-8
+  },
+  "resumed_python_max_abs": {
+    "v": 4.76837158203125e-7,
+    "rate": 4.470348358154297e-8,
+    "bias": 0,
+    "w": 3.725290298461914e-9,
+    "eligibility": 2.7939677238464355e-9,
+    "motor_w": 1.30385160446167e-8,
+    "motor_b": 4.656612873077393e-10,
+    "probabilities": 2.6071224179524677e-8
+  },
+  "negative_controls": [
+    "source_sha256",
+    "initial_sha256",
+    "immutable_input_weight",
+    "truncated",
+    "rollback",
+    "unsupported_config",
+    "missing_rng",
+    "active_latent",
+    "overwrite"
+  ],
+  "source_sha256": "165c8de1b87f6692d570051b924389f36d3a8c98ceed232fc87b7692a80b9e02",
+  "source_unchanged": true,
+  "initial_native_sha256": "d7bf980b607a31251e34e83ebaa09182a4a910fb86b47f74aca6b196bb7f2f11",
+  "final_native_sha256": "602b01fcbb1ed3ab8c62f36c6cec3be791e21bd9b3046ce067f02a18b450de07",
+  "rng_preserved": true,
+  "native_reexport_exact": true
+}
