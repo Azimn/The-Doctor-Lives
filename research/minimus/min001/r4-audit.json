@@ -1,0 +1,146 @@
+{
+  "archive_sha256": "ed596acc9fa1599a3bad7e0d80e8571eafbc62b4d54e34007debb4011c608ebb",
+  "canonical-brain.sqlite3": {
+    "commitment_statuses": {
+      "kept": 9,
+      "open": 1
+    },
+    "history_entries": 963,
+    "history_organ_items": {
+      "Affectus": 1227,
+      "Corpus": 306,
+      "Expression": 1957,
+      "Mnemosyne": 480,
+      "Noesis": 253,
+      "Sensus": 182,
+      "Telos": 10
+    },
+    "history_phases": {
+      "acquisition": 232,
+      "expression_context": 98,
+      "intention": 10,
+      "preawakening_import": 15,
+      "private_experience": 98,
+      "private_thought": 178,
+      "state_line": 257,
+      "thought_context": 75
+    },
+    "integrity": "ok",
+    "memory_classes": {
+      "design_material": 85,
+      "lived_runtime_memory": 232,
+      "reconstructed_preawakening_memory": 15,
+      "reference_only_material": 1
+    },
+    "meta": {
+      "schema_version": "7",
+      "state_version": "1762",
+      "tick": "244"
+    },
+    "policy_checkpoint_summary": {
+      "distinct_sha": 131,
+      "max_tick": 232,
+      "min_tick": 2,
+      "total": 276
+    },
+    "policy_trigger_families": {
+      "conclave_reading_*": 4,
+      "m2_daily_opportunity": 5,
+      "nc_feedback_*": 29,
+      "noesis_situated_choice": 42,
+      "preview_endogenous_recall_v01": 98,
+      "six_organ_lab_cycle": 98
+    },
+    "tables": {
+      "action_values": 10,
+      "archive": 0,
+      "associations": 0,
+      "canon_authority": 6,
+      "commitments": 10,
+      "concern_events": 0,
+      "concerns": 0,
+      "conclave_conflicts": 0,
+      "conclave_meta": 1,
+      "conclave_readings": 12,
+      "conclave_support": 0,
+      "conclave_transitions": 12,
+      "conflict_resolutions": 0,
+      "events": 232,
+      "history_edges": 243,
+      "history_nodes": 70,
+      "host_task_reservations": 0,
+      "memories": 333,
+      "memory_classifications": 333,
+      "memory_provenance": 90,
+      "memory_timecodes": 333,
+      "meta": 1411,
+      "needs": 6,
+      "policy_decisions": 276,
+      "reference_material": 4,
+      "relationship_events": 0,
+      "relationships": 2,
+      "retrieval_audits": 234,
+      "self_model": 2,
+      "sleep_fragments": 0,
+      "source_custody": 1,
+      "synthesis_admissions": 0,
+      "thoughts": 178,
+      "withheld_claims": 3
+    }
+  },
+  "entries": [
+    "canonical-brain.sqlite3",
+    "canonical-brain.sqlite3-wal",
+    "canonical-brain.sqlite3-shm",
+    "manifest.json",
+    "original-laboratory.sqlite3",
+    "original-laboratory.sqlite3-shm",
+    "original-laboratory.sqlite3-wal",
+    "preview-activity.jsonl"
+  ],
+  "manifest": {
+    "autonomy_credit": false,
+    "files": {
+      "canonical-brain.sqlite3": {
+        "bytes": 11341824,
+        "original_relative_path": "state/brain.sqlite3",
+        "sha256": "2ab6ce2f144d92391ab83e92f0d8caba5f975abf358679f52fa1a7c2ed0baa2d"
+      },
+      "original-laboratory.sqlite3": {
+        "bytes": 38121472,
+        "original_relative_path": "laboratory.sqlite3",
+        "sha256": "1a04a3c514c7597ab22251ead108440aa8aea1f0ef0f3a962f3efca01fb18412"
+      },
+      "preview-activity.jsonl": {
+        "bytes": 127039,
+        "original_relative_path": "preview-activity.jsonl",
+        "sha256": "b035789a6e2a35642fb1856b42bfc8cb87478059e6a187a5817c96fbcd4cbae6"
+      }
+    },
+    "independent_qa_review_performed": false,
+    "schema": "pretorius.r4.original-source-evidence.v1",
+    "source_authentication_performed": false,
+    "source_files_modified_by_archiver": false,
+    "sqlite_backup_includes_committed_wal": true
+  },
+  "neural_checkpoint_present": false,
+  "original-laboratory.sqlite3": {
+    "integrity": "ok",
+    "tables": {
+      "annex_events": 10,
+      "annex_meta": 8,
+      "books_events": 25,
+      "books_meta": 8,
+      "domestic_events": 249,
+      "domestic_meta": 15,
+      "embodied_events": 253,
+      "embodied_meta": 11,
+      "events": 0,
+      "meta": 12,
+      "rhythm_events": 273,
+      "rhythm_meta": 13,
+      "snapshots": 1
+    }
+  },
+  "source_unchanged": true
+}
