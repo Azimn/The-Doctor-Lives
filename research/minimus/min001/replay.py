@@ -16,7 +16,7 @@ import time
 import numpy as np
 import scipy
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from doctor_lives.neural import ACTIONS, DEFAULT_CONFIG, PretoriusRecurrentSubstrate
 
