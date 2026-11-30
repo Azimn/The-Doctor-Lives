@@ -676,7 +676,16 @@ class BrainStore:
                    source_event_id: str | None = None,
                    classification: dict[str, Any] | None = None,
                    synthesis_admission_id: str | None = None,
-                   record_id: str | None = None) -> str:
+                   record_id: str | None = None, *, plane: str | None = None,
+                   diary_fragment: bool = False) -> str:
+        from .tower_ipseity import LABORATORY_OWNERSHIP, MEMORY_PLANE
+        from .first_person_governance import require_subject_line
+        bound = conn.execute("SELECT 1 FROM meta WHERE key IN (?,?)",
+                             (LABORATORY_OWNERSHIP, "small-tower:world-binding-v1")).fetchone()
+        if plane not in (None, "owned", "evidence") or (bound and plane is None):
+            raise PermissionError("An explicit memory plane is required")
+        if plane == "owned":
+            text = require_subject_line(text, diary_fragment=diary_fragment)
         if evidence_class in AUTOBIOGRAPHICAL_CLASSES and classification is None:
             raise ValueError(
                 f"autobiographical memory {evidence_class!r} requires classification reasoning"
@@ -717,6 +726,9 @@ class BrainStore:
             (rid,tick,tick,kind,text.strip(),source,evidence_class,int(bool(external)),clamp(confidence),
              int(bool(authored)),clamp(base_salience),json.dumps(sorted(set(tags))),source_event_id),
         )
+        if plane is not None:
+            self.set_meta(MEMORY_PLANE + rid, json.dumps({"plane": plane,
+                "diary_fragment": bool(diary_fragment)}, sort_keys=True), conn)
         # Same transaction as the canonical memory: the audit stamp either
         # commits with the actual memory or neither exists. This date records
         # insertion now, NOT the original date of any remembered scene.
@@ -894,7 +906,23 @@ class BrainStore:
             ).fetchone()
         return None if row is None else dict(row)
 
-    def rehearse(self, conn: sqlite3.Connection, record_id: str, tick: int) -> None:
+    def rehearse(self, conn: sqlite3.Connection, record_id: str, tick: int,
+                 *, explicit_dream_reflection: bool = False) -> None:
+        # Passive policy selection and unconscious replay cannot refresh dreams.
+        from .dream_retention import is_dream_recollection, dream_accessibility
+        if not explicit_dream_reflection:
+            conn.execute(
+                """UPDATE memories SET rehearsal_count=rehearsal_count+1,last_rehearsed_tick=?,updated_tick=?
+                WHERE id=? AND active=1
+                AND NOT (kind='dream_recollection' AND evidence_class='dreamed_not_lived')""",
+                (tick,tick,record_id),
+            )
+            return
+        row = conn.execute("SELECT * FROM memories WHERE id=? AND active=1", (record_id,)).fetchone()
+        if (row is None or not is_dream_recollection(row)
+                or dream_accessibility(row, tick) == 0.0
+                or row["last_rehearsed_tick"] == tick):
+            return
         conn.execute(
             """UPDATE memories SET rehearsal_count=rehearsal_count+1,last_rehearsed_tick=?,updated_tick=?
             WHERE id=? AND active=1""", (tick,tick,record_id)
