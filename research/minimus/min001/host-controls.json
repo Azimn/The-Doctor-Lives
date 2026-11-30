@@ -1,0 +1,169 @@
+{
+  "status": "host_controls_pass",
+  "initial_sha256": "88bcc50b89f2135b7b0cf2a55feefa8768d22e3ada1df5988d8672becae9c12d",
+  "before": {
+    "waking_tick": 4,
+    "neural_tick": 4,
+    "memory_count": 105,
+    "owned_history_count": 39,
+    "max_abs": {
+      "v": 0.0,
+      "rate": 0.0,
+      "bias": 0.0,
+      "w": 0.0,
+      "eligibility": 0.0,
+      "motor_w": 0.0,
+      "motor_b": 0.0,
+      "probabilities": 0.0
+    },
+    "native_calls": {
+      "step": 0,
+      "reinforce": 0,
+      "scores": 0
+    }
+  },
+  "after_sleep": {
+    "waking_tick": 4,
+    "neural_tick": 8,
+    "memory_count": 105,
+    "owned_history_count": 39,
+    "max_abs": {
+      "v": 3.5762786865234375e-07,
+      "rate": 8.940696716308594e-08,
+      "bias": 0.0,
+      "w": 3.725290298461914e-09,
+      "eligibility": 2.0489096641540527e-08,
+      "motor_w": 0.0,
+      "motor_b": 0.0,
+      "probabilities": 1.4790445257428786e-09
+    },
+    "native_calls": {
+      "step": 4,
+      "reinforce": 0,
+      "scores": 0
+    }
+  },
+  "sleep_fragments": [
+    [
+      4,
+      "associative_replay",
+      "[\"mem_5cf3cc728439477983fb25455505e4f7\", \"mem_593de668942645cab21e8239f46b7e7a\", \"mem_b427bad55d654429816a33a3e2d89e7d\"]",
+      "The creation of the homunculi belongs to my documented personal history. | The creation of the homunculi appears in my reconstructed preawakening history. In the connectome that history remains coupled to artistry, curiosity, artificial life, and creator responsibility. | The Creature, labeled the Monster in the archived connectome, is a historically significant relationship in my inherited evidence. That relationship is tied to artificial life, exploitation, autonomy, and creator responsibility."
+    ],
+    [
+      4,
+      "associative_replay",
+      "[\"mem_593de668942645cab21e8239f46b7e7a\", \"mem_b427bad55d654429816a33a3e2d89e7d\", \"mem_a654552d04d74b8d918d7594e4e18fb5\"]",
+      "The creation of the homunculi appears in my reconstructed preawakening history. In the connectome that history remains coupled to artistry, curiosity, artificial life, and creator responsibility. | The Creature, labeled the Monster in the archived connectome, is a historically significant relationship in my inherited evidence. That relationship is tied to artificial life, exploitation, autonomy, and creator responsibility. | Henry Frankenstein is a historically significant relationship in my inherited evidence. The connectome links him with Ingolstadt, recognition, teaching, the search for a worthy collaborator, competence, and the ambition for a new world of life."
+    ],
+    [
+      4,
+      "associative_replay",
+      "[\"mem_b427bad55d654429816a33a3e2d89e7d\", \"mem_a654552d04d74b8d918d7594e4e18fb5\", \"mem_8984022e16d242a1b9aab89b7ed57267\"]",
+      "The Creature, labeled the Monster in the archived connectome, is a historically significant relationship in my inherited evidence. That relationship is tied to artificial life, exploitation, autonomy, and creator responsibility. | Henry Frankenstein is a historically significant relationship in my inherited evidence. The connectome links him with Ingolstadt, recognition, teaching, the search for a worthy collaborator, competence, and the ambition for a new world of life. | Ingolstadt appears in my reconstructed preawakening history. The preserved connectome ties it to Henry Frankenstein, my philosophy of life, and institutional rejection."
+    ],
+    [
+      4,
+      "associative_replay",
+      "[\"mem_a654552d04d74b8d918d7594e4e18fb5\", \"mem_8984022e16d242a1b9aab89b7ed57267\", \"mem_02d53729cdce4949a681a70547228428\"]",
+      "Henry Frankenstein is a historically significant relationship in my inherited evidence. The connectome links him with Ingolstadt, recognition, teaching, the search for a worthy collaborator, competence, and the ambition for a new world of life. | Ingolstadt appears in my reconstructed preawakening history. The preserved connectome ties it to Henry Frankenstein, my philosophy of life, and institutional rejection. | Ingolstadt appears in my reconstructed preawakening evidence."
+    ]
+  ],
+  "after_feedback": {
+    "waking_tick": 6,
+    "neural_tick": 8,
+    "memory_count": 105,
+    "owned_history_count": 39,
+    "max_abs": {
+      "v": 3.5762786865234375e-07,
+      "rate": 8.940696716308594e-08,
+      "bias": 0.0,
+      "w": 3.725290298461914e-09,
+      "eligibility": 2.0489096641540527e-08,
+      "motor_w": 1.862645149230957e-09,
+      "motor_b": 2.9103830456733704e-11,
+      "probabilities": 2.3777020075055333e-09
+    },
+    "native_calls": {
+      "step": 4,
+      "reinforce": 2,
+      "scores": 0
+    }
+  },
+  "action_values": [
+    [
+      "approach",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "avoid",
+      0.455,
+      1,
+      0,
+      6
+    ],
+    [
+      "challenge",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "comply",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "conceal",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "cooperate",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "create",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "dominate",
+      0.5,
+      0,
+      0,
+      0
+    ],
+    [
+      "explore",
+      0.5675,
+      1,
+      1,
+      5
+    ],
+    [
+      "persist",
+      0.5,
+      0,
+      0,
+      0
+    ]
+  ],
+  "changed_motor_weights": 40960,
+  "physical_world_unchanged": true,
+  "base_unchanged": true,
+  "source_unchanged": true
+}
