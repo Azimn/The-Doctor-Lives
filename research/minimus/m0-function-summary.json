@@ -1,0 +1,49 @@
+{
+  "status": "bounded_inventory_observation",
+  "modules": 106,
+  "definitions": 1133,
+  "observed_definitions": 370,
+  "write_candidate_sites": 806,
+  "observed_functions_with_write_candidates": 112,
+  "phase_coverage": {
+    "initialize": {
+      "unique_code_objects": 157,
+      "calls": 5078
+    },
+    "pulse_1": {
+      "unique_code_objects": 421,
+      "calls": 14376
+    },
+    "pulse_2": {
+      "unique_code_objects": 365,
+      "calls": 17664
+    },
+    "local_turn": {
+      "unique_code_objects": 238,
+      "calls": 12770
+    },
+    "sleep": {
+      "unique_code_objects": 105,
+      "calls": 5905
+    },
+    "scalar_feedback": {
+      "unique_code_objects": 69,
+      "calls": 1441
+    }
+  },
+  "observed_modules": 39,
+  "results": {
+    "pulse_1": "move_library",
+    "pulse_2": "move_kitchen",
+    "local_turn": "I shall consider the matter carefully.",
+    "sleep": {
+      "ticks": 4,
+      "fragments": 4,
+      "store_tick": 6
+    },
+    "history_entries": 45,
+    "memory_count": 107
+  },
+  "full_report_sha256": "493551e7ea862f7431e588535c009c407a5db82f61b5e8210548a517070aa484",
+  "full_report_bytes": 1307891
+}
