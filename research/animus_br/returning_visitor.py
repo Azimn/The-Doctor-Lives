@@ -43,7 +43,14 @@ def evaluate(brain, query, actor="User", *, lesion="intact"):
     if lesion == "memory":
         direct = []
     elif lesion == "irrelevant_memory":
-        direct = [(score, row) for score, row in direct if not row.get("authored")]
+        # Remove only candidates that the existing lexical history policy
+        # could not use. This is a true irrelevant-candidate control rather
+        # than a blanket lesion of inherited autobiography.
+        from doctor_lives.first_person_governance import semantic_subject_text
+        cue = brain._tokens(semantic_subject_text(query))
+        direct = [(score, row) for score, row in direct
+                  if cue & (brain._tokens(str(row["text"])) |
+                            {str(t).lower() for t in row.get("tags", ())})]
     base, scores, trace = brain._state_policy_scores(
         ranked, decision_text=query, decision_actor=actor,
         direct_history_ranked=direct)

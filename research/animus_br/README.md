@@ -39,8 +39,8 @@ python -m unittest discover -s tests -p test_animus_br.py -v
 python -m research.animus_br.returning_visitor --out animus-br-001.json
 ```
 
-A resume must use the same research flag; once published, the outbox owns
-the previously admitted frame. Do not enable research mode on production
+The research flag is durably bound at turn preparation; resume uses the
+stored mode, and once published the outbox owns the admitted frame. Do not enable research mode on production
 state. The existing CLI behavior remains the default.
 
 ## Evidence boundary
@@ -73,3 +73,29 @@ action-to-impulse mapping without allocating a second planner, memory
 store or speech ledger. Preserve source attribution, canonical time,
 ownership and acknowledged delivery. Compare actual behavior rather than
 transferring a Python test result as native qualification.
+
+## Expanded evidence execution
+
+```sh
+python -m research.animus_br.pilot_matrix --out BR001_MATRIX.json
+python -m research.animus_br.live_dialogue --model qwen2.5:0.5b-instruct --out LIVE_DIALOGUE.jsonl
+```
+
+The computational matrix records 10 recurrent seeds x 4 histories x 9
+conditions (360 condition records, 40 separate fixture lifetimes). This
+is not the proposed 360 independent rendered encounters. It distinguishes
+distribution changes from changes in the selected winning action and
+preserves all raw scores and frames. The irrelevant-memory control removes
+only lexically ineligible direct history candidates. The two-model live
+workflow uses the actual pinned Synthetic Ipseity donor and exact host
+acknowledged output through three sequential probes per arm. It records
+raw model replies separately from governor-approved delivered speech,
+with cold reopening between turns, and does not score them automatically.
+Unsuccessful calls and omitted subsequent probes remain visible.
+
+BR-003: explicit references to prior replies can retrieve already selected
+host-attested speech recollections, even without lexical overlap. The
+recollection is an observation of a speech act, not endorsement of its
+proposition. Only two acknowledged utterances can enter focused expression;
+protected and withheld content remains excluded. This is a bounded
+initial accountability mechanism, not a general contradiction resolver.
