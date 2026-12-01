@@ -43,3 +43,58 @@ same model, then compare model capability independently. Record raw and delivere
 responses separately, including fallback, novelty, relevance, character voice,
 reasoning quality, attribution, privacy and latency. Add a strong character-only
 baseline and holdout prompts. Do not equate eloquence with brain-owned thought.
+
+## P99 hardware contract (mandatory)
+
+Pinned P99 V6 references: Azimn/Pretorius at
+b4bc05fe32f9ae5b1fa23f106723d6eb6f55cde9, docs/MICRO_MODE_V6.md,
+docs/RELEASE_READINESS.md, docs/ENGINE_FIRST_V6_BOUNDARY.md and
+render/prompt_compiler.h under PersonaConsole_v6. MINIMUS charter supplies
+the Pentium III-class 32-bit x86 target and preferred 32 MiB host working set.
+
+The complete offline default distribution must remain under 25 MB compressed
+and the entire host under 96 MB working set, without mandatory Python, Node,
+GPU, model download, network, or inference process. Native implementation is
+not a separate brain. The optional external model tier must be accounted for
+separately and must never be necessary for boot, continuity or ordinary use.
+The sub-1B P99 optional model tier is not automatically compatible with the
+96 MB offline gate; measure all weights, runtime and inference allocations.
+
+Native prototype: native/voicebox.h and native/voicebox.c provide a character-
+agnostic C99 callback ABI with zero heap allocation or I/O. Inputs are
+host-validated UTF-8 NUL-terminated strings (disclosure-approved narrative,
+cartridge identity, selected purpose, attributed visitor text). Input and
+output buffers must be disjoint and backend code must respect capacities.
+Combined input text is capped at 4096 bytes; output at 4096 bytes. Recommended
+caller packet and output buffers total 28,673 bytes. No memory or action
+authority is provided. Backend absence or failure returns explicitly labeled
+host-selected fallback, or unavailable; it never fabricates an utterance.
+This ABI is not a semantic security guarantee or an independent language model.
+
+Reproduce:
+    cd research/voicebox/native
+    gcc -std=c99 -Os -pedantic -Wall -Wextra -Werror voicebox.c test_voicebox.c -o vb-test
+    ./vb-test
+    clang -std=c99 -Os -pedantic -Wall -Wextra -Werror voicebox.c test_voicebox.c -o vb-clang
+    ./vb-clang
+
+Verified source blobs 61797482d2d46628f9e94097f242836d2c02c3f0 (header),
+471e7621c567a01793ab3cfafe1ae118ed57af0f (implementation),
+cf6be80c549ca82f87494de86cc98cc1cea8f3cf (tests). Both strict C99 builds
+passed the supplied assertions on modern Linux x86_64. GCC -Os object file
+3832 bytes, size reports 1666 text, 0 data, 0 bss. These are adapter-only
+measurements, not deployed process memory, inference costs or legacy runtime
+qualification. Attempted gcc -m32 -march=pentium3 compile blocked by missing
+32-bit libc development headers. Actual target execution remains open.
+
+Next implementation: map existing P99 RenderContext and cartridge vitality
+into this interface, then compare native compositional realization using
+existing P99 templates, lexical resources and libplasticity against small
+language model and strong language model controls. Develop compact grammar,
+discourse and lexical realization without a second psychological planner.
+Offline fallback alone is not satisfactory expressive quality. No claim
+of parity with large-model linguistic competence. Preserve identical brain
+state authority across backends. Python's earlier narrative adapter is not
+yet wired to the native structured packet; prove parity on matched turn
+fixtures before adopting the shared ABI in ANIMUS or MINIMUS. Both existing
+branches remain unchanged.
