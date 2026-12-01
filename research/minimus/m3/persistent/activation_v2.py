@@ -111,7 +111,7 @@ def installed(arm,provider,counts):
     from doctor_lives import noesis_situated_choice as choice,tower_development as dev,tower_prospective as tp,mnemosyne_pilot as mp,dream_resurfacing as dr
     with contextlib.ExitStack() as stack:
         if 'H' in arm:
-            original=choice.select_world_affordance;orig_dev=dev.verified_consequence_pressure
+            original_select=choice.select_world_affordance;orig_dev=dev.verified_consequence_pressure
             def select(brain,**kw):
                 episodes=completed(brain,kw['tower_provider']);narrative=' '.join(kw['narrative']);room=tp._room(narrative);peer='I see Rosa Brandl here' in narrative;pressure=dict(kw['regulatory_pressure']);evidence={o['key']:load_evidence(episodes,o['key'],room,peer) for o in kw['offers'] if o['key'] in DISCRETIONARY};loads={k:sum(w for _,w in v) for k,v in evidence.items()}
                 if pressure.get('converse',0)>0 and peer:pressure['converse']/=1+loads.get('converse',0)
@@ -127,12 +127,12 @@ def installed(arm,provider,counts):
                     result=prior_assess(*a,**k)
                     result['minimus_habituation']={key:[dict(policy_id=e['pid'],memory_id=e['mid'],event_id=e['event_id'],sequence=e['seq'],weight=w) for e,w in entries] for key,entries in evidence.items() if entries}
                     return result
-                with patch.object(dev,'verified_consequence_pressure',appraisal),patch.object(tp,'assess',audited_assess):return original(brain,**kw)
+                with patch.object(dev,'verified_consequence_pressure',appraisal),patch.object(tp,'assess',audited_assess):return original_select(brain,**kw)
             stack.enter_context(patch.object(choice,'select_world_affordance',select))
         if 'A' in arm or 'T' in arm:
-            original=route_assessor(tp.assess) if 'A' in arm else tp.assess
+            original_assess=route_assessor(tp.assess) if 'A' in arm else tp.assess
             def assess(brain,provider,observation,offers,abstract,affordance_map,*,owned_commitments=None):
-                result=original(brain,provider,observation,offers,abstract,affordance_map,owned_commitments=owned_commitments)
+                result=original_assess(brain,provider,observation,offers,abstract,affordance_map,owned_commitments=owned_commitments)
                 if 'A' in arm:
                     contributions={}
                     for key,candidate in result['candidates'].items():
@@ -148,7 +148,7 @@ def installed(arm,provider,counts):
                 return result
             stack.enter_context(patch.object(tp,'assess',assess))
         if 'M' in arm:
-            original=mp.MnemosyneEndogenousPilot.deliberate;src=textwrap.dedent(inspect.getsource(original));needle='    candidates.sort(key=lambda row: (-row[0], row[1]))';assert src.count(needle)==1
+            original_deliberate=mp.MnemosyneEndogenousPilot.deliberate;src=textwrap.dedent(inspect.getsource(original_deliberate));needle='    candidates.sort(key=lambda row: (-row[0], row[1]))';assert src.count(needle)==1
             def add(brain):
                 result=gaps(brain,provider);counts['gap']+=len(result);return result
             oldorigin='"origin": "trusted_host_sensus_conflict_preview",';assert src.count(oldorigin)==1
