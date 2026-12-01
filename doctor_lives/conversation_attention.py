@@ -22,6 +22,9 @@ def conversational_bonus(row: dict, query: str) -> float:
     relevant = query_terms & (terms(str(row["text"])) | set(row.get("tags", ())))
     if relevant:
         return min(.75, .75 * len(relevant) / max(1, len(query_terms)))
+    from .episodic_pressure import episode_eligible
+    if episode_eligible(row, query):
+        return .55
     return -.65 if row.get("authored") or "pinned" in row.get("tags", ()) else 0.0
 
 

@@ -63,4 +63,8 @@ class ReturningVisitorTests(unittest.TestCase):
         self.assertGreater(bad["intact"]["family_deltas"]["relationships"]["challenge"], 0)
         self.assertNotEqual(good["intact"]["scores"], good["relational_lesion"]["scores"])
         self.assertNotEqual(bad["intact"]["scores"], bad["relational_lesion"]["scores"])
+        self.assertNotEqual(good["intact"]["scores"], good["memory_policy_lesion"]["scores"])
+        self.assertNotEqual(bad["intact"]["scores"], bad["memory_policy_lesion"]["scores"])
+        self.assertEqual(good["intact"]["scores"], good["irrelevant_memory_control"]["scores"])
+        self.assertEqual(bad["intact"]["scores"], bad["irrelevant_memory_control"]["scores"])
         self.assertIsNone(result["hbri"]["aggregate"])

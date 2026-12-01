@@ -46,14 +46,15 @@ def evaluate(brain, query, actor="User", *, lesion="intact"):
         # Remove only candidates that the existing lexical history policy
         # could not use. This is a true irrelevant-candidate control rather
         # than a blanket lesion of inherited autobiography.
+        from doctor_lives.episodic_pressure import episode_eligible
         from doctor_lives.first_person_governance import semantic_subject_text
         cue = brain._tokens(semantic_subject_text(query))
         direct = [(score, row) for score, row in direct
-                  if cue & (brain._tokens(str(row["text"])) |
+                  if episode_eligible(row, query) or cue & (brain._tokens(str(row["text"])) |
                             {str(t).lower() for t in row.get("tags", ())})]
     base, scores, trace = brain._state_policy_scores(
         ranked, decision_text=query, decision_actor=actor,
-        direct_history_ranked=direct)
+        direct_history_ranked=direct, conversational=True)
     return {"selected_tendency": max(scores, key=scores.get),
             "scores": scores, "recurrent_baseline": base,
             "source_ids": trace["source_ids"], "family_deltas": trace["families"],

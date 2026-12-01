@@ -807,6 +807,7 @@ class PretoriusBrain:
         decision_actor: str | None = None,
         direct_history_ranked: list[tuple[float, dict[str, Any]]] | None = None,
         bridge_enabled: bool = True,
+        conversational: bool = False,
     ) -> tuple[dict[str, float], dict[str, float], dict[str, Any]]:
         """Apply bounded state pressure to the recurrent action distribution.
 
@@ -910,6 +911,24 @@ class PretoriusBrain:
                 cue_hits = len(tokens & self._policy_terms(action))
                 if cue_hits:
                     add("history", action, 0.006 * min(cue_hits, 3) * weight)
+        if conversational and decision_text:
+            from .episodic_pressure import episode_deltas
+            seen_episodes = set()
+            for score, row in direct_history_ranked:
+                # Repeated verbatim fixture experiences cannot manufacture
+                # unlimited pressure. Only already retrieved, ownership-
+                # filtered source rows may contribute to the existing family.
+                key = self._normalized_text(str(row["text"]))
+                if key in seen_episodes:
+                    continue
+                deltas = episode_deltas(row, decision_text, score)
+                if not deltas:
+                    continue
+                seen_episodes.add(key)
+                if str(row["id"]) not in source_ids["history"]:
+                    source_ids["history"].append(str(row["id"]))
+                for action, delta in deltas.items():
+                    add("history", action, delta)
         if not set(source_ids["history"]).issubset(set(history_retrieval_ids)):
             raise AssertionError("history policy source escaped direct policy retrieval")
 
@@ -1032,7 +1051,8 @@ class PretoriusBrain:
         direct_ranked, ranked = self._ranked_memory_sets(14, query=query, audit=audit, conversational=conversational)
         items = [self._view_item(score, row) for score, row in ranked]
         _, action_tendencies, _ = self._state_policy_scores(
-            ranked, decision_text=query, decision_actor=decision_actor, direct_history_ranked=direct_ranked
+            ranked, decision_text=query, decision_actor=decision_actor, direct_history_ranked=direct_ranked,
+            conversational=conversational,
         )
         return CognitiveView(
             tick=self.store.tick,

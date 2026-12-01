@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from doctor_lives.cognition import PretoriusBrain
+from doctor_lives.conversation_renderer import ConversationRenderer
 from doctor_lives.first_person_governance import admissible_output
 from doctor_lives.ipseity_local import local_turn
 from doctor_lives.models import Experience
@@ -31,9 +32,10 @@ def run(root, model, output):
     output.write_text("", encoding="utf-8")
     for i, (condition, (text, valence)) in enumerate(HISTORIES.items()):
         # Counterbalance arm order without changing either history.
-        arms = (False, True) if i % 2 == 0 else (True, False)
-        for focused in arms:
-            state = Path(root) / (condition + ("-focused" if focused else "-legacy"))
+        arms = [(False,False),(True,False),(False,True),(True,True)]
+        arms = arms[i:] + arms[:i]
+        for focused, tasked in arms:
+            state = Path(root) / f"{condition}-{int(focused)}-{int(tasked)}"
             brain = PretoriusBrain(state, neural_config=config())
             for n in range(8):
                 brain.ingest(Experience(
@@ -61,7 +63,7 @@ def run(root, model, output):
                 emitted.append((key, text))
                 return SpeechSinkAck(key, "animus-br-experimental-display", digest(text))
 
-            renderer = LocalOllamaRenderer(model, timeout=180, transport=transport)
+            renderer = (ConversationRenderer if tasked else LocalOllamaRenderer)(model, timeout=180, transport=transport)
             for n, probe in enumerate(PROBES):
                 try:
                     reply = local_turn(state, user_text=probe, renderer=renderer,
@@ -79,7 +81,7 @@ def run(root, model, output):
                     packet = outbound[-1]
                     raw_reply = packet.get("raw_response", {}).get("response")
                     result = {
-                        "condition":condition, "focused":focused, "turn":n+1,
+                        "condition":condition, "focused":focused,"tasked":tasked, "turn":n+1,
                         "probe":probe, "model":model, "packet":packet,
                         "raw_reply_first_person":bool(raw_reply and admissible_output(raw_reply)),
                         "delivered":reply, "delivered_sha256":digest(reply),
@@ -90,7 +92,7 @@ def run(root, model, output):
                     }
                     del reopened
                 except Exception as exc:
-                    result={"condition":condition,"focused":focused,"turn":n+1,
+                    result={"condition":condition,"focused":focused,"tasked":tasked,"turn":n+1,
                             "model":model,"probe":probe,"error":str(exc),
                             "packets":outbound,"acknowledged":False,"human_rating":None}
                 with output.open("a",encoding="utf-8") as out:
@@ -99,7 +101,7 @@ def run(root, model, output):
                 if "error" in result:
                     break
     summary={"schema":"animus-br-live-v1","model":model,
-             "planned_turns":len(HISTORIES)*2*len(PROBES),"recorded_turns":len(rows),
+             "planned_turns":len(HISTORIES)*4*len(PROBES),"recorded_turns":len(rows),
              "acknowledged_turns":sum(r["acknowledged"] for r in rows),
              "governor_fallbacks":sum(r.get("governor_changed_reply",False) for r in rows),
              "human_assessment":assess({})}

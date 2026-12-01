@@ -99,3 +99,7 @@ recollection is an observation of a speech act, not endorsement of its
 proposition. Only two acknowledged utterances can enter focused expression;
 protected and withheld content remains excluded. This is a bounded
 initial accountability mechanism, not a general contradiction resolver.
+
+## Successor experiment
+
+See INITIAL_EVIDENCE.md for the negative findings and the crossed comparison. The opt-in CLI now uses a task-directed local renderer; injected renderers remain supported. The bounded analogical recall hypothesis changes only the existing history policy family and remains experimental.

@@ -63,9 +63,15 @@ def local_turn(
     if type(now_ms) is not int or now_ms < 0:
         raise ValueError("now_ms must be a nonnegative integer")
 
-    actual_renderer = (
-        renderer if renderer is not None else LocalOllamaRenderer(model)
-    )
+    from .conversation_renderer import ConversationRenderer
+    # Choose from the durable journal mode at actual invocation time, not
+    # from a possibly different command line flag on a resumed turn.
+    def default_renderer(subject):
+        mode = record.behavioral_realism if record is not None else behavioral_realism
+        adapter = ConversationRenderer(model) if mode else LocalOllamaRenderer(model)
+        return adapter(subject)
+
+    actual_renderer = renderer if renderer is not None else default_renderer
     if governed is not None and type(governed) is not bool:
         raise TypeError("Explicit governor selection must be boolean")
     if governed if governed is not None else renderer is None:
