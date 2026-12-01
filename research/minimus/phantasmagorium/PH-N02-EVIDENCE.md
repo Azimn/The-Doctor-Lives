@@ -1,0 +1,19 @@
+# PH-N02 stochastic continuation and compact Free Fancy evidence
+
+Protocol 8ce993f3141438f0aa1a4a39672ea92c7d757daa frozen before implementation. Donor archive SHA256 31e31c0a87e155c072227b086cf012a5f1dcb5aa2de51f676b909ae8255454a8; 141 release manifest entries verified before and after both tests. Tested C blob fe5d3cb42cb35ed08820f907e6c16412e62ddb1a, adapter d81420548d73bc65924a358c5dac6ed056d0d12e, harness f8bb6850f9ea1290e70c34f6f12b16a7c62f4b4e verified after publication. Python 3.13.5, Linux x86_64, GCC 14.2, Clang 17 strict C99, no fast math.
+
+Both compilers passed 256 integer seeds (including 0, 2**32, 2**63-1), 32,768 mixed RNG operations comparing values and all 625 words/index after every call, 256 restore boundaries, 259 complete Free Fancy responses and 128 independent raw-pool order/prefix/state comparisons. 3,738 fragments emitted across the 256 regular fixtures, 22 fictional-correspondence fragments. 82,012 reported donor rejected count (diagnostic includes unused candidates, not actual validation failures). 10 invalid controls rejected. Original inputs unchanged in regular fixtures. Large 32/64/128 scenes exercised. No tolerance or seed substitution. Native seed contract only nonnegative integer <2**63; reference version-3 state import rejects all-zero and invalid index. Python adapter uses original Random inherited methods (multiword getrandbits calls C for words); native shuffle consumes original rejection sampling draw order for the entire pool, not just selected prefix. No native Gaussian-cache serialization or durable host checkpoint qualification.
+
+The compact native pool encodes four-byte recipes, exact order and eligibility, all eight templates and optional correspondence entry. Host still normalizes original labels, validates scene, invokes original graph and _candidate transformer/hash and emits original metadata. No new scene authority. >512 entities fall back to original unchanged; not a native capacity qualification. No claim that the full dream generator or other donor Random usage is native. Native pool is O(n^2), bounded within the adapter; no scene truncation. Memory allocation failure fails closed. Caller provides typed buffers/labels; not an untrusted FFI security boundary.
+
+Five paired runs after warmup, alternating order, same simple scene and seed 42, eight fragments, no optional correspondences. Wall timing and tracemalloc runs separate:
+| Fixture / compiler | Original wall median ms | Native adapter wall median ms | Python peak bytes original / native | Native recipe pool max bytes |
+|---|---:|---:|---:|---:|
+| 16 entities GCC | 4.912 | 1.200 | 576839 / 65279 | 4096 |
+| 64 entities GCC | 75.624 | 4.074 | 9764175 / 201269 | 65536 |
+| 16 entities Clang | 5.316 | 1.294 | 576839 / 65279 | 4096 |
+| 64 entities Clang | 80.391 | 3.926 | 9764175 / 201269 | 65536 |
+
+Native RNG 2500 bytes, output prefix 2048 bytes, label lengths stack array 4096 bytes, additional native allocations/stack/allocator overhead not counted by tracemalloc. Shared library GCC 15816, Clang 15672 bytes. No total RSS/CPU or persisted allocation/latency evidence; PH-P all-resource gate stays open. Prior run attempt timed out, final two sequential runs exited 0; final fixture benchmark uses simple scenes to actually emit fragments. Exact comparison and full output structure checked. Raw reports SHA256 GCC 991ae3d8ffbd72e510e4036d23a1cb9c13846afeda4dd6ff890145e410caed00, Clang adebdfdfb5deebc2a805e5b2c0274d6f94c201ed9d88b5c945da9923601ce7a6.
+
+Reproduce: python research/minimus/phantasmagorium/test_ph_fancy_native.py /path/to/verified-donor.zip --cc gcc --output gcc.json (repeat clang). Assertions enabled. No production, ANIMUS or donor modification or qualification waiver. Next: native full night composition with matched donor stochastic streams, canonical persistence and authority, then remaining memory and intention work.
