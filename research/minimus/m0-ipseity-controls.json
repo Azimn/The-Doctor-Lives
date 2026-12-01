@@ -1,0 +1,18 @@
+{
+  "status": "reference_transaction_controls_pass",
+  "controls": [
+    "declaration_not_ownership",
+    "typed_binding",
+    "exact_replay",
+    "conflicting_replay",
+    "evidence_plane",
+    "fingerprint_loss_and_restore",
+    "rollback_and_cache",
+    "cold_reopen",
+    "missing_grant",
+    "stale_grant_consumed",
+    "cold_tamper_rejected"
+  ],
+  "source_unchanged": true,
+  "native_implementation": false
+}
