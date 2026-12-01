@@ -29,6 +29,7 @@ class TurnRecord:
     before_tick: int
     before_neural_tick: int
     state: str
+    behavioral_realism: bool = False
 
 
 class LocalTurnJournal:
@@ -43,7 +44,8 @@ class LocalTurnJournal:
         stage TEXT NOT NULL
           CHECK(stage IN ('prepared','admitted','published','delivered')),
         before_tick INTEGER NOT NULL,
-        before_neural_tick INTEGER NOT NULL
+        before_neural_tick INTEGER NOT NULL,
+        behavioral_realism INTEGER NOT NULL DEFAULT 0 CHECK(behavioral_realism IN (0,1))
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_active_local_turn
       ON turns ((1)) WHERE stage != 'delivered';
@@ -80,6 +82,8 @@ class LocalTurnJournal:
             columns = {
                 row[1] for row in self._db.execute("PRAGMA table_info(turns)")
             }
+            if "behavioral_realism" not in columns:
+                self._db.execute("ALTER TABLE turns ADD COLUMN behavioral_realism INTEGER NOT NULL DEFAULT 0 CHECK(behavioral_realism IN (0,1))")
             for name in ("before_tick", "before_neural_tick"):
                 if name not in columns:
                     self._db.execute("ALTER TABLE turns ADD COLUMN " + name + " INTEGER")
@@ -92,12 +96,12 @@ class LocalTurnJournal:
     def open_turn(self) -> TurnRecord | None:
         row = self._db.execute(
             "SELECT turn_key,message,message_sha256,before_digest,"
-            "stage,before_tick,before_neural_tick "
+            "stage,before_tick,before_neural_tick,behavioral_realism "
             "FROM turns WHERE stage!='delivered'"
         ).fetchone()
         if row is None:
             return None
-        key, message, checksum, digest, stage, before_tick, before_neural_tick = row
+        key, message, checksum, digest, stage, before_tick, before_neural_tick, mode = row
         if type(before_tick) is not int or type(before_neural_tick) is not int:
             raise LocalTurnConflict(
                 "Previous local journal lacks neural continuity evidence; "
@@ -105,12 +109,14 @@ class LocalTurnJournal:
             )
         if hashlib.sha256(message.encode("utf-8")).hexdigest() != checksum:
             raise LocalTurnConflict("Local input journal integrity mismatch")
-        return TurnRecord(key, message, digest, before_tick, before_neural_tick, stage)
+        return TurnRecord(key, message, digest, before_tick, before_neural_tick, stage, bool(mode))
 
     def prepare(
         self, message: str, before_digest: str,
-        before_tick: int, before_neural_tick: int,
+        before_tick: int, before_neural_tick: int, *, behavioral_realism: bool = False,
     ) -> TurnRecord:
+        if type(behavioral_realism) is not bool:
+            raise TypeError("Research mode must be boolean")
         if self.open_turn() is not None:
             raise LocalTurnConflict("Previous local turn requires reconciliation")
         key = uuid.uuid4().hex
@@ -118,16 +124,16 @@ class LocalTurnJournal:
         try:
             self._db.execute(
                 "INSERT INTO turns (turn_key,message,message_sha256,"
-                "before_digest,stage,before_tick,before_neural_tick) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "before_digest,stage,before_tick,before_neural_tick,behavioral_realism) "
+                "VALUES (?,?,?,?,?,?,?,?)",
                 (key, message, sha, before_digest, "prepared",
-                 before_tick, before_neural_tick),
+                 before_tick, before_neural_tick, int(behavioral_realism)),
             )
         except sqlite3.IntegrityError as exc:
             raise LocalTurnConflict("Another active local turn exists") from exc
         return TurnRecord(
             key, message, before_digest, before_tick, before_neural_tick,
-            "prepared",
+            "prepared", behavioral_realism,
         )
 
     def advance(self, key: str, prior: str, stage: str) -> None:

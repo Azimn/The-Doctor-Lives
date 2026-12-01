@@ -47,6 +47,8 @@ def local_turn(
     duplicate ingestion. Renderer text is never saved as experience or
     authorized as an action merely because it was generated.
     """
+    if type(behavioral_realism) is not bool:
+        raise TypeError("Research mode must be boolean")
     if type(resume) is not bool:
         raise TypeError("resume must be a boolean")
     if resume == (user_text is not None):
@@ -120,6 +122,7 @@ def local_turn(
                 record = journal.prepare(
                     user_text, brain.store.digest(),
                     brain.store.tick, brain.neural.tick,
+                    behavioral_realism=behavioral_realism,
                 )
 
             if record is not None:
@@ -204,7 +207,7 @@ def local_turn(
                     # journal marker, a pending frame already exists. Never
                     # publish it a second time.
                     if not pending:
-                        session.publish_current(user_input=record.message, behavioral_realism=behavioral_realism)
+                        session.publish_current(user_input=record.message, behavioral_realism=record.behavioral_realism)
                         pending = session.pending_count()
                     if pending != 1:
                         raise LocalTurnConflict(

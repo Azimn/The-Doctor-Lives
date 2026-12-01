@@ -25,6 +25,22 @@ def conversational_bonus(row: dict, query: str) -> float:
     return -.65 if row.get("authored") or "pinned" in row.get("tags", ()) else 0.0
 
 
+# Speech receipt records are experiences of writing, not proof that the
+# proposition within the written words is true. Only this existing source
+# family participates in referential accountability.
+_REPAIR = re.compile(r"\b(?:you (?:said|told|promised|claimed|refused|agreed|meant|wrote)|your (?:reply|answer|promise|words|statement)|what did you mean|earlier you|previous (?:reply|answer|statement))\b", re.I)
+def refers_to_previous_speech(query: str) -> bool:
+    return bool(_REPAIR.search(query))
+
+
+def acknowledged_utterance(item) -> bool:
+    return (item.source.startswith("local-emission:")
+            and "host_attested_emission" in item.tags
+            and "content_withheld" not in item.tags
+            and not item.provenance.external
+            and item.first_person.startswith("I see my words appear in the conversation:"))
+
+
 def _eligible(item) -> bool:
     return not (_PRIVATE.intersection(t.casefold() for t in item.tags)
                 or item.provenance.evidence_class == "dreamed_not_lived")
@@ -39,14 +55,22 @@ def focused_view(view, query: str, peer_id: str | None):
     the existing state-policy bridge, not by this selection function.
     """
     cue = terms(query)
+    repair = refers_to_previous_speech(query)
     eligible = [item for item in view.experiences
-                if _eligible(item) and cue & terms(item.first_person)]
+                if _eligible(item) and (cue & terms(item.first_person)
+                    or (repair and acknowledged_utterance(item)))]
     eligible.sort(key=lambda item: (
+        bool(repair and acknowledged_utterance(item)),
         len(cue & terms(item.first_person)) / max(1, len(cue)),
         not item.provenance.inherited, item.salience, item.record_id), reverse=True)
     selected = []
     inherited = 0
+    speech_count = 0
     for item in eligible:
+        if acknowledged_utterance(item):
+            if speech_count >= 2:
+                continue
+            speech_count += 1
         if item.provenance.inherited:
             if inherited >= 2:
                 continue

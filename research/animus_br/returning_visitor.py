@@ -28,8 +28,8 @@ HISTORIES = {
 }
 
 
-def config():
-    return dict(DEFAULT_CONFIG, neurons=128, sensory_dim=64,
+def config(seed=1842):
+    return dict(DEFAULT_CONFIG, seed=seed, neurons=128, sensory_dim=64,
                 avg_recurrent_degree=8, input_degree=4, action_population_size=8)
 
 
@@ -53,11 +53,11 @@ def evaluate(brain, query, actor="User", *, lesion="intact"):
             "retrieved_ids": [row["id"] for _, row in ranked]}
 
 
-def run(root):
+def run(root, *, seed=1842):
     observations = []
     for condition, (text, valence) in HISTORIES.items():
         state = Path(root) / condition
-        brain = PretoriusBrain(state, neural_config=config())
+        brain = PretoriusBrain(state, neural_config=config(seed))
         for i in range(8):
             # Equal-length fixture timelines. The unfamiliar arm has only
             # nonsocial events; the others have the same authenticated actor.
@@ -84,6 +84,7 @@ def run(root):
             sham = evaluate(brain, query)
         irrelevant_actor = evaluate(brain, query, actor="Unrelated visitor")
         memory = evaluate(brain, query, lesion="memory")
+        irrelevant_memory = evaluate(brain, query, lesion="irrelevant_memory")
         restored = evaluate(brain, query)
         # Capture actual production projector output, not a scripted reply.
         legacy = brain.render_request(PROBE).first_person_context
@@ -93,7 +94,8 @@ def run(root):
             "history": condition, "probe": PROBE, "fixture_interactions": 8,
             "intact": intact, "relational_lesion": relational_lesion,
             "sham": sham, "irrelevant_actor": irrelevant_actor,
-            "memory_policy_lesion": memory, "restored": restored,
+            "memory_policy_lesion": memory, "irrelevant_memory_control": irrelevant_memory,
+            "restored": restored,
             "legacy_frame": legacy, "focused_frame": focused,
             "state_unchanged": before == after,
             "relations": [{k: r[k] for k in ("peer_id","trust","reliability")} for r in relations],
@@ -101,7 +103,7 @@ def run(root):
         })
     return {"schema": "animus-br-001-structural-pilot-v1",
             "scope": "four cold-reopened actual brain fixtures; read-only computational controls; no renderer or human qualification",
-            "observations": observations, "hbri": assess({})}
+            "seed": seed, "observations": observations, "hbri": assess({})}
 
 
 def main():
