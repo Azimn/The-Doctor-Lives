@@ -26,3 +26,7 @@ A. Complete M0 source-level classification, persistence ownership and test mappi
 Earlier resource measurements remain neural component only: peak RSS 2.88 MiB, 97.38% lower than Python reference for matched workload, 3.69x median operation wall ratio, all 4096 neurons retained. Do not report complete-brain footprint or legacy compatibility from these.
 
 No changes to production, candidate, donor, charter requirements or main.
+
+## 2026-12-01 release integration reconciliation
+
+Use [release/INTEGRATION-REGISTER.md](release/INTEGRATION-REGISTER.md) for current ten-organ assembly, tested side-work adoption decisions and release critical path. Prior milestone rows remain formal gates, not a live component count. Nine organs have tested native components; bounded hybrid host and positive IC-005 intention behavior are recorded without claiming native M2/M3/M4 advancement. REL-001 recovered the actual IC-005B pair 5/6 boundary with process faults and authentic goal completion. IC-006 ongoing separately. No release waiver, production change or merge.
