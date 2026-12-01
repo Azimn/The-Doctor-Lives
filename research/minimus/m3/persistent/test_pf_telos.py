@@ -108,6 +108,8 @@ def run(root,libpath,work,schema):
     memory('prior');memory('done','I completed the task.');memory('foreign','I imagined a task.');both("UPDATE memories SET evidence_class='imagined' WHERE id='foreign'")
     a=reserve_args('a','kitchen','tea');b=reserve_args('b','library','read');c=reserve_args('c','garden','tend');d=reserve_args('d','laboratory','work')
     paired('reserve',a,1,child=True);paired('reserve',b,1,child=True);paired('reserve',c,1,child=True);paired('reserve',d,-1,child=True)
+    # A long interruption advances only the host clock/version, not the faculty.
+    both("UPDATE meta SET value='1100' WHERE key='tick'");both("UPDATE meta SET value='42' WHERE key='state_version'");compare()
     # Prior active goals survive restart and unrelated work, including a kept movement and a failed target.
     for pid,action,room,links,status,n in [('travel','move_kitchen','library',[gid('a')],'kept',0),('other','work','laboratory',[],'kept',0),('failed','tea','kitchen',[gid('a')],'broken',0),('wrongroom','tea','library',[gid('a')],'kept',0),('wrongtask','read','kitchen',[gid('a')],'kept',0),('tea','tea','kitchen',[gid('a'),gid('b')],'kept',1)]:
         policy(pid,action,room,links=links);paired('complete',[pid,dump(result(pid,status=status))],n,child=True)
@@ -124,10 +126,16 @@ def run(root,libpath,work,schema):
         if i==0:
             paired('reserve',args,1,mode='crash');paired('reserve',args,1,mode='rollback')
         paired('reserve',args,1,child=(i==0));pid='c'+str(i);policy(pid,target,'kitchen',links=[gid(args[0])]);paired('complete',[pid,dump(result(pid))],1,child=(i==0))
-    # Native-only stricter invalid-origin controls. Must not change any rows.
+    # Native-only stricter invalid-origin controls against a genuinely open goal.
     fresh=reserve_args('fresh','kitchen','tea');baseline=snapshot(nat)
-    for op,args,mode in [('reserve',fresh,'autocommit'),('reserve',[fresh[0],'move_garden',*fresh[2:]],'commit'),('reserve',[fresh[0],fresh[1],fresh[2].replace('return to kitchen','return to garden'),*fresh[3:]],'commit'),('reserve',[*fresh[:4],dump(['wrong'])],'commit'),('complete',['tea',dump(result('tea',mid='missing'))],'commit'),('complete',['tea',dump(result('foreign'))],'commit'),('complete',['tea','not json'],'commit')]:
+    for op,args,mode in [('reserve',fresh,'autocommit'),('reserve',[fresh[0],'move_garden',*fresh[2:]],'commit'),('reserve',[fresh[0],fresh[1],fresh[2].replace('return to kitchen','return to garden'),*fresh[3:]],'commit'),('reserve',[*fresh[:4],dump(['wrong'])],'commit')]:
         assert invoke(op,args,mode)==-1;assert snapshot(nat)==baseline;controls+=1
+    paired('reserve',fresh,1,child=True)
+    policy('freshdone','tea','kitchen',links=[gid('fresh')]);baseline=snapshot(nat)
+    invalid_outcomes=[dump(result('freshdone',mid='missing')),dump(result('freshdone',mid='foreign')),dump(dict(result('freshdone'),source_event_id='wrong')),dump(result('other')),'not json']
+    for raw in invalid_outcomes:
+        assert invoke('complete',['freshdone',raw])==-1;assert snapshot(nat)==baseline;controls+=1
+    paired('complete',['freshdone',dump(result('freshdone'))],1,child=True)
     compare();verify(root)
     with contextlib.closing(connect(nat)) as db:assert db.execute("SELECT count(*) FROM commitments WHERE status='open'").fetchone()[0]==0
     return dict(comparisons=comparisons,transitions=transitions,controls=controls,child_processes=processes,activities=len(tp.ACTIONS),final_open=0,library_bytes=libpath.stat().st_size,sqlite_python=sqlite3.sqlite_version,reference_blobs=PIN,schema_fnv1a='9d657706')
