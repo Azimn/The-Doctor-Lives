@@ -1,0 +1,30 @@
+# M3 remaining organ component register
+
+Owner-directed isolated research. Certified reference 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0. Verified 250 source-kit manifest entries before and after execution. No change to reference, donor, production release gates or ownership. M0/M1/M2 remain open; no formal advancement to M3. Protocol 36b53a92305e65e5724fa066a7ea2b13d435c0af frozen before test execution. Tested C source blob 042bbf13e9fdc5ac343709b3613c31ac537eaa19 and oracle harness edfda326bddb2bd8ce96f5e562607fe8c28acc38 read back exactly from branch after fallback single-file commits.
+
+| Mechanism | Cases per compiler |
+|---|---:|
+| Sensus line attribute classifier | 1020 |
+| Corpus fatigue target and felt update | 18126 |
+| Telos first-step route helper | 25650 |
+| Mnemosyne dream decay and accessibility | 10003 |
+| Total | 54799 |
+
+GCC and Clang strict C99 each passed all 54,799 cases plus 7 malformed input controls. GCC max abs error 0; Clang 5.421010862427522e-20. Libraries 15752 and 15680 bytes; not full organ sizes or performance benchmarks. Oracle extracts exact pinned source definitions with explicit dependencies. Felt update independently compared to certified inline formula and original clamp. Sensus tests attribute classification only, not full metadata; strings are NUL-free. Telos graph is five certified Tower rooms, not hidden world map. Mnemosyne uses bounded tested canonical tick ranges and no deletion. Corpus requires trusted caller to validate completeness. Pure kernels do not authenticate sources, grant actions or write state. Reproduce with python research/minimus/m3/test_organ_kernels.py --root VERIFIED_CERTIFIED_SOURCE_ROOT --cc gcc (and clang).
+
+## Completion work
+
+| Organ | Remaining |
+|---|---|
+| Synthetic Ipseity | M2 admission, continuity, transactional persistence and causal ownership, then conscious outputs of all nine organs |
+| Sensus | Original object binding, confidence/conflict handling, object-file persistence and receipt admission |
+| Corpus | Other bodily needs, regulatory appraisal, feasible offers and verified consequences |
+| Affectus | Exact pinned weather dynamics, stochastic continuity, driver receipt and felt-state realization |
+| Mnemosyne | Storage, associations, retrieval, reconstruction, source monitoring, rehearsal, reconsolidation and fragment resurfacing |
+| Noesis | M1 parity and continuity gates, actual situated choice and feedback |
+| Expression | First-person intent, acknowledged self-hearing and recoverable delivery |
+| Telos | Durable authored commitments, competing and blocked intentions, verified outcomes |
+| Conclave | Five original interpretive spokes, persistence, conflicts and nonfactual admission |
+| Phantasmagorium | Original imagination and dream algorithms, full continuity and authority boundaries; persistence optimization resource gate remains open |
+
+Next focused component candidate: pinned Sensus/Affectus donor dynamics. Then Conclave and Expression, deeper memory and intentions, and native dream mechanisms. No placeholder counts as an organ. Integrated fidelity and all prior gates still required. No release advancement.
