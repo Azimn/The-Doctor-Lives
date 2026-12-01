@@ -72,5 +72,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--root',required=True,type=pathlib.Path);p.add_argument('--cc',default='gcc');p.add_argument('--output',type=pathlib.Path);a=p.parse_args();root=a.root.resolve();verify(root)
     with tempfile.TemporaryDirectory() as tmp:
         lib=pathlib.Path(tmp)/'mt.so';flags=['-std=c99','-O2','-ffp-contract=off','-fno-fast-math','-Wall','-Wextra','-Werror','-shared','-fPIC'];subprocess.run([a.cc,*flags,str(HERE/'mt_native.c'),'-lm','-o',str(lib)],check=True);result=run(root,lib);verify(root);result.update(compiler=subprocess.check_output([a.cc,'--version'],text=True).splitlines()[0],python=sys.version,flags=flags,pinned_blobs=PIN)
-        report=json.dumps(result,indent=2)+'\n';print(report,end='')
+        report=json.dumps(result,indent=2)+'\n';print(report,end='');
         if a.output:a.output.write_text(report)
