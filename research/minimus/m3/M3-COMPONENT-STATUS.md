@@ -28,3 +28,9 @@ GCC and Clang strict C99 each passed all 54,799 cases plus 7 malformed input con
 | Phantasmagorium | Original imagination and dream algorithms, full continuity and authority boundaries; persistence optimization resource gate remains open |
 
 Next focused component candidate: pinned Sensus/Affectus donor dynamics. Then Conclave and Expression, deeper memory and intentions, and native dream mechanisms. No placeholder counts as an organ. Integrated fidelity and all prior gates still required. No release advancement.
+
+## Current continuation register (2026-12-01)
+
+The earlier next-focus sentences above are historical. Weather/Sensus and Conclave/Expression component work is now recorded in WEATHER-SENSUS-EVIDENCE.md and CONCLAVE-EXPRESSION-EVIDENCE.md; do not restart these. PH-N01 evidence in ../phantasmagorium/PH-N01-EVIDENCE.md establishes native oscillatory, graph and nightmare-timing kernels with exact donor parity. MT-N01-EVIDENCE.md establishes deeper Mnemosyne P4/P5 numeric appraisal and Telos deferral/pressure parity against exact certified function blobs. Nine of ten organs have at least one tested native mechanism; none of these component passes implies complete organ qualification. Synthetic Ipseity remains gated.
+
+Next focused work: (1) Phantasmagorium native creative composition and matched random-stream continuity; original PH-P persistence all-resource gate remains open. (2) Mnemosyne native detail selection/text reconstruction and protected trace version/reconsolidation continuity, then authorized dream resurfacing. (3) Telos canonical reserve/complete/restart, bounded competing commitments and verified physical outcomes. Preserve Conclave and Expression, later integrate all conscious outputs through the single original subject boundary. Formal milestone qualification and original release gates unchanged.
