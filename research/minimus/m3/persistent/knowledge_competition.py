@@ -46,15 +46,15 @@ def recalled_projection(brain,world,rid):
     """Reuse exact IC-007 receipt/lineage validation, return only admitted text.
     No extracted label, action name, or access to the hidden assignment here.
     """
-    src=textwrap.dedent(inspect.getsource(task.recover_choice))
+    src=checked_source(task.recover_choice,'0d278a7a52fd197842fb14a5123cc4fe09aa6734')
     src=replace_once(src,"return None if withhold else extracted(entry['content'][0]['text'])","return None if withhold else dict(text=entry['content'][0]['text'],refs=[rid],organ='Mnemosyne',mode='recollection')")
     ns=dict(task.recover_choice.__globals__);exec(compile(src,'<IC008 original validated recall projection>','exec'),ns)
     return ns['recover_choice'](brain,world,rid)
 
 
-def current_percept(brain,world,mid):
+def current_percept(brain,world,mid,receipt=None):
     from doctor_lives.tower_ipseity import TowerIpseity,RECORD
-    row=brain.store.get_memory(mid);receipt=world.observe();history={e['key']:e for e in TowerIpseity(brain).verify_history()};entry=history.get(RECORD+'acquisition:'+mid)
+    row=brain.store.get_memory(mid);receipt=receipt or world.observe();history={e['key']:e for e in TowerIpseity(brain).verify_history()};entry=history.get(RECORD+'acquisition:'+mid)
     source=task.PREFIX+world.world_epoch+':observation:'+receipt.event_id
     if not row or not entry or not row['active'] or row['external'] or row['evidence_class']!='lived_runtime_memory' or row['source']!=source or row['text']!=receipt.first_person or not world.verify_receipt(receipt) or entry['phase']!='acquisition' or not any(e['organ']=='Sensus' and e['mode']=='percept' and e['text']==row['text'] and e['source_refs']==[mid,row['source_event_id']] and e['attribution']=='lived' and e['external'] is True for e in entry['content']):raise PermissionError('unverified current specimen perception')
     return row
@@ -101,20 +101,33 @@ def select(brain,world,mid,rid=None,*,withhold=False,visible=False):
 
 
 def dispatch(runtime,world,policy_id,event_id):
-    """Dispatch only the current sealed original selection, not a memory label."""
+    """Dispatch only one exact operation from the original owned decision."""
     from doctor_lives.virtual_world_port import VirtualWorldEnvironmentPort
     from doctor_lives.tower_ipseity import TowerIpseity,RECORD
+    if type(world) is not CompetingWorld or event_id!='calibration-1':raise PermissionError('invalid fixture dispatch identity')
     brain=runtime._port.brain
     with closing(brain.store.connect()) as db:
         p=db.execute('SELECT * FROM policy_decisions WHERE id=?',(policy_id,)).fetchone()
         thought=db.execute('SELECT id,text FROM thoughts WHERE generated_by=?',('noesis_world_affordance:'+policy_id,)).fetchone()
-    if not p or not thought or p['trigger']!='noesis_world_affordance' or p['tick']!=brain.store.tick:raise PermissionError('no current situated decision')
-    audit=json.loads(p['state_pressure_json']);scores=json.loads(p['action_scores_json']);action=p['selected_action'];hist={e['key']:e for e in TowerIpseity(brain).verify_history()};decision=hist.get(RECORD+'decision:'+policy_id);admission=hist.get(audit['ipseity']['admission_key'])
-    if (audit['selector_authority']!='original_noesis' or audit['physical_authority']!='none' or audit['candidate_final_scores']!=scores or set(scores)!=set(KEYS) or action!=max(sorted(scores),key=scores.get) or not decision or not admission or decision['sequence']<=admission['sequence'] or admission['sha256']!=audit['ipseity']['admission_sha256'] or not any(e['organ']=='Noesis' and e['mode']=='intention' and e['text']==thought['text'] and e['source_refs']==[policy_id,thought['id']] and not e['external'] for e in decision['content'])):raise PermissionError('invalid original selected action')
+    if not p or not thought or p['trigger']!='noesis_world_affordance':raise PermissionError('no situated decision')
+    audit=json.loads(p['state_pressure_json']);scores=json.loads(p['action_scores_json']);action=p['selected_action'];mid=audit['observation_memory_id'];hist={e['key']:e for e in TowerIpseity(brain).verify_history()};decision=hist.get(RECORD+'decision:'+policy_id);admission=hist.get(audit['ipseity']['admission_key'])
+    if (audit['selector_authority']!='original_noesis' or audit['physical_authority']!='none' or audit['candidate_final_scores']!=scores or set(scores)!=set(KEYS) or action!=max(sorted(scores),key=scores.get) or thought['text']!='I intend to calibrate the '+action.split('_')[1]+' specimen.' or not decision or not admission or decision['sequence']<=admission['sequence'] or admission['sha256']!=audit['ipseity']['admission_sha256'] or not any(e['organ']=='Noesis' and e['mode']=='intention' and e['text']==thought['text'] and e['source_refs']==[policy_id,thought['id']] and not e['external'] for e in decision['content'])):raise PermissionError('invalid original selected action')
+    if any(not any(e['organ']=='Corpus' and e['mode']=='expectation' and e['text']=='I could calibrate the '+k.split('_')[1]+' specimen.' and e['source_refs']==[mid] for e in admission['content']) for k in KEYS):raise PermissionError('missing original offers')
+    count=world.outcome()['action_count'];prior=world._state['actions'].get(event_id)
+    if count==0:
+        if p['tick']!=brain.store.tick:raise PermissionError('stale decision')
+        current_percept(brain,world,mid)
+        if action not in {o['key'] for o in world.offers()}:raise PermissionError('unavailable operation')
+    else:
+        if count!=1 or not prior or prior['label']!=action.split('_')[1]:raise PermissionError('conflicting dispatch replay')
+        row=brain.store.get_memory(mid)
+        if not row:raise PermissionError('missing source perception')
+        original=world.note() if row['source'].endswith(':assignment-note') else world.covered()
+        current_percept(brain,world,mid,original)
     port=VirtualWorldEnvironmentPort(runtime,world,authorized=True)
     try:feedback=port.act(action,event_id=event_id)
     except PermissionError:
-        # A failure receipt stays with the world; never becomes lived completion.
-        if world.outcome()['action_count']!=1 or world.outcome()['phase']=='complete':raise
+        row=world._state['actions'].get(event_id)
+        if not row or row['successful'] or row['label']!=action.split('_')[1] or not world.verify_receipt(world._action_receipt(event_id,row)):raise
         return dict(action=action,status='rejected',memory_id=None)
     return dict(action=action,status=feedback.status,memory_id=feedback.memory_id,text=feedback.first_person)
