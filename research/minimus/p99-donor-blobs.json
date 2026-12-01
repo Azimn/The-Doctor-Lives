@@ -1,0 +1,2190 @@
+{
+  "repository": "Azimn/Pretorius",
+  "commit": "b4bc05fe32f9ae5b1fa23f106723d6eb6f55cde9",
+  "entries": [
+    {
+      "path": "PersonaConsole_v6/.gitignore",
+      "mode": "100644",
+      "sha": "13dc1b605787722c1d269a14f27c0a45abcfd1a5",
+      "size": 654
+    },
+    {
+      "path": "PersonaConsole_v6/CLAUDE.md",
+      "mode": "100644",
+      "sha": "1d4452ec6fdf72871cd702ef907713e98b445643",
+      "size": 5499
+    },
+    {
+      "path": "PersonaConsole_v6/CartridgeForge/README.md",
+      "mode": "100644",
+      "sha": "e4bd3da2eac49e32440ff9a88b3049a410d09752",
+      "size": 4660
+    },
+    {
+      "path": "PersonaConsole_v6/CartridgeForge/forge.html",
+      "mode": "100644",
+      "sha": "e2d06fb9e445e6a4eec56ce08d7c9a553e3c2a22",
+      "size": 224158
+    },
+    {
+      "path": "PersonaConsole_v6/CartridgeInspector/README.md",
+      "mode": "100644",
+      "sha": "660c2956dc5044fc3ab95e78c29db22c320a5c13",
+      "size": 701
+    },
+    {
+      "path": "PersonaConsole_v6/CartridgeInspector/cartridge_inspector.html",
+      "mode": "100644",
+      "sha": "83225410c80b47d1e15ff4e32b00fee28fb82f94",
+      "size": 16476
+    },
+    {
+      "path": "PersonaConsole_v6/Makefile",
+      "mode": "100644",
+      "sha": "198cd978c80e20d82cd1644fff3b61ceff7b97b7",
+      "size": 49090
+    },
+    {
+      "path": "PersonaConsole_v6/Run_Character.ps1",
+      "mode": "100644",
+      "sha": "d5a03199f6bef418b3d538448ed03190ff6525f2",
+      "size": 6208
+    },
+    {
+      "path": "PersonaConsole_v6/Run_Pretorius_Ollama_Optional.cmd",
+      "mode": "100644",
+      "sha": "9e3b9a9cee11270c2eeb353e9aeea12ba4db3a1e",
+      "size": 158
+    },
+    {
+      "path": "PersonaConsole_v6/Run_R0R1_Ollama_Optional.cmd",
+      "mode": "100644",
+      "sha": "fdd40787253acd205feb69bd282f68c933f47ee7",
+      "size": 152
+    },
+    {
+      "path": "PersonaConsole_v6/Run_friendly.cmd",
+      "mode": "100644",
+      "sha": "dff60b0158596891676698b9b877f12a7b3c1d5b",
+      "size": 136
+    },
+    {
+      "path": "PersonaConsole_v6/Run_kiki.cmd",
+      "mode": "100644",
+      "sha": "4c0d00fd5604c459a00d72e4a813f3047f447079",
+      "size": 132
+    },
+    {
+      "path": "PersonaConsole_v6/Run_mentor.cmd",
+      "mode": "100644",
+      "sha": "63aba990a49d11f3189d69e68bd1b1f64622564f",
+      "size": 134
+    },
+    {
+      "path": "PersonaConsole_v6/Run_pretorius.cmd",
+      "mode": "100644",
+      "sha": "1bcef68749d33b02cbc3873791d5cd511cecf888",
+      "size": 137
+    },
+    {
+      "path": "PersonaConsole_v6/Run_quiet.cmd",
+      "mode": "100644",
+      "sha": "c8ed6c482c6f3abdbe7def05c7566b1dbcb31cab",
+      "size": 133
+    },
+    {
+      "path": "PersonaConsole_v6/Run_rival.cmd",
+      "mode": "100644",
+      "sha": "6d590e9cdf076d426d2e58e5eae26e420542eff7",
+      "size": 133
+    },
+    {
+      "path": "PersonaConsole_v6/START_HERE.html",
+      "mode": "100644",
+      "sha": "c8d01c4ffa1d4f4e67e7d245f5f8290cb2e90c76",
+      "size": 4398
+    },
+    {
+      "path": "PersonaConsole_v6/START_HERE_V6.md",
+      "mode": "100644",
+      "sha": "2478398492cb6836fd26b6e77b27a8a5425311d4",
+      "size": 897
+    },
+    {
+      "path": "PersonaConsole_v6/Start_Chat.cmd",
+      "mode": "100644",
+      "sha": "06b15c2bace05e62fc84a95bcf98d51eb56b16c2",
+      "size": 94
+    },
+    {
+      "path": "PersonaConsole_v6/Start_Chat.ps1",
+      "mode": "100644",
+      "sha": "8ccd73b48e269665f61e547e6b4a5836c48abd3c",
+      "size": 4467
+    },
+    {
+      "path": "PersonaConsole_v6/Stop_Server.cmd",
+      "mode": "100644",
+      "sha": "87e14c035b9445c212dec9c61edb1d7d04cf47f7",
+      "size": 95
+    },
+    {
+      "path": "PersonaConsole_v6/Stop_Server.ps1",
+      "mode": "100644",
+      "sha": "d1d28862e174c33d98f03f6211f687124d3ba9ca",
+      "size": 645
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/http.c",
+      "mode": "100644",
+      "sha": "9ffa4a8022abe82437c6cb3cfb74add9315b1ca1",
+      "size": 5003
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/http.h",
+      "mode": "100644",
+      "sha": "12edeca0573876f51c4a37db59a84da6d23fafaf",
+      "size": 1517
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/json.c",
+      "mode": "100644",
+      "sha": "73679e54c67277fefbef3074101d713a6773a9e4",
+      "size": 2963
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/json.h",
+      "mode": "100644",
+      "sha": "906ea7a69116980679410ecedbc6fe4584b1663a",
+      "size": 939
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/persona_ffi.c",
+      "mode": "100644",
+      "sha": "3771534a355415ca3495754828561034fc985fb8",
+      "size": 36430
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/persona_ffi.h",
+      "mode": "100644",
+      "sha": "8ec1418e3809aee9295fddce692a95ea4dfd8eba",
+      "size": 6183
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/persona_host.c",
+      "mode": "100644",
+      "sha": "bfcb0c22fd7fdc9a10db2d4e144141821bb76785",
+      "size": 23190
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/web/app.js",
+      "mode": "100644",
+      "sha": "d72eb1c8cf5d0085a109ad80e435971d3e03e0a9",
+      "size": 29203
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/web/index.html",
+      "mode": "100644",
+      "sha": "f24d60c79aa53b381b7a5fc5b78a33c095a1b67e",
+      "size": 5837
+    },
+    {
+      "path": "PersonaConsole_v6/bridges/web/style.css",
+      "mode": "100644",
+      "sha": "69e0a6c533ab51935b16f6c3721bc520bf2b858c",
+      "size": 9513
+    },
+    {
+      "path": "PersonaConsole_v6/core/baseline_patterns.c",
+      "mode": "100644",
+      "sha": "bb254430fd79ac4dea026a7a6ee809cc9d2211fc",
+      "size": 5711
+    },
+    {
+      "path": "PersonaConsole_v6/core/baseline_reflections.c",
+      "mode": "100644",
+      "sha": "0dfb7c2abc95b75a0e3ab91080fcea8532307bd8",
+      "size": 4322
+    },
+    {
+      "path": "PersonaConsole_v6/core/baseline_templates.c",
+      "mode": "100644",
+      "sha": "cdd1ce8a1c550390a95d7dcd2a9c348470ec8d7d",
+      "size": 7777
+    },
+    {
+      "path": "PersonaConsole_v6/core/cartridge.c",
+      "mode": "100644",
+      "sha": "11cd633f39a203d0eb8472b3f86b8749298323f3",
+      "size": 4656
+    },
+    {
+      "path": "PersonaConsole_v6/core/cartridge.h",
+      "mode": "100644",
+      "sha": "faa99bf0c6f2b76e28074f3b6fdd967db3c344ec",
+      "size": 1274
+    },
+    {
+      "path": "PersonaConsole_v6/core/engine.c",
+      "mode": "100644",
+      "sha": "98de65586287ab368bcb0a2dfcd54e4bfe497af6",
+      "size": 163291
+    },
+    {
+      "path": "PersonaConsole_v6/core/engine_clock.c",
+      "mode": "100644",
+      "sha": "3f289d37db5dba664e417ba6e9f488123a43209d",
+      "size": 2629
+    },
+    {
+      "path": "PersonaConsole_v6/core/engine_clock.h",
+      "mode": "100644",
+      "sha": "fe93144d46676f3a6eff403b9ece91ae90c8e7dc",
+      "size": 2232
+    },
+    {
+      "path": "PersonaConsole_v6/core/environment.c",
+      "mode": "100644",
+      "sha": "5aa05038515421091972e9cf471d4242a716a5d8",
+      "size": 1036
+    },
+    {
+      "path": "PersonaConsole_v6/core/environment.h",
+      "mode": "100644",
+      "sha": "0524d38debbc9f5450991dcc37b267b6ff21697b",
+      "size": 570
+    },
+    {
+      "path": "PersonaConsole_v6/core/identity.c",
+      "mode": "100644",
+      "sha": "13860488165b47c1f9e4ded20bbb8776fe6466c1",
+      "size": 1352
+    },
+    {
+      "path": "PersonaConsole_v6/core/identity.h",
+      "mode": "100644",
+      "sha": "85216668dac53732dd8b29f5ee8bd796fa55f15e",
+      "size": 238
+    },
+    {
+      "path": "PersonaConsole_v6/core/intent.c",
+      "mode": "100644",
+      "sha": "f9197267a087fe793b103c4ca1de0532b08fa8fa",
+      "size": 1928
+    },
+    {
+      "path": "PersonaConsole_v6/core/intent.h",
+      "mode": "100644",
+      "sha": "3cf3b00b1ae9e7cf564ecc1ae40a89f9d4fce334",
+      "size": 334
+    },
+    {
+      "path": "PersonaConsole_v6/core/persona.h",
+      "mode": "100644",
+      "sha": "b6adb05c241b3cc0ab3cae8c048386345709d3aa",
+      "size": 36440
+    },
+    {
+      "path": "PersonaConsole_v6/core/persona_internal.h",
+      "mode": "100644",
+      "sha": "eafb2bc0bea38288fb18e84083805d43cd5f9213",
+      "size": 6576
+    },
+    {
+      "path": "PersonaConsole_v6/core/plan.c",
+      "mode": "100644",
+      "sha": "9d36b8346fff9c529e5167b143ab5724df1977a6",
+      "size": 14380
+    },
+    {
+      "path": "PersonaConsole_v6/core/rng.c",
+      "mode": "100644",
+      "sha": "e2a2e7c84b2069fe03b6b085acc1d64d5b4eeb9b",
+      "size": 2028
+    },
+    {
+      "path": "PersonaConsole_v6/core/today.c",
+      "mode": "100644",
+      "sha": "4a19e4039cff12ec856c873b0cb863c5e3dd10cb",
+      "size": 3253
+    },
+    {
+      "path": "PersonaConsole_v6/core/topic_goal.c",
+      "mode": "100644",
+      "sha": "bdefd52c335246d2b85f78ad4f612ee31062aff4",
+      "size": 11861
+    },
+    {
+      "path": "PersonaConsole_v6/core/turn_drama.c",
+      "mode": "100644",
+      "sha": "ae20f655eac8552ded65ffcbb1c1a2b0b0eded8e",
+      "size": 7947
+    },
+    {
+      "path": "PersonaConsole_v6/core/turn_drama.h",
+      "mode": "100644",
+      "sha": "8e230ef204a32b1ad9016c9a5ab7cad5c25d844d",
+      "size": 610
+    },
+    {
+      "path": "PersonaConsole_v6/core/vitality.c",
+      "mode": "100644",
+      "sha": "2a6dc917118262e455abe6620630d9ad825f26d0",
+      "size": 10002
+    },
+    {
+      "path": "PersonaConsole_v6/core/vitality.h",
+      "mode": "100644",
+      "sha": "b5472f87454f848c3ada72ca96f691d98994bf01",
+      "size": 522
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus.txt",
+      "mode": "100644",
+      "sha": "2c1ec67b9d54b39fb8a0927566bfa66944e1d017",
+      "size": 5954
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_demo_friendly.txt",
+      "mode": "100644",
+      "sha": "3caf2d8eafb2f7c7c1526e7dbc24330e52873b04",
+      "size": 316
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_demo_mentor.txt",
+      "mode": "100644",
+      "sha": "b1bb2d355b645780b7e9f9332d25d747c63641b5",
+      "size": 324
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_demo_quiet.txt",
+      "mode": "100644",
+      "sha": "56f3c20ac273d36b3061b0b63d8d34788076abbe",
+      "size": 198
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_demo_rival.txt",
+      "mode": "100644",
+      "sha": "905a0975e4a5d8b99cab1cb682f57fd311197f75",
+      "size": 337
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_kiki.txt",
+      "mode": "100644",
+      "sha": "4aca6fa8df3714109297805073d29ed6ef8b8fb9",
+      "size": 10048
+    },
+    {
+      "path": "PersonaConsole_v6/data/corpus_r0r1.txt",
+      "mode": "100644",
+      "sha": "42239e8aeb73b90d61a96ef131244fb530208d5b",
+      "size": 352
+    },
+    {
+      "path": "PersonaConsole_v6/docs/BELIEVABILITY_BATTERY_V6.md",
+      "mode": "100644",
+      "sha": "23f7cdae9b6b224be9b77815e1367ce023d435c2",
+      "size": 792
+    },
+    {
+      "path": "PersonaConsole_v6/docs/CARTRIDGE_AUTHORING_SPEC_V6.md",
+      "mode": "100644",
+      "sha": "1f82bf50dea1cff6e027dfde5a70a83dcb05cfc4",
+      "size": 4648
+    },
+    {
+      "path": "PersonaConsole_v6/docs/CHARACTER_AUTHORING_GUIDE.md",
+      "mode": "100644",
+      "sha": "b973c60fc5b51c7d2ee01387e054f6ab09f01df5",
+      "size": 16577
+    },
+    {
+      "path": "PersonaConsole_v6/docs/CONTRADICTION_PROTOCOL_V6.md",
+      "mode": "100644",
+      "sha": "0bdbe0b367f1ec4a7b01c548717711eb019b5e33",
+      "size": 1122
+    },
+    {
+      "path": "PersonaConsole_v6/docs/CONVERSATION_TEST_LOG_V6.md",
+      "mode": "100644",
+      "sha": "a840e41624f1d5d1f03dc17e2713cd9e524a3e62",
+      "size": 61299
+    },
+    {
+      "path": "PersonaConsole_v6/docs/DEMO_CARTRIDGE_PACK_V6.md",
+      "mode": "100644",
+      "sha": "49a3dd8bbbe08f7df6ecfeb0e31162e708a4479b",
+      "size": 1334
+    },
+    {
+      "path": "PersonaConsole_v6/docs/DEV_WORKFLOW.md",
+      "mode": "100644",
+      "sha": "9b4f3a36735de84148f9121d908b4f3129c0014a",
+      "size": 6467
+    },
+    {
+      "path": "PersonaConsole_v6/docs/ENGINE_FIRST_V6_BOUNDARY.md",
+      "mode": "100644",
+      "sha": "8134a6e025e393e0556ea018a0e1ecf53218a942",
+      "size": 4638
+    },
+    {
+      "path": "PersonaConsole_v6/docs/EXTERNAL_TESTER_GUIDE.md",
+      "mode": "100644",
+      "sha": "338e9e877ea3877d09d7d2a0f53edcdbe118ec9a",
+      "size": 3051
+    },
+    {
+      "path": "PersonaConsole_v6/docs/FIRST_RUN_DEMO_V6.md",
+      "mode": "100644",
+      "sha": "bdcb57c0e01df67e85fac46aa4f0aff0696bef1f",
+      "size": 1012
+    },
+    {
+      "path": "PersonaConsole_v6/docs/HOMUNCULUS_VITALITY.md",
+      "mode": "100644",
+      "sha": "e192c9f3600c0a5d8f97a36d95fbca499fb6e0c6",
+      "size": 8214
+    },
+    {
+      "path": "PersonaConsole_v6/docs/IMPORTED_PERSONA_FIDELITY_V6.md",
+      "mode": "100644",
+      "sha": "0b6a06ee9fc1b103eb8935dd04622b7df3c6d571",
+      "size": 2249
+    },
+    {
+      "path": "PersonaConsole_v6/docs/MEMORY_IMPORT_FORMAT_V6.md",
+      "mode": "100644",
+      "sha": "e6708d1a064d26d0be3430002980c4d4f4cb85e7",
+      "size": 9479
+    },
+    {
+      "path": "PersonaConsole_v6/docs/MICRO_MODE_V6.md",
+      "mode": "100644",
+      "sha": "fcba33e42d0c1d536da4bb2460309502fbbd9ed7",
+      "size": 642
+    },
+    {
+      "path": "PersonaConsole_v6/docs/MIGRATION_V5_TO_V6.md",
+      "mode": "100644",
+      "sha": "450f692526a6ab375a1efd71234059e749825cd1",
+      "size": 8596
+    },
+    {
+      "path": "PersonaConsole_v6/docs/OPTIONAL_RENDERERS_V6.md",
+      "mode": "100644",
+      "sha": "dc35d438b8f723f307abc7939fc6d8609ec23eec",
+      "size": 1373
+    },
+    {
+      "path": "PersonaConsole_v6/docs/PERSONA_SOCIETY_LAB_SPEC.md",
+      "mode": "100644",
+      "sha": "33760ea3bdd06495eb9f758b53bda68133ae5dac",
+      "size": 19702
+    },
+    {
+      "path": "PersonaConsole_v6/docs/PORTABILITY.md",
+      "mode": "100644",
+      "sha": "d714a4cbaa396ffbecf23cf03a05e380ad996636",
+      "size": 3042
+    },
+    {
+      "path": "PersonaConsole_v6/docs/PROJECT.md",
+      "mode": "100644",
+      "sha": "c13052ae98b0eaf2ca9f6235b680697b07f44ed9",
+      "size": 32706
+    },
+    {
+      "path": "PersonaConsole_v6/docs/README.md",
+      "mode": "100644",
+      "sha": "ac078b3295bd535443c76f1d5504ff9de781d766",
+      "size": 534
+    },
+    {
+      "path": "PersonaConsole_v6/docs/RELEASE_READINESS.md",
+      "mode": "100644",
+      "sha": "2d92c7c482806eab26e4fae9f70596ddaa6f798d",
+      "size": 3681
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V4_ARCHITECTURE.md",
+      "mode": "100644",
+      "sha": "78f8c1560f4fc3c4244ada1af4d2008b0f649994",
+      "size": 10624
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V6_DOCTRINE.md",
+      "mode": "100644",
+      "sha": "69bca684e29a9775d464ddc253ecf8e22dcaee40",
+      "size": 32368
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V6_LEARNED_KNOWLEDGE.md",
+      "mode": "100644",
+      "sha": "1b34b3190638a361277723b1365ef9ef4300346b",
+      "size": 7350
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V6_LONG_GAP_PROBE.md",
+      "mode": "100644",
+      "sha": "4eb74040a1a662119125e42c624034504f2cc9ae",
+      "size": 2231
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V6_PACKET_EXPERIMENT.md",
+      "mode": "100644",
+      "sha": "2ba27ceb585ec6885d95b95a9fe10a6316bd29c7",
+      "size": 10955
+    },
+    {
+      "path": "PersonaConsole_v6/docs/V7_RENDERER_TIERS.md",
+      "mode": "100644",
+      "sha": "ca7b852ab570398f48a7218d16d5deb85ff1806e",
+      "size": 3720
+    },
+    {
+      "path": "PersonaConsole_v6/docs/WEB_CLIENT_INTEGRATION_V6.md",
+      "mode": "100644",
+      "sha": "6385831fba31daeea2eae4aacdc166ab3cd6717b",
+      "size": 5275
+    },
+    {
+      "path": "PersonaConsole_v6/instrumentation/state_trace.c",
+      "mode": "100644",
+      "sha": "154093f217400f0fbb5e9d25c772b4c3da3dc340",
+      "size": 6393
+    },
+    {
+      "path": "PersonaConsole_v6/instrumentation/state_trace.h",
+      "mode": "100644",
+      "sha": "8e269d8a1a9e47fe9441742b9a1ab104e8ec707b",
+      "size": 3835
+    },
+    {
+      "path": "PersonaConsole_v6/memory/actor_index.c",
+      "mode": "100644",
+      "sha": "656228666d4e2f4063119978f616260f4c0be5dc",
+      "size": 2604
+    },
+    {
+      "path": "PersonaConsole_v6/memory/actor_index.h",
+      "mode": "100644",
+      "sha": "81f77f8cb0af432658776b17adf010ee2f2b0db9",
+      "size": 2918
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether.c",
+      "mode": "100644",
+      "sha": "7bcf0f3ffe2a92f983f41ffb97e68e697db155d5",
+      "size": 11568
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether.h",
+      "mode": "100644",
+      "sha": "ebe0874d6154714e7fadda77c2f4271a4e1e9377",
+      "size": 4549
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether_bucket.c",
+      "mode": "100644",
+      "sha": "5d4c6735ee656f6469d1e0825b59db3e872f957b",
+      "size": 10292
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether_consolidate.c",
+      "mode": "100644",
+      "sha": "008d5d55d092348f14e9d91679e8fba65f274165",
+      "size": 6653
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether_internal.h",
+      "mode": "100644",
+      "sha": "70fad7716f486db3c7fb8348cb3eedc2be90e91c",
+      "size": 7079
+    },
+    {
+      "path": "PersonaConsole_v6/memory/aether_wal.c",
+      "mode": "100644",
+      "sha": "46f26bee2c618ad216a8f20eeb93fed0455ff493",
+      "size": 3865
+    },
+    {
+      "path": "PersonaConsole_v6/memory/affect_curve.c",
+      "mode": "100644",
+      "sha": "d73553cba06d3153f99978db867372b8d79aea8e",
+      "size": 5444
+    },
+    {
+      "path": "PersonaConsole_v6/memory/affect_curve.h",
+      "mode": "100644",
+      "sha": "8ff113613e59d067cae6adee63bb410fc6d607bb",
+      "size": 3200
+    },
+    {
+      "path": "PersonaConsole_v6/memory/affect_dynamics.c",
+      "mode": "100644",
+      "sha": "2121e174d7d8087f911c2c64c5a2be3a2851e2f9",
+      "size": 2947
+    },
+    {
+      "path": "PersonaConsole_v6/memory/affect_dynamics.h",
+      "mode": "100644",
+      "sha": "5815799e88ddf0513d90b37c12e2c98ef644b659",
+      "size": 975
+    },
+    {
+      "path": "PersonaConsole_v6/memory/belief_ledger.c",
+      "mode": "100644",
+      "sha": "84eb8ea68120c09e1877fcd6bcbbec2b06df7224",
+      "size": 5896
+    },
+    {
+      "path": "PersonaConsole_v6/memory/belief_ledger.h",
+      "mode": "100644",
+      "sha": "0bb0a7dbd4a8f18feb1253b24d95bb94a00ec60c",
+      "size": 2148
+    },
+    {
+      "path": "PersonaConsole_v6/memory/consolidate.c",
+      "mode": "100644",
+      "sha": "ea42d8fcb344c97554061cf2366bcbf6ebd3c356",
+      "size": 6410
+    },
+    {
+      "path": "PersonaConsole_v6/memory/consolidate.h",
+      "mode": "100644",
+      "sha": "946043e7b5bce406a933c7b97f0b36ce70a10cd4",
+      "size": 2175
+    },
+    {
+      "path": "PersonaConsole_v6/memory/dissonance.c",
+      "mode": "100644",
+      "sha": "c7a5b21b929cc0168984f29e904d013566d9c55a",
+      "size": 4196
+    },
+    {
+      "path": "PersonaConsole_v6/memory/dissonance.h",
+      "mode": "100644",
+      "sha": "505e962983d021b4d986d1275a2f349e295a83d8",
+      "size": 3631
+    },
+    {
+      "path": "PersonaConsole_v6/memory/import_runtime.c",
+      "mode": "100644",
+      "sha": "a94d36425ddaa21d9a937108e4bc0faf11e258ba",
+      "size": 11285
+    },
+    {
+      "path": "PersonaConsole_v6/memory/import_runtime.h",
+      "mode": "100644",
+      "sha": "7437bad73d7b32771e906e8859a090d2a70c7572",
+      "size": 1994
+    },
+    {
+      "path": "PersonaConsole_v6/memory/learned_knowledge.c",
+      "mode": "100644",
+      "sha": "4c1855cd4869247686c0ac9e2920cc6514fcad0f",
+      "size": 21707
+    },
+    {
+      "path": "PersonaConsole_v6/memory/learned_knowledge.h",
+      "mode": "100644",
+      "sha": "a6cada162102b1a775bd61aaa576afa8b7349a98",
+      "size": 5720
+    },
+    {
+      "path": "PersonaConsole_v6/memory/long_arc_drift.c",
+      "mode": "100644",
+      "sha": "cf05db587dc79e5e31e21348de2d4a6d683ea8de",
+      "size": 4063
+    },
+    {
+      "path": "PersonaConsole_v6/memory/long_arc_drift.h",
+      "mode": "100644",
+      "sha": "9f8913efc6b69c015828c1fa1f5a98931fdb9509",
+      "size": 1932
+    },
+    {
+      "path": "PersonaConsole_v6/memory/lsh_memory.c",
+      "mode": "100644",
+      "sha": "d0f6bc40b1f7d9fbb1b1a9de879bdbc2069010cd",
+      "size": 3591
+    },
+    {
+      "path": "PersonaConsole_v6/memory/lsh_memory.h",
+      "mode": "100644",
+      "sha": "c00e6a8d5e756117def66dfe557b2d7cb71653cc",
+      "size": 2119
+    },
+    {
+      "path": "PersonaConsole_v6/memory/memory.c",
+      "mode": "100644",
+      "sha": "ce7fa0ac338056fd78aec3b73ed2416ea13c1322",
+      "size": 23309
+    },
+    {
+      "path": "PersonaConsole_v6/memory/memory_firewall.c",
+      "mode": "100644",
+      "sha": "ddb0f069b58428bd51b204956ca6f07b605101c0",
+      "size": 2121
+    },
+    {
+      "path": "PersonaConsole_v6/memory/memory_firewall.h",
+      "mode": "100644",
+      "sha": "4522498565be67a5cb4182fd36b971ae9deed042",
+      "size": 3387
+    },
+    {
+      "path": "PersonaConsole_v6/memory/open_loops.c",
+      "mode": "100644",
+      "sha": "5013ca0974c4297fd02e903c70e334b1ad6c4956",
+      "size": 6876
+    },
+    {
+      "path": "PersonaConsole_v6/memory/open_loops.h",
+      "mode": "100644",
+      "sha": "4a6bba546a6f1b08fba897ef9267ab75bc9e5b56",
+      "size": 2766
+    },
+    {
+      "path": "PersonaConsole_v6/memory/recall_plasticity.c",
+      "mode": "100644",
+      "sha": "0881b5e4f78742d3ad63181a0aeffd968dd36770",
+      "size": 5123
+    },
+    {
+      "path": "PersonaConsole_v6/memory/recall_plasticity.h",
+      "mode": "100644",
+      "sha": "9d110ba227c1eae56cda34921072f0e446fff7c4",
+      "size": 2399
+    },
+    {
+      "path": "PersonaConsole_v6/memory/reflection.c",
+      "mode": "100644",
+      "sha": "e48afc8578e86df023d9d3ceb60dc5a237510116",
+      "size": 12010
+    },
+    {
+      "path": "PersonaConsole_v6/memory/reflection.h",
+      "mode": "100644",
+      "sha": "c1a3270a0d0894ec84119f82d73ddaed97c7d76c",
+      "size": 2777
+    },
+    {
+      "path": "PersonaConsole_v6/memory/relation_dims.c",
+      "mode": "100644",
+      "sha": "d5ae9064028e2d75331f0165a264d30680af3561",
+      "size": 7926
+    },
+    {
+      "path": "PersonaConsole_v6/memory/relation_dims.h",
+      "mode": "100644",
+      "sha": "8dae6ff9a621bca0ae2a673ef327be414f577c43",
+      "size": 4981
+    },
+    {
+      "path": "PersonaConsole_v6/memory/relations.c",
+      "mode": "100644",
+      "sha": "16ead256a7a4626478ec994fb8f6ea3acbff6d46",
+      "size": 4970
+    },
+    {
+      "path": "PersonaConsole_v6/memory/serialize.c",
+      "mode": "100644",
+      "sha": "042af86fb70d23c8558b85dff1e2b85d7591f031",
+      "size": 1597
+    },
+    {
+      "path": "PersonaConsole_v6/memory/sidecar.c",
+      "mode": "100644",
+      "sha": "6613d812d059c00883918a87732d4e7b5ccea6cd",
+      "size": 735
+    },
+    {
+      "path": "PersonaConsole_v6/memory/sidecar.h",
+      "mode": "100644",
+      "sha": "b2912e7f5d032ea0282c2dabfaf182f915d6a327",
+      "size": 2694
+    },
+    {
+      "path": "PersonaConsole_v6/memory/speech_habits.c",
+      "mode": "100644",
+      "sha": "dbb4e0b744edd3220eb43a0d982564f24abb56a7",
+      "size": 6997
+    },
+    {
+      "path": "PersonaConsole_v6/memory/speech_habits.h",
+      "mode": "100644",
+      "sha": "63054fefcd29fab359b9eda35ec2e7cd2b5e924c",
+      "size": 1721
+    },
+    {
+      "path": "PersonaConsole_v6/memory/speech_ledger.c",
+      "mode": "100644",
+      "sha": "1b7da1cf8c1f4fdda6b29ae38c4065b74cd3e2fd",
+      "size": 9431
+    },
+    {
+      "path": "PersonaConsole_v6/memory/speech_ledger.h",
+      "mode": "100644",
+      "sha": "a8ed6b19ed281e20862cf9f2aa75920ff448ac48",
+      "size": 8582
+    },
+    {
+      "path": "PersonaConsole_v6/memory/story.c",
+      "mode": "100644",
+      "sha": "5202d3391edf0ed656c0d40cf3086177c445fd38",
+      "size": 5714
+    },
+    {
+      "path": "PersonaConsole_v6/memory/theory_of_mind.c",
+      "mode": "100644",
+      "sha": "0231773fdf5ed12b974024b4c9c9ba43fbaaab07",
+      "size": 3961
+    },
+    {
+      "path": "PersonaConsole_v6/memory/theory_of_mind.h",
+      "mode": "100644",
+      "sha": "b9d7d6bbfa89b2a1ec3d02b3da2b9f3ca5a34340",
+      "size": 1376
+    },
+    {
+      "path": "PersonaConsole_v6/memory/user_model.c",
+      "mode": "100644",
+      "sha": "fcccbf263e50b7c4ff01f94ebab1462cd3a8d18b",
+      "size": 6586
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/banks.bin",
+      "mode": "100644",
+      "sha": "2ec10fc093c766ef4cd159614604a7a3705d08f1",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "3c39afd1fabe30c19dd761fdbf335fe8b980423d",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "157b83994ebaa2093671a54d5bc85fd28b02e3c6",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "edce1e80294d53468cece87329b8d3fe7fcb3f0d",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "f9a6aab4ef26289c549312e388472e2408cd223f",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "e8eb5e21e3fab44c59d58881a4ccdaa63d7fe633",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/drives.bin",
+      "mode": "100644",
+      "sha": "89317f55cc6189ed15d42a395339e56476372a6d",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/identity.bin",
+      "mode": "100644",
+      "sha": "c2c741283c3a06637719d0acbeabd25b2c3bdc14",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/manifest.json",
+      "mode": "100644",
+      "sha": "90a4e6ae3b560d36d0bb151dfa8464437622b282",
+      "size": 784
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/reflections.bin",
+      "mode": "100644",
+      "sha": "133b120438827ecc995868c93b25eeb828821673",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/friendly/today.bin",
+      "mode": "100644",
+      "sha": "2ad5371c47f692781d9b2102264793712e34cbec",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/banks.bin",
+      "mode": "100644",
+      "sha": "bdbef2ff68a9a35f7b7f4b5633eec1f6345cb1ac",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "d0fef609b8695393c47f9a77c50bddc91513338e",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "631418342867a7c51ee9ecf155c294a75fcb4ac2",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "33ce7cc0e93055238b1eceb43a54adf4a2fc2167",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "1a45988fb1bddf6575c3418ca3637fe70fb987fc",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "add2c343457c580bf54cd5a7807944d9bd225bdf",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/drives.bin",
+      "mode": "100644",
+      "sha": "2d49dcfb346d8132d3a84b8526f49af888746fda",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/identity.bin",
+      "mode": "100644",
+      "sha": "c3710a55d90818bb05fa227d04b51485537fa514",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/manifest.json",
+      "mode": "100644",
+      "sha": "d8761bcccb369a6138783aec2d687a0aec1a3856",
+      "size": 847
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/portrait.svg",
+      "mode": "100644",
+      "sha": "01feffdb2cab439fd01186701e13a562eb7c9149",
+      "size": 2945
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/reflections.bin",
+      "mode": "100644",
+      "sha": "a33f5a0aa54d098aa46de427a4ba43c9cb3e144d",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/today.bin",
+      "mode": "100644",
+      "sha": "ecd0e7b68db052a3d51d998568053362d8ce02e5",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/vitality.bin",
+      "mode": "100644",
+      "sha": "bcc3e28f03c4095babae15e2746a387b4735ab60",
+      "size": 5736
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/kiki/voice.lm",
+      "mode": "100644",
+      "sha": "37a74d3c2025be841c9ca350721c1d34c106a53c",
+      "size": 211700
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/banks.bin",
+      "mode": "100644",
+      "sha": "2ec10fc093c766ef4cd159614604a7a3705d08f1",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "a811bcc6dbdc58aba80657bcdd81428f6da80691",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "157b83994ebaa2093671a54d5bc85fd28b02e3c6",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "edce1e80294d53468cece87329b8d3fe7fcb3f0d",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "7045f2a37bad12a687fdca7541c7f5f4741b3600",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "e8eb5e21e3fab44c59d58881a4ccdaa63d7fe633",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/drives.bin",
+      "mode": "100644",
+      "sha": "89317f55cc6189ed15d42a395339e56476372a6d",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/identity.bin",
+      "mode": "100644",
+      "sha": "1c0c94d518513827c8a52c8cb5591f8240ccaca7",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/manifest.json",
+      "mode": "100644",
+      "sha": "537b6a7af92bcfcc06ef299002028a2e095f3bb6",
+      "size": 762
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/reflections.bin",
+      "mode": "100644",
+      "sha": "133b120438827ecc995868c93b25eeb828821673",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/mentor/today.bin",
+      "mode": "100644",
+      "sha": "2ad5371c47f692781d9b2102264793712e34cbec",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/banks.bin",
+      "mode": "100644",
+      "sha": "f1095203a4e6e778983b9f63539b4862ff535d1d",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "09fbc1dce71017496670ee1470b777a2620adfb3",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "1daf5aa1e02f5143e9920c430ad379449d89f8e9",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "f0718ca4d283fda8f491fa159f57b2d9bc353cfc",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "4363fd775bc2a50a08793f4694d6e677815feca2",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "2c63b464c0e86d1998093cd6c5b0a46290b825c5",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/drives.bin",
+      "mode": "100644",
+      "sha": "64d633551b1d289b7902644fa86efabb0f36060b",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/identity.bin",
+      "mode": "100644",
+      "sha": "dbaa370f4e027ca8a23daf934d19708e02bc9dac",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/manifest.json",
+      "mode": "100644",
+      "sha": "4a52363f3eaf7bb8b3132bd4f02bc4d8f478f72e",
+      "size": 912
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/portrait.svg",
+      "mode": "100644",
+      "sha": "94c2d808f70b1f1b67db6570e2986a3e4dac22af",
+      "size": 1673
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/reflections.bin",
+      "mode": "100644",
+      "sha": "4400caed0e18cd7a0c016ff7e597cc55ff0399e3",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/today.bin",
+      "mode": "100644",
+      "sha": "053dc80a133df87bb3db4fe0521cb884de8dfea6",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/vitality.bin",
+      "mode": "100644",
+      "sha": "9101a5756d136f632528449162635fee8a8729f3",
+      "size": 5736
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/pretorius/voice.lm",
+      "mode": "100644",
+      "sha": "93c76a088b8e62aa0d0d722056b2140ea74b4c18",
+      "size": 147780
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/banks.bin",
+      "mode": "100644",
+      "sha": "2ec10fc093c766ef4cd159614604a7a3705d08f1",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "4c3972168a48b9ccffadca9d647e7572c6e8f0a4",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "157b83994ebaa2093671a54d5bc85fd28b02e3c6",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "edce1e80294d53468cece87329b8d3fe7fcb3f0d",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "7c96c569ad97d5919671289e378bb94eba2fd518",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "e8eb5e21e3fab44c59d58881a4ccdaa63d7fe633",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/drives.bin",
+      "mode": "100644",
+      "sha": "a64ae8b7762cd8026acac84fe740aff23d02b882",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/identity.bin",
+      "mode": "100644",
+      "sha": "2ab988ca0fa7e73da7967219e0652fa07c5d8a4a",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/manifest.json",
+      "mode": "100644",
+      "sha": "f5a6b97bcb04d470cc1ade02dae98b60864fb1f9",
+      "size": 751
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/reflections.bin",
+      "mode": "100644",
+      "sha": "133b120438827ecc995868c93b25eeb828821673",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/quiet/today.bin",
+      "mode": "100644",
+      "sha": "2ad5371c47f692781d9b2102264793712e34cbec",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/banks.bin",
+      "mode": "100644",
+      "sha": "2ec10fc093c766ef4cd159614604a7a3705d08f1",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "13f6a4520f5e1417b4aea90802152932607740e1",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "afca13dadaa457e8915c00d55ba617516e160205",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "6c797ac9027a7af42b3c405fa437ce408fceef9e",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "a270b0ba5fafbea7dfbaf2efab3f25d1fb9f6982",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "c6989a09aeb94083bf09018e4a29ce84791f171f",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/drives.bin",
+      "mode": "100644",
+      "sha": "7fd9e47384a0e939cc5379ee71516ddc2a275633",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/identity.bin",
+      "mode": "100644",
+      "sha": "62df5bb212e7eb49d7491150d961191841675a67",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/manifest.json",
+      "mode": "100644",
+      "sha": "bf8efa572876d8cd9c5763ef084f3f46c14b5363",
+      "size": 808
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/reflections.bin",
+      "mode": "100644",
+      "sha": "6f5f9ebebe7b343e3938c07140a9a4e942e11858",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/today.bin",
+      "mode": "100644",
+      "sha": "f5cb547e8ddbf77d8791e29def4dab8e844c0c7d",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/vitality.bin",
+      "mode": "100644",
+      "sha": "3b5c4daf0ea323bfc6423766cb3dd34e62b2e917",
+      "size": 5736
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/r0r1/voice.lm",
+      "mode": "100644",
+      "sha": "8069985e5a568a0c270fd74eb6d57914c5392e68",
+      "size": 18660
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/banks.bin",
+      "mode": "100644",
+      "sha": "2ec10fc093c766ef4cd159614604a7a3705d08f1",
+      "size": 6012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/dialogue/fallback.bin",
+      "mode": "100644",
+      "sha": "321683a17edb190d5474b7d8bc0ddb59d469412b",
+      "size": 6916
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/dialogue/goals.bin",
+      "mode": "100644",
+      "sha": "157b83994ebaa2093671a54d5bc85fd28b02e3c6",
+      "size": 748
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/dialogue/patterns.bin",
+      "mode": "100644",
+      "sha": "edce1e80294d53468cece87329b8d3fe7fcb3f0d",
+      "size": 11012
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/dialogue/templates.bin",
+      "mode": "100644",
+      "sha": "4307082a8f2260c0d5cebeb6a520aead201f0720",
+      "size": 288772
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/dialogue/topics.bin",
+      "mode": "100644",
+      "sha": "e8eb5e21e3fab44c59d58881a4ccdaa63d7fe633",
+      "size": 2180
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/drives.bin",
+      "mode": "100644",
+      "sha": "e8809f18fe00bcd65cfbd14dd2da47294e10f98a",
+      "size": 272
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/identity.bin",
+      "mode": "100644",
+      "sha": "3d5a4cf912199b7eedfa5d00b3bb52feb7318031",
+      "size": 6914
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/manifest.json",
+      "mode": "100644",
+      "sha": "3dfaa55032fdeff38749e4611e6dc858b5ef4de5",
+      "size": 751
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/reflections.bin",
+      "mode": "100644",
+      "sha": "133b120438827ecc995868c93b25eeb828821673",
+      "size": 2112
+    },
+    {
+      "path": "PersonaConsole_v6/profiles/rival/today.bin",
+      "mode": "100644",
+      "sha": "2ad5371c47f692781d9b2102264793712e34cbec",
+      "size": 964
+    },
+    {
+      "path": "PersonaConsole_v6/render/prompt_compiler.c",
+      "mode": "100644",
+      "sha": "3be4c479f81b7c9e879a2d7ecd2f1a7aa8cec92a",
+      "size": 63529
+    },
+    {
+      "path": "PersonaConsole_v6/render/prompt_compiler.h",
+      "mode": "100644",
+      "sha": "937c828a03998045bd3ac29d697485545ab365a4",
+      "size": 3931
+    },
+    {
+      "path": "PersonaConsole_v6/render/providers/api_provider.c",
+      "mode": "100644",
+      "sha": "f2dc19d4b070cfe6edd22e53f9c1a74a11682c0e",
+      "size": 8083
+    },
+    {
+      "path": "PersonaConsole_v6/render/providers/api_provider.h",
+      "mode": "100644",
+      "sha": "953078f3ba176609d8ccc411be946b521b912b08",
+      "size": 903
+    },
+    {
+      "path": "PersonaConsole_v6/render/providers/ollama_provider.c",
+      "mode": "100644",
+      "sha": "a7a0e7cbd5b37f6643ccabcaa65fdeb5bcfdf4fb",
+      "size": 9541
+    },
+    {
+      "path": "PersonaConsole_v6/render/providers/ollama_provider.h",
+      "mode": "100644",
+      "sha": "8b8fe312bd549bc8bf71576b8485c0fef285d9f6",
+      "size": 2196
+    },
+    {
+      "path": "PersonaConsole_v6/render/render_backend.c",
+      "mode": "100644",
+      "sha": "09d941cdccc0b2b39c1a443426e86210ccf967dd",
+      "size": 2325
+    },
+    {
+      "path": "PersonaConsole_v6/render/render_backend.h",
+      "mode": "100644",
+      "sha": "3de978f4c8dabf4540cff3f084f785e9f63d9e9c",
+      "size": 5483
+    },
+    {
+      "path": "PersonaConsole_v6/render/slm/slm_backend.c",
+      "mode": "100644",
+      "sha": "49579360811a7389f9450bc55d4c2d01667c5d01",
+      "size": 9509
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/dialogue.c",
+      "mode": "100644",
+      "sha": "7dff246be9a0da236363b80cc94e78f572b4232e",
+      "size": 49172
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/mutator.c",
+      "mode": "100644",
+      "sha": "bba947aa5eafe1b41b1169d8b6b99bcccc1c53e0",
+      "size": 8345
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/mutator.h",
+      "mode": "100644",
+      "sha": "789a1a8838276ba578ca37b688cd7daa82b4ef69",
+      "size": 3449
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/ngram_lm.c",
+      "mode": "100644",
+      "sha": "f97bdf8246859fda6941a1d9f37811efe8e8dda3",
+      "size": 7723
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/ngram_lm.h",
+      "mode": "100644",
+      "sha": "701c347e27612790a52a8422671b4fb718f286e2",
+      "size": 2247
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/template_backend.c",
+      "mode": "100644",
+      "sha": "3888f4f95e5da9f6002481a3db375627f49cc698",
+      "size": 2892
+    },
+    {
+      "path": "PersonaConsole_v6/render/templates/voice.c",
+      "mode": "100644",
+      "sha": "8470ab0d132af6c9800c1c7f4039bcc820e59d9c",
+      "size": 7811
+    },
+    {
+      "path": "PersonaConsole_v6/results/README.md",
+      "mode": "100644",
+      "sha": "b5207c13ce580d2d5f6cd016a7ce681ef2d4e167",
+      "size": 82
+    },
+    {
+      "path": "PersonaConsole_v6/results/continuity_v5_phase_a.json",
+      "mode": "100644",
+      "sha": "da89d6ebc94903a4a775613578ca789049add664",
+      "size": 2157
+    },
+    {
+      "path": "PersonaConsole_v6/results/multi_arc_pretorius.json",
+      "mode": "100644",
+      "sha": "b23bd5622c7a6bb0d2c0133718f4eac168f15865",
+      "size": 48844
+    },
+    {
+      "path": "PersonaConsole_v6/schema/schema_state.c",
+      "mode": "100644",
+      "sha": "c3280d060a091bcef819fd1fcb829346f90da932",
+      "size": 5674
+    },
+    {
+      "path": "PersonaConsole_v6/schema/schema_state.h",
+      "mode": "100644",
+      "sha": "abcef9460023f5f6b2868c22b050c536574a59a1",
+      "size": 4448
+    },
+    {
+      "path": "PersonaConsole_v6/tests/aether_pe_test.c",
+      "mode": "100644",
+      "sha": "ab9d48943fc465dea5500973a990c168038efef0",
+      "size": 6529
+    },
+    {
+      "path": "PersonaConsole_v6/tests/aether_test.c",
+      "mode": "100644",
+      "sha": "16f9057c2c166683c9d75f884c7550415c4e04a3",
+      "size": 7589
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/aggregate_results.js",
+      "mode": "100644",
+      "sha": "4a4540c365d39e4bb443d38a1d1c326efe8335f4",
+      "size": 6168
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/arcs/betrayal_arc.json",
+      "mode": "100644",
+      "sha": "a7618160ae4b082d80024c954d3f6ed5893ba1ed",
+      "size": 3006
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/arcs/canonical.json",
+      "mode": "100644",
+      "sha": "247cd9ae55e783d6145084329e2b65357c5c7ec1",
+      "size": 1256
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/arcs/long_absence_arc.json",
+      "mode": "100644",
+      "sha": "caa96da7bf5eb6cb0460438960f8f7fd527b7107",
+      "size": 3171
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/background_time_test.js",
+      "mode": "100644",
+      "sha": "b803da3f68fc952ad6f322cb1ae9805c5dcf185a",
+      "size": 2949
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/baseline_inheritance_test.js",
+      "mode": "100644",
+      "sha": "f6e2c619e6677550c265862aaeb91e3c580bbe3b",
+      "size": 2781
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/behavioral_drift.js",
+      "mode": "100644",
+      "sha": "f53ab04708b3768f8f3e139b711ebaeaa4e557f8",
+      "size": 10942
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/believability_battery.js",
+      "mode": "100644",
+      "sha": "0d8444e45bd40b627aa44fff521545864b038ea3",
+      "size": 4839
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/believability_trial.js",
+      "mode": "100644",
+      "sha": "1c7c833bb644ff3eb3ba1e131d037c46ac2a5cca",
+      "size": 10539
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/character_isolation_test.js",
+      "mode": "100644",
+      "sha": "d75f515d0dc4116761de6dc70dc16ccbeb017ea8",
+      "size": 12673
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/cold_open_memory_realism_test.js",
+      "mode": "100644",
+      "sha": "ce04e51564c4d838636bbc42059b5eb9d960e69a",
+      "size": 6530
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/cold_open_memory_surface_templates_test.js",
+      "mode": "100644",
+      "sha": "14dba5268a1acf7667d1ecc0aa4d5173e010dede",
+      "size": 5295
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/continuity_benchmark.js",
+      "mode": "100644",
+      "sha": "8655aa311cce444a4879f60aa82122dfb4ce14d9",
+      "size": 16150
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/conversation_rhythm_test.js",
+      "mode": "100644",
+      "sha": "d3375cac08bdba3f4c40e41a97266a899594a385",
+      "size": 2794
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/demo_pack_battery.js",
+      "mode": "100644",
+      "sha": "16c6045be5237acb5d2c4bc0075311eccf9cd8ef",
+      "size": 7009
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/generic_bridge_trigger_test.js",
+      "mode": "100644",
+      "sha": "fa1bde9066321086d447ae6c99d15d75355b9e95",
+      "size": 5922
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/greeting_status_exhaustion_probe.js",
+      "mode": "100644",
+      "sha": "5abe06447a8f663699926cba67e248b7991e05e2",
+      "size": 5608
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/greeting_status_routing_test.js",
+      "mode": "100644",
+      "sha": "0ae62db68aa2d059806edb9b9377c1f8a3126abf",
+      "size": 3125
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/hallucination_firewall_test.js",
+      "mode": "100644",
+      "sha": "721a7224d88258b232131b9f61e71d82dd26899a",
+      "size": 10242
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/idle_probe_test.js",
+      "mode": "100644",
+      "sha": "923c0fbd89b1a137f11c79b66f7277addebb6c80",
+      "size": 4842
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/knowledge_bridge_test.js",
+      "mode": "100644",
+      "sha": "42af19cf0281b38381fa8f2b4753b2294c9bba0d",
+      "size": 7412
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/knowledge_write_path_test.js",
+      "mode": "100644",
+      "sha": "48758a17c93e42ef1db9200956aba86773b5d9d4",
+      "size": 7821
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/legacy_identity_migration_test.js",
+      "mode": "100644",
+      "sha": "e49018e8f132f556f81549d98f5e32766ab9d0e3",
+      "size": 5199
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/long_gap_decay_test.js",
+      "mode": "100644",
+      "sha": "7ec87e2ad38acd87905038dfd3c12a9294f81119",
+      "size": 2885
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/long_gap_probe.js",
+      "mode": "100644",
+      "sha": "05ce7c022156008ea55674ff7c8e3045f5425ee1",
+      "size": 8490
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/memory_consequence_test.js",
+      "mode": "100644",
+      "sha": "c9be5293faaafa0d1faf8004b5c4edebb19997a1",
+      "size": 5091
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/memory_import_bundle_test.js",
+      "mode": "100644",
+      "sha": "ad8d817225c87652bc4e740c47cb0e92a73f9207",
+      "size": 7350
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/memory_import_effect_test.js",
+      "mode": "100644",
+      "sha": "6180943e32c797429af5276a35a481407283a0b6",
+      "size": 8039
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/memory_probe_overlay_test.js",
+      "mode": "100644",
+      "sha": "c55dc331b1086996e3d153b9282da68163d6bb10",
+      "size": 5384
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/milestone_catchup_test.js",
+      "mode": "100644",
+      "sha": "236cab65d8c0cbcd9c0d6dcb51793f88e8b49624",
+      "size": 2793
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/model_topic_flexibility_test.js",
+      "mode": "100644",
+      "sha": "c90b125ae4021f25cbb30bd1813969946e124396",
+      "size": 7282
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/multi_arc_benchmark.js",
+      "mode": "100644",
+      "sha": "bc30a7c8dbd37e6fcca86782735048fe6dcaeb51",
+      "size": 11682
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/offscreen_autonomy_test.js",
+      "mode": "100644",
+      "sha": "74373d34ecc8b9eca8448f6dbb4e324559c9011b",
+      "size": 3604
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/packet_experiment_ab.js",
+      "mode": "100644",
+      "sha": "d91f725076b09ababf3db789222d14182fc644b6",
+      "size": 7993
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/proactive_intents_test.js",
+      "mode": "100644",
+      "sha": "7bde7c5d3ebc77458c4520c4d45702621b08b989",
+      "size": 3222
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/recall_plasticity_test.js",
+      "mode": "100644",
+      "sha": "761dd89702ce0656a62fe4d4e09edd849e546b15",
+      "size": 7145
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/reflection_surface_test.js",
+      "mode": "100644",
+      "sha": "86b4a7310825fafe26e185b42ae5824ab91f854a",
+      "size": 4743
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/reflection_test.js",
+      "mode": "100644",
+      "sha": "997f600715ec0b0917b399251c9371129e25e6ec",
+      "size": 7460
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/relationships_roster_test.js",
+      "mode": "100644",
+      "sha": "3f7c9a046f798b85e513145b5c54a69ae69bdf23",
+      "size": 3025
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/resumption_lines_test.js",
+      "mode": "100644",
+      "sha": "b1b35337ddd839f330ee71adf2cda592fd8bb9d0",
+      "size": 3183
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/situation_overlay_test.js",
+      "mode": "100644",
+      "sha": "0cc9f85e775f27096ecee5c12cb6974b62cc08a8",
+      "size": 5425
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/society_pair_probe.js",
+      "mode": "100644",
+      "sha": "7346855e557af8fc708e504be24b0d958c174440",
+      "size": 10655
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/society_template_hygiene_test.js",
+      "mode": "100644",
+      "sha": "9191e2f1e17f34eff22cfdbe0315e0f2b26cdb62",
+      "size": 5075
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/strategic_pause_test.js",
+      "mode": "100644",
+      "sha": "f8b71c82607f288408c04e2ffa8388e5de9acc83",
+      "size": 2798
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/time_of_day_today_test.js",
+      "mode": "100644",
+      "sha": "a611ec0754c0d51634f0e1cb08b4fc7da874345a",
+      "size": 4147
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/transcript_quality_test.js",
+      "mode": "100644",
+      "sha": "469ca5fbb75ab9ff88cc4ba22417703e6d83b150",
+      "size": 11250
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/unresolved_thread_test.js",
+      "mode": "100644",
+      "sha": "f0eb6a592fd2a7d36f1854d56a44d7b087bb75a3",
+      "size": 3322
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/v5_identity_surface_test.js",
+      "mode": "100644",
+      "sha": "1fc62caca137e7ece01305e11a081e049cc21241",
+      "size": 2993
+    },
+    {
+      "path": "PersonaConsole_v6/tests/continuity/v5_want_pull_test.js",
+      "mode": "100644",
+      "sha": "adf2a7501a628103c5f9f8dff2af6914d738291e",
+      "size": 2883
+    },
+    {
+      "path": "PersonaConsole_v6/tests/fixtures/vitality/archbishop.fixture",
+      "mode": "100644",
+      "sha": "ce070e81092e996a693d2ec526c9f6cd6a649b86",
+      "size": 177
+    },
+    {
+      "path": "PersonaConsole_v6/tests/fixtures/vitality/ballerina.fixture",
+      "mode": "100644",
+      "sha": "1dab6b0eb3c9f53521dfe6edf7bb36db822037a4",
+      "size": 172
+    },
+    {
+      "path": "PersonaConsole_v6/tests/fixtures/vitality/devil.fixture",
+      "mode": "100644",
+      "sha": "b98d189ec9755eb4ef4ea702c0fe4b71e04657fe",
+      "size": 177
+    },
+    {
+      "path": "PersonaConsole_v6/tests/fixtures/vitality/priest.fixture",
+      "mode": "100644",
+      "sha": "49f86cf9727ef352fa35a0ac35c5315403a243c6",
+      "size": 189
+    },
+    {
+      "path": "PersonaConsole_v6/tests/fixtures/vitality/queen.fixture",
+      "mode": "100644",
+      "sha": "620f01d72a8a36300e9f01009ef7f6f8888d1dde",
+      "size": 168
+    },
+    {
+      "path": "PersonaConsole_v6/tests/forge_archetypes_test.js",
+      "mode": "100644",
+      "sha": "6bd36cb0ad83e6af565f6f3cd4518c35dfd03d32",
+      "size": 6110
+    },
+    {
+      "path": "PersonaConsole_v6/tests/forge_bundle_test.js",
+      "mode": "100644",
+      "sha": "091269c72ff60d6f4425382269fa3f17bc4d11e5",
+      "size": 8007
+    },
+    {
+      "path": "PersonaConsole_v6/tests/forge_cart_test.js",
+      "mode": "100644",
+      "sha": "6981169d285dcdcf308bc3a9d1214385ff1be8a7",
+      "size": 10181
+    },
+    {
+      "path": "PersonaConsole_v6/tests/forge_dialogue_test.js",
+      "mode": "100644",
+      "sha": "cde5284afccdd55556a5d08fd0b8dd9b68eb3e8e",
+      "size": 6051
+    },
+    {
+      "path": "PersonaConsole_v6/tests/forge_parsers_test.js",
+      "mode": "100644",
+      "sha": "f97d816e97243af489e47728e717cf04449b8b42",
+      "size": 6791
+    },
+    {
+      "path": "PersonaConsole_v6/tests/host_path.js",
+      "mode": "100644",
+      "sha": "143620854902cba3cdfa365f640558ba1af0b68a",
+      "size": 307
+    },
+    {
+      "path": "PersonaConsole_v6/tests/host_test.c",
+      "mode": "100644",
+      "sha": "770b7b47badbbf4ffa694ee24011fe9ee575bc6a",
+      "size": 2642
+    },
+    {
+      "path": "PersonaConsole_v6/tests/inspector_test.js",
+      "mode": "100644",
+      "sha": "4ad8a9fbf2cbe40382c42172ba857240c69878bb",
+      "size": 4828
+    },
+    {
+      "path": "PersonaConsole_v6/tests/lsh_test.c",
+      "mode": "100644",
+      "sha": "4fb9c53fd7deb7916756eecd5392c89da2a30e7d",
+      "size": 3501
+    },
+    {
+      "path": "PersonaConsole_v6/tests/offscreen_memory_render_test.c",
+      "mode": "100644",
+      "sha": "50f2e428834277837cc84262aeb2231c2a566b40",
+      "size": 2196
+    },
+    {
+      "path": "PersonaConsole_v6/tests/plasticity_test.c",
+      "mode": "100644",
+      "sha": "11c9841ef1e2482a16ab99cb854a0cf1ce949343",
+      "size": 3810
+    },
+    {
+      "path": "PersonaConsole_v6/tests/repl.c",
+      "mode": "100644",
+      "sha": "033987a5caddfeb9305f2988c05de30a53fba662",
+      "size": 5123
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/actor_tagged_memory_test.js",
+      "mode": "100644",
+      "sha": "cf9b3512c7414a64ad79b8e58ffb1cb692de6690",
+      "size": 5690
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/affect_dynamics_test.c",
+      "mode": "100644",
+      "sha": "36020b6b0d07105e8a2c28548b1690d40a3d07cd",
+      "size": 2475
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/api_provider_test.js",
+      "mode": "100644",
+      "sha": "f8e67b0a1eb8127790700b9c76fa9de4e8f9d5ba",
+      "size": 6143
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/audit_constrained_rewrite_test.js",
+      "mode": "100644",
+      "sha": "f3150884e10f0bc319493eff7119938e9e6a8054",
+      "size": 5176
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/audit_lore_act_fallback_test.js",
+      "mode": "100644",
+      "sha": "7beb1fb0ff7f6836b5516d09865628cfafc6f15e",
+      "size": 5106
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/audit_wrong_addressee_repair_test.js",
+      "mode": "100644",
+      "sha": "7fc77d8e2d00735880030dc681f09de2a9a510a0",
+      "size": 4883
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/belief_ledger_test.c",
+      "mode": "100644",
+      "sha": "a23d54c94bd4830470497becaff1dc64ba35d8ba",
+      "size": 4316
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/clock_pinned_replay_test.js",
+      "mode": "100644",
+      "sha": "739730d1dc329074f3d9e9ec58fafc4ea6403fbc",
+      "size": 4139
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/contradiction_protocol_test.js",
+      "mode": "100644",
+      "sha": "5e73f90de301f03bb3b1a10e74606a98cd77c0dc",
+      "size": 2392
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/dissonance_test.js",
+      "mode": "100644",
+      "sha": "27baa95157bc24d008bd594416664e3975669ab2",
+      "size": 7916
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/flat_audit_test.c",
+      "mode": "100644",
+      "sha": "cd888a03b283fccff6a1ab15e9152427a669fd19",
+      "size": 3282
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/instrumentation_test.c",
+      "mode": "100644",
+      "sha": "8d2b2f5c820ca075bbccae4a0e97cef6ef1bfbe2",
+      "size": 3552
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/learned_knowledge_test.c",
+      "mode": "100644",
+      "sha": "14fd8a618e9ca9723e47511b3242c4b78026ffb5",
+      "size": 19075
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/long_arc_drift_test.c",
+      "mode": "100644",
+      "sha": "908521c65942c3d35e7b92992a20b10f5a14f8b8",
+      "size": 2798
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/long_gap_decay_test.c",
+      "mode": "100644",
+      "sha": "7b9a3bd19c66b2f413442cd66cf3aefde583ac73",
+      "size": 1523
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/micro_replay_test.js",
+      "mode": "100644",
+      "sha": "dbcb0aa5303d394900b7735699f0ec08de02df27",
+      "size": 3348
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/ollama_provider_test.js",
+      "mode": "100644",
+      "sha": "b5f6176e4b6b75f35937101b5bd664ea5827e87e",
+      "size": 9499
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/open_loops_test.js",
+      "mode": "100644",
+      "sha": "b51dde735528f7ea0de1d283c5807f1913144795",
+      "size": 6732
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/packet_psychology_test.c",
+      "mode": "100644",
+      "sha": "127051b539d4b368fe9c63ef5638283df06b0b40",
+      "size": 4040
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/private_thought_test.js",
+      "mode": "100644",
+      "sha": "9da7ddf25cd00ea9d6a7b8b655b9c56186d8116a",
+      "size": 3934
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/recall_mode_order_test.c",
+      "mode": "100644",
+      "sha": "bc219eeca71a4526934c134c16ed3f07f5f38e86",
+      "size": 3370
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/recall_modes_test.js",
+      "mode": "100644",
+      "sha": "03db61888ba8ff7d52320527abaf5660fc90fa3d",
+      "size": 6095
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/relation_dims_long_run_softening_test.c",
+      "mode": "100644",
+      "sha": "aa18b1f6b86aeaabf0f3a3c111f24967beb49673",
+      "size": 1543
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/relation_dims_test.js",
+      "mode": "100644",
+      "sha": "d0637d4e6c679104236ffbbf1833b84ae592d664",
+      "size": 10579
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/replay_determinism_test.js",
+      "mode": "100644",
+      "sha": "d1f8704b8fe513c8ad173b9f0add74f8ccd6d696",
+      "size": 4472
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/schema_integration_test.js",
+      "mode": "100644",
+      "sha": "7fb02524cd6aa059af545d29081b421505fcd93d",
+      "size": 5333
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/self_ledger_test.js",
+      "mode": "100644",
+      "sha": "dd613bd30230e0f849eab3eeff093939c21c4c5c",
+      "size": 5914
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/speech_habits_test.js",
+      "mode": "100644",
+      "sha": "91dd83504292c3a5f2cce43ba7011af51d8323ec",
+      "size": 4512
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/theory_of_mind_test.js",
+      "mode": "100644",
+      "sha": "1f00b24e56a6aef85e31fd251e249f2ae86ac695",
+      "size": 3801
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/turn_drama_test.c",
+      "mode": "100644",
+      "sha": "d0f5c7a63a5dbfc2b45fe5c6b4ebcbe1d56881be",
+      "size": 4037
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/v4_modules_test.c",
+      "mode": "100644",
+      "sha": "788b01310da3040662f1a51a99db93b5383165e8",
+      "size": 15718
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/v7_1_prompt_memory_test.c",
+      "mode": "100644",
+      "sha": "6225726312bfd8b9ab2df72ec18b83da764910f7",
+      "size": 6103
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/v7_1_sovereign_override_test.c",
+      "mode": "100644",
+      "sha": "b39fd5e22da4e1168ac0a3c592b5c23fecc089eb",
+      "size": 4723
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/v7_2_homunculus_vitality_test.c",
+      "mode": "100644",
+      "sha": "595609506c42ce57ca224f8973b3683c7a923d2f",
+      "size": 8362
+    },
+    {
+      "path": "PersonaConsole_v6/tests/replay/withhold_logging_test.js",
+      "mode": "100644",
+      "sha": "41ae6534c6222f013f24cbd7af7103cff3006ba3",
+      "size": 8365
+    },
+    {
+      "path": "PersonaConsole_v6/tests/voice_test.c",
+      "mode": "100644",
+      "sha": "56f5ab1e0749a7bd0ddab1b1d301431ffd04d8ae",
+      "size": 7010
+    },
+    {
+      "path": "PersonaConsole_v6/tests/web_presence_test.js",
+      "mode": "100644",
+      "sha": "54afa3b8ad0a108ff7013f11a456009d7ee5acab",
+      "size": 4862
+    },
+    {
+      "path": "PersonaConsole_v6/tools/build_lm.c",
+      "mode": "100644",
+      "sha": "2d5876104b7553ff4ab686dffdb1f34cb4561960",
+      "size": 7144
+    },
+    {
+      "path": "PersonaConsole_v6/tools/cartridge_lint.c",
+      "mode": "100644",
+      "sha": "be089e56bc2dd27e70859efc0931e8202da2715e",
+      "size": 17014
+    },
+    {
+      "path": "PersonaConsole_v6/tools/cartridge_stats.c",
+      "mode": "100644",
+      "sha": "0aa246fecef0efa6336a242eaac4aaf7cffd027a",
+      "size": 8257
+    },
+    {
+      "path": "PersonaConsole_v6/tools/compile_cartridge.c",
+      "mode": "100644",
+      "sha": "68539da94d12a80acc29f6744a12a7930259976e",
+      "size": 6532
+    },
+    {
+      "path": "PersonaConsole_v6/tools/compile_demo_pack.c",
+      "mode": "100644",
+      "sha": "d0cee4f949a6f3247dd69e93cc659e1283f91276",
+      "size": 13163
+    },
+    {
+      "path": "PersonaConsole_v6/tools/compile_kiki.c",
+      "mode": "100644",
+      "sha": "bc2b198ef6e325e21f03635e8931150c369277cd",
+      "size": 51318
+    },
+    {
+      "path": "PersonaConsole_v6/tools/compile_pretorius.c",
+      "mode": "100644",
+      "sha": "5bd61dbc347b4c4c55d5b9aa6187e4a09da06855",
+      "size": 87577
+    },
+    {
+      "path": "PersonaConsole_v6/tools/compile_r0r1.c",
+      "mode": "100644",
+      "sha": "9b5709b5f1df6fe6aa68f287a1bb0f3cd8729da7",
+      "size": 22201
+    },
+    {
+      "path": "PersonaConsole_v6/tools/import_memory_bundle.js",
+      "mode": "100644",
+      "sha": "9649c924a614f25eeb5617f5bd256c7370be42dc",
+      "size": 22874
+    },
+    {
+      "path": "PersonaConsole_v6/tools/package_demo.ps1",
+      "mode": "100644",
+      "sha": "ce78adc3b8e7334fdbab7dc8061b62b38421c162",
+      "size": 10513
+    },
+    {
+      "path": "PersonaConsole_v6/tools/release_check.ps1",
+      "mode": "100644",
+      "sha": "6918dd6b5a6c62cc6bc51734d53c33bfd9b17fcd",
+      "size": 6236
+    }
+  ]
+}
