@@ -98,3 +98,45 @@ state authority across backends. Python's earlier narrative adapter is not
 yet wired to the native structured packet; prove parity on matched turn
 fixtures before adopting the shared ABI in ANIMUS or MINIMUS. Both existing
 branches remain unchanged.
+
+## Shared linguistic faculty and learned individual voice
+
+One reusable base linguistic model is the intended deployment architecture.
+Individual voice is conditioning data, not a duplicate model, personality,
+memory or decision authority. Future learned low-rank/style adapters must be
+evaluated for storage and quality separately from shared weights. Train general
+language across diverse speakers and topics; evaluate unseen topics, distinct
+voices, and counterbalanced content. A character's vernacular must not substitute
+for semantic understanding. Never train on visitor text as if it were the subject.
+
+The initial Python style compiler (doctor_lives/voice_style.py) learns relative
+word and adjacent-word frequencies from approved, speaker-bound samples
+against an independently approved neutral reference corpus. It also measures
+sentence length, contraction and question frequency. The versioned JSON
+profile is bounded to 4096 bytes, contains no full training turns, and can
+be reviewed and filtered for private or identifying lexical cues before use.
+Repeated terms can reflect topic instead of style; use matched-topic samples
+and evaluate that confound. Approval metadata is a trusted offline host
+assertion, not cryptographic authentication. No online learning or automatic
+reinforcement of generated mistakes is enabled.
+
+    python -m doctor_lives.voice_style --voice-id pretorius --samples approved.jsonl --reference-id neutral --reference neutral.jsonl --out pretorius-style.json
+    python -m doctor_lives.voicebox --state voicebox-state --model qwen3:8b --voice-profile pretorius-style.json --say "What do you make of the evidence?"
+
+Each JSONL row: {"speaker_id":"pretorius","origin":"authored_dialogue","approved_for_style":true,"text":"A reviewed sample."}
+Other approved origins are approved_speaker_sample and reviewed_utterance.
+The reference rows use their own separate speaker_id. The generic Python
+renderer accepts explicit voice_id, identity and style_profile; the existing
+CLI is still Pretorius-specific because it invokes the Pretorius host.
+Profile identity must match the host-selected voice ID. The shared model
+instruction no longer contains a character name. The native 4096-byte total
+turn budget is smaller than the maximum standalone style profile plus
+narrative; a compact projection/conditioning ABI remains to be implemented.
+Do not merely concatenate full profiles to native packets.
+
+Tests/test_voice_style.py (repository path tests/test_voice_style.py) covers
+distinct profiles, corpus order independence, unapproved samples, cross-voice
+rejection, and generic renderer packet separation. Tests have been authored
+but not executed in this change. Profile cues are not a trained generative
+adapter; live linguistic quality, unseen-context generalization and target
+hardware qualification remain open. Neither cognitive branch was changed.
