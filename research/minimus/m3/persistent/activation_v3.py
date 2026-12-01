@@ -90,6 +90,12 @@ def add_candidate(brain, subject, pid, selected, evidence, observation, admissio
     counts['candidate'] += 1
 
 
+def first_time_origin(pid, prospective, candidate, goal=None):
+    """Any marker of the new origin invokes strict verification, never legacy fallback."""
+    return ('first_time_acquisition' in prospective or any(
+        x and ('origin_kind' in x or x.get('prior_policy_id')==pid) for x in (candidate,goal)))
+
+
 def validate_origin(db, pid, *, reserving=False):
     """Revalidate sealed original policy, admitted offer and actual choice receipt.
 
@@ -167,8 +173,9 @@ def installed(counts):
         if pid:
             row=db.execute('SELECT state_pressure_json,selected_action FROM policy_decisions WHERE id=?',(pid,)).fetchone()
             if row:
-                c=(json.loads(row[0]).get('prospective_goals') or {}).get('candidates',{}).get(row[1])
-                if c and c.get('origin_kind')==KIND:
+                p=json.loads(row[0]).get('prospective_goals') or {}
+                c=p.get('candidates',{}).get(row[1])
+                if first_time_origin(pid,p,c):
                     if type(subject) is not TowerIpseity or subject.store is not store or request['choice']!=row[1]:
                         raise PermissionError('Original owning subject and chosen departure required')
                     validate_origin(db,pid,reserving=True)
@@ -181,10 +188,16 @@ def installed(counts):
             raw=subject.store.meta(META+item['id'])
             if raw:
                 goal=json.loads(raw)
-                if goal.get('origin_kind')==KIND:
-                    pid=goal['origin_policy_id']
-                    with closing(subject.store.connect()) as db:
-                        db.execute('BEGIN');candidate,history=validate_origin(db,pid)
+                pid=item['source'].removeprefix(PREFIX)
+                with closing(subject.store.connect()) as db:
+                    db.execute('BEGIN')
+                    policy=db.execute('SELECT state_pressure_json,selected_action FROM policy_decisions WHERE id=?',(pid,)).fetchone()
+                    p=(json.loads(policy[0]).get('prospective_goals') or {}) if policy else {}
+                    c=p.get('candidates',{}).get(policy[1]) if policy else None
+                    novel=first_time_origin(pid,p,c,goal)
+                    if novel:
+                        candidate,history=validate_origin(db,pid)
+                if novel:
                     expected=dict(candidate,id='telos_prospective_'+pid,origin_policy_id=pid,
                                   description='return to '+candidate['room']+' to '+candidate['target'].replace('_',' '))
                     origin=history.get(RECORD+'prospective:'+item['id'])
