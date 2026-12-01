@@ -1,0 +1,12 @@
+{
+  "target": "pentium3_elf32_diagnostic",
+  "host": "x86_64",
+  "bytes": 14060,
+  "sha256": "aa60cd590e9cf737b544fe44142d691a495d8be917d5c82297e5addc74f67245",
+  "elf_class": 1,
+  "status": "build_only",
+  "execution_status": "blocked_exec_format_error",
+  "execution_exit": 126,
+  "undefined_symbols": 0,
+  "interpreter_segment": false
+}
