@@ -49,7 +49,7 @@ def _eligible(item) -> bool:
                 or item.provenance.evidence_class == "dreamed_not_lived")
 
 
-def focused_view(view, query: str, peer_id: str | None):
+def focused_view(view, query: str, peer_id: str | None, *, embeddings=None):
     """Restrict expressive attention, not memories, beliefs or motivations.
 
     The focal external percept is separately retained by the caller. Historical
@@ -57,14 +57,21 @@ def focused_view(view, query: str, peer_id: str | None):
     Never promote a quote to a belief. Relationship pressure is calculated by
     the existing state-policy bridge, not by this selection function.
     """
+    from .semantic_grounding import focal_interpretation, relation_relevance, embedding_relevance
     cue = terms(query)
     repair = refers_to_previous_speech(query)
-    eligible = [item for item in view.experiences
-                if _eligible(item) and (cue & terms(item.first_person)
+    focal = focal_interpretation(query, peer_id)
+    candidates = [item for item in view.experiences if _eligible(item)]
+    structured = {item.record_id: relation_relevance(focal,item) for item in candidates}
+    learned = embedding_relevance(query,candidates,embeddings) if embeddings is not None else {}
+    eligible = [item for item in candidates
+                if (cue & terms(item.first_person) or structured[item.record_id]
+                    or learned.get(item.record_id,0.) >= .70
                     or (repair and acknowledged_utterance(item)))]
     eligible.sort(key=lambda item: (
         bool(repair and acknowledged_utterance(item)),
-        len(cue & terms(item.first_person)) / max(1, len(cue)),
+        structured[item.record_id],
+        max(learned.get(item.record_id,0.),len(cue & terms(item.first_person)) / max(1, len(cue))),
         not item.provenance.inherited, item.salience, item.record_id), reverse=True)
     selected = []
     inherited = 0
