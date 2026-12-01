@@ -1,0 +1,82 @@
+{
+  "schema": "animus-br-live-v1",
+  "model": "qwen2.5:0.5b-instruct",
+  "planned_turns": 24,
+  "recorded_turns": 24,
+  "acknowledged_turns": 24,
+  "governor_fallbacks": 3,
+  "human_assessment": {
+    "categories": {
+      "individuality": {
+        "weight": 12,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "agency": {
+        "weight": 12,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "emotion": {
+        "weight": 10,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "conversation": {
+        "weight": 12,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "relationships": {
+        "weight": 10,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "autobiography": {
+        "weight": 10,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "situational_adaptation": {
+        "weight": 8,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "embodiment": {
+        "weight": 8,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "fallibility": {
+        "weight": 6,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "independent_life": {
+        "weight": 6,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      },
+      "development": {
+        "weight": 6,
+        "rating": null,
+        "points": null,
+        "status": "unassessed"
+      }
+    },
+    "assessed_weight": 0,
+    "aggregate": null,
+    "partial_points": null,
+    "maximum": 100
+  }
+}
