@@ -1,0 +1,39 @@
+name: MINIMUS SR-N02 semantic differential
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - '.github/workflows/minimus-sr-n02.yml'
+      - 'research/minimus/m3/semantic_differential.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract pinned ANIMUS interpreter
+        run: |
+          mkdir -p results/sr-n02
+          git show 9ff71ba93795548b3f429d62bda8dcf505e3e533:doctor_lives/semantic_grounding.py > "$RUNNER_TEMP/semantic_grounding.py"
+          git rev-parse HEAD > results/sr-n02/source-commit.txt
+          ${{ matrix.compiler }} --version > results/sr-n02/compiler.txt
+      - name: Execute frozen comparisons and provenance guards
+        run: python research/minimus/m3/semantic_differential.py --reference "$RUNNER_TEMP/semantic_grounding.py" --cc ${{ matrix.compiler }} --out results/sr-n02/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sr-n02-${{ matrix.compiler }}-${{ github.sha }}
+          path: results/sr-n02/
+          retention-days: 90
