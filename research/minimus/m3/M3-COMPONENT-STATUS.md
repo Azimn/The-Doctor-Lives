@@ -38,3 +38,13 @@ Next focused work: (1) Phantasmagorium native creative composition and matched r
 ## Persistent faculty continuation (PF-T01)
 
 The current work shifts from pure calculations to canonical state transitions. See persistent/PF-T01-EVIDENCE.md: native prospective reservation/completion transaction participant, 54 logical state comparisons, 16 rejection/rollback controls and 19 independent process runs per compiler, including crash-before-commit and elapsed host time. Original host authentication and subject admission remain gated; this is not whole Telos qualification. Continue with original motor transaction integration, Mnemosyne trace versions/reconsolidation, and Phantasmagorium dream-state persistence and authorized resurfacing. Do not restart previous component ports or ongoing stochastic/free-fancy work. Formal release gates unchanged.
+
+## Continuation register: PH-N02, MN-N02, TL-N02 (2026-12-01)
+
+PH-N02: exact integer-seeded native MT19937 stream and compact free-fancy recipe pool, complete original donor response parity through original scene and candidate validation. 32,768 mixed random operations, 256 restores, 259 complete outputs and 128 shuffled-prefix comparisons per compiler. 64-entity scoped fixture GCC wall median 75.624 / 4.074 ms, Python tracked peak 9,764,175 / 201,269 bytes plus native allocations. See ../phantasmagorium/PH-N02-EVIDENCE.md. Not full night composition, native host persistence or PH-P resource qualification.
+
+MN-N02: complete P4 nonfinal candidate equality including fingerprints, 512 episodes, 5,630 details, 4,706 omissions and 146 generalized detail inputs per compiler; original protected model/factory remains owner. See MN-N02-EVIDENCE.md. Reconsolidation and durable version/admission work open.
+
+TL-N02: native inner same-transaction prospective completion mutation; 128 paired scratch fixtures, 147 closures, rollback, process-exit recovery and two competing thread control per compiler. Original complete() oracle, four certified table definitions; not full provider or BrainStore integration. See TL-N02-EVIDENCE.md. Native reserve and long-lived competing intentions still open.
+
+Continuation priorities: native night composition and donor-state persistence (PH-P all-resource gate still open); native P6 reconsolidation and protected trace version continuity plus authorized dream resurfacing; Telos reserve and competing commitment appraisal/continuity with authenticated source outcomes in the owning transaction. Complete earlier qualification gates before formal advancement. Conclave/Expression retained; all conscious output remains subject to single Synthetic Ipseity boundary. Nine organs with tested components, no new full-organ or production qualification claim.
