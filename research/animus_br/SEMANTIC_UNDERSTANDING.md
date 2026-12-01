@@ -49,3 +49,27 @@ Do not alter policy weights based on the initial fixture observations.
 MINIMUS portability target: compact typed claim representation, cached
 vectors or small distilled encoder only if comparative evidence justifies
 the cost. Preserve source IDs, bounds, and uncertain states.
+
+## Discourse and actual brain retrieval, stage 2
+
+Initial run 46743485840: lexical unique top 5/16, actual Nomic embedding
+unique top 12/16, restricted proposition interpretation 12 supported cases
+correct, 4 expected abstentions. These authored diagnostics do not establish
+independent generalization. Regression run 46743485631 passed 660 tests,
+307 skipped.
+
+Stage 2 adds bounded copular question interpretation and same-speaker
+singular neuter anaphora resolution. It uses only eligible working-set
+source records and retains the original utterance and evidence class.
+A unique antecedent is a hypothesis, not certainty. Multiple candidate
+entities, missing antecedents, unsupported clauses, and relative time
+without an anchor abstain. No chronological ordering is inferred from
+salience. The reference hypothesis only affects retrieval; it does not
+change stored claims or policy weights. Explicit host embedding injection
+is now supported by the brain and chassis frame API. No automatic model
+requirement is introduced into the certified baseline or MINIMUS.
+
+The new cold-reopened brain experiment measures target and near distractor
+presence in baseline and learned frames, with identical-state restoration.
+A successful embedding match is not a demonstrated correct interpretation;
+negated statements and lexical near-misses are intentional distractors.

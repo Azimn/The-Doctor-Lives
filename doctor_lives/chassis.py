@@ -242,7 +242,8 @@ class PretoriusBrainPort:
     def view(self) -> dict[str, Any]:
         return asdict(self.brain.cognitive_view())
 
-    def subject_frame(self, user_input: str | None = None, *, behavioral_realism: bool = False) -> SubjectFrame:
+    def subject_frame(self, user_input: str | None = None, *, behavioral_realism: bool = False,
+                      semantic_embeddings=None) -> SubjectFrame:
         """Host-only typed subject projection for the single Ipseity admission seam.
 
         The returned SubjectFrame is factory-produced by the existing Doctor
@@ -250,7 +251,8 @@ class PretoriusBrainPort:
         durable awareness admission. A conforming production host must still
         route the result through its chosen one authoritative access gate.
         """
-        return self.brain.render_request(user_input, behavioral_realism=behavioral_realism).subject_frame
+        return self.brain.render_request(user_input, behavioral_realism=behavioral_realism,
+                                         semantic_embeddings=semantic_embeddings).subject_frame
 
     def render_request(self, user_input: str | None = None) -> dict[str, Any]:
         return self.brain.render_request(user_input).to_dict()

@@ -57,12 +57,13 @@ def focused_view(view, query: str, peer_id: str | None, *, embeddings=None):
     Never promote a quote to a belief. Relationship pressure is calculated by
     the existing state-policy bridge, not by this selection function.
     """
-    from .semantic_grounding import focal_interpretation, relation_relevance, embedding_relevance
+    from .semantic_grounding import embedding_relevance
+    from .semantic_discourse import resolve_discourse, discourse_relevance
     cue = terms(query)
     repair = refers_to_previous_speech(query)
-    focal = focal_interpretation(query, peer_id)
     candidates = [item for item in view.experiences if _eligible(item)]
-    structured = {item.record_id: relation_relevance(focal,item) for item in candidates}
+    discourse = resolve_discourse(query, peer_id, candidates)
+    structured = {item.record_id: discourse_relevance(discourse,item) for item in candidates}
     learned = embedding_relevance(query,candidates,embeddings) if embeddings is not None else {}
     eligible = [item for item in candidates
                 if (cue & terms(item.first_person) or structured[item.record_id]

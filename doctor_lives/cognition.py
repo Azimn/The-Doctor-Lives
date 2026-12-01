@@ -1763,7 +1763,8 @@ class PretoriusBrain:
             }
         )
 
-    def render_request(self, user_input: str | None = None, *, behavioral_realism: bool = False) -> RenderRequest:
+    def render_request(self, user_input: str | None = None, *, behavioral_realism: bool = False,
+                       semantic_embeddings=None) -> RenderRequest:
         projected = (
             self._project_render_user_input(user_input)
             if user_input is not None
@@ -1775,7 +1776,8 @@ class PretoriusBrain:
         view = self.cognitive_view(query=query, decision_actor=actor, conversational=conversational)
         if conversational:
             from .conversation_attention import focused_view
-            view = focused_view(view, query, self._slug_actor(actor) if actor else None)
+            view = focused_view(view, query, self._slug_actor(actor) if actor else None,
+                                embeddings=semantic_embeddings)
         extra_events = (projected.event,) if projected is not None else ()
         return RenderRequest(
             schema="the-doctor-lives.render-request.v2",
