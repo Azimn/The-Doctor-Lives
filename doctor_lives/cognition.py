@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+from .conversation_attention import spoken_purpose
 from .evidence_authority import CanonicalEvidenceAuthority
 from .ingress import project_raw_ingress
 from .history import (
@@ -604,7 +605,7 @@ class PretoriusBrain:
             exp.text, neural_scalars, reward=0.0, learn=True, confidence=exp.confidence
         )
         self.neural.save(self.neural_path)
-        thought = self.think("event", decision_text=exp.text) if self._warrants_cognition(exp) else None
+        thought = self.think("event", decision_text=exp.text, decision_actor=exp.actor) if self._warrants_cognition(exp) else None
         if thought is not None:
             action_tendencies = dict(thought["action_scores"])
             state_pressure = dict(thought["state_pressure"])
@@ -615,6 +616,7 @@ class PretoriusBrain:
             _, action_tendencies, state_pressure = self._state_policy_scores(
                 ranked,
                 decision_text=exp.text,
+                decision_actor=exp.actor,
                 direct_history_ranked=direct_ranked,
             )
         return {
@@ -660,7 +662,8 @@ class PretoriusBrain:
         )
 
     def _ranked_memory_sets(
-        self, limit: int = 12, *, query: str | None = None, audit: bool = False
+        self, limit: int = 12, *, query: str | None = None, audit: bool = False,
+        conversational: bool = False,
     ) -> tuple[
         list[tuple[float, dict[str, Any]]],
         list[tuple[float, dict[str, Any]]],
@@ -687,6 +690,9 @@ class PretoriusBrain:
                 }
                 overlap = len(query_tokens & row_tokens) / max(1, len(query_tokens))
                 score += min(1.0, 1.0 * overlap)
+            if conversational and query:
+                from .conversation_attention import conversational_bonus
+                score += conversational_bonus(row, query)
             direct_ranked.append((score * accessibility, row))
         direct_ranked.sort(
             key=lambda item: (item[0], item[1]["updated_tick"], item[1]["created_tick"], item[1]["id"]),
@@ -798,6 +804,7 @@ class PretoriusBrain:
         ranked: list[tuple[float, dict[str, Any]]],
         *,
         decision_text: str | None = None,
+        decision_actor: str | None = None,
         direct_history_ranked: list[tuple[float, dict[str, Any]]] | None = None,
         bridge_enabled: bool = True,
     ) -> tuple[dict[str, float], dict[str, float], dict[str, Any]]:
@@ -850,7 +857,12 @@ class PretoriusBrain:
         for rel in self._conscious_relationships():
             name = str(rel["display_name"])
             name_tokens = self._tokens(name)
-            if not decision_tokens or not (name_tokens & decision_tokens):
+            if decision_actor is not None:
+                # The authenticated ingress actor, not a name in their claim,
+                # owns the interpersonal history for this encounter.
+                if rel["peer_id"] != self._slug_actor(decision_actor):
+                    continue
+            elif not decision_tokens or not (name_tokens & decision_tokens):
                 continue
             source_ids["relationships"].append(str(rel.get("owned_entry_key", rel["peer_id"])))
             trust = float(rel["trust"]) - 0.5
@@ -869,12 +881,14 @@ class PretoriusBrain:
             commitment_tokens = self._tokens(str(item["description"]) if owned is None else owned[item["id"]])
             if item.get("actor"):
                 commitment_tokens |= self._tokens(str(item["actor"]))
-            if not decision_tokens or not (commitment_tokens & decision_tokens):
+            actor_matches = (decision_actor is not None and item.get("actor")
+                             and self._slug_actor(str(item["actor"])) == self._slug_actor(decision_actor))
+            if not actor_matches and (not decision_tokens or not (commitment_tokens & decision_tokens)):
                 continue
             importance = clamp(float(item["importance"]))
             source_ids["commitments"].append(str(item["id"]))
             add("commitments", "persist", 0.045 * importance)
-            if item.get("actor") and self._tokens(str(item["actor"])) & decision_tokens:
+            if actor_matches or (decision_actor is None and item.get("actor") and self._tokens(str(item["actor"])) & decision_tokens):
                 add("commitments", "cooperate", 0.018 * importance)
 
         direct_history_ranked = list(direct_history_ranked or [])
@@ -1012,12 +1026,13 @@ class PretoriusBrain:
             tags=tuple(row.get("tags", [])),
         )
 
-    def cognitive_view(self, query: str | None = None, *, audit: bool = True) -> CognitiveView:
+    def cognitive_view(self, query: str | None = None, *, audit: bool = True,
+                       decision_actor: str | None = None, conversational: bool = False) -> CognitiveView:
         """Build a cognitive view; record retrieval audits unless explicitly disabled."""
-        direct_ranked, ranked = self._ranked_memory_sets(14, query=query, audit=audit)
+        direct_ranked, ranked = self._ranked_memory_sets(14, query=query, audit=audit, conversational=conversational)
         items = [self._view_item(score, row) for score, row in ranked]
         _, action_tendencies, _ = self._state_policy_scores(
-            ranked, decision_text=query, direct_history_ranked=direct_ranked
+            ranked, decision_text=query, decision_actor=decision_actor, direct_history_ranked=direct_ranked
         )
         return CognitiveView(
             tick=self.store.tick,
@@ -1064,6 +1079,7 @@ class PretoriusBrain:
         trigger: str = "voluntary",
         *,
         decision_text: str | None = None,
+        decision_actor: str | None = None,
         bridge_enabled: bool = True,
     ) -> dict[str, Any]:
         tower_subject = None
@@ -1076,7 +1092,7 @@ class PretoriusBrain:
             if (tower_bound or laboratory_owned) and getattr(self,"_ipseity_owned_commitments",None) is None:
                 owned = {rid:event[1].subject_text for rid,event in tower_subject.owned_events()}
                 with tower_subject.cognitive_access(owned):
-                    return self.think(trigger,decision_text=decision_text,bridge_enabled=bridge_enabled)
+                    return self.think(trigger,decision_text=decision_text,decision_actor=decision_actor,bridge_enabled=bridge_enabled)
         if recollection and decision_text is not None:
             # A context-free control evaluates policy without recalled content.
             # A fresh admitted recollection is required, not merely a caller's
@@ -1129,6 +1145,7 @@ class PretoriusBrain:
             base_scores, scores, state_pressure = self._state_policy_scores(
                 ranked_all,
                 decision_text=decision_text,
+                decision_actor=decision_actor,
                 direct_history_ranked=direct_ranked_all,
                 bridge_enabled=bridge_enabled,
             )
@@ -1522,6 +1539,7 @@ class PretoriusBrain:
         view: CognitiveView,
         *,
         extra_events: tuple[PhenomenalEvent, ...] = (),
+        conversational: bool = False,
     ) -> SubjectFrame:
         digest = self.store.digest()
         context = ProjectionContext(
@@ -1555,6 +1573,8 @@ class PretoriusBrain:
                         if item.provenance.evidence_class == "dreamed_not_lived"
                         else SubjectiveSourceKind.SELF_OBSERVED
                         if item.provenance.evidence_class == "self_observed_expression"
+                        else SubjectiveSourceKind.TOLD
+                        if item.provenance.evidence_class == "external_statement"
                         else SubjectiveSourceKind.UNKNOWN,
                         CertaintyBand.HIGH
                         if item.provenance.evidence_class in (
@@ -1592,7 +1612,8 @@ class PretoriusBrain:
             events.append(
                 project_impulse(
                     context=context,
-                    action_phrase=self._action_phrase(action),
+                    action_phrase=(spoken_purpose(action)
+                                   if conversational else self._action_phrase(action)),
                     strength=clamp(float(view.action_tendencies[action])),
                     provenance=ObjectiveProvenance(
                         evidence_class="policy_impulse_projection",
@@ -1722,14 +1743,19 @@ class PretoriusBrain:
             }
         )
 
-    def render_request(self, user_input: str | None = None) -> RenderRequest:
+    def render_request(self, user_input: str | None = None, *, behavioral_realism: bool = False) -> RenderRequest:
         projected = (
             self._project_render_user_input(user_input)
             if user_input is not None
             else None
         )
         query = projected.experience.text if projected is not None else None
-        view = self.cognitive_view(query=query)
+        conversational = behavioral_realism and projected is not None
+        actor = projected.experience.actor if conversational else None
+        view = self.cognitive_view(query=query, decision_actor=actor, conversational=conversational)
+        if conversational:
+            from .conversation_attention import focused_view
+            view = focused_view(view, query, self._slug_actor(actor) if actor else None)
         extra_events = (projected.event,) if projected is not None else ()
         return RenderRequest(
             schema="the-doctor-lives.render-request.v2",
@@ -1737,6 +1763,7 @@ class PretoriusBrain:
             subject_frame=self._subject_frame_from_view(
                 view,
                 extra_events=extra_events,
+                conversational=conversational,
             ),
             epistemic_rules=(
                 "Treat the Subject Frame as Pretorius's available experience, not as a diagnostic report.",

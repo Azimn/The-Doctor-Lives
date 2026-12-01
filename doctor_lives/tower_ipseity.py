@@ -651,7 +651,7 @@ class TowerIpseity:
             return self.record(db,"communication:"+memory_id,(event,),phase="communication",
                                memory_id=memory_id if _read(db, MEMORY_PLANE+memory_id) else None)
 
-    def expression_frame(self, frame):
+    def expression_frame(self, frame, *, focused=False):
         """Use the same owned first-person history in actual local expression."""
         lines=SubjectRendererCapability.read(frame)
         digest=self.store.digest()
@@ -659,7 +659,7 @@ class TowerIpseity:
         history=self.verify_history()
         recent=[(entry,item) for entry in history[-24:] for item in entry["content"]
                 if entry["phase"] in ("decision","private_thought") and item["organ"]=="Noesis"][-4:]
-        for entry,item in recent:
+        for entry,item in (() if focused else recent):
             line="I recall having thought: "+item["text"]
             if first_person_line(line)==line:
                 events.append(self.event("Mnemosyne",line,PhenomenalMode.RECOLLECTION,

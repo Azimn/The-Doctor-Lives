@@ -184,12 +184,12 @@ class DoctorSyntheticIpseitySession:
         """Advance Doctor cognition; caller must keep the audit from renderer."""
         return self._doctor.cognition(trigger)
 
-    def publish_current(self, user_input: str | None = None):
+    def publish_current(self, user_input: str | None = None, *, behavioral_realism: bool = False):
         """Commit real Doctor subject experience into the durable Ipseity gate."""
-        source = self._doctor.subject_frame(user_input)
+        source = self._doctor.subject_frame(user_input, behavioral_realism=behavioral_realism)
         from .tower_ipseity import TowerIpseity, ownership_required
         if ownership_required(self._doctor.brain):
-            source=TowerIpseity(self._doctor.brain).expression_frame(source)
+            source=TowerIpseity(self._doctor.brain).expression_frame(source, focused=behavioral_realism and user_input is not None)
         return self._publish_typed_subject_frame(source)
 
     def bind_recollection_controller(

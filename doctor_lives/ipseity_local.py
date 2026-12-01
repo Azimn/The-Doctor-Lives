@@ -38,6 +38,7 @@ def local_turn(
     neural_config: dict[str, Any] | None = None,
     now_ms: int | None = None,
     governed: bool | None = None,
+    behavioral_realism: bool = False,
 ) -> str:
     """Take exactly one renderer delivery from a persistent real Doctor.
 
@@ -203,7 +204,7 @@ def local_turn(
                     # journal marker, a pending frame already exists. Never
                     # publish it a second time.
                     if not pending:
-                        session.publish_current(user_input=record.message)
+                        session.publish_current(user_input=record.message, behavioral_realism=behavioral_realism)
                         pending = session.pending_count()
                     if pending != 1:
                         raise LocalTurnConflict(
@@ -319,6 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--state", type=Path, default=Path("pretorius-state"))
     parser.add_argument("--model", default="qwen3:1.5b")
+    parser.add_argument("--behavioral-realism", action="store_true", help="Enable the isolated ANIMUS-BR conversational research path")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--say", help="Incoming human message, recorded as perception")
     mode.add_argument("--resume", action="store_true", help="Retry pending subject frame")
@@ -329,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
         resume=opts.resume,
         model=opts.model,
         emit=_stdout_sink,
+        behavioral_realism=opts.behavioral_realism,
     )
     return 0
 
