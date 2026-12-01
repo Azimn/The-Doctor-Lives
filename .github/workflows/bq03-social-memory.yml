@@ -1,0 +1,41 @@
+name: BQ-03 selective social memory
+on:
+  push:
+    branches: [research/project-animus-br]
+    paths:
+      - '.github/workflows/bq03-social-memory.yml'
+      - 'research/animus_br/bq03.py'
+      - 'tests/test_bq03.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - name: Test experimental controls
+        run: python -m unittest discover -s tests -p test_bq03.py -v
+      - name: Execute frozen matched structural trials
+        run: |
+          mkdir -p results
+          git rev-parse HEAD > results/source-commit.txt
+          python -m research.animus_br.bq03 --out results/bq03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bq03-structural-${{ github.sha }}
+          path: |
+            results/source-commit.txt
+            results/bq03/**/*.json
+          retention-days: 90
