@@ -40,7 +40,7 @@ Renderers are replaceable and never directly author facts or write cognitive sta
 | Metric | Target |
 | --- | --- |
 | Runtime | Portable C99, no mandatory Python, Node, cloud, GPU, network or LLM |
-| Legacy architecture | 32-bit Pentium III-class x86; verify OS, instruction set, compiler and actual execution |
+| Portability design reference | 32-bit Pentium III-class x86 as a conservative efficiency and interoperability guide; actual legacy execution is optional and not a release gate |
 | Core executable | Under 5 MiB preferred |
 | Starter distribution | Under 25 MB compressed (P99 historical gate) |
 | Host working set | Under 32 MiB preferred, under 96 MB historical gate |
@@ -48,7 +48,7 @@ Renderers are replaceable and never directly author facts or write cognitive sta
 | Storage | Bounded working memory and indexes; expandable disk archive |
 | Time | Deterministic canonical clock and event order; measured responsiveness |
 
-These are targets, not benchmarks. Measure both startup and long-run peak working set, archive growth, cold/warm I/O, CPU utilization, tick latency, and distribution sizes in bytes. Report engine-only, host, world and renderer resource use separately; include all required dependencies in deployment accounting. No claimed Pentium III compatibility until tested on an appropriate target. No optimization that alters cognitive semantics without comparative evidence.
+These are targets, not benchmarks. Measure both startup and long-run peak working set, archive growth, cold/warm I/O, CPU utilization, tick latency, and distribution sizes in bytes. Report engine-only, host, world and renderer resource use separately; include all required dependencies in deployment accounting. Physical Pentium III-class execution and legacy-specific certification are optional, not prerequisites for any formal milestone or release. Where feasible, test portable C99 with multiple compilers and representative operating systems/architectures, including a 32-bit build when a suitable toolchain is available. Keep platform-specific I/O, persistence and adapters isolated; avoid mandatory architecture-specific instructions, hard-coded paths, native struct layout in persisted formats, or unnecessary runtime dependencies. Report verified platform support and unavailable tests explicitly; do not claim Pentium III compatibility without actual appropriate target evidence. No optimization that alters cognitive semantics without comparative evidence.
 
 Three profiles: Micro (all ten organs, no LLM, compositional first-person language and template expression); Local (optional local renderer/interpretation tools); Extended (optional larger renderer, rich sensors and tools). Same canonical engine and state format across profiles. Profiles may differ in linguistic capability, not required anatomy. The historical P99 Micro Mode disables AETHER; it cannot be adopted unchanged if this removes required Mnemosyne behavior.
 
@@ -56,7 +56,7 @@ Three profiles: Micro (all ten organs, no LLM, compositional first-person langua
 
 M0: Freeze source manifests and inventory all active certified functions, experimental candidates, persistence schemas, source boundaries, tick ordering, and existing tests. Map each function to native owner, donor, acceptance test and optimization risk. Verify the certified and unified-candidate differences. Baseline Python behavior and P99 resource measurements.
 
-M1: Native recurrent substrate in an isolated research directory. Export actual Python network topology, float32 weights, traces, RNG state or matched random streams, encoder inputs, and checkpoints. Port the encoder, recurrent update, learning, motor scores and persistence. First use float32 with explicit operation order; do not quantize, shrink, or silently change algorithms. Use deterministic replay and compare per-tick activations, weights, scores and choices under predeclared tolerances. Run checkpoint continuation and malformed input controls. Establish CPU/RAM/latency benchmarks on current hardware and a legacy-compatible build; actual legacy hardware qualification remains a separate gate.
+M1: Native recurrent substrate in an isolated research directory. Export actual Python network topology, float32 weights, traces, RNG state or matched random streams, encoder inputs, and checkpoints. Port the encoder, recurrent update, learning, motor scores and persistence. First use float32 with explicit operation order; do not quantize, shrink, or silently change algorithms. Use deterministic replay and compare per-tick activations, weights, scores and choices under predeclared tolerances. Run checkpoint continuation and malformed input controls. Establish CPU/RAM/latency benchmarks on current hardware. A legacy-compatible build and actual legacy hardware qualification are optional supplementary evidence; neither blocks M1 or release.
 
 M2: Native experiential core. Port Synthetic Ipseity, canonical clock, source authorization, ordered admission, single-use grants and transaction-safe persistence. Verify no bypass, forged grants, stale grants, duplicate admissions, recovery, and source-truth separation. Demonstrate causal effect on cognition, not just record creation.
 
@@ -64,7 +64,7 @@ M3: Port the remaining functional organ mechanisms against reference fixtures. I
 
 M4: Run ordinary Tower qualification with a native brain and equivalent world/body authority. Use matched checkpoints, feasible actions, evidence, clock and random streams. Test endogenous action, interruption/restart, memory ablation and restoration, ownership impairment, dream provenance, self-expression receipts, relationships, and developmental divergence. Include renderer-free and simple controller controls. Distinguish parity, novel improvement and failure.
 
-M5: Portability and product qualification. Verify deployment limits, no-network operation, crash recovery, long-duration runs, character isolation, migration integrity, multiple cartridges and renderer replacement. Keep optional LLM costs separate and fully reported. Do not claim release until explicit evidence and owner review.
+M5: Portability and product qualification. Verify deployment limits, no-network operation, crash recovery, long-duration runs, character isolation, migration integrity, multiple cartridges and renderer replacement on declared supported platforms. Demonstrate portable builds and document platform-specific dependencies and adapters. Legacy-target execution is optional. Keep optional LLM costs separate and fully reported. Do not claim release until explicit evidence and owner review.
 
 ## Initial implementation ticket: MIN-001
 
@@ -75,3 +75,7 @@ Build the isolated native neural replay harness, following M0 inventory of the c
 Functional integration and causal experiments can establish operational properties, not prove subjective consciousness. Treat every donor as unqualified until exercised in the combined architecture. Maintain a manifest of pinned references, changes, measurements, limitations and test evidence. No production merge without explicit owner authorization.
 
 Current status: branch and charter only. No native code, benchmarks or qualification results are asserted.
+
+## Owner clarification: portability and legacy hardware (2026-12-01)
+
+The Pentium III-class reference is an engineering constraint for keeping the engine small, efficient and broadly interoperable, not the intended deployment hardware. Do not delay runtime independence or release for unavailable vintage hardware or its toolchain. Preserve all ten organs, the full recurrent substrate, persistence, independence, resource targets, verified supported-platform execution, and explicit release review. No unsupported platform compatibility claim is authorized. This clarification supersedes conflicting legacy-specific gates in historical reports only; their original evidence remains intact.
