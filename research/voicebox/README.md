@@ -140,3 +140,66 @@ rejection, and generic renderer packet separation. Tests have been authored
 but not executed in this change. Profile cues are not a trained generative
 adapter; live linguistic quality, unseen-context generalization and target
 hardware qualification remain open. Neither cognitive branch was changed.
+
+## Consolidated lineage and continuation contract
+
+Vernaculator P99 is the native realization track of the shared linguistic
+faculty, not a replacement for or abandonment of previous prototypes.
+Retain the following distinct research assets and their evidence:
+
+- P99 PersonaConsole V6 donor at Azimn/Pretorius
+  b4bc05fe32f9ae5b1fa23f106723d6eb6f55cde9:
+  prompt compiler, cartridge vitality, dialogue/voice, integer n-gram
+  scoring, mutation banks and Micro Mode. Use these as donors or baselines;
+  do not equate template variation with semantic generation.
+- Tiny Character Specialist PR Azimn/Artificial-Life-Research-Journal#36:
+  preserve the negative training results and original intent schema.
+  See TINY_SPECIALIST_CONTINUATION.md and native/ternary.{c,h}.
+- VoiceBox Python style compiler doctor_lives/voice_style.py:
+  contrastive lexical/phrase statistics and cadence proxies, bounded 4 KiB
+  serialized profiles. Generic renderer doctor_lives/voicebox.py is an
+  optional experimental reference, not the canonical thinker.
+- Independent formatter.py and formatter_dev_cases.json:
+  meaning-preserving contract, host-owned silence and fixed reference
+  examples; do not confuse fixture replay with model quality.
+- Uploaded vernaculator.zip HTML prototype: prior design reference for
+  deterministic transformation and fidelity tracing. Its invalid
+  substitutions and invented certainty remain negative cases, not features
+  to port blindly.
+- vernaculator_p99/: native C99 v0.1, 52-byte contraction profile,
+  independent corpus-learning and realization CLI. Narrow scope is an
+  initial native implementation, not a reduced final specification.
+
+The final shared engine must support grammatical and semantic understanding,
+contextual metaphor/humor and conversational structure as linguistic
+competence, conditioned by individual vocabulary, syntax, cadence, rhetoric,
+idioms, humor, metaphor domains, register and habits. The host supplies
+meaning, stance, audience and communicative intent; rendering must not
+silently introduce beliefs, certainty or commitments. Preserve a shared
+general model/linguistic resource with compact per-person adaptation.
+Keep general competence and learned voice separate; no character-specific
+core code or mandatory separate model per individual. Training is offline
+or explicitly approved; generated dialogue is not automatically treated as
+ground truth. P99 deployment constraints remain binding.
+
+Next convergence milestone: establish a versioned common style representation
+and native projection of the Python statistics, then learn and exercise
+context-aware syntax and lexical/register preferences. Do not merely
+concatenate JSON and VNP1 profiles, or discard broader features to fit
+the v0.1 structure. Evaluate held-out same-meaning/different-voice cases
+with profile swaps, neutral controls and independent semantic/style judges.
+Reuse the historical tests, reference formatter and learned arithmetic
+work; measure actual total runtime, not only interface footprint.
+
+Regression correction: GitHub job 143104380772 failed the original
+test_individual_profiles_and_determinism because the contraction detector
+omitted common 's forms, notably that's and let's. Fixed in
+fa3c4f378efd903f3c0555028e549c3345272d41 without changing the original
+assertions. Exact source blob aadc04d16dbc7e3c111c5b31402f2f5caa937be0 was
+locally verified; reproduced original metric 0/0 before fix, 0/307 after.
+Seven additional count cases passed, including curly apostrophes and
+ordinary noun possessives; permanent regression test added in
+a6fe8a909460594fa2665193d2a80e576382e04b. This is a bounded English
+heuristic, not a complete morphological analyzer. Regenerate affected
+style profiles from approved samples when migrating the prototype.
+Full brain CI on corrected head has not yet been verified here.
