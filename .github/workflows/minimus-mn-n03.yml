@@ -20,3 +20,4 @@ jobs:
           ref: bc8f1e085a8604e4c65a24c96090aa4cd2513f62
           path: oracle
       - run: python research/minimus/m3/test_mn_reconsolidation.py --root oracle --cc ${{ matrix.cc }}
+      - run: python research/minimus/m3/test_mn_integration.py --root oracle --cc ${{ matrix.cc }}
