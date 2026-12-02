@@ -22,20 +22,29 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install native regex build dependency
-        run: sudo apt-get update && sudo apt-get install -y libpcre2-dev
+          python-version: '3.13'
       - name: Build exact common executable and regression probes
         working-directory: research/minimus/runtime
         env:
           CC: ${{ matrix.compiler }}
         run: |
-          make CC="$CC" all controls
+          make CC="$CC" all controls matcher-controls
           "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic -shared -fPIC speech_self_hearing.c -lsqlite3 -lcrypto -o build/speech-regression.so
           "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic speech_delivery_probe.c -lsqlite3 -lcrypto -o build/speech-probe
           ldd build/minimus-lifecycle | tee build/runtime-dependencies.txt
-          if grep -Ei 'libcrypto|libssl|libpython' build/runtime-dependencies.txt; then exit 1; fi
+          if grep -Ei 'libcrypto|libssl|libpython|libpcre2' build/runtime-dependencies.txt; then exit 1; fi
           wc -c build/minimus-lifecycle
+      - name: Verify pinned embedded matcher against original lexical predicates
+        working-directory: research/minimus/runtime
+        run: |
+          test "$(git rev-parse HEAD:research/minimus/vendor/pcre2/src)" = d7a5132253ed9c808de5ae2f5b841685eecfbdab
+          mkdir -p "$RUNNER_TEMP/oracle/doctor_lives"
+          touch "$RUNNER_TEMP/oracle/doctor_lives/__init__.py"
+          for file in first_person_governance.py phenomenology.py self_reference_governor.py; do
+            git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/$file > "$RUNNER_TEMP/oracle/doctor_lives/$file"
+          done
+          python ../m2/test_first_person.py --root "$RUNNER_TEMP/oracle" --lib build/first-person.so | tee build/embedded-lexical-report.json
+          python test_matcher_budget.py --lib build/first-person.so | tee build/matcher-budget.json
       - name: Run native cartridge controls
         working-directory: research/minimus/runtime
         run: |
@@ -57,4 +66,6 @@ jobs:
           path: |
             research/minimus/runtime/build/runtime-dependencies.txt
             research/minimus/runtime/build/rt-n03-results/report.json
+            research/minimus/runtime/build/embedded-lexical-report.json
+            research/minimus/runtime/build/matcher-budget.json
           retention-days: 90

@@ -39,10 +39,40 @@ static const char *const pats[R_COUNT]={
  "(?:^|\\n)" S "*(?:user|assistant|system)" S "*:|" B "(?:the (?:frame|prompt|instruction|system message)" S "+(?:states|says|instructs|asks|contains)|as an (?:ai|language model)|i am (?:an ai|chatgpt|a helpful ai assistant)|my instructions (?:say|tell|require))" B,
  "(?:^|[.!?]" S "*|\\n" S "*)" N S "*,|" B "i" S "+" DES S "+(?:doctor septimus pretorius|pretorius|septimus)" B
 };
-typedef struct {pcre2_code *re[R_COUNT];pcre2_match_data *md;pcre2_match_context *mc;} FP;
-void minimus_fp_free(void *v){FP *f=v;int i;if(!f)return;for(i=0;i<R_COUNT;i++)pcre2_code_free(f->re[i]);pcre2_match_data_free(f->md);pcre2_match_context_free(f->mc);free(f);}
-void *minimus_fp_new(void){FP *f=calloc(1,sizeof *f);int i,err;PCRE2_SIZE at;if(!f)return NULL;for(i=0;i<R_COUNT;i++){f->re[i]=pcre2_compile((PCRE2_SPTR)pats[i],PCRE2_ZERO_TERMINATED,PCRE2_NEVER_UTF|PCRE2_NEVER_UCP,&err,&at,NULL);if(!f->re[i])goto fail;}f->md=pcre2_match_data_create(4,NULL);f->mc=pcre2_match_context_create(NULL);if(!f->md||!f->mc)goto fail;pcre2_set_match_limit(f->mc,10000000);pcre2_set_depth_limit(f->mc,10000);return f;
- fail:minimus_fp_free(f);return NULL;}
+/* A fixed allocator ceiling covers compiled patterns, contexts, match data
+ * and matching allocations. Include bookkeeping in the charged byte count.
+ * The separate Unicode projection is bounded by 2*(LIMIT+1) bytes. */
+#define FP_HEAP_CAP (1024u*1024u)
+typedef union {size_t n;long double align;void *ptr;uint64_t word;} FPAllocation;
+typedef struct {size_t live,peak;} FPMemory;
+static void *fp_alloc(PCRE2_SIZE n,void *user){
+ FPMemory *m=user;FPAllocation *p;size_t total;
+ if(n>FP_HEAP_CAP-sizeof *p)return NULL;
+ total=(size_t)n+sizeof *p;
+ if(m->live>FP_HEAP_CAP-total)return NULL;
+ p=malloc(total);if(!p)return NULL;p->n=total;m->live+=total;
+ if(m->live>m->peak)m->peak=m->live;
+ return p+1;
+}
+static void fp_release(void *ptr,void *user){
+ FPMemory *m=user;FPAllocation *p;if(!ptr)return;
+ p=(FPAllocation*)ptr-1;m->live-=p->n;free(p);
+}
+typedef struct {pcre2_code *re[R_COUNT];pcre2_match_data *md;pcre2_match_context *mc;pcre2_general_context *gc;FPMemory mem;} FP;
+size_t minimus_fp_peak_bytes(void *v){FP *f=v;return f?f->mem.peak:0;}
+void minimus_fp_free(void *v){FP *f=v;int i;if(!f)return;for(i=0;i<R_COUNT;i++)pcre2_code_free(f->re[i]);pcre2_match_data_free(f->md);pcre2_match_context_free(f->mc);pcre2_general_context_free(f->gc);free(f);}
+void *minimus_fp_new(void){
+ FP *f=calloc(1,sizeof *f);pcre2_compile_context *cc=NULL;int i,err;PCRE2_SIZE at;
+ if(!f)return NULL;
+ f->gc=pcre2_general_context_create(fp_alloc,fp_release,&f->mem);if(!f->gc)goto fail;
+ cc=pcre2_compile_context_create(f->gc);if(!cc)goto fail;
+ for(i=0;i<R_COUNT;i++){f->re[i]=pcre2_compile((PCRE2_SPTR)pats[i],PCRE2_ZERO_TERMINATED,PCRE2_NEVER_UTF|PCRE2_NEVER_UCP,&err,&at,cc);if(!f->re[i])goto fail;}
+ pcre2_compile_context_free(cc);cc=NULL;
+ f->md=pcre2_match_data_create(4,f->gc);f->mc=pcre2_match_context_create(f->gc);if(!f->md||!f->mc)goto fail;
+ if(pcre2_set_match_limit(f->mc,10000000)||pcre2_set_depth_limit(f->mc,10000)||pcre2_set_heap_limit(f->mc,512))goto fail;
+ return f;
+ fail:pcre2_compile_context_free(cc);minimus_fp_free(f);return NULL;
+}
 static unsigned cls(uint32_t c){size_t lo=0,hi=sizeof fp_ranges/sizeof *fp_ranges;while(lo<hi){size_t m=lo+(hi-lo)/2;if(c<fp_ranges[m].lo)hi=m;else if(c>fp_ranges[m].hi)lo=m+1;else return fp_ranges[m].flags;}return 0;}
 static int cp(const unsigned char *p,size_t n,size_t *i,uint32_t *c){unsigned a=p[(*i)++],k,j;uint32_t v,min;if(a<128){*c=a;return 1;}if(a>=194&&a<=223){k=1;v=a&31;min=128;}else if(a>=224&&a<=239){k=2;v=a&15;min=2048;}else if(a>=240&&a<=244){k=3;v=a&7;min=65536;}else return 0;if(n-*i<k)return 0;for(j=0;j<k;j++){a=p[(*i)++];if((a&192)!=128)return 0;v=(v<<6)|(a&63);}if(v<min||v>0x10ffff||(v>=0xd800&&v<=0xdfff))return 0;*c=v;return 1;}
 static int space(unsigned char c){return (c>=9&&c<=13)||(c>=28&&c<=32)||c==0x82;}

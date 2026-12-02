@@ -3,6 +3,7 @@
 #include <stddef.h>
 /* One context per sequential owner. No source, motor or identity authority. */
 void *minimus_fp_new(void);
+size_t minimus_fp_peak_bytes(void *v);
 void minimus_fp_free(void *);
 /* Flags: first=1, trimmed=2, leak=4, control=8, engineering=16,
  * blank=32, direct renderer accepted=64. Negative on unsupported input. */
