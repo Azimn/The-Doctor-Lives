@@ -1,0 +1,47 @@
+name: MINIMUS one-time pinned PCRE2 source import
+on:
+  push:
+    branches: [research/project-minimus]
+    paths: ['.github/workflows/minimus-vendor-pcre2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: minimus-pcre2-source-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/research/project-minimus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import pinned upstream source without replacing anything
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=research/minimus/vendor/pcre2
+          if test -e "$dest"; then echo "Source already present; no write"; exit 0; fi
+          upstream="$RUNNER_TEMP/pcre2"
+          git clone --quiet --depth 1 --branch pcre2-10.46 https://github.com/PCRE2Project/pcre2.git "$upstream"
+          test "$(git -C "$upstream" rev-parse HEAD)" = b2bd4254b379b9d7dc9a3dda060a7e27009ccdff
+          test "$(git -C "$upstream" rev-parse HEAD:src)" = d7a5132253ed9c808de5ae2f5b841685eecfbdab
+          mkdir -p "$dest"
+          # Retain the upstream build, code, documentation, tests and license.
+          # Exclude only repository-specific CI/dependency configuration.
+          git -C "$upstream" archive HEAD | tar -x -C "$dest"
+          rm -rf "$dest/.github" "$dest/.gitmodules" "$dest/deps"
+          test "$(git hash-object "$dest/LICENCE.md")" = f58ceb75a63e5f958631932f83d0786ee7593485
+          test "$(git hash-object "$dest/CMakeLists.txt")" = 9e91617432105b0542b1fcb5aa36415679b9a0d1
+          printf '%s\n' 'PCRE2 10.46' 'https://github.com/PCRE2Project/pcre2' 'b2bd4254b379b9d7dc9a3dda060a7e27009ccdff' 'src tree d7a5132253ed9c808de5ae2f5b841685eecfbdab' 'Unmodified source; upstream repository CI and gitlink dependency directory excluded. See LICENCE.md and COPYING.' > "$dest/MINIMUS-PROVENANCE.txt"
+          git add -f "$dest"
+          test "$(git write-tree | wc -c)" -eq 41
+          test "$(git ls-files -s "$dest/src" | wc -l)" -gt 30
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'MINIMUS: vendor exact PCRE2 10.46 source and license'
+          # No force; refuse concurrent ref movement rather than overwrite it.
+          git push origin HEAD:refs/heads/research/project-minimus
+          test "$(git rev-parse HEAD:research/minimus/vendor/pcre2/src)" = d7a5132253ed9c808de5ae2f5b841685eecfbdab
