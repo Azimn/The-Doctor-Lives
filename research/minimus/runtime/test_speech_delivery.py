@@ -1,0 +1,48 @@
+"""EX-N03: independent cold process controls; Python only drives fixtures."""
+import hashlib, os, pathlib, sqlite3, subprocess, sys, tempfile
+
+def run(exe):
+    exe = str(pathlib.Path(exe).resolve())
+    env = dict(os.environ, PATH='/nonexistent')
+    checks = 0
+    with tempfile.TemporaryDirectory() as d:
+        root=pathlib.Path(d); db=root/'speech.sqlite3'
+        def call(*args, code=0):
+            r=subprocess.run([exe,*map(str,args)],capture_output=True,env=env,check=False)
+            assert r.returncode==code,(args,r.returncode,r.stderr)
+            return r.stdout.decode().splitlines()
+        assert call('init',db)==['0']
+        for mode in ['normal','bad','lost','crash']:
+            key=mode; text='I remember the café 🧪.'; sink=root/key
+            assert call('prepare',db,key,text)==['0']
+            assert call('inspect',db,key)==['1']
+            result=call('deliver',db,key,sink,mode,code=91 if mode=='crash' else 0)
+            if mode=='normal':
+                assert result==['1']
+                assert call('inspect',db,key)==['3','7 11 11 3 3 4']
+                assert call('deliver',db,key,sink,'normal')==['3','7 11 11 3 3 4']
+            else:
+                assert result==([] if mode=='crash' else ['-2'])
+                assert call('inspect',db,key)==['2']
+                assert call('deliver',db,key,sink,'normal')==['-2']
+            assert sink.read_bytes()==text.encode()
+            with sqlite3.connect(db) as conn:
+                row=conn.execute('SELECT content,content_sha256,state,before_tick,before_neural_tick FROM emissions WHERE delivery_key=?',(key,)).fetchone()
+                assert row==(text,hashlib.sha256(text.encode()).hexdigest(),'acknowledged' if mode=='normal' else 'emitting',7,11)
+            checks+=1
+        with sqlite3.connect(db) as conn:
+            text='Previously acknowledged'; digest=hashlib.sha256(text.encode()).hexdigest()
+            conn.execute('INSERT INTO emissions VALUES(?,?,?,?,?,?,?,?,?,?)',('legacy',text,digest,'acknowledged','legacy-sink',1,2,None,None,None))
+        assert call('inspect',db,'legacy')==['3','1 2 11 -1 -1 -1']
+        assert call('deliver',db,'legacy',root/'never','normal')==['3','1 2 11 -1 -1 -1']
+        assert not (root/'never').exists(); checks+=1
+        assert call('deliver',db,'absent',root/'never','normal')==['-2']; assert not (root/'never').exists(); checks+=1
+        for field,value in [('before_tick',-1),('sink_id','unexpected'),('content','tampered')]:
+            key='bad-'+field
+            assert call('prepare',db,key,'original')==['0']
+            with sqlite3.connect(db) as conn: conn.execute(f'UPDATE emissions SET {field}=? WHERE delivery_key=?',(value,key))
+            assert call('inspect',db,key)==['-2']; assert call('deliver',db,key,root/'never','normal')==['-2']; assert not (root/'never').exists(); checks+=1
+        with sqlite3.connect(db) as conn:
+            assert conn.execute('PRAGMA integrity_check').fetchone()==('ok',)
+    print(f'{checks} cold-process scenario groups passed')
+if __name__=='__main__': run(sys.argv[1])
