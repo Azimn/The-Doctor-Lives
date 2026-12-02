@@ -1,0 +1,50 @@
+name: BQ-03 SR-N04 grounded consequences
+on:
+  push:
+    branches: [research/project-animus-br]
+    paths:
+      - '.github/workflows/sr-n04-consequences.yml'
+      - 'research/animus_br/consequence_grounding.py'
+      - 'research/animus_br/test_consequence_grounding.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consequence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - name: Freeze cross-branch source
+        run: |
+          git show 54b3b2c4e164f1f096ad0dda8ef0817032057547:research/minimus/m3/consequence_relation.c > "$RUNNER_TEMP/consequence_relation.c"
+          git show 39b14cd108a82a8de40862868a28f60b26b70065:research/animus_br/consequence_grounding.py | cmp - research/animus_br/consequence_grounding.py
+          git show a241678d4dc26b81d3878cc1a1b440e6c1b5f2a1:research/animus_br/test_consequence_grounding.py | cmp - research/animus_br/test_consequence_grounding.py
+          echo "SR_N04_C=$RUNNER_TEMP/consequence_relation.c" >> "$GITHUB_ENV"
+      - name: Exercise canonical memory and native eligibility
+        run: |
+          mkdir -p results/sr-n04
+          git rev-parse HEAD > results/sr-n04/source.txt
+          set -o pipefail
+          python -m research.animus_br.test_consequence_grounding 2>&1 | tee results/sr-n04/report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sr-n04-${{ matrix.compiler }}-${{ github.sha }}
+          path: results/sr-n04/
+          retention-days: 90
