@@ -1,0 +1,22 @@
+name: MINIMUS P6 qualification
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/m3/mn_*'
+      - 'research/minimus/m3/test_mn_*'
+      - '.github/workflows/minimus-mn-n03.yml'
+  workflow_dispatch:
+jobs:
+  p6:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bc8f1e085a8604e4c65a24c96090aa4cd2513f62
+          path: oracle
+      - run: python research/minimus/m3/test_mn_reconsolidation.py --root oracle --cc ${{ matrix.cc }}
