@@ -1,0 +1,55 @@
+name: MINIMUS RT-N03 native cartridge integration
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - '.github/workflows/minimus-rt-n03.yml'
+      - 'research/minimus/runtime/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact common executable and regression probes
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make CC="$CC" all controls
+          "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic -shared -fPIC speech_self_hearing.c -lsqlite3 -lcrypto -o build/speech-regression.so
+          "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic speech_delivery_probe.c -lsqlite3 -lcrypto -o build/speech-probe
+          ldd build/minimus-lifecycle | tee build/runtime-dependencies.txt
+          if grep -Ei 'libcrypto|libssl|libpython' build/runtime-dependencies.txt; then exit 1; fi
+          wc -c build/minimus-lifecycle
+      - name: Run native cartridge controls
+        working-directory: research/minimus/runtime
+        run: |
+          git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/store.py > "$RUNNER_TEMP/store.py"
+          python test_rt_n03.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --store-source "$RUNNER_TEMP/store.py" --out build/rt-n03-results
+      - name: Re-run previous Expression component controls
+        working-directory: research/minimus/runtime
+        run: |
+          python test_speech_native.py build/speech-regression.so
+          python test_speech_delivery.py build/speech-probe
+          python test_self_hearing.py build/speech-regression.so
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rt-n03-${{ matrix.compiler }}-${{ github.sha }}
+          path: |
+            research/minimus/runtime/build/runtime-dependencies.txt
+            research/minimus/runtime/build/rt-n03-results/report.json
+          retention-days: 90

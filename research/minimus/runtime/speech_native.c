@@ -1,6 +1,11 @@
 /* EX-N02: UTF-8, length-aware native journal. Trusted sink remains external. */
 #include <sqlite3.h>
+#ifdef MINIMUS_RUNTIME_SHA256
+#include <stddef.h>
+extern void minimus_runtime_sha256(const unsigned char *,size_t,char [65]);
+#else
 #include <openssl/sha.h>
+#endif
 #include <stdint.h>
 #include <string.h>
 #include <limits.h>
@@ -25,7 +30,11 @@ static int valid(bytes b,int max,int nonblank){
         if(!space(c))visible=1;
     }return !nonblank||visible;
 }
+#ifdef MINIMUS_RUNTIME_SHA256
+static void digest(bytes b,char out[65]){minimus_runtime_sha256((const unsigned char*)b.p,(size_t)b.n,out);}
+#else
 static void digest(bytes b,char out[65]){unsigned char h[32];int i;static const char hex[]="0123456789abcdef";SHA256((const unsigned char*)b.p,(size_t)b.n,h);for(i=0;i<32;i++){out[2*i]=hex[h[i]>>4];out[2*i+1]=hex[h[i]&15];}out[64]=0;}
+#endif
 static int exec(sqlite3 *db,const char *sql){return sqlite3_exec(db,sql,0,0,0)==SQLITE_OK;}
 static int bind(sqlite3_stmt *s,int i,bytes b){return sqlite3_bind_text(s,i,b.p,b.n,SQLITE_TRANSIENT)==SQLITE_OK;}
 static bytes col(sqlite3_stmt *s,int i){bytes b;b.p=(const char*)sqlite3_column_text(s,i);b.n=sqlite3_column_bytes(s,i);return b;}

@@ -1,6 +1,7 @@
 #ifndef MINIMUS_SPEECH_DELIVERY_H
 #define MINIMUS_SPEECH_DELIVERY_H
 #include <stdint.h>
+#include <sqlite3.h>
 /* All lengths are UTF-8 bytes. Buffers are borrowed for the duration of a call.
  * The journal and callbacks are trusted native interfaces, not public authority. */
 typedef struct { const char *p; int n; } min_span;
@@ -16,6 +17,8 @@ typedef int (*min_sink_fn)(void *context, min_span key, min_span text,
 /* inspect: 0 absent, 1 prepared, 2 uncertain, 3 acknowledged; negative failure.
  * deliver: 1 new ACK, 3 acknowledged replay; negative failure/uncertainty.
  * No sink on replay; no receipt published for uncertain delivery. */
+/* Caller-held snapshot; no transaction mutation or commit. */
+int min_speech_inspect_snapshot(sqlite3 *db, min_span key, min_receipt *out);
 int min_speech_inspect(const char *path, min_span key, min_receipt *out);
 int min_speech_deliver(const char *path, min_span key, min_sink_fn sink,
                        void *context, min_receipt *out);

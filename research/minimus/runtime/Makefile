@@ -5,7 +5,9 @@ CPPFLAGS ?=
 CFLAGS ?= -O2 -Wall -Wextra -Werror -pedantic
 SQLITE_LIBS ?= -lsqlite3
 NATIVE_FLAGS = -std=c99 -ffp-contract=off -fno-fast-math
-SOURCES = lifecycle.c waking.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c
+EXPRESSION = speech_self_hearing.c speech_self_hearing.h speech_delivery.c speech_delivery.h speech_native.c
+SOURCES = lifecycle.c waking.h expression_lifecycle.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c ../m2/state_digest.h $(EXPRESSION)
+LIFECYCLE_UNITS = lifecycle.c ../min001/encoder.c speech_self_hearing.c
 
 .PHONY: all controls
 all: $(BUILD_DIR)/minimus-lifecycle
@@ -15,10 +17,10 @@ $(BUILD_DIR):
 	mkdir -p "$@"
 
 $(BUILD_DIR)/minimus-lifecycle: $(SOURCES) | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) lifecycle.c ../min001/encoder.c $(SQLITE_LIBS) -lm -o "$@"
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_RUNTIME_SHA256 $(LIFECYCLE_UNITS) $(SQLITE_LIBS) -lm -o "$@"
 
 $(BUILD_DIR)/minimus-lifecycle-fault: $(SOURCES) | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DRT_FAULT_TEST lifecycle.c ../min001/encoder.c $(SQLITE_LIBS) -lm -o "$@"
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DRT_FAULT_TEST -DMINIMUS_RUNTIME_SHA256 $(LIFECYCLE_UNITS) $(SQLITE_LIBS) -lm -o "$@"
 
 $(BUILD_DIR)/min001-oracle: ../min001/minimus.c ../min001/durable.h ../min001/encoder.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) ../min001/minimus.c ../min001/encoder.c -lm -o "$@"

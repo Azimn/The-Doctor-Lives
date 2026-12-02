@@ -39,3 +39,14 @@ python test_offline_linux.py --exe build/minimus-lifecycle --fixture NEW_REPLAY_
 ```
 
 The frozen state used for the published heartbeat harness has 33 entries, waking tick 9 and neural tick 8. The harness is deliberately pinned to that developed scenario. The offline test requires libseccomp on Linux; the deployed runtime does not. All output directories must be new. Repeat with `CC=clang BUILD_DIR=build-clang` and separate scratch paths. The test oracle builds the documented MINP format from the original loaded network, rather than executing the upstream migration command. It compares actual native output against both the unchanged MIN-001 CLI and the original Python neural oracle.
+
+## RT-N03: native Expression custody and original state fingerprint
+
+```sh
+./build/minimus-lifecycle fingerprint NEW.sqlite3
+./build/minimus-lifecycle speech-source-digest FROZEN_SPEECH.sqlite3
+./build/minimus-lifecycle speech-import NEW.sqlite3 FROZEN_SPEECH.sqlite3 EXPECTED_JOURNAL_SHA256
+./build/minimus-lifecycle speech-status NEW.sqlite3 DELIVERY_KEY
+```
+
+Engineering operations only, not new experience or generated speech. The original state fingerprint is separate from the neural checkpoint digest. Import only an immutable, verified, coherent original journal belonging to the same individual/checkpoint, after original schema migration. Journal SHA-256 is the domain-separated rowid-ordered JSON scalar stream, not a file hash; record it independently from the trusted frozen source. Import creates the original emissions schema once inside the cartridge transaction, validates and copies exact rowids and values, checks the copy and unchanged original cognitive digest, refuses existing journal or incorrect digest, and never re-emits or admits speech. Uncertain records remain uncertain; NULL timestamps, UTF-8 and embedded NUL are preserved. Status uses the same read snapshot as the checkpoint. It is not an admission grant. Common executable reuses canonical SHA-256 instead of linking OpenSSL; historical component builds retain their prior path. Genuine subject-owned speech generation and autobiographical admission remain open. Qualification pending.
