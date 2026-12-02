@@ -1,0 +1,30 @@
+/* SR-N04: consequence eligibility over already authenticated source links.
+ * Numeric IDs are pair-local, canonical and caller-validated. No trust,
+ * storage, authority, or causal discovery is conferred by this kernel.
+ * A zero return must never be replaced with a similarity-based guess.
+ */
+#include <stdint.h>
+typedef struct {
+    uint32_t world,epoch,event,operation,memory;
+    uint64_t tick;
+    uint8_t kind,successful,verified,admitted;
+} cr_receipt;
+typedef struct {
+    uint32_t world,epoch,action,outcome,operation,actor,object,before,after;
+    uint64_t sequence;
+    uint8_t verified;
+} cr_link;
+int cr_eligible(const cr_receipt *a,const cr_receipt *b,const cr_link *l) {
+    if (!a || !b || !l || !l->world || !l->epoch || !l->action ||
+        !l->outcome || !l->operation || !l->actor || !l->object ||
+        !l->before || !l->after || l->before==l->after || !l->sequence ||
+        l->verified!=1 || !a->memory || !b->memory || a->memory==b->memory ||
+        a->kind!=1 || b->kind!=2 || b->operation!=0 ||
+        a->successful!=1 || b->successful!=1 || a->verified!=1 ||
+        b->verified!=1 || a->admitted!=1 || b->admitted!=1 || a->tick>=b->tick)
+        return 0;
+    return a->world==l->world && b->world==l->world &&
+        a->epoch==l->epoch && b->epoch==l->epoch &&
+        a->event==l->action && b->event==l->outcome &&
+        a->operation==l->operation;
+}
