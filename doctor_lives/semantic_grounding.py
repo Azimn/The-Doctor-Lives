@@ -138,12 +138,24 @@ def from_view_item(item):
     if provenance.evidence_class=="dreamed_not_lived":
         return None
     text=item.first_person
-    if provenance.external:
-        match=_QUOTE.fullmatch(text)
-        if not match or not item.source.startswith(("local-conversation:","operator:conversation")):
+    # A local conversational percept is lived as an act of receiving words;
+    # the proposition inside those words remains attributed testimony. The
+    # operator reporting route instead records the whole statement as external.
+    # Preserve both source representations without treating either as belief.
+    match=_QUOTE.fullmatch(text)
+    if match:
+        local=item.source.startswith("local-conversation:")
+        operator=item.source=="operator:conversation"
+        reported=provenance.external and provenance.evidence_class=="external_statement"
+        experienced=(local and not provenance.external
+                     and provenance.evidence_class=="lived_runtime_memory")
+        if provenance.inherited or not ((local or operator) and (reported or experienced)):
             return None
         speaker, literal=match.groups()
-        return interpret(literal,speaker=speaker,source_id=item.record_id)
+        return interpret(literal,speaker=speaker,source_id=item.record_id,
+                         evidence_kind="testimony")
+    if provenance.external:
+        return None
     if provenance.evidence_class=="self_observed_expression":
         match=_SPEECH.fullmatch(text)
         if not match or not item.source.startswith("local-emission:") or "host_attested_emission" not in item.tags:

@@ -9,7 +9,7 @@ from dataclasses import replace
 import re
 
 _STOP = frozenset("the and that this with from into have for are was were not but you your our their they its can may will would should about than then read message user told recall remember thought account without claiming witnessed doctor believe original".split())
-_PRIVATE = frozenset({"protected", "private_only", "do_not_disclose", "confidential"})
+_PRIVATE = frozenset({"protected", "private_only", "do_not_disclose", "confidential", "content_withheld"})
 
 
 def terms(text: str) -> frozenset[str]:
