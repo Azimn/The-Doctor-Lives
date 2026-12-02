@@ -45,5 +45,11 @@ int main(int argc,char **argv){
     t=one(VN2_I,VN2_PAST,VN2_WILL,0,0,"say","");assert(vn2_realize(&formal,&t,out,sizeof out)==VN2_UNSUPPORTED&&!out[0]);++checks;
     memset(&t,0,sizeof t);assert(vn2_realize(&formal,&t,out,sizeof out)==VN2_SILENT&&!out[0]);++checks;
     t.count=1;assert(vn2_realize(&formal,&t,out,sizeof out)==VN2_INVALID&&!out[0]);++checks;
+#ifdef VN2_EXTRA_VERBS_HEADER
+    t=one(VN2_SHE,VN2_PAST,VN2_NONE,0,0,"write","a letter");expect(&formal,&t,"She wrote a letter.");
+    t=one(VN2_IT,VN2_PRESENT,VN2_NONE,0,0,"freeze","");expect(&formal,&t,"It freezes.");
+    t=one(VN2_HE,VN2_PAST,VN2_NONE,1,1,"read","the report");expect(&formal,&t,"Did he not read the report?");
+    t=one(VN2_I,VN2_PRESENT,VN2_NONE,0,0,"lie","");assert(vn2_realize(&formal,&t,out,sizeof out)==VN2_UNSUPPORTED&&!out[0]);++checks;
+#endif
     printf("%u grouped checks passed; %lu-byte profile; %lu-byte in-memory profile\n",checks,(unsigned long)VN2_PROFILE_BYTES,(unsigned long)sizeof(vn2_profile));return 0;
 }
