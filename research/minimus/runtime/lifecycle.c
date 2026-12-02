@@ -1,0 +1,144 @@
+/* RT-N01: native transactional recurrent lifecycle, latent replay only.
+ * The reference's world, subject and experiential authority are not replaced. */
+#define main min001_replay_main
+#include "../min001/minimus.c"
+#undef main
+#define SQLITE_CORE 1
+#include "../m2/canonical_core.c"
+
+#define MAX_PACK 3001620u
+#define MAX_OPS (16u*1024u*1024u)
+#define MAX_STEPS 4096u
+#define EXEC(sql) (sqlite3_exec(db,(sql),NULL,NULL,NULL)==SQLITE_OK)
+#define TEXT(i,v) (sqlite3_bind_text(q,(i),(v),-1,SQLITE_TRANSIENT)==SQLITE_OK)
+#define INT(i,v) (sqlite3_bind_int64(q,(i),(sqlite3_int64)(v))==SQLITE_OK)
+#define BLOB(i,v,n) (sqlite3_bind_blob(q,(i),(v),(int)(n),SQLITE_TRANSIENT)==SQLITE_OK)
+static const char *names[A]={"explore","challenge","approach","avoid","cooperate","dominate","create","persist","conceal","comply"};
+static const char *schema="CREATE TABLE minimus_native_checkpoint(id INTEGER PRIMARY KEY CHECK(id=1),checkpoint BLOB NOT NULL,sha TEXT NOT NULL,neural_tick INTEGER NOT NULL,initial_tick INTEGER NOT NULL,generation INTEGER NOT NULL,waking_tick TEXT NOT NULL,revision TEXT NOT NULL,history_head TEXT NOT NULL,world_binding TEXT NOT NULL);CREATE TABLE minimus_native_requests(id TEXT PRIMARY KEY,input_sha TEXT NOT NULL,prior_tick INTEGER NOT NULL,final_tick INTEGER NOT NULL,checkpoint_sha TEXT NOT NULL,generation INTEGER UNIQUE NOT NULL)";
+typedef struct {unsigned char *bytes;size_t n;} Bytes;
+typedef struct {char *wake,*rev,*head,*world;sqlite3_int64 count;} Boundary;
+typedef struct {Bytes image;char hash[65];sqlite3_int64 tick,initial,generation;} Current;
+static void release_bytes(Bytes *b){free(b->bytes);b->bytes=NULL;b->n=0;}
+static void release_boundary(Boundary *b){sqlite3_free(b->wake);sqlite3_free(b->rev);sqlite3_free(b->head);sqlite3_free(b->world);memset(b,0,sizeof *b);}
+static int copy_bytes(Bytes *b,const void *p0,size_t n,size_t max){if(!p0||!n||n>max)return 0;b->bytes=malloc(n);if(!b->bytes)return 0;memcpy(b->bytes,p0,n);b->n=n;return 1;}
+static int read_file(const char *path,Bytes *b,size_t max){FILE *fp=fopen(path,"rb");long n;int ok=0;if(!fp)return 0;if(fseek(fp,0,SEEK_END)|| (n=ftell(fp))<=0 || (unsigned long)n>max || fseek(fp,0,SEEK_SET))goto done;b->bytes=malloc((size_t)n);if(!b->bytes)goto done;b->n=(size_t)n;if(readn(fp,b->bytes,b->n)&&fgetc(fp)==EOF&&!ferror(fp))ok=1;done:if(fclose(fp))ok=0;if(!ok)release_bytes(b);return ok;}
+static FILE *stream(const Bytes *b){FILE *fp=tmpfile();if(!fp)return NULL;if(!writen(fp,b->bytes,b->n)||fflush(fp)||fseek(fp,0,SEEK_SET)){fclose(fp);return NULL;}return fp;}
+static int load_image(const Bytes *b){FILE *fp=stream(b);unsigned char m[8];uint32_t ml,rl,actual,expected;int ok=0;if(!fp)return 0;
+ durable=1;
+ if(readn(fp,m,8)&&!memcmp(m,pmagic,8)&&readn(fp,&ml,4)&&readn(fp,&rl,4)&&ml==META_BYTES&&rl<=3000000u&&b->n==20u+ml+rl&&readn(fp,metadata,ml)&&meta_valid()&&raw_read(fp)&&rl==raw_bytes()&&s.tick<=INT64_MAX&&readn(fp,&expected,4)&&fgetc(fp)==EOF&&!ferror(fp)&&crc_file(fp,16u+ml+rl,&actual)&&actual==expected)ok=1;
+ if(fclose(fp))ok=0;
+ return ok;
+}
+static int save_image(Bytes *b){FILE *fp=tmpfile();uint32_t ml=META_BYTES,rl=raw_bytes(),crc;int ok=0;if(!fp)return 0;
+ if(!valid()||s.tick>INT64_MAX||!writen(fp,pmagic,8)||!writen(fp,&ml,4)||!writen(fp,&rl,4)||!writen(fp,metadata,ml)||!raw_write(fp)||fflush(fp)||!crc_file(fp,16u+ml+rl,&crc)||fseek(fp,0,SEEK_END)||!writen(fp,&crc,4)||fflush(fp)||fseek(fp,0,SEEK_SET))goto done;
+ b->n=20u+ml+rl;b->bytes=malloc(b->n);if(!b->bytes)goto done;ok=readn(fp,b->bytes,b->n)&&fgetc(fp)==EOF&&!ferror(fp);
+ done:if(fclose(fp))ok=0;if(!ok)release_bytes(b);return ok;
+}
+static int run_ops(const Bytes *b){FILE *fp=stream(b);unsigned char m[8];uint32_t n,i;float reward,strength;int32_t learn,action;int ok=0;if(!fp)return 0;
+ if(!readn(fp,m,8)||memcmp(m,"MINT0001",8)||!readn(fp,&n,4)||!n||n>MAX_STEPS||s.tick>(uint64_t)INT64_MAX-n)goto done;
+ for(i=0;i<n;i++){
+  if(!read_text(fp)||!readn(fp,&reward,4)||!readn(fp,&learn,4)||!readn(fp,&action,4)||!readn(fp,&strength,4)||!finite_array(x,D)||!isfinite(reward)||fabsf(reward)>1||!isfinite(strength)||(learn!=0&&learn!=1)||action< -1||action>=A)goto done;
+  step(reward,learn);reinforce(action,strength);if(!valid())goto done;
+ }
+ ok=fgetc(fp)==EOF&&!ferror(fp);
+ done:if(fclose(fp))ok=0;return ok;
+}
+static int boundary(sqlite3 *db,Boundary *b){sqlite3_int64 a,c;
+ if(!audit(db,&b->count)||get(db,"tick",&b->wake)||get(db,"state_version",&b->rev)||get(db,HEAD,&b->head)||get(db,"small-tower:world-binding-v1",&b->world)||!b->wake||!b->rev||!valid_int(b->wake,&a)||!valid_int(b->rev,&c))return 0;
+ if(!b->head)b->head=sqlite3_mprintf("{\"sequence\":0,\"sha256\":null}");
+ if(!b->world)b->world=sqlite3_mprintf("");
+ return b->head&&b->world;
+}
+static int eq(sqlite3_stmt *q,int i,const char *v){const char *r=col_text(q,i);return r&&v&&!strcmp(r,v);}
+static int current(sqlite3 *db,const Boundary *b,Current *c){sqlite3_stmt *q=NULL;int ok=0;char digest[65];const char *hash;
+ if(sqlite3_prepare_v2(db,"SELECT checkpoint,sha,neural_tick,initial_tick,generation,waking_tick,revision,history_head,world_binding FROM minimus_native_checkpoint WHERE id=1",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_column_type(q,0)!=SQLITE_BLOB||!(hash=col_text(q,1))||strlen(hash)!=64||sqlite3_column_type(q,2)!=SQLITE_INTEGER||sqlite3_column_type(q,3)!=SQLITE_INTEGER||sqlite3_column_type(q,4)!=SQLITE_INTEGER||!eq(q,5,b->wake)||!eq(q,6,b->rev)||!eq(q,7,b->head)||!eq(q,8,b->world)||!copy_bytes(&c->image,sqlite3_column_blob(q,0),(size_t)sqlite3_column_bytes(q,0),MAX_PACK))goto done;
+ memcpy(c->hash,hash,65);c->tick=sqlite3_column_int64(q,2);c->initial=sqlite3_column_int64(q,3);c->generation=sqlite3_column_int64(q,4);
+ hex_digest(c->image.bytes,c->image.n,digest);
+ if(strcmp(c->hash,digest)||!load_image(&c->image)||c->tick<0||c->initial<0||c->initial>c->tick||c->generation<0||(uint64_t)c->tick!=s.tick)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT count(*),coalesce(max(generation),0) FROM minimus_native_requests",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=c->generation||sqlite3_column_int64(q,1)!=c->generation)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(c->generation){if(sqlite3_prepare_v2(db,"SELECT final_tick,checkpoint_sha FROM minimus_native_requests WHERE generation=?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,c->generation)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=c->tick||!eq(q,1,c->hash))goto done;}else if(c->tick!=c->initial)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
+static int request_id(const char *id){size_t n=strlen(id),i;if(!n||n>120)return 0;for(i=0;i<n;i++){unsigned char c=(unsigned char)id[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='_'||c=='-'||c=='.'||c==':'))return 0;}return 1;}
+static void rt_fault(const char *where){
+#ifdef RT_FAULT_TEST
+ const char *v=getenv("MINIMUS_RT_FAULT");if(v&&!strcmp(v,where))_Exit(91);
+#else
+ (void)where;
+#endif
+}
+static void print_receipt(const char *id,sqlite3_int64 start,sqlite3_int64 end,const char *hash,int replay){printf("{\"scope\":\"latent_replay_only\",\"request\":\"%s\",\"prior_neural_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"motor_authority\":false}\n",id,(long long)start,(long long)end,hash,replay?"true":"false");}
+static int attach(sqlite3 *db,const Boundary *b,const Bytes *image,const char *expected,int quiet){sqlite3_stmt *q=NULL;char hash[65];int ok=0;
+ hex_digest(image->bytes,image->n,hash);if(strcmp(hash,expected)||!load_image(image)||!EXEC(schema))goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_checkpoint VALUES(1,?1,?2,?3,?3,0,?4,?5,?6,?7)",-1,&q,NULL)!=SQLITE_OK||!BLOB(1,image->bytes,image->n)||!TEXT(2,hash)||!INT(3,s.tick)||!TEXT(4,b->wake)||!TEXT(5,b->rev)||!TEXT(6,b->head)||!TEXT(7,b->world)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;rt_fault("attach-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("attach-after-commit");if(!quiet)printf("{\"scope\":\"latent_replay_only\",\"initialized\":true,\"neurons\":4096,\"neural_tick\":%llu,\"checkpoint_sha256\":\"%s\"}\n",(unsigned long long)s.tick,hash);ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
+static int advance(sqlite3 *db,Current *c,const char *id,sqlite3_int64 expected,const Bytes *ops){sqlite3_stmt *q=NULL;Bytes out={0};char input_hash[65],hash[65];sqlite3_int64 end;int rc,ok=0;hex_digest(ops->bytes,ops->n,input_hash);
+ if(sqlite3_prepare_v2(db,"SELECT input_sha,prior_tick,final_tick,checkpoint_sha FROM minimus_native_requests WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id))goto done;
+ rc=sqlite3_step(q);if(rc==SQLITE_ROW){const char *saved=col_text(q,3);if(!eq(q,0,input_hash)||sqlite3_column_int64(q,1)!=expected||!saved||strlen(saved)!=64)goto done;memcpy(hash,saved,65);end=sqlite3_column_int64(q,2);sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;print_receipt(id,expected,end,hash,1);ok=1;goto done;}
+ if(rc!=SQLITE_DONE||expected!=c->tick||c->generation==LLONG_MAX)goto done;
+ sqlite3_finalize(q);q=NULL;if(!run_ops(ops)||!save_image(&out))goto done;hex_digest(out.bytes,out.n,hash);end=(sqlite3_int64)s.tick;
+ if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4 WHERE id=1 AND neural_tick=?5 AND generation=?6",-1,&q,NULL)!=SQLITE_OK||!BLOB(1,out.bytes,out.n)||!TEXT(2,hash)||!INT(3,end)||!INT(4,c->generation+1)||!INT(5,expected)||!INT(6,c->generation)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;rt_fault("checkpoint-written");
+ if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?4,?5,?6)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,input_hash)||!INT(3,expected)||!INT(4,end)||!TEXT(5,hash)||!INT(6,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;rt_fault("receipt-written");if(!EXEC("COMMIT"))goto done;rt_fault("committed");print_receipt(id,expected,end,hash,0);ok=1;
+ done:sqlite3_finalize(q);release_bytes(&out);return ok;
+}
+/* Native initialization copies one frozen original snapshot into a new cartridge.
+ * POSIX publication is isolated here; attach remains the portable SQLite path. */
+static int native_init(const char *dest,const char *source,const char *pack,const char *expected){
+#ifndef _WIN32
+ sqlite3 *db=NULL,*origin=NULL;sqlite3_backup *backup=NULL;sqlite3_stmt *q=NULL;Boundary a={0},b={0};Bytes image={0};char hash[65],*stage=NULL,*dir=NULL,*slash;struct stat st;int fd=-1,dfd=-1,created=0,ok=0,rc;size_t n=strlen(dest);
+ if(n>SIZE_MAX-32||lstat(dest,&st)==0||errno!=ENOENT||!read_file(pack,&image,MAX_PACK))goto done;
+ hex_digest(image.bytes,image.n,hash);if(strcmp(hash,expected)||!load_image(&image))goto done;
+ if(sqlite3_open_v2(source,&origin,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
+ sqlite3_busy_timeout(origin,10000);if(sqlite3_exec(origin,"BEGIN",NULL,NULL,NULL)!=SQLITE_OK||!boundary(origin,&a))goto done;
+ stage=malloc(n+32);dir=malloc(n+2);if(!stage||!dir)goto done;
+ snprintf(stage,n+32,"%s.minimus-init.XXXXXX",dest);memcpy(dir,dest,n+1);slash=strrchr(dir,'/');if(!slash)strcpy(dir,".");else if(slash==dir)slash[1]=0;else *slash=0;
+ dfd=open(dir,O_RDONLY);if(dfd<0)goto done;fd=mkstemp(stage);if(fd<0)goto done;created=1;
+ if(close(fd)){fd=-1;goto done;}fd=-1;
+ if(sqlite3_open_v2(stage,&db,SQLITE_OPEN_READWRITE,NULL)!=SQLITE_OK)goto done;
+ sqlite3_busy_timeout(db,10000);backup=sqlite3_backup_init(db,"main",origin,"main");if(!backup)goto done;
+ rc=sqlite3_backup_step(backup,-1);if(sqlite3_backup_finish(backup)!=SQLITE_OK){backup=NULL;goto done;}backup=NULL;if(rc!=SQLITE_DONE)goto done;
+ if(sqlite3_close(origin)!=SQLITE_OK)goto done;
+ origin=NULL;
+ if(sqlite3_prepare_v2(db,"PRAGMA journal_mode=DELETE",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,"delete"))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!EXEC("PRAGMA synchronous=FULL")||!EXEC("BEGIN IMMEDIATE")||!boundary(db,&b)||a.count!=b.count||strcmp(a.wake,b.wake)||strcmp(a.rev,b.rev)||strcmp(a.head,b.head)||strcmp(a.world,b.world)||!attach(db,&b,&image,expected,1))goto done;
+ if(sqlite3_close(db)!=SQLITE_OK)goto done;
+ db=NULL;
+ fd=open(stage,O_RDONLY);if(fd<0||fsync(fd))goto done;if(close(fd)){fd=-1;goto done;}fd=-1;rt_fault("init-staged");
+ if(link(stage,dest))goto done;
+ rt_fault("init-linked");
+ if(unlink(stage))goto done;
+ created=0;if(fsync(dfd))goto done;
+ printf("{\"scope\":\"latent_replay_only\",\"initialized\":true,\"neurons\":4096,\"neural_tick\":%llu,\"checkpoint_sha256\":\"%s\"}\n",(unsigned long long)s.tick,hash);ok=1;
+ done:sqlite3_finalize(q);if(backup)sqlite3_backup_finish(backup);if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}if(origin)sqlite3_close(origin);if(fd>=0)close(fd);if(created)unlink(stage);if(dfd>=0)close(dfd);free(stage);free(dir);release_boundary(&a);release_boundary(&b);release_bytes(&image);return ok;
+#else
+ (void)dest;(void)source;(void)pack;(void)expected;fprintf(stderr,"exclusive native initialization unavailable on this platform; use a disposable copied DB and attach\n");return 0;
+#endif
+}
+int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
+ if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
+ cmd=argv[1];if(!strcmp(cmd,"init")&&argc==6){ok=native_init(argv[2],argv[3],argv[4],argv[5]);goto done;}
+ if(!strcmp(cmd,"attach")&&argc==5){mutating=1;if(!read_file(argv[3],&input,MAX_PACK))goto done;}
+ else if(!strcmp(cmd,"advance")&&argc==6){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected)||!read_file(argv[5],&input,MAX_OPS))goto done;}
+ else if((strcmp(cmd,"inspect")&&strcmp(cmd,"export"))||argc!=3)goto usage;
+ if(sqlite3_open_v2(argv[2],&db,mutating?SQLITE_OPEN_READWRITE:SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
+ sqlite3_busy_timeout(db,10000);if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
+ if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
+ if(!current(db,&b,&c))goto done;
+ if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
+ if(!EXEC("COMMIT"))goto done;
+ if(!strcmp(cmd,"export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
+ scores();printf("{\"scope\":\"latent_replay_only\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
+ for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
+ printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
+ usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | inspect DB | export DB\n");
+ done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
+}
