@@ -50,6 +50,9 @@ jobs:
         run: |
           git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/store.py > "$RUNNER_TEMP/store.py"
           python test_rt_n03.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --store-source "$RUNNER_TEMP/store.py" --out build/rt-n03-results
+      - name: Verify whole-cartridge custody and transaction recovery
+        working-directory: research/minimus/runtime
+        run: python test_custody.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --db build/rt-n03-results/native.sqlite3 --out build/custody-results
       - name: Verify common executable lexical preflight
         working-directory: research/minimus/runtime
         run: python test_rt_n04.py --exe build/minimus-lifecycle --db build/rt-n03-results/native.sqlite3 --out build/rt-n04-results
@@ -68,4 +71,5 @@ jobs:
             research/minimus/runtime/build/rt-n03-results/report.json
             research/minimus/runtime/build/embedded-lexical-report.json
             research/minimus/runtime/build/matcher-budget.json
+            research/minimus/runtime/build/custody-results/report.json
           retention-days: 90

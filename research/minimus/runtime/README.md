@@ -54,3 +54,9 @@ Engineering operations only, not new experience or generated speech. The origina
 ## Embedded first-person matcher
 
 Default builds compile pinned, checked-in PCRE2 10.46 source under `../vendor/pcre2`, preserving its upstream license. The runtime links only the static 8-bit library, without JIT or duplicate Unicode tables. The engine's pinned Unicode 15.1 class projection remains authoritative. `make PCRE2_MODE=system BUILD_DIR=build-system` is a research-only comparison. A CMake build tool is required at compile time, not runtime. Matching has a 1 MiB charged allocator ceiling, 512 KiB match heap limit, existing match/depth limits, and a separate bounded projection buffer. Build/dependency and lexical parity qualification must be recorded before accepting this configuration.
+
+## Whole-cartridge custody (RT-N05)
+
+Every new cartridge is sealed in the same transaction as native initialization. Subsequent operations validate the seal and atomically update it with the checkpoint, request ledger, speech journal and original canonical/auxiliary data. The custody digest covers table schema and rowid-ordered type-tagged scalar values, including original memory timecodes and retrieval audits. The checkpoint BLOB is separately validated by the existing full neural hash and format checks. This is integrity against unintended state drift, not cryptographic proof against an attacker who can rewrite the entire database. No second clock or subject ledger is introduced.
+
+An existing unsealed RT-N01/N04 cartridge is not silently adopted. Preserve an immutable source and verify lineage independently, obtain the expected custody fingerprint from the trusted frozen copy with `custody-preflight`, then run `seal LEGACY_DB EXPECTED_CUSTODY_SHA256` on a disposable copy. A mismatching or already sealed cartridge fails closed. Normal operations require a valid seal. This explicit migration changes operational metadata only, not canonical experience.

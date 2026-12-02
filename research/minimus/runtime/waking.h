@@ -44,6 +44,6 @@ static int heartbeat(sqlite3 *db,Current *c,const Boundary *b,const char *id,sql
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET waking_tick=?1,revision=?2,generation=?3 WHERE id=1 AND waking_tick=?4 AND revision=?5 AND generation=?6",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.wake)||!TEXT(2,after.rev)||!INT(3,c->generation+1)||!TEXT(4,b->wake)||!TEXT(5,b->rev)||!INT(6,c->generation)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,input)||!INT(3,c->tick)||!TEXT(4,c->hash)||!INT(5,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
- sqlite3_finalize(q);q=NULL;rt_fault("heartbeat-recorded");if(!EXEC("COMMIT"))goto done;rt_fault("heartbeat-committed");heartbeat_receipt(id,wake,c->tick,c->hash,0);ok=1;
+ sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("heartbeat-recorded");if(!EXEC("COMMIT"))goto done;rt_fault("heartbeat-committed");heartbeat_receipt(id,wake,c->tick,c->hash,0);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(intent);release_boundary(&after);return ok;
 }

@@ -127,3 +127,11 @@ The [governing charter](../README.md) and [milestone status](../MILESTONE-STATUS
 ## IP-N04 first-person lexical independence checkpoint
 
 [IP-N04 evidence](../m2/IP-N04-EVIDENCE.md): native C99 first-person projection, strict unchanged validation, explicit unsafe-context rejection and original direct English renderer predicate. 173385 lexical/renderer cases and 28 additional controls per compiler; 9840 actual native lexical operations over eight ordinary and four knowledge-action matched pairs, with IP-N02/IP-N03; exact observed histories, scores and receipts. Standalone statically linked PCRE2 CLI requires no interpreter; additional native build dependency and fixed Unicode 15.1 table documented. Original typed source authority and grant issuance retained; valid grammar did not authorize raw ingress or ungranted recollection. Pretorius direct-output aliases currently fixed; no general semantic parser. Next bind native digest and lexical gate into independent lifecycle, port actual authenticated experiential acquisition. No production/ANIMUS change or formal milestone promotion.
+
+## Embedded PCRE2 10.46 qualification
+
+[Evidence](../runtime/EMBEDDED-MATCHER-EVIDENCE.md): checked-in exact upstream source/license, minimal statically linked 8-bit matcher, no JIT or redundant Unicode tables, bounded allocations. GCC/Clang 171410 original lexical cases each, all RT-N03, RT-N04 and Expression controls passed. Observed charged PCRE2 peak 32776 bytes, executable 264784/245064 bytes. No dynamic PCRE2, no new mandatory runtime interpreter. Not a full cognitive lifecycle result.
+
+## RT-N05 whole-cartridge custody candidate
+
+Native initialization and transaction paths seal the complete schema, cognitive and auxiliary table values, operational receipts and request history, with separately validated neural envelope. Existing unsealed cartridges require explicit trusted-copy migration, no silent adoption. New integrity, continuation and failure controls submitted; qualification pending. No new cognitive or source authority.

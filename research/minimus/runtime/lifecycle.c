@@ -76,11 +76,12 @@ static void rt_fault(const char *where){
  (void)where;
 #endif
 }
+#include "custody.h"
 static void print_receipt(const char *id,sqlite3_int64 start,sqlite3_int64 end,const char *hash,int replay){printf("{\"scope\":\"latent_replay_only\",\"request\":\"%s\",\"prior_neural_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"motor_authority\":false}\n",id,(long long)start,(long long)end,hash,replay?"true":"false");}
 static int attach(sqlite3 *db,const Boundary *b,const Bytes *image,const char *expected,int quiet){sqlite3_stmt *q=NULL;char hash[65];int ok=0;
  hex_digest(image->bytes,image->n,hash);if(strcmp(hash,expected)||!load_image(image)||!EXEC(schema))goto done;
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_checkpoint VALUES(1,?1,?2,?3,?3,0,?4,?5,?6,?7)",-1,&q,NULL)!=SQLITE_OK||!BLOB(1,image->bytes,image->n)||!TEXT(2,hash)||!INT(3,s.tick)||!TEXT(4,b->wake)||!TEXT(5,b->rev)||!TEXT(6,b->head)||!TEXT(7,b->world)||sqlite3_step(q)!=SQLITE_DONE)goto done;
- sqlite3_finalize(q);q=NULL;rt_fault("attach-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("attach-after-commit");if(!quiet)printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"initialized\":true,\"neurons\":4096,\"neural_tick\":%llu,\"checkpoint_sha256\":\"%s\"}\n",(unsigned long long)s.tick,hash);ok=1;
+ sqlite3_finalize(q);q=NULL;if(!custody_write(db,1,NULL))goto done;rt_fault("attach-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("attach-after-commit");if(!quiet)printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"initialized\":true,\"neurons\":4096,\"neural_tick\":%llu,\"checkpoint_sha256\":\"%s\"}\n",(unsigned long long)s.tick,hash);ok=1;
  done:sqlite3_finalize(q);return ok;
 }
 static int advance(sqlite3 *db,Current *c,const char *id,sqlite3_int64 expected,const Bytes *ops){sqlite3_stmt *q=NULL;Bytes out={0};char input_hash[65],hash[65];sqlite3_int64 end;int rc,ok=0;hex_digest(ops->bytes,ops->n,input_hash);
@@ -91,7 +92,7 @@ static int advance(sqlite3 *db,Current *c,const char *id,sqlite3_int64 expected,
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4 WHERE id=1 AND neural_tick=?5 AND generation=?6",-1,&q,NULL)!=SQLITE_OK||!BLOB(1,out.bytes,out.n)||!TEXT(2,hash)||!INT(3,end)||!INT(4,c->generation+1)||!INT(5,expected)||!INT(6,c->generation)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("checkpoint-written");
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?4,?5,?6)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,input_hash)||!INT(3,expected)||!INT(4,end)||!TEXT(5,hash)||!INT(6,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
- sqlite3_finalize(q);q=NULL;rt_fault("receipt-written");if(!EXEC("COMMIT"))goto done;rt_fault("committed");print_receipt(id,expected,end,hash,0);ok=1;
+ sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("receipt-written");if(!EXEC("COMMIT"))goto done;rt_fault("committed");print_receipt(id,expected,end,hash,0);ok=1;
  done:sqlite3_finalize(q);release_bytes(&out);return ok;
 }
 /* Native initialization copies one frozen original snapshot into a new cartridge.
@@ -139,6 +140,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"advance")&&argc==6){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected)||!read_file(argv[5],&input,MAX_OPS))goto done;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"speech-import")&&argc==5){mutating=1;}
+ else if(!strcmp(cmd,"seal")&&argc==4){mutating=1;}
+ else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
  else if(!strcmp(cmd,"validate-subject")&&argc==4){if(!read_file(argv[3],&input,1048576u))goto done;}
  else if((strcmp(cmd,"inspect")&&strcmp(cmd,"export")&&strcmp(cmd,"fingerprint"))||argc!=3)goto usage;
@@ -146,6 +149,9 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  sqlite3_busy_timeout(db,10000);if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
  if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
  if(!current(db,&b,&c))goto done;
+ if(!strcmp(cmd,"custody-preflight")){ok=custody_legacy_report(db);goto done;}
+ if(!strcmp(cmd,"seal")){ok=custody_seal(db,argv[3]);goto done;}
+ if(!custody_verify(db)){fprintf(stderr,"native cartridge custody mismatch or explicit legacy seal required\n");goto done;}
  if(!strcmp(cmd,"validate-subject")){
   void *fp=minimus_fp_new();int flags,unchanged;char digest[65];
   if(!fp)goto done;
@@ -164,6 +170,6 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }

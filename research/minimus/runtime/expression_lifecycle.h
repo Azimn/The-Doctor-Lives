@@ -78,7 +78,7 @@ static int expression_import(sqlite3 *db,const char *path,const char *expected){
  if(strlen(expected)!=64||strspn(expected,"0123456789abcdef")!=64||
     !minimus_state_digest(db,before)||!expression_source(path,db,hash,&n)||strcmp(hash,expected)||
     !expression_snapshot(db,NULL,copy,&m)||m!=n||strcmp(copy,hash)||
-    !minimus_state_digest(db,after)||strcmp(before,after))return 0;
+    !minimus_state_digest(db,after)||strcmp(before,after)||!custody_write(db,0,NULL))return 0;
  rt_fault("speech-import-before-commit");
  if(!EXEC("COMMIT"))return 0;
  rt_fault("speech-import-after-commit");
