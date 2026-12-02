@@ -57,6 +57,20 @@ static const verb verbs[]={
     {"remember","remembers","remembered"},{"prefer","prefers","preferred"},
     {"return","returns","returned"},{"begin","begins","began"},{"end","ends","ended"}
 };
+/* Optional compiled, sorted inflections. Built-ins retain precedence.
+ * The generator is offline; no additional runtime parser or dependency. */
+#ifdef VN2_EXTRA_VERBS_HEADER
+static const verb extra_verbs[] = {
+#include VN2_EXTRA_VERBS_HEADER
+};
+static const verb *find_extra(const char *lemma) {
+    size_t lo=0,hi=sizeof extra_verbs/sizeof extra_verbs[0];
+    while(lo<hi){size_t m=lo+(hi-lo)/2;int cmp=strcmp(lemma,extra_verbs[m].base);
+        if(!cmp)return &extra_verbs[m];
+        if(cmp<0)hi=m;else lo=m+1;}
+    return 0;
+}
+#endif
 static const char *const subjects[]={"I","you","he","she","it","we","they"};
 static const char *const modals[]={"","can","may","must","should","could","would","might","will"};
 static int append(char *out,size_t cap,size_t *n,const char *s) {
@@ -87,6 +101,9 @@ static vn2_status clause(const vn2_profile *p,const vn2_clause *c,char *out,size
     if((unsigned)c->subject>VN2_THEY||(unsigned)c->tense>VN2_PAST||(unsigned)c->modal>VN2_WILL||c->negative>1||c->question>1||!c->lemma||!c->complement)return VN2_INVALID;
     if(!complement_ok(c->complement)||(c->modal&&c->tense==VN2_PAST))return VN2_UNSUPPORTED;
     for(i=0;i<sizeof verbs/sizeof verbs[0];++i)if(!strcmp(c->lemma,verbs[i].base)){v=&verbs[i];break;}
+#ifdef VN2_EXTRA_VERBS_HEADER
+    if(!v)v=find_extra(c->lemma);
+#endif
     if(!v)return VN2_UNSUPPORTED;
     sub=subjects[c->subject];third=c->subject>=VN2_HE&&c->subject<=VN2_IT;prefix[0]=0;
     if(c->modal){aux=modals[c->modal];main=v->base;}
