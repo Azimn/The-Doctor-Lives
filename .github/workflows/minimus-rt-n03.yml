@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install native regex build dependency
+        run: sudo apt-get update && sudo apt-get install -y libpcre2-dev
       - name: Build exact common executable and regression probes
         working-directory: research/minimus/runtime
         env:
@@ -39,6 +41,9 @@ jobs:
         run: |
           git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/store.py > "$RUNNER_TEMP/store.py"
           python test_rt_n03.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --store-source "$RUNNER_TEMP/store.py" --out build/rt-n03-results
+      - name: Verify common executable lexical preflight
+        working-directory: research/minimus/runtime
+        run: python test_rt_n04.py --exe build/minimus-lifecycle --db build/rt-n03-results/native.sqlite3 --out build/rt-n04-results
       - name: Re-run previous Expression component controls
         working-directory: research/minimus/runtime
         run: |
