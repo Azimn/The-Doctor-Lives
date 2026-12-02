@@ -4,6 +4,7 @@ Restricted English interpreter; uncertain syntax abstains. Derived
 annotations never become admitted experiences or replace canonical history.
 """
 from dataclasses import dataclass
+from .semantic_events import event_parts as _event_parts
 import re
 import math
 
@@ -89,13 +90,15 @@ def interpret(text, *, speaker, addressee="pretorius", source_id,
     prop = None
     if _COMPLEX.search(clause) or _ATTITUDE.fullmatch(clause):
         unresolved.append("compound_or_nested_scope")
+    elif (parts := _event_parts(clause, speaker=speaker, addressee=addressee, referent=referent)) is not None:
+        prop = Proposition(*parts)
     elif (match := _COPULA.fullmatch(clause)):
         subject, verb, neg, obj = match.groups()
         entity = referent(subject,speaker,addressee)
         target = referent(obj,speaker,addressee)
         if entity is None or target is None:
             unresolved.append("referent")
-        elif re.search(r"\b(?:not|never|always|every|all|no|only|none)\b",subject+" "+obj,re.I):
+        elif re.search(r"\b(?:not|never|always|every|all|no|only|none|by|yesterday|tomorrow|now|then)\b",subject+" "+obj,re.I):
             unresolved.append("quantifier_or_negation_scope")
         else:
             v = verb.lower()
@@ -117,7 +120,7 @@ def compare(left, right):
         return "question"
     if (a.subject,a.predicate,a.tense)!=(b.subject,b.predicate,b.tense):
         return "different"
-    if a.object!=b.object and frozenset((a.object,b.object)) not in _OPPOSITES:
+    if a.object!=b.object and (a.predicate!="be" or frozenset((a.object,b.object)) not in _OPPOSITES):
         return "different"
     scope="cross_source_" if left.attitude_owner!=right.attitude_owner or left.speaker!=right.speaker else ""
     if a.modality!="asserted" or b.modality!="asserted":
@@ -192,8 +195,16 @@ def embedding_relevance(query, candidates, embeddings):
              and item.provenance.evidence_class!="dreamed_not_lived"][:14]
     if not allowed:
         return {}
-    texts=[query]+[item.first_person for item in allowed]
-    vectors=embeddings.embed_many(texts)
+    if hasattr(embeddings,"embed_retrieval"):
+        from .semantic_retrieval import retrieval_inputs
+        allowed, needle, documents = retrieval_inputs(query,allowed)
+        if not allowed:
+            return {}
+        texts=[needle,*documents]
+        vectors=embeddings.embed_retrieval(needle,documents)
+    else:
+        texts=[query]+[item.first_person for item in allowed]
+        vectors=embeddings.embed_many(texts)
     if len(vectors)!=len(texts):
         raise ValueError("Embedding response count mismatch")
     return {item.record_id:cosine(vectors[0],v)

@@ -73,3 +73,29 @@ The new cold-reopened brain experiment measures target and near distractor
 presence in baseline and learned frames, with identical-state restoration.
 A successful embedding match is not a demonstrated correct interpretation;
 negated statements and lexical near-misses are intentional distractors.
+
+## Stage 3: explicit event roles and retrieval interface
+
+Run 46750260404: all six targets were in the cold-reopened working set.
+Baseline selected 1/6, embeddings selected 3/6; each admitted one near
+distractor. Regression run 46750260233 passed 664 tests with 307 skipped.
+Review of raw frames found irrelevant design-description competition and
+failure to retrieve hunger, appointment and argument cases. Stage 3 does
+not retroactively replace those results.
+
+The restricted event parser adds agent, patient, verb, active/passive voice,
+negation, modality and tense for a bounded inventory. Unknown participants,
+unsupported relative clauses, or ambiguous constructions abstain. No
+causal inference or independent belief update is implied. Event comparisons
+preserve participant direction and do not assert events actually happened.
+
+The explicit source-aware retrieval adapter removes verified testimony
+wrappers for similarity only and excludes design/reference material from
+that encoder candidate pool. It does not change the subject frame's source
+language or stored memory. Nomic's model card specifies search_query and
+search_document prefixes (https://huggingface.co/nomic-ai/nomic-embed-text-v1.5).
+Compare raw, normalized and normalized+prefixed inputs on the original six
+cases and six new authored cases with the same fixed 0.70 threshold. Record
+all scores, distractors, restoration, and event comparisons. No automatic
+adoption or claim of held-out generalization. MINIMUS retains the compact
+symbolic path and does not require an embedding model.
