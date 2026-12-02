@@ -21,3 +21,11 @@ test-v2: vernaculator v2-check
 	./v2-check .v2-fixtures/formal.vnp2 .v2-fixtures/casual.vnp2
 clean-v2:
 	rm -rf v2-check .v2-fixtures
+
+# Synthetic resource integration; no third-party data shipped or fetched.
+.PHONY: test-lexicon
+test-lexicon: test-v2
+	$(PYTHON) v2/test_compile_agid.py -v
+	$(PYTHON) v2/test_compile_agid.py .v2-fixtures/agid_fixture.inc
+	$(CC) $(CFLAGS) -I.v2-fixtures -DVN2_EXTRA_VERBS_HEADER='"agid_fixture.inc"' vernaculator.c v2/realizer.c v2/test_realizer.c -o .v2-fixtures/lexicon-check
+	./.v2-fixtures/lexicon-check .v2-fixtures/formal.vnp2 .v2-fixtures/casual.vnp2
