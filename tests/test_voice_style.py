@@ -30,6 +30,21 @@ class VoiceStyleTests(unittest.TestCase):
             learn_profile("a",list(reversed(self.a)),"neutral",self.reference),"a"))
         self.assertLessEqual(len(encode_profile(a,"a").encode()),4096)
 
+    def test_contractions_and_possessives(self):
+        from doctor_lives.voice_style import _counts
+        examples = (
+            ("That's wild. Let's go.", 2),
+            ("That’s wild. Let’s go.", 2),
+            ("The scientist's ledger is open.", 0),
+            ("The scientist’s ledger is open.", 0),
+            ("It’s ready; he's here; we’re waiting.", 3),
+            ("I don't know. I've tried. I'll return.", 3),
+            ("I cannot say. The ledger is closed.", 0),
+        )
+        for text, expected in examples:
+            with self.subTest(text=text):
+                self.assertEqual(_counts(corpus("a", [text]), "a")[2][3], expected)
+
     def test_reject_unapproved_or_wrong_speaker(self):
         for row in (dict(self.a[0],approved_for_style=False),
                     dict(self.a[0],speaker_id="b"),
