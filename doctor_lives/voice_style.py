@@ -45,7 +45,8 @@ def _counts(samples, voice_id):
                          if len(" ".join(pair).encode("utf-8")) <= 64)
             sentences += bool(terms)
         total += len(tokens)
-        contractions += sum(bool(re.search(r"(?:n't|'re|'ve|'ll|'d|'m)$", w)) for w in tokens)
+        # Count common 's contractions, but not arbitrary noun possessives.
+        contractions += sum(bool(re.search(r"(?:n't|'re|'ve|'ll|'d|'m)$|^(?:he|she|it|that|this|there|here|what|who|where|when|why|how|let)'s$", w)) for w in tokens)
         questions += text.count("?")
     if not turns or not total:
         raise ValueError("Nonempty approved corpus required")
