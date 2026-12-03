@@ -68,6 +68,16 @@ jobs:
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
         run: python test_rt_n06.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --out build/rt-n06-results
+      - name: Compare checkpoint memory footprint against exact previous runtime
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          git show b3fd622996f38e03af9e4373b7d496dd8ef7b8a6:research/minimus/runtime/lifecycle.c > lifecycle-baseline.c
+          test "$(git hash-object lifecycle-baseline.c)" = c6ad23dcbc287efaaaa0260878aecc4bdfd89a0f
+          "$CC" -Ibuild/pcre2 -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle-baseline.c ../min001/encoder.c speech_self_hearing.c -lsqlite3 build/pcre2/libpcre2-8.a -lm -o build/minimus-baseline
+          python test_rt_n07_memory.py --before build/minimus-baseline --after build/minimus-lifecycle --db build/rt-n06-results/fault-base.sqlite3 --out build/rt-n07-results
+          rm lifecycle-baseline.c
       - name: Re-run previous Expression component controls
         working-directory: research/minimus/runtime
         run: |
@@ -85,4 +95,5 @@ jobs:
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json
             research/minimus/runtime/build/rt-n06-results/report.json
+            research/minimus/runtime/build/rt-n07-results/report.json
           retention-days: 90

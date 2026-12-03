@@ -17,7 +17,9 @@ void minimus_runtime_sha256(const unsigned char *data,size_t n,char out[65]){
 #define EXEC(sql) (sqlite3_exec(db,(sql),NULL,NULL,NULL)==SQLITE_OK)
 #define TEXT(i,v) (sqlite3_bind_text(q,(i),(v),-1,SQLITE_TRANSIENT)==SQLITE_OK)
 #define INT(i,v) (sqlite3_bind_int64(q,(i),(sqlite3_int64)(v))==SQLITE_OK)
-#define BLOB(i,v,n) (sqlite3_bind_blob(q,(i),(v),(int)(n),SQLITE_TRANSIENT)==SQLITE_OK)
+/* Every BLOB caller owns its buffer until the statement is finalized.
+ * Avoid a second full checkpoint allocation in the SQLite binding layer. */
+#define BLOB(i,v,n) (sqlite3_bind_blob(q,(i),(v),(int)(n),SQLITE_STATIC)==SQLITE_OK)
 static const char *names[A]={"explore","challenge","approach","avoid","cooperate","dominate","create","persist","conceal","comply"};
 static const char *schema="CREATE TABLE minimus_native_checkpoint(id INTEGER PRIMARY KEY CHECK(id=1),checkpoint BLOB NOT NULL,sha TEXT NOT NULL,neural_tick INTEGER NOT NULL,initial_tick INTEGER NOT NULL,generation INTEGER NOT NULL,waking_tick TEXT NOT NULL,revision TEXT NOT NULL,history_head TEXT NOT NULL,world_binding TEXT NOT NULL);CREATE TABLE minimus_native_requests(id TEXT PRIMARY KEY,input_sha TEXT NOT NULL,prior_tick INTEGER NOT NULL,final_tick INTEGER NOT NULL,checkpoint_sha TEXT NOT NULL,generation INTEGER UNIQUE NOT NULL)";
 typedef struct {unsigned char *bytes;size_t n;} Bytes;
@@ -55,12 +57,18 @@ static int boundary(sqlite3 *db,Boundary *b){sqlite3_int64 a,c;
  return b->head&&b->world;
 }
 static int eq(sqlite3_stmt *q,int i,const char *v){const char *r=col_text(q,i);return r&&v&&!strcmp(r,v);}
-static int current(sqlite3 *db,const Boundary *b,Current *c){sqlite3_stmt *q=NULL;int ok=0;char digest[65];const char *hash;
+static int current(sqlite3 *db,const Boundary *b,Current *c,int retain_image){sqlite3_stmt *q=NULL;int ok=0;char digest[65];const char *hash;Bytes borrowed={0};
  if(sqlite3_prepare_v2(db,"SELECT checkpoint,sha,neural_tick,initial_tick,generation,waking_tick,revision,history_head,world_binding FROM minimus_native_checkpoint WHERE id=1",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
- if(sqlite3_column_type(q,0)!=SQLITE_BLOB||!(hash=col_text(q,1))||strlen(hash)!=64||sqlite3_column_type(q,2)!=SQLITE_INTEGER||sqlite3_column_type(q,3)!=SQLITE_INTEGER||sqlite3_column_type(q,4)!=SQLITE_INTEGER||!eq(q,5,b->wake)||!eq(q,6,b->rev)||!eq(q,7,b->head)||!eq(q,8,b->world)||!copy_bytes(&c->image,sqlite3_column_blob(q,0),(size_t)sqlite3_column_bytes(q,0),MAX_PACK))goto done;
+ if(sqlite3_column_type(q,0)!=SQLITE_BLOB||!(hash=col_text(q,1))||strlen(hash)!=64||sqlite3_column_type(q,2)!=SQLITE_INTEGER||sqlite3_column_type(q,3)!=SQLITE_INTEGER||sqlite3_column_type(q,4)!=SQLITE_INTEGER||!eq(q,5,b->wake)||!eq(q,6,b->rev)||!eq(q,7,b->head)||!eq(q,8,b->world))goto done;
+ /* SQLite owns the BLOB until finalize. Decode directly while the row is
+  * live; only export needs an independently retained byte-for-byte image. */
+ borrowed.bytes=(unsigned char*)sqlite3_column_blob(q,0);
+ borrowed.n=(size_t)sqlite3_column_bytes(q,0);
+ if(!borrowed.bytes||!borrowed.n||borrowed.n>MAX_PACK)goto done;
  memcpy(c->hash,hash,65);c->tick=sqlite3_column_int64(q,2);c->initial=sqlite3_column_int64(q,3);c->generation=sqlite3_column_int64(q,4);
- hex_digest(c->image.bytes,c->image.n,digest);
- if(strcmp(c->hash,digest)||!load_image(&c->image)||c->tick<0||c->initial<0||c->initial>c->tick||c->generation<0||(uint64_t)c->tick!=s.tick)goto done;
+ hex_digest(borrowed.bytes,borrowed.n,digest);
+ if(strcmp(c->hash,digest)||!load_image(&borrowed)||c->tick<0||c->initial<0||c->initial>c->tick||c->generation<0||(uint64_t)c->tick!=s.tick)goto done;
+ if(retain_image&&!copy_bytes(&c->image,borrowed.bytes,borrowed.n,MAX_PACK))goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT count(*),coalesce(max(generation),0) FROM minimus_native_requests",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=c->generation||sqlite3_column_int64(q,1)!=c->generation)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -157,7 +165,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  }
  sqlite3_busy_timeout(db,10000);if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
  if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
- if(!current(db,&b,&c))goto done;
+ if(!current(db,&b,&c,!strcmp(cmd,"export")))goto done;
  if(!strcmp(cmd,"custody-preflight")){ok=custody_legacy_report(db);goto done;}
  if(!strcmp(cmd,"seal")){ok=custody_seal(db,argv[3]);goto done;}
  if(!custody_verify(db)){fprintf(stderr,"native cartridge custody mismatch or explicit legacy seal required\n");goto done;}

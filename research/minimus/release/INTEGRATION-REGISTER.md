@@ -143,3 +143,11 @@ Native initialization and transaction paths seal the complete schema, cognitive 
 ## RT-N06 native source-bound self-perception acquisition candidate
 
 One new native cognitive operation consumes a trusted, already acknowledged same-cartridge local speech receipt under the original laboratory ownership marker. It derives original first-person text or exact withheld-content fallback, validates prior history and current language/source boundary, acquires the canonical event, memory, classification, timecode and ordered history, updates original neutral-experience needs and due commitments, and steps/learns in the existing legacy recurrent substrate. All coupled state and source replay receipt commit atomically. No raw input, speech production, motor authority or original full deliberation. Open-concern branch fails closed. Actual developed original differential, persistence and resource controls submitted; qualification pending.
+
+## RT-N06 source-bound acquisition qualified
+
+[Evidence](../runtime/RT-N06-EVIDENCE.md), [successful GCC/Clang CI](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47000555165): four actual original/native neutral acknowledged self-perception comparisons each, 49 checks each, exact original cognitive/auxiliary rows, canonical digest/history, actual learning at neural tick 8, max array error 1.1920928955078125e-7. Four injected transaction faults and exact cold recovery; initial hot-journal inspection failure retained and corrected. Measured scoped peak RSS 16648/16684 KiB, binaries 286192/266680 bytes, no dynamic PCRE2/Python/OpenSSL. This is genuine native source-bound autobiographical acquisition and recurrent availability within the original neutral laboratory speech path, not general Sensus or full original deliberation. No full milestone promotion.
+
+## RT-N07 checkpoint allocation optimization candidate
+
+Decode the verified SQLite-owned neural BLOB while its statement is live; retain a separate image only for explicit export. Bind owned checkpoint buffers without transient duplication, maintaining lifetime through finalize. Same native operation, bytes and transaction gates. Matched actual-cartridge memory measurement submitted against the exact RT-N06 baseline, with full regressions; results pending.
