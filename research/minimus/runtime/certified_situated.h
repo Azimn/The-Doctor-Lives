@@ -47,7 +47,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,best=0.;int n=0,i,winner=-1,ok=0;
  /* Do not silently substitute for the still-unported Tower capture and
   * receipt-driven developmental, prospective and procedural families. */
- if(!b->world||*b->world||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-5||c->generation==LLONG_MAX||!(source=sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+ if(!b->world||*b->world||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-5||c->generation==LLONG_MAX||!(source=sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n,fp)||!read_file(token_path,&token,64)||token.n!=64)goto done;
  if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources WHERE source_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,type)||!(v=col_text(q,1))||strlen(v)!=64||!(secret=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(!minimus_state_digest(db,digest))goto done;
