@@ -114,7 +114,6 @@ def run(a):
         rss,wall=resource.read_text().split();sensory_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
         evt,mem=receipt["event_id"],receipt["memory_id"]
         projected=project_raw_ingress(dict(channel="world",percept=text,source=f"laboratory-home:sensory:{kind}:{source_id}:{event}",kind="observation",**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
-        if actor is not None:oc_ids["rel"]=table(native,"SELECT id FROM relationship_events WHERE source_event_id=?",(evt,))[0][0]
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
         mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
         with contextlib.closing(sqlite3.connect(native)) as db:
@@ -390,6 +389,7 @@ def run(a):
         ids=iter([evt,mem]);oc_ids={"policy":proj["policy_id"],"thought":proj["thought_id"],"thought-context":next(e["key"].removeprefix(ip.RECORD) for e in fresh if e["phase"]=="thought_context")}
         event_rows=table(native,"SELECT id,concern_id FROM concern_events WHERE tick=?",(got["waking_tick"],))
         if event_rows:oc_ids.update(concern_event=event_rows[0][0],concern=event_rows[0][1])
+        if actor is not None:oc_ids["rel"]=table(native,"SELECT id FROM relationship_events WHERE source_event_id=?",(evt,))[0][0]
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
         mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
         projected=project_raw_ingress(dict(channel="world",percept=percept,source="laboratory-home:sensory:visual:eye:"+label,kind="social" if actor else "observation",actor=actor,**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
