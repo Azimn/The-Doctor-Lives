@@ -1,0 +1,47 @@
+name: MINIMUS pinned P99 donor baseline
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - '.github/workflows/minimus-p99-baseline.yml'
+      - 'research/minimus/min001/p99_baseline.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  donor-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Pretorius
+          ref: b4bc05fe32f9ae5b1fa23f106723d6eb6f55cde9
+          path: pinned-p99-donor
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Execute original unmodified donor build and baseline runner
+        run: |
+          python research/minimus/min001/p99_baseline.py --checkout "$GITHUB_WORKSPACE/pinned-p99-donor" --report "$RUNNER_TEMP/p99-baseline.json"
+      - name: Publish observed report (including failures)
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/p99-baseline.json"; then
+            cat "$RUNNER_TEMP/p99-baseline.json"
+          else
+            echo "No report created; inspect checkout and runner failures."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinned-p99-baseline
+          path: ${{ runner.temp }}/p99-baseline.json
+          if-no-files-found: warn
