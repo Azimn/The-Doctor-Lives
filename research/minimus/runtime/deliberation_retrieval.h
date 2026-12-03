@@ -1,15 +1,38 @@
 /* RT-N10: bounded signed two-hop retrieval and owned laboratory Telos
  * provenance. All working relations are TEMP; no alternate persistent brain. */
-static int rt10_owned(sqlite3 *db){
+/* RT-N13: original Tower-origin reacquisition: 0 unowned, 1 owned,
+ * -1 inconsistent. This is not goal creation or motor authority. */
+static int rt13_tower_owned(sqlite3 *db,const char *id,const char *source,const char *desc){
+ sqlite3_stmt *q=NULL;char *policy=NULL,*thought=NULL,*goal=NULL,*expected=NULL;
+ const char *pid=strrchr(source,':'),*v;int rc,ok=-1,prospective=!strncmp(source,"telos:native:tower-prospective:",strlen("telos:native:tower-prospective:"));size_t n;
+ if(!pid||!*++pid)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT p.state_pressure_json,t.text FROM policy_decisions p JOIN thoughts t ON t.generated_by='noesis_world_affordance:'||p.id WHERE p.id=?1 AND p.trigger='noesis_world_affordance' ORDER BY t.rowid LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid))goto done;
+ rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=0;goto done;}if(rc!=SQLITE_ROW||!(v=col_text(q,0))||!(policy=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(thought=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(strncmp(thought,"I intend to ",12)){ok=0;goto done;}
+ if(!prospective){n=strlen(thought+12);while(n&&thought[12+n-1]=='.')n--;ok=(strlen(desc)==n&&!memcmp(desc,thought+12,n))?1:-1;goto done;}
+ if(sqlite3_prepare_v2(db,"SELECT value FROM meta WHERE key='telos:tower-prospective:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(goal=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.origin_policy_id')=?2 AND json_extract(?1,'$.description')=?3 AND json_type(j.value)='object' AND NOT EXISTS(SELECT 1 FROM (SELECT 'target' k UNION ALL SELECT 'room' UNION ALL SELECT 'prior_policy_id' UNION ALL SELECT 'prior_memory_id') f WHERE json_type(?1,'$.'||f.k) IS NULL OR json_type(j.value,'$.'||f.k) IS NULL OR json_type(?1,'$.'||f.k)<>json_type(j.value,'$.'||f.k) OR json_extract(?1,'$.'||f.k) IS NOT json_extract(j.value,'$.'||f.k)) FROM policy_decisions p,json_each(?4,'$.prospective_goals.candidates') j WHERE p.id=?2 AND j.key=p.selected_action",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,goal)||!TEXT(2,pid)||!TEXT(3,desc)||!TEXT(4,policy)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT text FROM thoughts WHERE generated_by='ipseity_prospective:'||?1 ORDER BY rowid LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid))goto done;
+ rc=sqlite3_step(q);if(rc==SQLITE_ROW){v=col_text(q,0);if(!v||!(expected=sqlite3_mprintf("I intend to %s.",desc))||strcmp(v,expected))goto done;}else if(rc!=SQLITE_DONE)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(policy);sqlite3_free(thought);sqlite3_free(goal);sqlite3_free(expected);return ok;
+}
+static int rt10_owned(sqlite3 *db,void *fp){
  sqlite3_stmt *q=NULL,*v=NULL;int rc,ok=0;
  if(!EXEC("CREATE TEMP TABLE rt10_owned(id TEXT PRIMARY KEY,line TEXT NOT NULL)"))return 0;
- if(sqlite3_prepare_v2(db,"SELECT c.id,c.source,c.description,m.value FROM commitments c LEFT JOIN meta m ON m.key='ipseity:tower-history:laboratory-intention:'||c.id WHERE c.status IN ('open','overdue') AND c.source LIKE 'telos:native:%'",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT c.id,c.source,c.description,m.value FROM commitments c LEFT JOIN meta m ON m.key='ipseity:tower-history:laboratory-intention:'||c.id WHERE c.status IN ('open','overdue') AND substr(c.source,1,13)='telos:native:'",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*desc=col_text(q,2),*entry=col_text(q,3);char *line;int valid_entry=0;
-  if(!id||!source||!desc||strncmp(source,"telos:native:",strlen("telos:native:"))||!strncmp(source,"telos:native:tower:",strlen("telos:native:tower:"))||!strncmp(source,"telos:native:tower-prospective:",strlen("telos:native:tower-prospective:")))goto done;
-  if(!entry)continue;
+  if(!id||!source||!desc)goto done;
+  if(!strncmp(source,"telos:native:tower:",strlen("telos:native:tower:"))||!strncmp(source,"telos:native:tower-prospective:",strlen("telos:native:tower-prospective:"))){
+   valid_entry=rt13_tower_owned(db,id,source,desc);if(valid_entry<0)goto done;if(!valid_entry)continue;
+  }else if(!entry)continue;
   line=sqlite3_mprintf("I still intend to %s.",desc);if(!line)goto done;
-  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.phase')='intention' AND json_array_length(?1,'$.content')=1 AND json_extract(?1,'$.content[0].organ')='Telos' AND json_extract(?1,'$.content[0].mode')='intention' AND json_extract(?1,'$.content[0].text')=?2 AND json_type(?1,'$.content[0].external')='false' AND json_extract(?1,'$.content[0].attribution')='self_observed' AND json_extract(?1,'$.content[0].source_refs[0]')=?3 AND json_extract(?1,'$.content[0].source_refs[1]')=?4",-1,&v,NULL)==SQLITE_OK&&sqlite3_bind_text(v,1,entry,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,2,line,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,3,id,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,4,source+strlen("telos:native:"),-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_step(v)==SQLITE_ROW&&sqlite3_column_int(v,0)==1)valid_entry=1;
+  if(minimus_fp_unchanged(fp,(const unsigned char*)line,strlen(line))!=1){sqlite3_free(line);goto done;}
+  if(!valid_entry&&sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.phase')='intention' AND json_array_length(?1,'$.content')=1 AND json_extract(?1,'$.content[0].organ')='Telos' AND json_extract(?1,'$.content[0].mode')='intention' AND json_extract(?1,'$.content[0].text')=?2 AND json_type(?1,'$.content[0].external')='false' AND json_extract(?1,'$.content[0].attribution')='self_observed' AND json_extract(?1,'$.content[0].source_refs[0]')=?3 AND json_extract(?1,'$.content[0].source_refs[1]')=?4",-1,&v,NULL)==SQLITE_OK&&sqlite3_bind_text(v,1,entry,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,2,line,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,3,id,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,4,source+strlen("telos:native:"),-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_step(v)==SQLITE_ROW&&sqlite3_column_int(v,0)==1)valid_entry=1;
   sqlite3_finalize(v);v=NULL;
   if(valid_entry&&sqlite3_prepare_v2(db,"INSERT INTO rt10_owned VALUES(?1,?2)",-1,&v,NULL)==SQLITE_OK&&sqlite3_bind_text(v,1,id,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_bind_text(v,2,line,-1,SQLITE_TRANSIENT)==SQLITE_OK&&sqlite3_step(v)==SQLITE_DONE)valid_entry=2;
   sqlite3_finalize(v);v=NULL;sqlite3_free(line);if(valid_entry!=2)goto done;

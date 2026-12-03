@@ -185,6 +185,53 @@ def run(a):
     check('mixed native lifecycle preserves quiet prefix on thought crash',call('inspect',native)['waking_tick']==start+2)
     result=call('live-run',native,'life',start,4)
     check('mixed native lifecycle resumes across thought crash',result['quiet_ticks']==2 and result['deliberative_ticks']==2 and call('inspect',native)['waking_tick']==start+4)
+    # RT-N13: controlled Tower provenance fixtures, not world execution.
+    def tower_fixture(prospective,invalid):
+        pid='tower-fixture-policy';cid='tower-fixture-commitment';desc='read the book'
+        source='telos:native:tower'+('-prospective' if prospective else '')+':'+pid
+        candidate=dict(target='book',room='study',prior_policy_id='prior-policy',prior_memory_id='prior-memory')
+        goal=dict(candidate,origin_policy_id=pid,description=desc)
+        if invalid=='goal':goal['room']='elsewhere'
+        pressure=json.dumps(dict(prospective_goals=dict(candidates={'read':candidate})))
+        def quote(s):return "'"+s.replace("'","''")+"'"
+        sql=[f"INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('{cid}',1,1,'{desc}','overdue',1,.9,'{source}')"]
+        if invalid=='missing':return sql
+        sql.append(f"INSERT INTO policy_decisions(id,tick,created_at,trigger,selected_action,base_action_scores_json,state_pressure_json,action_scores_json,candidate_record_ids_json,selected_record_ids_json,neural_tick,neural_checkpoint_sha256,policy_version) VALUES('{pid}',1,'2026-01-01T00:00:00+00:00','noesis_world_affordance','read','{{}}',{quote(pressure)},'{{}}','[]','[]',0,'fixture','fixture')")
+        text='I intend to '+('read the chair' if invalid=='motor' else desc)+'.'
+        sql.append(f"INSERT INTO thoughts(id,tick,text,trigger,generated_by,source_record_ids_json,action_tendencies_json) VALUES('tower-fixture-thought',1,{quote(text)},'fixture','noesis_world_affordance:{pid}','[]','{{}}')")
+        if prospective:
+            if invalid!='missing-goal':sql.append(f"INSERT INTO meta(key,value) VALUES('telos:tower-prospective:{cid}',{quote(json.dumps(goal))})")
+            origin='I intend to '+('read the chair' if invalid=='origin' else desc)+'.'
+            sql.append(f"INSERT INTO thoughts(id,tick,text,trigger,generated_by,source_record_ids_json,action_tendencies_json) VALUES('tower-origin',1,{quote(origin)},'fixture','ipseity_prospective:{pid}','[]','{{}}')")
+        return sql
+    for name,prospective,invalid in [('tower-motor',False,None),('tower-prospective',True,None),('tower-unowned',False,'missing'),('tower-bad-motor',False,'motor'),('tower-bad-goal',True,'goal'),('tower-no-goal',True,'missing-goal'),('tower-bad-origin',True,'origin')]:
+        ref,native=setup(name,tower_fixture(prospective,invalid));before=full_state(native)
+        try:
+            owned=TowerIpseity(ref).owned_events()
+        except PermissionError:
+            assert invalid not in (None,'missing')
+            call('policy-bridge',native,code=2)
+            start=call('inspect',native)['waking_tick']
+            call('live-run',native,'invalid',start,1,code=2)
+            check(name+' invalid origin refuses preview and live tick atomically',full_state(native)==before)
+            continue
+        assert invalid in (None,'missing')
+        direct,ranked=ref._ranked_memory_sets(48,audit=False)
+        actual=call('policy-bridge',native)
+        check(name+' exact original owned IDs',actual['owned_intention_ids']==sorted(rid for rid,_ in owned))
+        check(name+' exact original direct and activated ranking',actual['state_pressure']['history_retrieval_ids']==[row['id'] for _,row in direct] and actual['ranked_memory_ids']==[row['id'] for _,row in ranked])
+        check(name+' preview immutability',full_state(native)==before)
+        start=call('inspect',native)['waking_tick'];result=call('think-tick',native,'tower',start)
+        ids={'policy':result['policy_id'],'thought':result['thought_id']}
+        with patch.object(original_cognition,'new_id',lambda prefix:ids[prefix]),patch.object(original_history,'new_id',lambda prefix:result['retrieval_id']):
+            expected=ref.heartbeat(1)
+        assert len(expected['thoughts'])==1
+        with sqlite3.connect(native) as db,sqlite3.connect(ref.store.path) as oracle:
+            db.row_factory=oracle.row_factory=sqlite3.Row
+            check(name+' exact original owned thought history',verify_subject_history(db)==verify_subject_history(oracle))
+            for sql0 in ('SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id','SELECT * FROM commitments ORDER BY id'):
+                assert [tuple(x) for x in db.execute(sql0)]==[tuple(x) for x in oracle.execute(sql0)],(name,sql0)
+        check(name+' original rehearsal and intention continuity',True)
     fields={}
     for pair in pairs:
         for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)

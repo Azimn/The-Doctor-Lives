@@ -55,14 +55,14 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  if(!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!hearing_prior_history(db,fp))goto done;
  /* Only generic commitments (not an unverified native Telos ownership path).
   * In original owned laboratory, generic commitments contribute no open terms. */
- if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM commitments WHERE status='overdue'), EXISTS(SELECT 1 FROM commitments WHERE status IN ('open','overdue') AND source LIKE 'telos:native:%'), EXISTS(SELECT 1 FROM meta WHERE key='ipseity:laboratory-ownership-required:v1' AND value='1')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!sqlite3_column_int(q,0)||!sqlite3_column_int(q,2))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM commitments WHERE status='overdue'), EXISTS(SELECT 1 FROM commitments WHERE status IN ('open','overdue') AND source LIKE 'telos:native:%'), EXISTS(SELECT 1 FROM meta WHERE key IN ('ipseity:laboratory-ownership-required:v1','small-tower:world-binding-v1'))",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!sqlite3_column_int(q,0)||!sqlite3_column_int(q,2))goto done;
  sqlite3_finalize(q);q=NULL;
  /* The bridge is also called repeatedly on one scheduler connection.
   * TEMP relations survive COMMIT; discard only our scratch relations before
   * recomputing from the new snapshot. The current audit consumes them before
   * that tick commits. Never reuse earlier scores or touch main-schema data. */
  if(!EXEC("DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
- if(!rt10_owned(db)||sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)!=SQLITE_OK)goto done;
+ if(!rt10_owned(db,fp)||sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)!=SQLITE_OK)goto done;
  if(sqlite3_create_function(db,"rt09_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_overlap,NULL,NULL)!=SQLITE_OK||sqlite3_create_function(db,"rt09_salience",11,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_salience,NULL,NULL)!=SQLITE_OK)goto done;
  need_ids=sqlite3_str_new(db);concern_ids=sqlite3_str_new(db);rank_ids=sqlite3_str_new(db);out=sqlite3_str_new(db);
  sqlite3_str_appendchar(need_ids,1,'[');sqlite3_str_appendchar(concern_ids,1,'[');sqlite3_str_appendchar(rank_ids,1,'[');
