@@ -75,7 +75,7 @@ jobs:
         run: |
           git show b3fd622996f38e03af9e4373b7d496dd8ef7b8a6:research/minimus/runtime/lifecycle.c > lifecycle-baseline.c
           test "$(git hash-object lifecycle-baseline.c)" = c6ad23dcbc287efaaaa0260878aecc4bdfd89a0f
-          "$CC" -Ibuild/pcre2 -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle-baseline.c ../min001/encoder.c speech_self_hearing.c -lsqlite3 build/pcre2/libpcre2-8.a -lm -o build/minimus-baseline
+          "$CC" -Ibuild/pcre2 -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle-baseline.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 build/pcre2/libpcre2-8.a -lm -o build/minimus-baseline
           python test_rt_n07_memory.py --before build/minimus-baseline --after build/minimus-lifecycle --db build/rt-n06-results/fault-base.sqlite3 --out build/rt-n07-results
           rm lifecycle-baseline.c
       - name: Re-run previous Expression component controls
