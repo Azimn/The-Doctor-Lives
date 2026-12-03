@@ -10,6 +10,10 @@ permissions:
   contents: read
 jobs:
   donor-baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [unmodified, diagnostic-micro-link]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -28,9 +32,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Execute original unmodified donor build and baseline runner
+      - name: Execute pinned donor baseline or explicit build-only diagnostic
+        env:
+          PROFILE: ${{ matrix.profile }}
         run: |
-          python research/minimus/min001/p99_baseline.py --checkout "$GITHUB_WORKSPACE/pinned-p99-donor" --report "$RUNNER_TEMP/p99-baseline.json"
+          args=()
+          if test "$PROFILE" = diagnostic-micro-link; then
+            args+=(--diagnostic-micro-link)
+          fi
+          python research/minimus/min001/p99_baseline.py --checkout "$GITHUB_WORKSPACE/pinned-p99-donor" --report "$RUNNER_TEMP/p99-baseline.json" "${args[@]}"
       - name: Publish observed report (including failures)
         if: always()
         run: |
@@ -42,6 +52,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pinned-p99-baseline
+          name: pinned-p99-baseline-${{ matrix.profile }}
           path: ${{ runner.temp }}/p99-baseline.json
           if-no-files-found: warn

@@ -64,7 +64,7 @@ def run_host(host, cart, work, env):
     return parse_output(output), metrics
 
 
-def run(checkout, work, report, save):
+def run(checkout, work, report, save, diagnostic_micro_link=False):
     report['stage'] = 'verify_donor'; save()
     actual = command(['git', 'rev-parse', COMMIT + '^{tree}'], checkout).strip()
     if actual != TREE:
@@ -81,10 +81,17 @@ def run(checkout, work, report, save):
            and not k.startswith('PE_')}
     env.update(ENV)
     report['compiler'] = command(['cc', '--version'], src, env=env).splitlines()[0]
-    report['micro_replay'] = command(['make', 'micro_replay_run'], src, env=env)
+    # Explicitly separate a build-only diagnostic from the frozen donor
+    # baseline. The pinned Micro Makefile omits the translation unit that
+    # defines two functions already called by the original engine.
+    make_args = ['make']
+    if diagnostic_micro_link:
+        make_args.append('MICRO_RENDER_CORE_SRC=render/render_backend.c render/prompt_compiler.c')
+    report['micro_make_args'] = make_args
+    report['micro_replay'] = command(make_args + ['micro_replay_run'], src, env=env)
     if 'PASSED -- Micro Mode template replay deterministic' not in report['micro_replay']:
         raise ValueError('original micro replay did not report pass')
-    report['micro_size'] = command(['make', 'micro_size_report'], src, env=env)
+    report['micro_size'] = command(make_args + ['micro_size_report'], src, env=env)
     report['stage'] = 'build_full'; save()
     command(['make', 'build/persona_host'], src, env=env)
     cart = src / 'profiles/pretorius/pretorius.cart'
@@ -109,16 +116,17 @@ def run(checkout, work, report, save):
             'max_peak_rss_kib': max(x['peak_rss_kib'] for x in samples),
             'deterministic_replay': True, 'replies': first['replies']}
         save()
-    report.update(status='host_baseline_pass', stage='complete'); save()
+    report.update(status='diagnostic_repaired_host_baseline_pass' if diagnostic_micro_link else 'host_baseline_pass', stage='complete'); save()
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--checkout', type=Path, required=True)
     p.add_argument('--report', type=Path, required=True)
+    p.add_argument('--diagnostic-micro-link', action='store_true', help='build-only diagnostic: include original prompt compiler in Micro source list; not unmodified baseline')
     a = p.parse_args()
     report = dict(status='incomplete', donor_commit=COMMIT, donor_tree=TREE,
-                  platform=platform.platform(), machine=platform.machine(), profiles={})
+                  platform=platform.platform(), machine=platform.machine(), profiles={}, diagnostic_micro_link=a.diagnostic_micro_link)
     output = a.report.resolve()
     checkout = a.checkout.resolve()
     if output == checkout or checkout in output.parents:
@@ -131,7 +139,7 @@ def main():
         raise FileExistsError(output)
     try:
         with tempfile.TemporaryDirectory(prefix='minimus-p99-') as temp:
-            run(checkout, Path(temp), report, save)
+            run(checkout, Path(temp), report, save, a.diagnostic_micro_link)
     except BaseException as exc:
         report.update(status='blocked_or_failed', error_type=type(exc).__name__, error=str(exc))
         if isinstance(exc, subprocess.CalledProcessError):
