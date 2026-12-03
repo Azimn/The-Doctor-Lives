@@ -95,7 +95,8 @@ static int co_sleep(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqli
  rt_fault("sleep-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("sleep-after-commit");
  co_sleep_receipt(id,wake,prior,end,count,hash,0);ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);release_boundary(&after);release_bytes(&image);
- if(builder)sqlite3_free(sqlite3_str_finish(builder));if(ids)sqlite3_free(sqlite3_str_finish(ids));
+ if(builder)sqlite3_free(sqlite3_str_finish(builder));
+ if(ids)sqlite3_free(sqlite3_str_finish(ids));
  sqlite3_free(intent);sqlite3_free(fragment_key);sqlite3_free(joined);sqlite3_free(selected);return ok;
 }
 #endif
