@@ -299,6 +299,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
+ else if(!strcmp(cmd,"certified-social")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-appraise")&&argc==10){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-sense")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
  else if(!strcmp(cmd,"certified-sense-inspect")&&argc==6){certified=1;}
@@ -322,7 +323,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")){
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -349,7 +350,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
- if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")){int app=!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,argv[app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition);goto done;}
+ if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition);goto done;}
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")||!strcmp(cmd,"certified-sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}

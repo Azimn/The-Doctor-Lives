@@ -39,7 +39,89 @@ static int co_concern_line(sqlite3 *db,const char *id,sqlite3_int64 tick,const c
  ok=co_append_entry(db,key,"state_line",json,NULL,tick);
  done:sqlite3_finalize(q);sqlite3_free(description);sqlite3_free(line);sqlite3_free(json);minimus_fp_free(fp);return ok;
 }
-static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const HearingTime *stamp,int *changed){
+/* Actor identifiers are authenticated ASCII names, a strict subset of the
+ * original ingress actor grammar. Original slug rules on this subset. */
+static void co_peer_slug(const char *actor,char out[81]){
+ size_t i,k=0;int sep=0;unsigned char c;
+ for(i=0;actor[i]&&k<80;i++){
+  c=(unsigned char)actor[i];if(c>='A'&&c<='Z')c+=32;
+  if((c>='a'&&c<='z')||(c>='0'&&c<='9')){
+   if(sep&&k&&k<80)out[k++]='_';
+   if(k<80)out[k++]=(char)c;
+   sep=0;
+  }else sep=1;
+ }
+ out[k]=0;
+}
+static double co_unit(double v){return fmax(0.,fmin(1.,v));}
+static int co_relationship_line(sqlite3 *db,const char *peer,sqlite3_int64 tick,const char *event){
+ sqlite3_stmt *q=NULL;SDHash d;char rowhash[65],values[5][64],buf[64],key[sizeof PREFIX+44];
+ char *name=NULL,*line=NULL,*json=NULL,*cause=NULL;const char *v;void *fp=NULL;int i,ok=0;
+ if(sqlite3_prepare_v2(db,"SELECT * FROM main.relationships WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,peer)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ sd_init(&d);if(!co_row(&d,q))goto done;sd_final(&d,rowhash);
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT display_name,affection,intellectual_respect,irritation,reliability,trust FROM main.relationships WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,peer)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(name=sqlite3_mprintf("%s",v)))goto done;
+ for(i=0;i<5;i++){
+  snprintf(buf,sizeof buf,"%.15f",sqlite3_column_double(q,i+1));
+  if(!sd_double(strtod(buf,NULL),values[i]))goto done;
+ }
+ line=sqlite3_mprintf("I feel %s %s.",strtod(values[4],NULL)>=.5?"some trust toward":"wary of",name);
+ cause=sqlite3_mprintf("verified_interaction:%s",event);
+ sqlite3_finalize(q);q=NULL;
+ if(!line||!cause||!(fp=minimus_fp_new())||minimus_fp_subject_v2(fp,(const unsigned char*)line,strlen(line),0)!=1)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','state_report','organ','Affectus','source_refs',json('[]'),'state',json_object('cause',?2,'family','relationships','key',peer_id,'row_sha256',?3,'tick',?4,'values',json_object('affection',json(?5),'display_name',display_name,'intellectual_respect',json(?6),'irritation',json(?7),'peer_id',peer_id,'reliability',json(?8),'trust',json(?9),'updated_tick',updated_tick)),'text',?10)) FROM main.relationships WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,peer)||!TEXT(2,cause)||!TEXT(3,rowhash)||!INT(4,tick)||!TEXT(5,values[0])||!TEXT(6,values[1])||!TEXT(7,values[2])||!TEXT(8,values[3])||!TEXT(9,values[4])||!TEXT(10,line)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(json=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;co_state_key(key);
+ ok=co_append_entry(db,key,"state_line",json,NULL,tick);
+ done:sqlite3_finalize(q);sqlite3_free(name);sqlite3_free(line);sqlite3_free(json);sqlite3_free(cause);minimus_fp_free(fp);return ok;
+}
+static int co_social_update(sqlite3 *db,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *actor){
+ sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;char peer[81],event_id[37],*summary=NULL,*evidence=NULL;
+ const char *v;size_t cut=0,shortcut=0,count=0;uint32_t cp;int rc,k=0,ok=0;
+ double td=.035*a[0]-.045*fmax(a[8],0.),rd=.025*a[0],reliability,affection,irritation,trust;
+ if(!co_prior_state(db,"relationships","peer_id"))goto done;
+ co_peer_slug(actor,peer);
+ while(cut<n&&count<300){if(!sd_utf8(text,n,&cut,&cp))goto done;count++;if(count<=240)shortcut=cut;}
+ summary=sqlite3_mprintf("Latest lived interaction: %.*s",(int)shortcut,text);if(!summary)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT reliability,affection,irritation,trust,evidence_json FROM main.relationships WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,peer))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  reliability=co_unit(sqlite3_column_double(q,0)+rd);
+  affection=co_unit(sqlite3_column_double(q,1)+fmax(a[0],0.)*.025);
+  irritation=co_unit(sqlite3_column_double(q,2)+fmax(-a[0],0.)*.025);
+  trust=co_unit(sqlite3_column_double(q,3)+td);
+  v=col_text(q,4);if(!v||!(evidence=sqlite3_mprintf("%s",v)))goto done;
+  sqlite3_finalize(q);q=NULL;
+  /* Preserve original json.dumps formatting, retaining the latest 32. */
+  if(sqlite3_prepare_v2(db,"SELECT value,type FROM json_each(?1) WHERE CAST(key AS INTEGER)>=MAX(0,json_array_length(?1)-31) ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evidence))goto done;
+  builder=sqlite3_str_new(db);if(!builder)goto done;sqlite3_str_appendchar(builder,1,'[');
+  while((rc=sqlite3_step(q))==SQLITE_ROW){
+   if(!eq(q,1,"text")||!(v=col_text(q,0)))goto done;
+   if(k++)sqlite3_str_appendall(builder,", ");
+   if(!hearing_json_text(builder,(const unsigned char*)v,strlen(v)))goto done;
+  }
+  if(rc!=SQLITE_DONE)goto done;
+  if(k)sqlite3_str_appendall(builder,", ");
+  if(!hearing_json_text(builder,(const unsigned char*)evt,strlen(evt)))goto done;
+  sqlite3_str_appendchar(builder,1,']');
+  if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
+  sqlite3_free(evidence);evidence=sqlite3_str_finish(builder);builder=NULL;
+  sqlite3_finalize(q);q=NULL;
+  if(!evidence||sqlite3_prepare_v2(db,"UPDATE main.relationships SET updated_tick=?2,summary=?3,evidence_json=?4,reliability=?5,affection=?6,irritation=?7,trust=?8 WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK)goto done;
+ }else if(rc==SQLITE_DONE){
+  reliability=co_unit(.5+rd);affection=co_unit(fmax(a[0],0.)*.1);
+  irritation=co_unit(fmax(-a[0],0.)*.1);trust=co_unit(.5+td);
+  evidence=sqlite3_mprintf("[\"%s\"]",evt);if(!evidence)goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.relationships(peer_id,updated_tick,summary,evidence_json,reliability,affection,irritation,trust,display_name,commitments_json,unresolved_json,intellectual_respect) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,'[]','[]',.5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(9,actor))goto done;
+ }else goto done;
+ if(!TEXT(1,peer)||!INT(2,tick)||!TEXT(3,summary)||!TEXT(4,evidence)||sqlite3_bind_double(q,5,reliability)!=SQLITE_OK||sqlite3_bind_double(q,6,affection)!=SQLITE_OK||sqlite3_bind_double(q,7,irritation)!=SQLITE_OK||sqlite3_bind_double(q,8,trust)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;hearing_id("rel_",event_id);
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.relationship_events(id,tick,peer_id,summary,valence,reliability_delta,trust_delta,source_event_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,event_id)||!INT(2,tick)||!TEXT(3,peer)||!hearing_text(q,4,text,cut)||sqlite3_bind_double(q,5,a[0])!=SQLITE_OK||sqlite3_bind_double(q,6,rd)!=SQLITE_OK||sqlite3_bind_double(q,7,td)!=SQLITE_OK||!TEXT(8,evt)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ ok=co_relationship_line(db,peer,tick,evt);
+ done:sqlite3_finalize(q);if(builder)sqlite3_free(sqlite3_str_finish(builder));sqlite3_free(summary);sqlite3_free(evidence);return ok;
+}
+static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const char *actor,const HearingTime *stamp,int *changed){
  sqlite3_stmt *q=NULL;char *id=NULL,*description=NULL;const char *v,*transition=NULL,*cause="concern_update";char digest[65],cid[41],ceid[47];size_t cut=0,count=0;uint32_t cp;int rc,match,ok=0,open=0;
  double pressure=fmax(a[8],0.)+fmax(-a[10],0.)+fmax(a[3]-a[4],0.);
  *changed=0;
@@ -60,24 +142,27 @@ static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *
   if(!open)transition="reopened";
  }else{
   snprintf(cid,sizeof cid,"concern_%.32s",digest);if(!(id=sqlite3_mprintf("%s",cid)))goto done;
-  if(sqlite3_prepare_v2(db,"INSERT INTO main.concerns(id,created_tick,updated_tick,description,status,importance,uncertainty,actor,source) VALUES(?1,?2,?2,?3,'open',?4,?5,NULL,?6)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!INT(2,tick)||!TEXT(3,description)||sqlite3_bind_double(q,4,fmin(1.,.45+.2*pressure))!=SQLITE_OK||sqlite3_bind_double(q,5,fmin(1.,.35+.25*fabs(a[0])))!=SQLITE_OK||!TEXT(6,source)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.concerns(id,created_tick,updated_tick,description,status,importance,uncertainty,actor,source) VALUES(?1,?2,?2,?3,'open',?4,?5,?7,?6)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!INT(2,tick)||!TEXT(3,description)||sqlite3_bind_double(q,4,fmin(1.,.45+.2*pressure))!=SQLITE_OK||sqlite3_bind_double(q,5,fmin(1.,.35+.25*fabs(a[0])))!=SQLITE_OK||!TEXT(6,source)||sqlite3_bind_text(q,7,actor,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
   transition="opened";cause="concern_opened";
  }
  sqlite3_finalize(q);q=NULL;
  if(transition){
   snprintf(ceid,sizeof ceid,"concern_event_%.32s",digest);
-  if(sqlite3_prepare_v2(db,"INSERT INTO main.concern_events(id,concern_id,tick,created_at,transition,outcome,actor,source) VALUES(?1,?2,?3,?4,?5,?6,NULL,?7)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,ceid)||!TEXT(2,id)||!INT(3,tick)||!TEXT(4,stamp->utc)||!TEXT(5,transition)||!TEXT(6,description)||!TEXT(7,source)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.concern_events(id,concern_id,tick,created_at,transition,outcome,actor,source) VALUES(?1,?2,?3,?4,?5,?6,?8,?7)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,ceid)||!TEXT(2,id)||!INT(3,tick)||!TEXT(4,stamp->utc)||!TEXT(5,transition)||!TEXT(6,description)||!TEXT(7,source)||sqlite3_bind_text(q,8,actor,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
   sqlite3_finalize(q);q=NULL;
  }
  if(!co_concern_line(db,id,tick,cause))goto done;
  *changed=1;ok=1;
  done:sqlite3_finalize(q);sqlite3_free(id);sqlite3_free(description);return ok;
 }
-static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const HearingTime *stamp,char **projection,int *changed,int *thought){
+static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const char *actor,const HearingTime *stamp,char **projection,int *changed,int *thought){
  Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0;
  double pressure=fabs(a[0])+fabs(a[1])+fmax(a[8],0.)+fmax(a[5],0.)+fmax(a[3]-a[4],0.),fatigue;
  *thought=0;
- if(!co_event_concern(db,tick,text,n,a,evt,source,stamp,changed))goto done;
+ if(actor&&!co_social_update(db,tick,text,n,a,evt,actor))goto done;
+ rt_fault("sensory-relationship");
+ if(!co_event_concern(db,tick,text,n,a,evt,source,actor,stamp,changed))goto done;
+ if(actor)(*changed)++;
  rt_fault("sensory-concern");
  if(!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&rev))goto done;
  if(sqlite3_prepare_v2(db,"SELECT felt,EXISTS(SELECT 1 FROM main.concerns WHERE status='open') FROM main.needs WHERE key='fatigue'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;

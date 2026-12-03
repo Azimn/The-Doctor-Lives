@@ -79,18 +79,19 @@ def run(a):
     # Continue the same individual through eight source-bound acquisitions.
     sensory_pairs=[];sensory_resources=[]
     from doctor_lives.neural import SCALAR_KEYS
-    def packet(path,source_id,kind,event,text,override=None,appraisal=None):
+    def packet(path,source_id,kind,event,text,override=None,appraisal=None,actor=None):
         state=call("certified-quiet-inspect",path)
         digest=call("certified-fingerprint",path)["state_sha256"]
         tick=state["waking_tick"]+1
-        domain="MINIMUS:AS004:appraisal:v1" if appraisal is not None else "MINIMUS:AS004:sensory:v1"
+        domain="MINIMUS:AS004:social:v1" if actor is not None else "MINIMUS:AS004:appraisal:v1" if appraisal is not None else "MINIMUS:AS004:sensory:v1"
         vector=json.dumps([float(appraisal.get(k,0.0)) for k in SCALAR_KEYS]).encode() if appraisal is not None else None
-        message=("\n".join([domain,"pretorius",source_id,kind,event,str(tick),str(state["state_revision"]),state["checkpoint_sha256"],digest])+"\n").encode()+(vector+b"\n" if vector is not None else b"")+text.encode()
+        message=("\n".join([domain,"pretorius",source_id,kind,event,str(tick),str(state["state_revision"]),state["checkpoint_sha256"],digest])+"\n").encode()+((actor+"\n").encode() if actor is not None else b"")+(vector+b"\n" if vector is not None else b"")+text.encode()
         sign=hmac.new(bytes.fromhex(("11" if source_id=="eye" else "22")*32),message,hashlib.sha256).hexdigest()
         payload=a.out/(event+".utf8");token=a.out/(event+".token")
         payload.write_bytes(text.encode());token.write_text(override or sign)
         if vector is not None:
             vf=a.out/(event+".scalars.json");vf.write_bytes(vector)
+            if actor is not None:return ("certified-social",path,source_id,kind,event,tick,payload,vf,actor,token)
             return ("certified-appraise",path,source_id,kind,event,tick,payload,vf,token)
         return ("certified-sense",path,source_id,kind,event,tick,payload,token)
     stimuli=["I see Henry Frankenstein beside a blue flask.","I hear the clock tick.","I see a silver key.","I hear Henry discuss the experiment.","I see café written on a card.","I hear a quiet bell.","I see the creature beside a dark green bottle in the garden.","I hear the wooden door creak."]
@@ -113,6 +114,7 @@ def run(a):
         rss,wall=resource.read_text().split();sensory_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
         evt,mem=receipt["event_id"],receipt["memory_id"]
         projected=project_raw_ingress(dict(channel="world",percept=text,source=f"laboratory-home:sensory:{kind}:{source_id}:{event}",kind="observation",**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        if actor is not None:oc_ids["rel"]=table(native,"SELECT id FROM relationship_events WHERE source_event_id=?",(evt,))[0][0]
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
         mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
         with contextlib.closing(sqlite3.connect(native)) as db:
@@ -362,10 +364,20 @@ def run(a):
         ("reinforce","I see danger near the apparatus again.",dict(threat=.8,valence=-.2),True),
         ("continuation","I hear the bell.",None,False),
     ]
+    social_source=None
+    emotional_cases=[(*row,None) for row in emotional_cases]+[
+        ("new-peer","I see Rosa Brandl bring a useful book.",dict(valence=.7,social=.5,novelty=.2),False,"Rosa Brandl"),
+        ("trust-peer","I hear Rosa Brandl discuss a reliable experiment.",dict(valence=.5,social=.4),False,"Rosa Brandl"),
+        ("distrust-peer","I hear Rosa Brandl threaten Henry Frankenstein.",dict(valence=-.8,threat=.9),True,"Rosa Brandl"),
+        ("existing-peer","I hear Henry Frankenstein offer to collaborate.",dict(valence=.6,social=.5),False,"Henry Frankenstein"),
+        ("recall-peer","I see Rosa Brandl near the library.",None,False,None),
+    ]
     emotional_resources=[]
-    for label,percept,app,changed in emotional_cases:
+    for label,percept,app,changed,actor in emotional_cases:
+        if label=="new-peer":
+            social_source=a.out/"pre-social.sqlite3";shutil.copyfile(native,social_source)
         before=call("certified-quiet-inspect",native);resource=a.out/(label+".resource")
-        args=packet(native,"eye","visual",label,percept,appraisal=app)
+        args=packet(native,"eye","visual",label,percept,appraisal=app,actor=actor)
         got=call(*args,resource=resource);rss,wall=resource.read_text().split()
         emotional_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
         evt,mem=got["event_id"],got["memory_id"];proj=got["policy_projection"]
@@ -380,7 +392,7 @@ def run(a):
         if event_rows:oc_ids.update(concern_event=event_rows[0][0],concern=event_rows[0][1])
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
         mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
-        projected=project_raw_ingress(dict(channel="world",percept=percept,source="laboratory-home:sensory:visual:eye:"+label,kind="observation",**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        projected=project_raw_ingress(dict(channel="world",percept=percept,source="laboratory-home:sensory:visual:eye:"+label,kind="social" if actor else "observation",actor=actor,**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
         with patch.object(original_store,"new_id",lambda prefix:next(ids)),patch.object(original_store,"utc_now",return_value=ts),patch.object(original_store,"engineer_time",lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])),patch.object(ip,"new_id",lambda prefix:next(state_ids)),patch.object(oc,"new_id",lambda prefix:oc_ids[prefix]),patch.object(oc,"utc_now",return_value=policy["created_at"]),patch.object(oh,"new_id",return_value=proj["retrieval_id"]),patch.object(oh,"utc_now",return_value=audit["created_at"]):
             expected=ref.ingest(projected.experience,projected_event=projected.event)
         th=expected["thought"]
@@ -393,14 +405,32 @@ def run(a):
             oracle=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(proj["retrieval_id"],)).fetchone())
         for field in ("config_json","direct_memory_ids_json","activated_memory_ids_json","path_contributions_json","ranked_memory_ids_json"):
             audit_equal(json.loads(audit[field]),json.loads(oracle[field]),label+"."+field)
-        for q in ("SELECT * FROM concerns ORDER BY id","SELECT * FROM concern_events ORDER BY id","SELECT * FROM needs ORDER BY key","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id"):
+        for q in ("SELECT * FROM relationships ORDER BY peer_id","SELECT * FROM relationship_events ORDER BY id","SELECT * FROM concerns ORDER BY id","SELECT * FROM concern_events ORDER BY id","SELECT * FROM needs ORDER BY key","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id"):
             check(label+" exact "+q,table(native,q)==table(ref.store.path,q))
         post=call("certified-quiet-inspect",native)
-        check(label+" one recurrent tick and actual concern revision",post["neural_tick"]==before["neural_tick"]+1 and post["state_revision"]==before["state_revision"]+6+int(changed))
+        check(label+" one recurrent tick and actual concern revision",post["neural_tick"]==before["neural_tick"]+1 and post["state_revision"]==before["state_revision"]+6+int(changed)+int(actor is not None))
         _,nt,arr=decode(call("certified-quiet-export",native,binary=True));_,rt,oracle_arr=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
         check(label+" matched recurrent state",nt==rt and all(np.allclose(arr[name],oracle_arr[name],atol=2e-6,rtol=2e-5) for name in FIELDS))
     concerns=table(native,"SELECT id,importance FROM concerns WHERE status='open'")
-    check("one reinforced persistent concern",len(concerns)==1 and np.isclose(concerns[0][1],.45+.2*.85+.05))
+    check("original concern remains reinforced",len(concerns)==2 and any(np.isclose(row[1],.45+.2*.85+.05) for row in concerns))
+    rosa=table(native,"SELECT trust,reliability,affection,irritation,evidence_json FROM relationships WHERE peer_id='rosa_brandl'")[0]
+    check("new social peer develops across distinct experiences",rosa[0]<.5 and rosa[1]>.5 and rosa[2]>0 and rosa[3]>0 and len(json.loads(rosa[4]))==3)
+    check("third party mention does not bind relationship",len(table(native,"SELECT id FROM relationship_events WHERE peer_id='henry_frankenstein'"))==1)
+    for fault in ("sensory-relationship","sensory-event-thought","sensory-before-commit","sensory-after-commit"):
+        branch=a.out/("social-"+fault+".sqlite3");shutil.copyfile(social_source,branch)
+        rows0=original_rows(branch);args=packet(branch,"eye","visual","social-"+fault,"I see Rosa Brandl offer help.",appraisal={"valence":.7,"social":.5},actor="Rosa Brandl")
+        call(*args,exe=a.fault,code=91,fault=fault)
+        committed=fault=="sensory-after-commit"
+        call("certified-quiet-inspect",branch)
+        if not committed:check("social rollback "+fault,original_rows(branch)==rows0)
+        call(*args,code=2 if committed else 0)
+        check("social exactly once "+fault,len(table(branch,"SELECT id FROM relationship_events WHERE peer_id='rosa_brandl'"))==1)
+    branch=a.out/"social-tamper.sqlite3";shutil.copyfile(social_source,branch)
+    args=packet(branch,"eye","visual","social-forged","I see Rosa Brandl offer help.",appraisal={"valence":.7},actor="Rosa Brandl")
+    old=sha(branch);args=list(args);args[-2]="Henry Frankenstein"
+    call(*args,code=2);check("actor identity is authenticated",sha(branch)==old)
+    args=packet(branch,"eye","visual","social-invalid","I see Rosa Brandl.",appraisal={"valence":.7},actor="Rosa\nBrandl")
+    call(*args,code=2);check("invalid actor refuses",sha(branch)==old)
     for fault in ("sensory-concern","event-thought-context","sensory-event-thought","sensory-before-commit","sensory-after-commit"):
         branch=a.out/("emotion-"+fault+".sqlite3");shutil.copyfile(concern_source,branch)
         rows0=original_rows(branch);before=call("certified-quiet-inspect",branch)
