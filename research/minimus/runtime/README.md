@@ -87,7 +87,7 @@ The existing `policy-bridge DB` now additionally returns post-spreading retrieva
 
 ## RT-N13 Tower-origin intention reacquisition candidate
 
-The original Tower motor and prospective intention origin checks now participate in the same native no-query deliberation bridge. Existing policy and thought origins, protected prospective goal fields, and first-person wording are validated; missing origin remains unowned, conflicting protected origin fails closed. No goal is invented and no motor authority is granted. Differential controls use the original TowerIpseity.owned_events(), retrieval and heartbeat on disposable developed founder fixtures with valid and invalid protected origin rows. These fixtures are not actual world action receipts. Qualification pending.
+The original Tower motor and prospective intention origin checks now participate in the same native no-query deliberation bridge. Existing policy and thought origins, protected prospective goal fields, and first-person wording are validated; missing origin remains unowned, conflicting protected origin fails closed. No goal is invented and no motor authority is granted. Differential controls use the original TowerIpseity.owned_events(), retrieval and heartbeat on disposable developed founder fixtures with valid and invalid protected origin rows. These fixtures are not actual world action receipts. Qualified in [RT-N13 evidence](RT-N13-EVIDENCE.md), with both compiler jobs passing [run 47013443167](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47013443167) on `05c3cf8b`.
 
 ## RT-N14 integrated waking-life differential candidate
 
