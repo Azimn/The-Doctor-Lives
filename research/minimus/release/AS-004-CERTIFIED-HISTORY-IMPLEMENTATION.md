@@ -27,3 +27,24 @@ The existing state-digest SHA stream and binary64 round-trip decimal mechanism a
 ## Qualification correction
 
 Run 47033979868 was marked successful, but GCC raw log 144005461771 shows `AssertionError: ('empty', CompletedProcess(... returncode=0 ... history_entries=0 ...))`. The fixture opened the certified oracle with tuple rows rather than sqlite3.Row; _read expects row['value']. A broad exception handler incorrectly classified the resulting TypeError as a certified refusal. The shell's tee pipeline hid the nonzero Python exit, so the green workflow does NOT qualify the history audit. Correct the fixture row factory, treat only actual PermissionError as refusal, and enforce pipefail for all matcher/certified test pipelines. No successful history claim from this run; original form report was separately inspected and contained 26016 comparisons and zero disagreements. Preserve the original failed logs.
+
+## Corrected observed qualification
+
+Pinned implementation and harness: e7cd04d6ee9918b25ee0e2c19eb5eb8c62f750b7. [Run 47034374351](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47034374351): GCC job 144006786763 and Clang job 144006787092 both completed successfully with pipefail enabled. [Brain tests 47034374260](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47034374260) also passed. Both compiler logs contain the same certified reports (verbatim output):
+
+```json
+{"comparisons": 26016, "mismatches": [], "invalid_controls": 5, "scope": "form only; no ownership or admission authority"}
+{"fixtures": [{"name": "empty", "certified_accepts": true, "native_rc": 0, "unchanged": true}, {"name": "legacy", "certified_accepts": true, "native_rc": 0, "unchanged": true}, {"name": "mixed", "certified_accepts": true, "native_rc": 0, "unchanged": true}, {"name": "ungranted-diary", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "quote-only", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "third-person", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "legacy-nonprefix", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "unknown-form", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "broken-head", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "broken-tail", "certified_accepts": false, "native_rc": 2, "unchanged": true}, {"name": "altered-record", "certified_accepts": false, "native_rc": 2, "unchanged": true}], "scope": "envelope/form only; synthetic controls, not developed states"}
+{"memory_pairs": 80, "mutation_controls": 3, "missing_refused": true, "scope": "actual certified compact hashes, no ownership authorization"}
+```
+
+| Measurement | GCC | Clang |
+|---|---:|---:|
+| Executable bytes | 353888 | 334544 |
+| Highest measured mixed sensory/life RSS KiB | 12816 | 12972 |
+| 1300-record retrieval RSS KiB | 9124 | 9032 |
+| 1300-record retrieval wall seconds | .03 | .04 |
+| Existing sensory checks | 104 | 104 |
+| Existing deliberation checks | 112 | 112 |
+
+No claim of a speedup; prior builds and this build were measured on independent CI runners. These are measurements of the existing waking path, not the new history diagnostics or a completed ten-organ life. The native writer still refuses the newer certified ownership format, as intended. The next shared implementation boundary is the certified eligible phase/source predicate, declaration and fingerprint verification used to derive the actual allowed memory set for both direct retrieval and associative transit. Historical copies and full owned-state admission remain open. The exact historical archive was not recovered in the current file search; the new tests are synthetic, not a replacement for those copies. No production main change, no new architecture or milestone promotion.
