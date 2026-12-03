@@ -172,3 +172,8 @@ Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes 
 ## AS-004 certified-reference reconciliation
 
 [Reference reconciliation and adoption worklist](AS-004-REFERENCE-RECONCILIATION.md) records the independent RT-N10 audit, older-oracle versus certified ownership difference, passed integer-age/actual-score repair and 1300-record archive differential, and actual P99 donor build failure plus separately labelled diagnostic. Preserve scoped RT-N13/14 results without claiming historical certified parity. Certified ownership, source-authority and graph filtering are now a fidelity-critical priority. No production main merge, milestone promotion or new implementation stage.
+
+
+## AS-004 certified contextual retrieval and owned quiet continuation
+
+[Observed evidence](../runtime/CERTIFIED-CONTINUATION-EVIDENCE.md): contextual retrieval and matching-only graph seeds qualified against certified main (28/28 pairs per compiler, zero observed score error), with configurable result limits and disk-spooled report output. Certified quiet waking now verifies protected state and admits actual Corpus/Affectus-related felt state in the existing atomic native lifecycle (four successive matched cold ticks, 34 checks per compiler). No new authority or store. Original historical contextual audit, historical neural lineage, certified acquisition and deliberation writers, full organ integration and formal gates remain open. The original 32/32 no-query component evidence remains scoped. No production merge.

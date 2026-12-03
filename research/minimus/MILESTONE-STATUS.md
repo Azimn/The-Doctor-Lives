@@ -38,3 +38,8 @@ The original formal milestone prerequisites remain in effect; implementation and
 ## AS-004 reference and resource reconciliation (2026-12-02)
 
 See [reference reconciliation](release/AS-004-REFERENCE-RECONCILIATION.md). RT-N12–14 scoped native waking lifecycle is qualified against older reviewer-kit oracle, not the full current certified ownership boundary. Later independent audit exposed ownership and integer-age defects; integer repair and actual ordered-score/1300-record comparisons passed in existing legacy scope. Current runtime explicitly refuses unsupported certified ownership declarations pending faithful port. M0 actual donor CI attempted original Micro build and observed linker failure; separate diagnostic is not an original baseline pass. All formal gates remain open as previously recorded.
+
+
+## Certified continuation reconciliation (2026-12-02/03 UTC)
+
+[Scoped implementation and observed evidence](runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) supersedes the blanket certified-mutation refusal for the new explicitly authorized quiet path only. Certified contextual retrieval is qualified read-only, and four actual original-equivalent certified quiet ticks are independently operational in the common native runtime. Existing protected state fingerprints and source custody gate native state_line admission. This does not qualify certified acquisition, autonomous deliberation, complete Affectus, or a developed historical individual. No formal M0-M5 gate promotion; donor and historical lineage requirements retained.
