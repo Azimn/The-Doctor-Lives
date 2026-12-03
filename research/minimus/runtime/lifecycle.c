@@ -115,13 +115,13 @@ static int advance(sqlite3 *db,Current *c,const char *id,sqlite3_int64 expected,
 }
 /* Native initialization copies one frozen original snapshot into a new cartridge.
  * POSIX publication is isolated here; attach remains the portable SQLite path. */
-static int native_init(const char *dest,const char *source,const char *pack,const char *expected){
+static int native_init_mode(const char *dest,const char *source,const char *pack,const char *expected,int (*read_boundary)(sqlite3*,Boundary*),const char *source_custody){
 #ifndef _WIN32
- sqlite3 *db=NULL,*origin=NULL;sqlite3_backup *backup=NULL;sqlite3_stmt *q=NULL;Boundary a={0},b={0};Bytes image={0};char hash[65],*stage=NULL,*dir=NULL,*slash;struct stat st;int fd=-1,dfd=-1,created=0,ok=0,rc;size_t n=strlen(dest);
+ sqlite3 *db=NULL,*origin=NULL;sqlite3_backup *backup=NULL;sqlite3_stmt *q=NULL;Boundary a={0},b={0};Bytes image={0};char hash[65],source_hash[65],*stage=NULL,*dir=NULL,*slash;struct stat st;int fd=-1,dfd=-1,created=0,ok=0,rc;size_t n=strlen(dest);
  if(n>SIZE_MAX-32||lstat(dest,&st)==0||errno!=ENOENT||!read_file(pack,&image,MAX_PACK))goto done;
  hex_digest(image.bytes,image.n,hash);if(strcmp(hash,expected)||!load_image(&image))goto done;
  if(sqlite3_open_v2(source,&origin,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
- sqlite3_busy_timeout(origin,10000);if(sqlite3_exec(origin,"BEGIN",NULL,NULL,NULL)!=SQLITE_OK||!boundary(origin,&a))goto done;
+ sqlite3_busy_timeout(origin,10000);if(sqlite3_exec(origin,"BEGIN",NULL,NULL,NULL)!=SQLITE_OK||!read_boundary(origin,&a)||(source_custody&&(!custody_digest(origin,source_hash)||strcmp(source_hash,source_custody))))goto done;
  stage=malloc(n+32);dir=malloc(n+2);if(!stage||!dir)goto done;
  snprintf(stage,n+32,"%s.minimus-init.XXXXXX",dest);memcpy(dir,dest,n+1);slash=strrchr(dir,'/');if(!slash)strcpy(dir,".");else if(slash==dir)slash[1]=0;else *slash=0;
  dfd=open(dir,O_RDONLY);if(dfd<0)goto done;fd=mkstemp(stage);if(fd<0)goto done;created=1;
@@ -133,7 +133,7 @@ static int native_init(const char *dest,const char *source,const char *pack,cons
  origin=NULL;
  if(sqlite3_prepare_v2(db,"PRAGMA journal_mode=DELETE",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,"delete"))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!EXEC("PRAGMA synchronous=FULL")||!EXEC("BEGIN IMMEDIATE")||!boundary(db,&b)||a.count!=b.count||strcmp(a.wake,b.wake)||strcmp(a.rev,b.rev)||strcmp(a.head,b.head)||strcmp(a.world,b.world)||!attach(db,&b,&image,expected,1))goto done;
+ if(!EXEC("PRAGMA synchronous=FULL")||!EXEC("BEGIN IMMEDIATE")||!read_boundary(db,&b)||(source_custody&&(!custody_digest(db,source_hash)||strcmp(source_hash,source_custody)))||a.count!=b.count||strcmp(a.wake,b.wake)||strcmp(a.rev,b.rev)||strcmp(a.head,b.head)||strcmp(a.world,b.world)||!attach(db,&b,&image,expected,1))goto done;
  if(sqlite3_close(db)!=SQLITE_OK)goto done;
  db=NULL;
  fd=open(stage,O_RDONLY);if(fd<0||fsync(fd))goto done;if(close(fd)){fd=-1;goto done;}fd=-1;rt_fault("init-staged");
@@ -144,9 +144,10 @@ static int native_init(const char *dest,const char *source,const char *pack,cons
  printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"initialized\":true,\"neurons\":4096,\"neural_tick\":%llu,\"checkpoint_sha256\":\"%s\"}\n",(unsigned long long)s.tick,hash);ok=1;
  done:sqlite3_finalize(q);if(backup)sqlite3_backup_finish(backup);if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}if(origin)sqlite3_close(origin);if(fd>=0)close(fd);if(created)unlink(stage);if(dfd>=0)close(dfd);free(stage);free(dir);release_boundary(&a);release_boundary(&b);release_bytes(&image);return ok;
 #else
- (void)dest;(void)source;(void)pack;(void)expected;fprintf(stderr,"exclusive native initialization unavailable on this platform; use a disposable copied DB and attach\n");return 0;
+ (void)dest;(void)source;(void)pack;(void)expected;(void)read_boundary;(void)source_custody;fprintf(stderr,"exclusive native initialization unavailable on this platform; use a disposable copied DB and attach\n");return 0;
 #endif
 }
+static int native_init(const char *dest,const char *source,const char *pack,const char *expected){return native_init_mode(dest,source,pack,expected,boundary,NULL);}
 #include "../m2/first_person.h"
 static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *flags,int *unchanged){
  *flags=minimus_fp_flags(fp,text,n);*unchanged=minimus_fp_unchanged(fp,text,n);
@@ -158,6 +159,7 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "sensory_lifecycle.h"
 #include "policy_bridge.h"
 #include "thought_lifecycle.h"
+#include "certified_waking.h"
 /* Bounded native quiet waking loop. Each tick is its own durable transaction.
  * A retry of the identical prefix/start/count recovers earlier receipts.
  * Never advance past the first tick requiring unported deliberation. */
@@ -269,16 +271,20 @@ static int certified_query_file(const char *path,const char *file,const char *li
  ok=certified_retrieval_report(path,query,n,(sqlite3_int64)limit,1);
  done:if(f)fclose(f);free(query);return ok;
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
+int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i,certified=0;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
  cmd=argv[1];if(!strcmp(cmd,"certified-memory-fingerprint")&&argc==4){ok=certified_memory_fingerprint_report(argv[2],argv[3]);goto done;}
  if(!strcmp(cmd,"policy-bridge")&&argc==4&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_retrieval_report(argv[2],NULL,0,48,0);goto done;}
  if(!strcmp(cmd,"policy-bridge")&&argc==6&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_query_file(argv[2],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"certified-history-audit")&&argc==3){ok=certified_history_report(argv[2]);goto done;}
  if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
+ if(!strcmp(cmd,"certified-quiet-source-digest")&&argc==3){ok=co_quiet_source_digest(argv[2]);goto done;}
+ if(!strcmp(cmd,"init-certified-quiet")&&argc==7){ok=native_init_mode(argv[2],argv[3],argv[4],argv[5],co_quiet_boundary,argv[6]);goto done;}
  if(!strcmp(cmd,"init")&&argc==6){ok=native_init(argv[2],argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"attach")&&argc==5){mutating=1;if(!read_file(argv[3],&input,MAX_PACK))goto done;}
  else if(!strcmp(cmd,"advance")&&argc==6){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected)||!read_file(argv[5],&input,MAX_OPS))goto done;}
+ else if(!strcmp(cmd,"certified-heartbeat")&&argc==5){certified=1;mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
+ else if((!strcmp(cmd,"certified-quiet-inspect")||!strcmp(cmd,"certified-quiet-export"))&&argc==3){certified=1;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"wake-run")||!strcmp(cmd,"live-run"))&&argc==6){mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"speech-import")&&argc==5){mutating=1;}
@@ -307,9 +313,9 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
- if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
+ if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
  if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
- if(!current(db,&b,&c,!strcmp(cmd,"export")))goto done;
+ if(!current(db,&b,&c,!strcmp(cmd,"export")||!strcmp(cmd,"certified-quiet-export")))goto done;
  if(!strcmp(cmd,"custody-preflight")){ok=custody_legacy_report(db);goto done;}
  if(!strcmp(cmd,"seal")){ok=custody_seal(db,argv[3]);goto done;}
  if(!custody_verify(db)){fprintf(stderr,"native cartridge custody mismatch or explicit legacy seal required\n");goto done;}
@@ -331,11 +337,12 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
+ if(!strcmp(cmd,"certified-heartbeat")){ok=heartbeat_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs);goto done;}
  if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"wake-run")){ok=wake_run(db,&b,&c,argv[3],expected,count);goto done;}
  if(!strcmp(cmd,"live-run")){ok=live_run(db,&b,&c,argv[3],expected,count);goto done;}
  if(!EXEC("COMMIT"))goto done;
- if(!strcmp(cmd,"export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
+ if(!strcmp(cmd,"export")||!strcmp(cmd,"certified-quiet-export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;

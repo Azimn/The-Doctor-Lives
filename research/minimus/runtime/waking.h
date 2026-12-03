@@ -28,26 +28,28 @@ static int native_update_needs(sqlite3 *db,sqlite3_int64 tick,int neutral_experi
  done:sqlite3_finalize(q);for(i=0;i<n;i++)sqlite3_free(rows[i].key);return ok;
 }
 static int relax_needs(sqlite3 *db,sqlite3_int64 tick){return native_update_needs(db,tick,0);}
-static void heartbeat_receipt(const char *id,sqlite3_int64 wake,sqlite3_int64 neural,const char *hash,int replay){printf("{\"scope\":\"quiet_waking_heartbeat\",\"request\":\"%s\",\"prior_waking_tick\":%lld,\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"neural_step\":false,\"motor_authority\":false}\n",id,(long long)wake,(long long)(wake+1),(long long)neural,hash,replay?"true":"false");}
-static int heartbeat_ex(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit){sqlite3_stmt *q=NULL;Boundary after={0};char hash[65],input[65],*intent=NULL;sqlite3_int64 wake,rev,now,new_rev,recorded_neural;int rc,ok=0;
- if(expected>=LLONG_MAX-1||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>=LLONG_MAX-1)goto done;
- intent=sqlite3_mprintf("MINIMUS:RT-N02:heartbeat:v1:%lld",(long long)expected);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),input);
+static void heartbeat_receipt(const char *id,sqlite3_int64 wake,sqlite3_int64 neural,const char *hash,int replay,int certified){printf("{\"scope\":\"%s\",\"request\":\"%s\",\"prior_waking_tick\":%lld,\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"neural_step\":false,\"motor_authority\":false}\n",certified?"certified_quiet_waking_heartbeat":"quiet_waking_heartbeat",id,(long long)wake,(long long)(wake+1),(long long)neural,hash,replay?"true":"false");}
+static int heartbeat_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*update_needs)(sqlite3*,sqlite3_int64)){sqlite3_stmt *q=NULL;Boundary after={0};char hash[65],input[65],*intent=NULL;sqlite3_int64 wake,rev,now,new_rev,recorded_neural;int rc,ok=0;
+ if(expected>=LLONG_MAX-1||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>=LLONG_MAX-(certified?2:1))goto done;
+ intent=sqlite3_mprintf("%s:%lld",certified?"MINIMUS:AS004:certified-heartbeat:v1":"MINIMUS:RT-N02:heartbeat:v1",(long long)expected);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),input);
  if(sqlite3_prepare_v2(db,"SELECT input_sha,prior_tick,final_tick,checkpoint_sha FROM minimus_native_requests WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id))goto done;
- rc=sqlite3_step(q);if(rc==SQLITE_ROW){const char *saved=col_text(q,3);recorded_neural=sqlite3_column_int64(q,1);if(!eq(q,0,input)||recorded_neural!=sqlite3_column_int64(q,2)||!saved||strlen(saved)!=64)goto done;memcpy(hash,saved,65);sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;if(emit)heartbeat_receipt(id,expected,recorded_neural,hash,1);ok=1;goto done;}
+ rc=sqlite3_step(q);if(rc==SQLITE_ROW){const char *saved=col_text(q,3);recorded_neural=sqlite3_column_int64(q,1);if(!eq(q,0,input)||recorded_neural!=sqlite3_column_int64(q,2)||!saved||strlen(saved)!=64)goto done;memcpy(hash,saved,65);sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;if(emit)heartbeat_receipt(id,expected,recorded_neural,hash,1,certified);ok=1;goto done;}
  if(rc!=SQLITE_DONE||expected!=wake||c->generation==LLONG_MAX)goto done;
  sqlite3_finalize(q);q=NULL;
  rc=quiet_gate(db,wake+1);if(rc!=1){if(rc==0)fprintf(stderr,"heartbeat requires original deliberation; no mutation performed\n");goto done;}
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=wake+1)goto done;
- sqlite3_finalize(q);q=NULL;if(!relax_needs(db,wake+1))goto done;
+ sqlite3_finalize(q);q=NULL;if(!update_needs(db,wake+1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake+1)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=0)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("heartbeat-mutated");
- if(!boundary(db,&after)||!valid_int(after.wake,&now)||!valid_int(after.rev,&new_rev)||now!=wake+1||new_rev!=rev+1||strcmp(after.head,b->head)||strcmp(after.world,b->world)||after.count!=b->count)goto done;
- if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET waking_tick=?1,revision=?2,generation=?3 WHERE id=1 AND waking_tick=?4 AND revision=?5 AND generation=?6",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.wake)||!TEXT(2,after.rev)||!INT(3,c->generation+1)||!TEXT(4,b->wake)||!TEXT(5,b->rev)||!INT(6,c->generation)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ if(!read_boundary(db,&after)||!valid_int(after.wake,&now)||!valid_int(after.rev,&new_rev)||now!=wake+1||new_rev!=rev+1+certified||(certified?(!strcmp(after.head,b->head)):strcmp(after.head,b->head))||strcmp(after.world,b->world)||after.count!=b->count+certified)goto done;
+ if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET waking_tick=?1,revision=?2,generation=?3,history_head=?7 WHERE id=1 AND waking_tick=?4 AND revision=?5 AND generation=?6",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.wake)||!TEXT(2,after.rev)||!INT(3,c->generation+1)||!TEXT(4,b->wake)||!TEXT(5,b->rev)||!INT(6,c->generation)||!TEXT(7,after.head)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,input)||!INT(3,c->tick)||!TEXT(4,c->hash)||!INT(5,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
- sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("heartbeat-recorded");if(!EXEC("COMMIT"))goto done;rt_fault("heartbeat-committed");if(emit)heartbeat_receipt(id,wake,c->tick,c->hash,0);ok=1;
+ sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("heartbeat-recorded");if(!EXEC("COMMIT"))goto done;rt_fault("heartbeat-committed");if(emit)heartbeat_receipt(id,wake,c->tick,c->hash,0,certified);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(intent);release_boundary(&after);return ok;
 }
+
+static int heartbeat_ex(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit){return heartbeat_core(db,c,b,id,expected,emit,0,boundary,relax_needs);}
 
 /* Preserve the historical caller ABI used by the pinned RT-N07 build. */
 static int heartbeat(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected){return heartbeat_ex(db,c,b,id,expected,1);}

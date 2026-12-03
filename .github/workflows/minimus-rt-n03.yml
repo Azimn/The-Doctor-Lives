@@ -89,6 +89,13 @@ jobs:
           git -C "$GITHUB_WORKSPACE" archive aa615a0b4a8205f853921d6dd5cc06926505b0a9 research/minimus/runtime research/minimus/m2 research/minimus/min001 | tar -x -C "$baseline"
           (cd "$baseline/research/minimus/runtime" && "$CC" -I"$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2" -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 "$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2/libpcre2-8.a" -lm -o "$baseline/minimus-lifecycle")
           python test_rt_n10_certified.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-retrieval-results --baseline "$baseline/minimus-lifecycle" | tee build/certified-retrieval.log
+      - name: Continue certified owned quiet waking from actual original founder
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_certified_waking.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --out build/certified-waking-results
       - name: Compare native self-perception to developed original individual
         working-directory: research/minimus/runtime
         env:
@@ -139,6 +146,7 @@ jobs:
             research/minimus/runtime/build/certified-memory-fingerprints.json
             research/minimus/runtime/build/certified-retrieval-results/report.json
             research/minimus/runtime/build/certified-retrieval-results/resources.json
+            research/minimus/runtime/build/certified-waking-results/report.json
             research/minimus/runtime/build/certified-retrieval.log
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json
