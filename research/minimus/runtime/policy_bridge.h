@@ -53,7 +53,13 @@ static void bridge_sql_salience(sqlite3_context *ctx,int argc,sqlite3_value **v)
  if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived"))
   access=rt_dream_access(now,created,base,rehearsal,sqlite3_value_type(v[5])!=SQLITE_NULL,sqlite3_value_int64(v[5]));
  recency=1./(1.+rt_age(now,updated)/12.);
- score=(base+.34*recency+fmin(.25,.06*log1p((double)rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence+sqlite3_value_double(v[11]))*access;
+ score=base+.34*recency+fmin(.25,.06*log1p((double)rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence;
+ if(argc==13){
+  double decay=sqlite3_value_double(v[12]),age_weight=fmin(1.,rt_age(now,updated)/12.);
+  if(!isfinite(decay)||decay<.5||decay>1.5){sqlite3_result_error(ctx,"invalid weather modulation",-1);return;}
+  if(decay!=1.)score=fmax(0.,score*(1.+.05*(1.-decay)*age_weight));
+ }
+ score=(score+sqlite3_value_double(v[11]))*access;
  if(access==0.)sqlite3_result_null(ctx);else sqlite3_result_double(ctx,score);
 }
 static int bridge_json(sqlite3_str *out,const char *s0){return s0&&hearing_json_text(out,(const unsigned char*)s0,strlen(s0));}

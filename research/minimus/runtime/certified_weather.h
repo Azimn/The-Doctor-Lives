@@ -71,6 +71,15 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_in
  ok=rc==SQLITE_DONE&&i==625&&m3_weather_read(w,levels,dirs,mod,&confidence)==0;
  done:sqlite3_finalize(q);return ok;
 }
+static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
+ M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
+ *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
+ if(get(db,CO_WEATHER_META,&raw))goto done;
+ if(!raw){ok=1;goto done;}
+ if(!co_weather_decode(db,raw,&weather,&cursor)||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0)goto done;
+ *active=1;ok=1;
+ done:sqlite3_free(raw);return ok;
+}
 static char *co_weather_encode(sqlite3 *db,const M3Weather *w,sqlite3_int64 cursor){
  sqlite3_str *out=sqlite3_str_new(db);char *result;unsigned i;int ok=0;
  if(!out)return NULL;
@@ -169,5 +178,16 @@ static int co_weather_start(sqlite3 *db,Current *c,const Boundary *b,const char 
  rt_fault("weather-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("weather-after-commit");
  printf("{\"scope\":\"certified_weather_start\",\"memory_id\":\"%s\",\"weather_tick\":1,\"waking_tick\":%lld,\"motor_authority\":false}\n",memory,(long long)wake);ok=1;
  done:sqlite3_finalize(q);release_boundary(&after);return ok;
+}
+/* Counterfactual read-only preview restricted to an actual owned memory. */
+static int co_weather_preview(sqlite3 *db,const Boundary *b,const char *memory){
+ sqlite3_stmt *q=NULL;void *fp=NULL;char *query=NULL,*baseline=NULL,*coupled=NULL;const char *v;
+ double mod[4];int active,ok=0;char before[65],after[65];
+ if(!request_id(memory)||!co_weather_modulation(db,mod,&active)||!active||!(fp=minimus_fp_new())||!minimus_state_digest(db,before)||!co_clear_scratch(db)||!rt10_scope(db,fp,1))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT m.text FROM main.memories m JOIN rt10_memory_owned o ON m.id=o.id WHERE m.id=?1 AND m.active=1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(query=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_policy_core_mode(db,b,(const unsigned char*)query,strlen(query),&baseline,1,0)||!co_policy_core_mode(db,b,(const unsigned char*)query,strlen(query),&coupled,1,1)||!minimus_state_digest(db,after)||strcmp(before,after)||!EXEC("COMMIT"))goto done;
+ printf("{\"scope\":\"certified_weather_cognitive_preview\",\"baseline\":%s,\"coupled\":%s,\"motor_authority\":false}\n",baseline,coupled);ok=1;
+ done:sqlite3_finalize(q);minimus_fp_free(fp);sqlite3_free(query);sqlite3_free(baseline);sqlite3_free(coupled);return ok;
 }
 #endif

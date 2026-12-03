@@ -495,11 +495,44 @@ def run(a):
         percept="I see Rosa Brandl offer a book." if valence>0 else "I hear Rosa Brandl reproach me." if valence<0 else "I hear the clock tick."
         before=call("certified-quiet-inspect",weather_db);resource=a.out/f"weather-{i}.resource"
         args=packet(weather_db,"eye","visual",f"weather-{i}",percept,appraisal={"valence":valence} if actor else None,actor=actor)
+        prior_mod=weather_ref.modulation()
         got=call(*args,resource=resource);rss,wall=resource.read_text().split()
+        audit=got["policy_projection"]["state_pressure"]["lab_experiment_weather"]
+        audit_equal(audit,dict(modulation_consumed=["exploration_bias","decay_multiplier"],exploration_delta=.05*prior_mod.exploration_bias,relative_memory_retention=prior_mod.decay_multiplier,not_subject_visible=True),"weather.event")
+        check("weather actually participates in event thought "+str(i),True)
         weather_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
         compare_weather(weather_db,got["memory_id"],i,actor,valence)
         after=call("certified-quiet-inspect",weather_db)
         check("ordinary experience advances both weather and recurrent life "+str(i),after["waking_tick"]==before["waking_tick"]+1 and after["neural_tick"]==before["neural_tick"]+1 and after["state_revision"]==before["state_revision"]+8+int(actor is not None))
+    # Actual original Noesis and retention wrapper on the exact owned state,
+    # substituting only the verified recurrent prior.
+    from doctor_lives.lab_six_organ_session import original_noesis_weather
+    snapshot=a.out/"weather-oracle-snapshot.sqlite3";shutil.copyfile(weather_db,snapshot)
+    query_mem=got["memory_id"]
+    query=table(weather_db,"SELECT text FROM memories WHERE id=?",(query_mem,))[0][0]
+    before_bytes=sha(weather_db)
+    preview=call("certified-weather-preview",weather_db,query_mem)
+    check("weather cognitive preview is read-only",sha(weather_db)==before_bytes)
+    state=call("certified-quiet-inspect",weather_db)
+    with patch.object(ref.store,"path",snapshot),patch.object(ref.neural,"action_scores",return_value=state["abstract_tendencies"]):
+        organ=SimpleNamespace(_port=SimpleNamespace(brain=ref))
+        for label,context in (("baseline",contextlib.nullcontext()),("coupled",original_noesis_weather(organ,weather_ref.modulation()))):
+            with context:
+                direct,ranked=ref._ranked_memory_sets(48,query=query,audit=False)
+                base,scores,audit=ref._state_policy_scores(ranked,decision_text=query,direct_history_ranked=direct)
+            result=preview[label]
+            audit_equal(result["base_action_scores"],base,label+".weather.base")
+            audit_equal(result["action_scores"],scores,label+".weather.scores")
+            audit=json.loads(json.dumps(audit))
+            audit_equal(result["state_pressure"],audit,label+".weather.audit")
+            assert result["selected_action"]==max(scores,key=scores.get)
+            for field,rows in (("direct_memory_scores",direct),("ranked_memory_scores",ranked)):
+                expected=[(row["id"],score) for score,row in rows]
+                got_scores=result[field]
+                assert [row[0] for row in got_scores]==[row[0] for row in expected]
+                np.testing.assert_allclose([row[1] for row in got_scores],[row[1] for row in expected],rtol=0,atol=2e-12)
+            check("actual original weather policy and ranked retrieval "+label,True)
+    check("weather changes actual policy and memory weighting",preview["coupled"]["action_scores"]!=preview["baseline"]["action_scores"] and preview["coupled"]["direct_memory_scores"]!=preview["baseline"]["direct_memory_scores"])
     check("bounded weather trajectory and durable receipt history",len(table(weather_db,"SELECT weather_tick FROM minimus_affectus_events"))==19 and len(json.loads(table(weather_db,"SELECT value FROM meta WHERE key='six_organ_canonical_weather_v1'")[0][0])["trajectory"])==8)
     for fault in ("weather-receipt","weather-admitted","weather-before-commit","weather-after-commit"):
         branch=a.out/("weather-start-"+fault+".sqlite3");shutil.copyfile(weather_origin,branch)

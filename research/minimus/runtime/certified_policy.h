@@ -22,15 +22,16 @@ static int co_policy_cues(sqlite3 *db){
 static int co_clear_scratch(sqlite3 *db){
  return EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_direct;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned");
 }
-static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){
+static int co_weather_modulation(sqlite3 *db,double mod[4],int *active);
+static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled){
  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL;
- sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
+ sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.,mod[4]={1.,0.,0.,1.},delta=0.,norm;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
- char config_sha[65],decision_sha[65];int i,rc,ok=0,winner=0;
+ char config_sha[65],decision_sha[65];int i,rc,ok=0,winner=0,weather=0;
  /* Scratch tables belong to the current tick only, including repeated
   * deliberations inside a single native process. */
- if(!co_clear_scratch(db))goto done;
- if(sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,text,length,deliberate?48:14)||!co_policy_state(db)||!co_policy_cues(db))goto done;
+ if(!co_clear_scratch(db)||(weather_enabled&&!co_weather_modulation(db,mod,&weather)))goto done;
+ if(sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!rt10_certified_retrieve_mod(db,fp,tick,text,length,deliberate?48:14,mod[3])||!co_policy_state(db)||!co_policy_cues(db))goto done;
  /* The source-bound neutral acquisition gate excludes open concerns.
   * Do not silently score a circumstance that requires an unported thought. */
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'),(SELECT required FROM rt10_scope)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||(!deliberate&&sqlite3_column_int(q,0))||sqlite3_column_int(q,1)!=1)goto done;
@@ -91,6 +92,13 @@ static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *tex
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  winner=bridge_adjust(raw,clip,base,combined,pre,adjusted,&sum);
+ if(weather){
+  delta=.05*mod[1];
+  adjusted[0]=fmax(1e-9,adjusted[0]+delta);
+  adjusted[7]=fmax(1e-9,adjusted[7]-delta);
+  norm=0.;for(i=0;i<A;i++)norm+=adjusted[i];
+  winner=0;for(i=0;i<A;i++){adjusted[i]/=norm;if(adjusted[i]>adjusted[winner])winner=i;}
+ }
  hex_digest((const unsigned char*)bridge_config,strlen(bridge_config),config_sha);hex_digest(text,length,decision_sha);
  out=sqlite3_str_new(db);if(!out)goto done;
  sqlite3_str_appendall(out,"{\"base_action_scores\":");bridge_vector(out,base);sqlite3_str_appendall(out,",\"action_scores\":");bridge_vector(out,adjusted);
@@ -103,7 +111,9 @@ static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *tex
  sqlite3_str_appendall(out,"},\"history_retrieval_ids\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
  sqlite3_str_appendall(out,",\"unclipped_families\":");bridge_matrix(out,raw);sqlite3_str_appendall(out,",\"families\":");bridge_matrix(out,clip);sqlite3_str_appendall(out,",\"combined\":");bridge_vector(out,combined);
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);
- sqlite3_str_appendf(out,",\"denominator\":%!.17g}}",sum);
+ sqlite3_str_appendf(out,",\"denominator\":%!.17g}",sum);
+ if(weather)sqlite3_str_appendf(out,",\"lab_experiment_weather\":{\"modulation_consumed\":[\"exploration_bias\",\"decay_multiplier\"],\"exploration_delta\":%!.17g,\"relative_memory_retention\":%!.17g,\"not_subject_visible\":true}",delta,mod[3]);
+ sqlite3_str_appendchar(out,1,'}');
  if(deliberate){
   sqlite3_str_appendf(out,",\"selected_action\":\"%s\"",names[winner]);
   if(!rt10_selection(db,out,winner))goto done;
@@ -113,6 +123,7 @@ static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *tex
  *result=json;json=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_finalize(v);minimus_fp_free(fp);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(json);return ok;
 }
+static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){return co_policy_core_mode(db,b,text,length,result,deliberate,1);}
 static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result){return co_policy_core(db,b,text,length,result,0);}
 static int co_waking_policy(sqlite3 *db,const Boundary *b,char **result){return co_policy_core(db,b,(const unsigned char*)"",0,result,1);}
 #endif
