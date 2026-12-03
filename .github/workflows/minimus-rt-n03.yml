@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/minimus-rt-n03.yml'
       - 'research/minimus/runtime/**'
+      - 'research/minimus/m2/first_person.c'
+      - 'research/minimus/m2/first_person.h'
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,6 +47,15 @@ jobs:
           done
           python ../m2/test_first_person.py --root "$RUNNER_TEMP/oracle" --lib build/first-person.so | tee build/embedded-lexical-report.json
           python test_matcher_budget.py --lib build/first-person.so | tee build/matcher-budget.json
+      - name: Compare certified v2 subject form without enabling ownership
+        working-directory: research/minimus/runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/certified-form/doctor_lives"
+          touch "$RUNNER_TEMP/certified-form/doctor_lives/__init__.py"
+          for file in first_person_governance.py phenomenology.py self_reference_governor.py; do
+            git show 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0:doctor_lives/$file > "$RUNNER_TEMP/certified-form/doctor_lives/$file"
+          done
+          python test_certified_subject_form.py --root "$RUNNER_TEMP/certified-form" --lib build/first-person.so | tee build/certified-subject-form.json
       - name: Run native cartridge controls
         working-directory: research/minimus/runtime
         run: |
@@ -106,6 +117,7 @@ jobs:
             research/minimus/runtime/build/runtime-dependencies.txt
             research/minimus/runtime/build/rt-n03-results/report.json
             research/minimus/runtime/build/embedded-lexical-report.json
+            research/minimus/runtime/build/certified-subject-form.json
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json
             research/minimus/runtime/build/rt-n06-results/report.json

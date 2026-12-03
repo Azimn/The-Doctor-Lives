@@ -12,4 +12,6 @@ int minimus_fp_prefix(void *,const unsigned char *,size_t);
 int minimus_fp_unchanged(void *,const unsigned char *,size_t);
 /* Result length, or -1 invalid/blank, -2 unsafe in strict mode, -3 capacity. */
 int minimus_fp_project(void *,const unsigned char *,size_t,unsigned char *,size_t,int strict);
+/* Certified form v2, including explicitly trusted diary context; no admission authority. */
+int minimus_fp_subject_v2(void *,const unsigned char *,size_t,int diary);
 #endif

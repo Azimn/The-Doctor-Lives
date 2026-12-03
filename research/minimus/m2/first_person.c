@@ -24,7 +24,7 @@
 #define BLANK 32
 #define OUT_OK 64
 #define BAD (LEAK|CONTROL|ENGINEERING)
-enum {R_FIRST,R_UUID,R_ASSIGN,R_CONTROL,R_ENG,R_QUOTES,R_CLAUSE,R_REPORT,R_THIRD,R_POSSESSIVE,R_META,R_SELF,R_COUNT};
+enum {R_FIRST,R_UUID,R_ASSIGN,R_CONTROL,R_ENG,R_QUOTES,R_CLAUSE,R_REPORT,R_THIRD,R_POSSESSIVE,R_META,R_SELF,R_V2_QUOTES,R_V2_SUBJECT,R_V2_FIRST,R_V2_DIARY,R_V2_DIARY_OTHER,R_COUNT};
 static const char *const pats[R_COUNT]={
  "^(?:i|my|mine|me)" B,
  B "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}" B,
@@ -37,7 +37,13 @@ static const char *const pats[R_COUNT]={
  "^(?:i (?:recognize|think|believe|notice) that" S "+)?" N S "+" V B,
  "(?<![a-z0-9])" N "(?:'s|')" S "+(?:perspective|story|view|motives|intentions|thoughts|feelings|memories|experience)" B,
  "(?:^|\\n)" S "*(?:user|assistant|system)" S "*:|" B "(?:the (?:frame|prompt|instruction|system message)" S "+(?:states|says|instructs|asks|contains)|as an (?:ai|language model)|i am (?:an ai|chatgpt|a helpful ai assistant)|my instructions (?:say|tell|require))" B,
- "(?:^|[.!?]" S "*|\\n" S "*)" N S "*,|" B "i" S "+" DES S "+(?:doctor septimus pretorius|pretorius|septimus)" B
+ "(?:^|[.!?]" S "*|\\n" S "*)" N S "*,|" B "i" S "+" DES S "+(?:doctor septimus pretorius|pretorius|septimus)" B,
+ /* Certified v2 form; the original legacy projection and renderer remain unchanged. */
+ "\\x84[^\\x85]*\\x85|\"[^\"\\n]*\"|\\x86[^\\x87]*\\x87|(?<!" W ")'[^'\\n]*'(?!" W ")",
+ "(?:^|[.!?;:]" S "*|" B "(?:that|because|although|while|when|and|but|if)" S "+)(?:doctor septimus pretorius|doctor pretorius|dr\\. pretorius|septimus pretorius|pretorius|septimus)" S "+(?:is|was|were|has|had|did|does|will|would|must|could|can|should|might|[a-z]+ed|[a-z]+s)" B,
+ B "(?:i|my|mine|me|myself)" B,
+ "^(?:drank|ate|went|saw|slept|woke|wrote|read|felt|thought|made|took|gave|found|left|came|sat|stood|heard|spoke|kept|spent|met|ran|began|forgot|remembered|[a-z]+ed)" B,
+ B "(?:he|she|they|it|you|pretorius|septimus)" B
 };
 /* A fixed allocator ceiling covers compiled patterns, contexts, match data
  * and matching allocations. Include bookkeeping in the charged byte count.
@@ -108,6 +114,39 @@ int minimus_fp_project(void *f,const unsigned char *p,size_t n,unsigned char *ou
 int minimus_fp_prefix(void *f,const unsigned char *p,size_t n){size_t a=0;int flags=evaluate(f,p,n,&a,NULL,0);return flags<0?-1:((flags&FIRST)!=0&&a==0);}
 /* Strict unchanged canonical subject line. Not an authority to admit it. */
 int minimus_fp_unchanged(void *f,const unsigned char *p,size_t n){int flags=evaluate(f,p,n,NULL,NULL,0);return flags<0?-1:((flags&(FIRST|TRIMMED|BAD))==(FIRST|TRIMMED));}
+
+/* Certified subject_line_form: form only. A diary grant is caller authority,
+ * never inferred from the text. A negative result is a resource/input failure. */
+int minimus_fp_subject_v2(void *v,const unsigned char *p,size_t n,int diary){
+ FP *f=v;unsigned char *buf;size_t i=0,k=0,at=0,wr=0,a,b,lo=0,hi;uint32_t u;int rc,flags;
+ if(diary!=0&&diary!=1)return -1;
+ flags=evaluate(f,p,n,NULL,NULL,0);
+ if(flags<0)return -1;
+ if(flags&(BLANK|BAD))return 0;
+ buf=malloc(n+1);if(!buf)return -1;
+ while(i<n){
+  if(!cp(p,n,&i,&u)){rc=-1;goto done;}
+  buf[k++]=u==0x2018?0x86:u==0x2019?0x87:project(u,cls(u),1);
+ }
+ while((rc=match(f,R_V2_QUOTES,buf,k,at,&a,&b))>0){
+  memmove(buf+wr,buf+at,a-at);wr+=a-at;buf[wr++]=' ';at=b;
+ }
+ if(rc<0)goto done;
+ memmove(buf+wr,buf+at,k-at);hi=wr+k-at;
+ while(lo<hi&&space(buf[lo]))lo++;
+ while(hi>lo&&space(buf[hi-1]))hi--;
+ rc=match(f,R_V2_SUBJECT,buf+lo,hi-lo,0,NULL,NULL);
+ if(rc){rc=rc<0?-1:0;goto done;}
+ rc=match(f,R_SELF,buf+lo,hi-lo,0,NULL,NULL);
+ if(rc){rc=rc<0?-1:0;goto done;}
+ rc=match(f,R_V2_FIRST,buf+lo,hi-lo,0,NULL,NULL);
+ if(rc||!diary)goto done;
+ rc=match(f,R_V2_DIARY,buf+lo,hi-lo,0,NULL,NULL);
+ if(rc<=0)goto done;
+ rc=match(f,R_V2_DIARY_OTHER,buf+lo,hi-lo,0,NULL,NULL);
+ if(rc>=0)rc=!rc;
+ done:free(buf);return rc;
+}
 #ifdef MINIMUS_FP_CLI
 #include <stdio.h>
 int main(int argc,char **argv){unsigned char *p,*out;size_t n;int rc=1,k;void *f=NULL;
