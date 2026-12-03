@@ -53,7 +53,8 @@ static int rt11_tick(sqlite3 *db,Current *c,const Boundary *b,const char *id,sql
   sqlite3_finalize(q);q=NULL;
   if(sqlite3_prepare_v2(db,"SELECT 1 FROM thoughts t JOIN policy_decisions p ON t.generated_by='neural_policy:'||p.id JOIN retrieval_audits a ON a.id=?3 WHERE t.id=?1 AND p.id=?2 AND t.tick=?4 AND p.tick=?4 AND a.tick=?4",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tid)||!TEXT(2,pid)||!TEXT(3,aid)||!INT(4,expected+1)||sqlite3_step(q)!=SQLITE_ROW)goto done;
   sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;
-  if(emit)printf("{\"scope\":\"native_waking_deliberation\",\"thought_id\":\"%s\",\"policy_id\":\"%s\",\"retrieval_id\":\"%s\",\"waking_tick\":%lld,\"replayed\":true,\"motor_authority\":false}\n",tid,pid,aid,(long long)(expected+1));ok=1;goto done;
+  if(emit){printf("{\"scope\":\"native_waking_deliberation\",\"thought_id\":\"%s\",\"policy_id\":\"%s\",\"retrieval_id\":\"%s\",\"waking_tick\":%lld,\"replayed\":true,\"motor_authority\":false}\n",tid,pid,aid,(long long)(expected+1));}
+  ok=1;goto done;
  }
  if(rc!=SQLITE_DONE||expected!=wake||c->generation==LLONG_MAX)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -82,6 +83,7 @@ static int rt11_tick(sqlite3 *db,Current *c,const Boundary *b,const char *id,sql
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request)||!TEXT(2,hash)||!INT(3,c->tick)||!TEXT(4,c->hash)||!INT(5,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("think-tick-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("think-tick-after-commit");
- if(emit)printf("{\"scope\":\"native_waking_deliberation\",\"thought_id\":\"%s\",\"policy_id\":\"%s\",\"retrieval_id\":\"%s\",\"waking_tick\":%lld,\"replayed\":false,\"motor_authority\":false}\n",tid,pid,aid,(long long)(wake+1));ok=1;
+ if(emit){printf("{\"scope\":\"native_waking_deliberation\",\"thought_id\":\"%s\",\"policy_id\":\"%s\",\"retrieval_id\":\"%s\",\"waking_tick\":%lld,\"replayed\":false,\"motor_authority\":false}\n",tid,pid,aid,(long long)(wake+1));}
+  ok=1;
  done:sqlite3_finalize(q);release_boundary(&mid);release_boundary(&after);sqlite3_free(selection);sqlite3_free(text);sqlite3_free(key);sqlite3_free(content);return ok;
 }
