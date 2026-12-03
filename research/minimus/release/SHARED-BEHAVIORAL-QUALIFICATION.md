@@ -49,3 +49,7 @@ Compare certified reference, ANIMUS candidate, MINIMUS faithful candidate and MI
 ## Acceptance and release
 
 Preserve M0/M1 requirements before M2 native subject implementation; retain M3 component and lifecycle acceptance, M4 whole-individual ordinary life qualification and M5 actual legacy hardware and deployment tests. Research can proceed in parallel, formal gate advancement cannot be inferred from component results. Each transfer requires evidence review, documented dispositions and regression checks; production promotion requires explicit owner authorization. This contract neither establishes subjective consciousness nor claims the current system is a fully qualified native individual.
+
+## Owner clarification, 2026-12-03
+
+[Functional floor](../FUNCTIONAL-FLOOR.md) explicitly permits qualified improvements beyond Python V1.0. Compare the certified baseline with alternative native implementations using the existing BQ families. Do not require identical choices for a predeclared behavioral improvement; require equivalent or better functional coverage, meaningful causal behavior, preserved protected invariants and resource compliance. Keep faithful comparison and improvement evidence distinguishable. Legacy-specific execution is optional per current charter; the older M5 wording above does not reinstate a vintage hardware gate.

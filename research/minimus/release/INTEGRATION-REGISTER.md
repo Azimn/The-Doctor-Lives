@@ -189,3 +189,7 @@ Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes 
 ## AS-004 continuous-life integration
 
 [Observed evidence](../runtime/CERTIFIED-CONTINUATION-EVIDENCE.md): certified autonomous waking scheduler, original unconscious replay, non-neutral authenticated Experience appraisal and all five Conclave spokes participating in owned contextual reflection now run on one native cartridge. Full GCC/Clang integration (208 named continuation checks/compiler) and brain-tests passed on e5d2109868b49aa25af0ccf14943e14818c8b004. Experienced dreaming, actual endogenous intention formation/verified closure, full Affectus weather and ordinary Tower autonomous reflection are not yet integrated. Explicit replay/reflection invocation is not autonomous sleep/interpretation selection. See [remaining dependency worklist](../AS-004-CONTINUOUS-LIFE-PLAN.md). Historical lineage/raw digest and formal gates remain open. No main merge.
+
+## Owner direction: functional floor (2026-12-03)
+
+[Recorded doctrine](../FUNCTIONAL-FLOOR.md) authorizes evidence-backed native redesign and improvements, with Python V1.0 as minimum functional comparator. No new implementation or qualification claim in this documentation change. Continue AS-004 situated integration; formal gates unchanged.
