@@ -147,7 +147,7 @@ def run(a):
         old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
         sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
     invalid=a.out/"appraisal-invalid.sqlite3";shutil.copyfile(initial,invalid)
-    for label,app in [("requires-thought",{"valence":.6,"arousal":.5}),("requires-concern",{"threat":.7}),("out-of-domain",{"creation":1.1})]:
+    for label,app in [("out-of-domain",{"creation":1.1})]:
         args=packet(invalid,"eye","visual",label,"I see a flask.",appraisal=app);old=sha(invalid)
         call(*args,code=2);check("appraisal refuses "+label,sha(invalid)==old)
     args=packet(invalid,"eye","visual","appraisal-tamper","I see a flask.",appraisal={"novelty":.2})
@@ -352,6 +352,65 @@ def run(a):
         if not committed:check("reflection rollback "+fault,original_rows(branch)==rows0)
         replay=call("certified-reflect",branch,reflect_mem,before_reflect["waking_tick"])
         check("reflection exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM conclave_readings"))==5)
+    # Continue the SAME learned, deliberated, slept and reflected individual.
+    # High appraisal can now trigger thought, open or reinforce a real concern,
+    # and carry its effect into a later ordinary neutral acquisition.
+    concern_source=a.out/"pre-concern.sqlite3";shutil.copyfile(native,concern_source)
+    emotional_cases=[
+        ("attention","I hear Henry discuss an unexpected experiment.",dict(valence=.6,arousal=.5),False),
+        ("danger","I see danger near the apparatus.",dict(threat=.85,valence=-.4),True),
+        ("reinforce","I see danger near the apparatus again.",dict(threat=.8,valence=-.2),True),
+        ("continuation","I hear the bell.",None,False),
+    ]
+    emotional_resources=[]
+    for label,percept,app,changed in emotional_cases:
+        before=call("certified-quiet-inspect",native);resource=a.out/(label+".resource")
+        args=packet(native,"eye","visual",label,percept,appraisal=app)
+        got=call(*args,resource=resource);rss,wall=resource.read_text().split()
+        emotional_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
+        evt,mem=got["event_id"],got["memory_id"];proj=got["policy_projection"]
+        with contextlib.closing(sqlite3.connect(native)) as db:
+            db.row_factory=sqlite3.Row;hist=verify_subject_history(db)
+            policy=dict(db.execute("SELECT * FROM policy_decisions WHERE id=?",(proj["policy_id"],)).fetchone())
+            audit=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(proj["retrieval_id"],)).fetchone())
+        fresh=[e for e in hist if e["tick"]==got["waking_tick"]]
+        state_ids=iter(e["key"].removeprefix(ip.RECORD) for e in fresh if e["phase"] in ("state_line","thought_context"))
+        ids=iter([evt,mem]);oc_ids={"policy":proj["policy_id"],"thought":proj["thought_id"]}
+        event_rows=table(native,"SELECT id,concern_id FROM concern_events WHERE tick=?",(got["waking_tick"],))
+        if event_rows:oc_ids.update(concern_event=event_rows[0][0],concern=event_rows[0][1])
+        ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
+        mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
+        projected=project_raw_ingress(dict(channel="world",percept=percept,source="laboratory-home:sensory:visual:eye:"+label,kind="observation",**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        with patch.object(original_store,"new_id",lambda prefix:next(ids)),patch.object(original_store,"utc_now",return_value=ts),patch.object(original_store,"engineer_time",lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])),patch.object(ip,"new_id",lambda prefix:next(state_ids)),patch.object(oc,"new_id",lambda prefix:oc_ids[prefix]),patch.object(oc,"utc_now",return_value=policy["created_at"]),patch.object(oh,"new_id",return_value=proj["retrieval_id"]),patch.object(oh,"utc_now",return_value=audit["created_at"]):
+            expected=ref.ingest(projected.experience,projected_event=projected.event)
+        th=expected["thought"]
+        check(label+" immediate self-owned event thought",got["deliberation_performed"] and th is not None and proj["selected_action"]==th["selected_action"] and proj["selected_record_ids"]==th["source_record_ids"] and hist[-1]["content"][0]["text"]==th["text"])
+        for field in ("base_action_scores","action_scores","state_pressure"):
+            audit_equal(proj[field],th[field],label+"."+field)
+        with contextlib.closing(sqlite3.connect(ref.store.path)) as db:
+            db.row_factory=sqlite3.Row
+            check(label+" exact protected history",hist==verify_subject_history(db))
+            oracle=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(proj["retrieval_id"],)).fetchone())
+        for field in ("config_json","direct_memory_ids_json","activated_memory_ids_json","path_contributions_json","ranked_memory_ids_json"):
+            audit_equal(json.loads(audit[field]),json.loads(oracle[field]),label+"."+field)
+        for q in ("SELECT * FROM concerns ORDER BY id","SELECT * FROM concern_events ORDER BY id","SELECT * FROM needs ORDER BY key","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id"):
+            check(label+" exact "+q,table(native,q)==table(ref.store.path,q))
+        post=call("certified-quiet-inspect",native)
+        check(label+" one recurrent tick and actual concern revision",post["neural_tick"]==before["neural_tick"]+1 and post["state_revision"]==before["state_revision"]+6+int(changed))
+        _,nt,arr=decode(call("certified-quiet-export",native,binary=True));_,rt,oracle_arr=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
+        check(label+" matched recurrent state",nt==rt and all(np.allclose(arr[name],oracle_arr[name],atol=2e-6,rtol=2e-5) for name in FIELDS))
+    concerns=table(native,"SELECT id,importance FROM concerns WHERE status='open'")
+    check("one reinforced persistent concern",len(concerns)==1 and np.isclose(concerns[0][1],.45+.2*.85+.05))
+    for fault in ("sensory-concern","event-thought-context","sensory-event-thought","sensory-before-commit","sensory-after-commit"):
+        branch=a.out/("emotion-"+fault+".sqlite3");shutil.copyfile(concern_source,branch)
+        rows0=original_rows(branch);before=call("certified-quiet-inspect",branch)
+        args=packet(branch,"eye","visual","emotion-"+fault,"I see danger near the apparatus.",appraisal={"threat":.85,"valence":-.4})
+        call(*args,exe=a.fault,code=91,fault=fault)
+        committed=fault=="sensory-after-commit"
+        check("emotional recovery clock "+fault,call("certified-quiet-inspect",branch)["neural_tick"]==before["neural_tick"]+int(committed))
+        if not committed:check("emotional rollback "+fault,original_rows(branch)==rows0)
+        call(*args,code=2 if committed else 0)
+        check("emotional exactly once "+fault,len(table(branch,"SELECT id FROM concerns"))==1 and len(table(branch,"SELECT id FROM thoughts WHERE trigger='event'"))==1)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -391,7 +450,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,reflection_resources=reflection_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,reflection_resources=reflection_resources,emotional_resources=emotional_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

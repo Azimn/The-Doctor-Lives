@@ -163,6 +163,7 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "certified_policy.h"
 #include "certified_sleep.h"
 #include "certified_reflection.h"
+#include "certified_event.h"
 /* Bounded native quiet waking loop. Each tick is its own durable transaction.
  * A retry of the identical prefix/start/count recovers earlier receipts.
  * Never advance past the first tick requiring unported deliberation. */
@@ -348,7 +349,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
- if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")){int app=!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,argv[app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_neutral_policy);goto done;}
+ if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")){int app=!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,argv[app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition);goto done;}
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")||!strcmp(cmd,"certified-sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
