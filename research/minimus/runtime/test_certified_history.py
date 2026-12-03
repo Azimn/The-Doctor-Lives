@@ -46,9 +46,10 @@ def main():
             if tamper:
                 db.execute(*tamper)
         with sqlite3.connect(path) as db:
+            db.row_factory = sqlite3.Row
             try:
                 original = verify_subject_history(db)
-            except (PermissionError, ValueError, KeyError, TypeError):
+            except PermissionError:
                 original = None
         before = hashlib.sha256(path.read_bytes()).hexdigest()
         result = subprocess.run([str(a.exe.resolve()), "certified-history-audit", str(path.resolve())],
