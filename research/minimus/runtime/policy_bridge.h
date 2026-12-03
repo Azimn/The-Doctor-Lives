@@ -63,6 +63,8 @@ static void bridge_matrix(sqlite3_str *out,double v[5][A]){
  int i;sqlite3_str_appendchar(out,1,'{');for(i=0;i<5;i++){sqlite3_str_appendf(out,"%s\"%s\":",i?",":"",bridge_families[i]);bridge_vector(out,v[i]);}sqlite3_str_appendchar(out,1,'}');
 }
 #include "deliberation_retrieval.h"
+#include "owned_memory.h"
+#include "retrieval_scope.h"
 static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  sqlite3_stmt *q=NULL;sqlite3_str *out=NULL,*need_ids=NULL,*concern_ids=NULL,*rank_ids=NULL;char *ni=NULL,*ci=NULL,*ri=NULL,*terms=NULL,*json=NULL;void *fp=NULL;
  double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
@@ -77,9 +79,10 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
   * TEMP relations survive COMMIT; discard only our scratch relations before
   * recomputing from the new snapshot. The current audit consumes them before
   * that tick commits. Never reuse earlier scores or touch main-schema data. */
- if(!EXEC("DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
- if(!rt10_owned(db,fp)||sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)!=SQLITE_OK)goto done;
- if(sqlite3_create_function(db,"rt09_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_overlap,NULL,NULL)!=SQLITE_OK||sqlite3_create_function(db,"rt09_salience",11,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_salience,NULL,NULL)!=SQLITE_OK)goto done;
+ if(!EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
+ /* Reviewer-kit legacy lifecycle only; certified retrieval has its own read-only command. */
+ if(!rt10_owned(db,fp)||!rt10_register_retrieval(db)||!rt10_scope(db,fp,0)||!rt10_graph_scope(db))goto done;
+
  need_ids=sqlite3_str_new(db);concern_ids=sqlite3_str_new(db);rank_ids=sqlite3_str_new(db);out=sqlite3_str_new(db);
  sqlite3_str_appendchar(need_ids,1,'[');sqlite3_str_appendchar(concern_ids,1,'[');sqlite3_str_appendchar(rank_ids,1,'[');
  if(sqlite3_prepare_v2(db,"SELECT key,felt FROM needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
@@ -95,7 +98,7 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  sqlite3_finalize(q);q=NULL;
  /* Direct pre-spreading retrieval: exact original tie ordering and canonical
   * conflict suppression. No query bonus or history pressure without text. */
- if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH latest AS (SELECT *,row_number() OVER(PARTITION BY conflict_key ORDER BY created_at DESC,id DESC) rn FROM conflict_resolutions), suppressed AS (SELECT DISTINCT j.value id FROM latest l JOIN memories w ON w.id=l.winner_memory_id AND w.active=1,json_each(l.candidate_memory_ids_json) j WHERE l.rn=1 AND j.value<>l.winner_memory_id), ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.text,m.tags_json,m.external,rt10_access(?1,m.created_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt09_overlap(m.text,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class) score FROM memories m WHERE m.active=1 AND NOT EXISTS(SELECT 1 FROM suppressed s WHERE s.id=m.id)) SELECT * FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)!=SQLITE_OK||!INT(1,tick)||!TEXT(2,terms)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ if(!rt10_direct_rows(db,tick,terms))goto done;
  sqlite3_finalize(q);q=NULL;
  if(!rt10_spread(db)||sqlite3_prepare_v2(db,"SELECT id FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48",-1,&q,NULL)!=SQLITE_OK)goto done;
  n=0;while((rc=sqlite3_step(q))==SQLITE_ROW){if(n++)sqlite3_str_appendchar(rank_ids,1,',');if(!bridge_json(rank_ids,col_text(q,0)))goto done;}

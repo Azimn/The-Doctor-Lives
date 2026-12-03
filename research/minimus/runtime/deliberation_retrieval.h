@@ -51,7 +51,7 @@ static void rt10_access(sqlite3_context *ctx,int argc,sqlite3_value **v){
 }
 static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double product,int depth,const char *nodes,const char *edges,unsigned long *budget){
  sqlite3_stmt *q=NULL,*v=NULL;int rc,ok=0;
- if(sqlite3_prepare_v2(db,"SELECT target,weight,edge_id FROM (SELECT target_node_id target,weight,edge_id FROM history_edges WHERE source_node_id=?1 UNION ALL SELECT source_node_id target,weight,edge_id FROM history_edges WHERE target_node_id=?1) ORDER BY target,edge_id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,node))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT target,weight,edge_id FROM (SELECT target_node_id target,weight,edge_id FROM rt10_graph_edges WHERE source_node_id=?1 UNION ALL SELECT source_node_id target,weight,edge_id FROM rt10_graph_edges WHERE target_node_id=?1) ORDER BY target,edge_id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,node))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *target=col_text(q,0),*edge=col_text(q,2);double weight=sqlite3_column_double(q,1),next=product*weight,mag=fabs(next),contribution;int accepted;
   if(!target||!edge||!isfinite(next)||++*budget>1000000UL)goto done;

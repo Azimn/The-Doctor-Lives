@@ -1,0 +1,48 @@
+/* Common RT-N10 eligibility and graph boundary. Certified scope is explicit;
+ * the old reviewer-kit lifecycle remains a separately labelled legacy path. */
+static int rt10_scope(sqlite3 *db,void *fp,int certified){
+ sqlite3_stmt *q=NULL;int required=0,ok=0;
+ if(certified){if(!rt10_owned_memory_ids(db,fp,&required))return 0;}
+ else if(!EXEC("CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY)"))return 0;
+ if(!EXEC("CREATE TEMP TABLE rt10_scope(required INTEGER NOT NULL)"))return 0;
+ if(sqlite3_prepare_v2(db,"INSERT INTO rt10_scope VALUES(?1)",-1,&q,NULL)!=SQLITE_OK||!INT(1,required)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!EXEC("CREATE TEMP TABLE rt10_allowed(id TEXT PRIMARY KEY);INSERT INTO rt10_allowed WITH latest AS (SELECT *,row_number() OVER(PARTITION BY conflict_key ORDER BY created_at DESC,id DESC) rn FROM main.conflict_resolutions), suppressed AS (SELECT DISTINCT j.value id FROM latest l JOIN main.memories w ON w.id=l.winner_memory_id AND w.active=1,json_each(l.candidate_memory_ids_json) j WHERE l.rn=1 AND j.value<>l.winner_memory_id) SELECT m.id FROM main.memories m WHERE m.active=1 AND NOT EXISTS(SELECT 1 FROM suppressed s WHERE s.id=m.id) AND ((SELECT required FROM rt10_scope)=0 OR EXISTS(SELECT 1 FROM rt10_memory_owned o WHERE o.id=m.id))"))goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
+/* Ownership filtering is before dream accessibility: inaccessible owned
+ * memories may still be lawful transit nodes in the original graph. */
+static int rt10_graph_scope(sqlite3 *db){
+ return EXEC("CREATE TEMP VIEW rt10_graph_edges AS SELECT e.* FROM main.history_edges e WHERE (SELECT required FROM rt10_scope)=0 OR (EXISTS(SELECT 1 FROM main.history_nodes n JOIN rt10_allowed a ON a.id=n.memory_id WHERE n.node_id=e.source_node_id) AND EXISTS(SELECT 1 FROM main.history_nodes n JOIN rt10_allowed a ON a.id=n.memory_id WHERE n.node_id=e.target_node_id))");
+}
+static int rt10_direct_rows(sqlite3 *db,sqlite3_int64 tick,const char *terms){
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.text,m.tags_json,m.external,rt10_access(?1,m.created_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt09_overlap(m.text,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class) score FROM main.memories m JOIN rt10_allowed a ON a.id=m.id) SELECT * FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ sqlite3_finalize(q);return ok;
+}
+/* Original certified no-query open terms: only owned concerns and intentions
+ * when the subject is bound. Never infer concerns from unowned SQL rows. */
+static char *rt10_certified_terms(sqlite3 *db,void *fp){
+ sqlite3_stmt *q=NULL;int required,ok=0;char *terms=NULL;const char *s0;
+ if(sqlite3_prepare_v2(db,"SELECT required FROM rt10_scope",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ required=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
+ if(required){
+  if(sqlite3_prepare_v2(db,"SELECT value FROM main.meta WHERE key='ipseity:owned-state-initialized:v1'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(s0=col_text(q,0))||!*s0)goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(!rt10_owned(db,fp))goto done;
+  if(sqlite3_prepare_v2(db,"WITH lines AS (SELECT json_extract(i.value,'$.state.key') k,json_extract(i.value,'$.state.values') val,row_number() OVER(PARTITION BY json_extract(i.value,'$.state.key') ORDER BY json_extract(m.value,'$.sequence') DESC,CAST(i.key AS INTEGER) DESC) rn FROM main.meta m,json_each(m.value,'$.content') i WHERE substr(m.key,1,length('ipseity:tower-history:'))='ipseity:tower-history:' AND json_extract(m.value,'$.phase')='state_line' AND json_extract(i.value,'$.state.family')='concerns') SELECT coalesce(group_concat(line,' '),'') FROM (SELECT json_extract(val,'$.description') line FROM lines WHERE rn=1 AND json_extract(val,'$.status')='open' UNION ALL SELECT line FROM rt10_owned)",-1,&q,NULL)!=SQLITE_OK)goto done;
+ }else if(sqlite3_prepare_v2(db,"SELECT coalesce(group_concat(line,' '),'') FROM (SELECT description line FROM main.concerns WHERE status='open' UNION ALL SELECT description FROM main.commitments WHERE status IN ('open','overdue'))",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(sqlite3_step(q)!=SQLITE_ROW||!(s0=col_text(q,0))||!(terms=sqlite3_mprintf("%s",s0)))goto done;
+ ok=1;
+ done:sqlite3_finalize(q);if(!ok){sqlite3_free(terms);terms=NULL;}return terms;
+}
+static int rt10_register_retrieval(sqlite3 *db){
+ return sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_overlap,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_salience",11,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_salience,NULL,NULL)==SQLITE_OK;
+}
+static int rt10_certified_retrieve(sqlite3 *db,void *fp,sqlite3_int64 tick){
+ char *terms=NULL;int ok=0;
+ if(!rt10_scope(db,fp,1)||!rt10_register_retrieval(db)||!(terms=rt10_certified_terms(db,fp))||!rt10_graph_scope(db)||!rt10_direct_rows(db,tick,terms)||!rt10_spread(db))goto done;
+ ok=1;
+ done:sqlite3_free(terms);return ok;
+}
