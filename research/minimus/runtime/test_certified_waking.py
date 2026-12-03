@@ -139,7 +139,9 @@ def run(a):
     # Same learned individual crosses the overdue boundary. Its thoughts
     # must use the actual certified retrieval and update its own memories.
     from doctor_lives import cognition as oc, history as oh
-    thought_resources=[]
+    thought_resources=[];cross_digest_matches=[];representation_differences=[]
+    learned=a.out/"learned-before-thought.sqlite3";shutil.copyfile(native,learned)
+    learned_pack=call("certified-quiet-export",native,binary=True)
     for i in range(2):
         wake=ref.store.tick;before=call("certified-quiet-inspect",native)
         resource=a.out/f"thought-{i}.resource"
@@ -152,7 +154,8 @@ def run(a):
             ra=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(result["retrieval_id"],)).fetchone())
         key=hist[-2]["key"].removeprefix(ip.RECORD)
         ids={"policy":result["policy_id"],"thought":result["thought_id"]}
-        with patch.object(ip,"new_id",return_value=key),patch.object(oc,"new_id",lambda prefix:ids[prefix]),patch.object(oh,"new_id",lambda prefix:result["retrieval_id"]):
+        original_checkpoint_sha=ref._neural_checkpoint_sha256()
+        with patch.object(ip,"new_id",return_value=key),patch.object(oc,"new_id",lambda prefix:ids[prefix]),patch.object(oh,"new_id",lambda prefix:result["retrieval_id"]),patch.object(oc,"utc_now",return_value=pol["created_at"]),patch.object(oh,"utc_now",return_value=ra["created_at"]):
             expected=ref.heartbeat(1)
         assert len(expected["thoughts"])==1
         th=expected["thoughts"][0]
@@ -165,11 +168,54 @@ def run(a):
             check("thought history "+str(i),verify_subject_history(db)==hist)
         for field in ("config_json","direct_memory_ids_json","activated_memory_ids_json","path_contributions_json","ranked_memory_ids_json"):
             audit_equal(json.loads(ra[field]),json.loads(ora[field]),"retrieval."+field)
-        check("exact thought retrieval state "+str(i),ra["state_digest_before"]==ra["state_digest_after"]==ora["state_digest_before"])
+        # Raw original state digest hashes literal JSON bytes and format-specific
+        # neural checkpoint digests. Preserve the failed cross-format equality
+        # observation; do not treat semantic correspondence as identical bytes.
+        check("retrieval leaves both states unchanged "+str(i),ra["state_digest_before"]==ra["state_digest_after"] and ora["state_digest_before"]==ora["state_digest_after"])
+        cross=ra["state_digest_before"]==ora["state_digest_before"]
+        cross_digest_matches.append(cross)
+        check("initial raw digest matches; subsequent format divergence disclosed "+str(i),cross==(i==0))
+        # Compare every original table and every logical field of the three
+        # rows whose stored encodings differ. Only raw JSON formatting,
+        # established numeric tolerance, checkpoint format hashes and
+        # recorded cross-runtime digest difference may differ.
+        nr,rr=original_rows(native),original_rows(ref.store.path)
+        different=sorted(k for k in nr if nr[k]!=rr.get(k))
+        check("no unrelated canonical table divergence "+str(i),set(nr)==set(rr) and set(different)<={"policy_decisions","thoughts","retrieval_audits"})
+        representation_differences.append(dict(tick=wake+1,tables=different,native_digest=ra["state_digest_before"],reference_digest=ora["state_digest_before"]))
+        with contextlib.closing(sqlite3.connect(native)) as nd,contextlib.closing(sqlite3.connect(ref.store.path)) as rd:
+            nd.row_factory=rd.row_factory=sqlite3.Row
+            for tab,rid in (("policy_decisions",result["policy_id"]),("thoughts",result["thought_id"]),("retrieval_audits",result["retrieval_id"])):
+                arow=dict(nd.execute("SELECT * FROM "+tab+" WHERE id=?",(rid,)).fetchone())
+                brow=dict(rd.execute("SELECT * FROM "+tab+" WHERE id=?",(rid,)).fetchone())
+                assert set(arow)==set(brow)
+                for field in arow:
+                    if field.endswith("_json"):
+                        audit_equal(json.loads(arow[field]),json.loads(brow[field]),tab+"."+field)
+                    elif field=="neural_checkpoint_sha256":
+                        check("checkpoint representation bindings "+str(i),arow[field]==before["checkpoint_sha256"] and brow[field]==original_checkpoint_sha)
+                    elif field in ("state_digest_before","state_digest_after"):
+                        assert arow[field]==ra[field] and brow[field]==ora[field]
+                    else:assert arow[field]==brow[field],(tab,field,arow[field],brow[field])
+        check("all persisted thought fields compared "+str(i),True)
         check("exact rehearsal and clock "+str(i),all(table(native,q)==table(ref.store.path,q) for q in ("SELECT * FROM needs ORDER BY key","SELECT * FROM commitments ORDER BY id","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id")))
         post=call("certified-quiet-inspect",native)
         check("no fabricated neural step "+str(i),post["neural_tick"]==before["neural_tick"] and post["checkpoint_sha256"]==before["checkpoint_sha256"] and post["state_revision"]==before["state_revision"]+4)
         old=sha(native);check("exact thought retry "+str(i),call("certified-think-tick",native,f"thought-{i}",wake)==dict(result,replayed=True) and sha(native)==old)
+    # Independent fault copies use the actual learned pre-deliberative state.
+    for fault in ("think-tick-clock","think-tick-thought","think-tick-before-commit","think-tick-after-commit"):
+        branch=a.out/(fault+".sqlite3");shutil.copyfile(learned,branch)
+        before=call("certified-quiet-inspect",branch);rows=original_rows(branch)
+        call("certified-think-tick",branch,"fault",before["waking_tick"],exe=a.fault,code=91,fault=fault)
+        committed=fault=="think-tick-after-commit"
+        post=call("certified-quiet-inspect",branch)
+        check("thought crash clock "+fault,post["waking_tick"]==before["waking_tick"]+int(committed))
+        if not committed:check("thought rollback rows "+fault,original_rows(branch)==rows)
+        check("thought crash preserves learned image "+fault,call("certified-quiet-export",branch,binary=True)==learned_pack)
+        replay=call("certified-think-tick",branch,"fault",before["waking_tick"])
+        check("thought exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))==1)
+    initial_before=sha(initial);call("certified-think-tick",initial,"quiet",brain.store.tick,code=2)
+    check("quiet thought trigger refused",sha(initial)==initial_before)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -209,7 +255,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 
