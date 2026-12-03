@@ -1,5 +1,5 @@
 """Certified ownership and retrieval against actual pinned original methods.
-No-query, 48 results only. Optional developed snapshot supplied by operator."""
+Includes contextual query and limit controls. Optional developed snapshot supplied by operator."""
 import argparse, hashlib, json, math, os, shutil, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 from contextlib import closing
@@ -20,20 +20,24 @@ def run(a):
     reports=[]
     def make(path):
         brain=PretoriusBrain.__new__(PretoriusBrain);brain.store=BrainStore(path);return brain
-    def call(path):
-        return subprocess.run([str(a.exe),'policy-bridge',str(path),'--certified-retrieval'],env=dict(os.environ,PATH='/nonexistent'),capture_output=True,text=True,timeout=60)
-    def compare(name,brain):
+    def call(path,query=None,limit=48):
+        args=[str(a.exe),'policy-bridge',str(path),'--certified-retrieval']
+        if query is not None or limit!=48:
+            qpath=a.out/'query.bin';qpath.write_bytes((query or '').encode())
+            args.extend([str(qpath),str(limit)])
+        return subprocess.run(args,env=dict(os.environ,PATH='/nonexistent'),capture_output=True,text=True,timeout=60)
+    def compare(name,brain,query=None,limit=48):
         before=brain.store.digest();owned=sorted(TowerIpseity(brain).owned_memory_ids()) if ownership_required(brain) else []
-        expected=[[[r['id'],score] for score,r in rows] for rows in brain._ranked_memory_sets(48,query=None,audit=False)]
-        p=call(brain.store.path);assert p.returncode==0,(name,p.stderr)
+        expected=[[[r['id'],score] for score,r in rows] for rows in brain._ranked_memory_sets(limit,query=query,audit=False)]
+        p=call(brain.store.path,query,limit);assert p.returncode==0,(name,p.stderr)
         actual=json.loads(p.stdout);assert actual['owned_memory_ids']==owned,(name,actual['owned_memory_ids'],owned)
         maxerr=0.
         for seq,exp in zip((actual['direct_memory_scores'],actual['ranked_memory_scores']),expected):
             assert [x[0] for x in seq]==[x[0] for x in exp],(name,seq,exp)
             for (_,x),(_,y) in zip(seq,exp):
                 maxerr=max(maxerr,abs(x-y));assert math.isclose(x,y,rel_tol=0,abs_tol=2e-15),(name,x,y)
-        assert before==brain.store.digest() and call(brain.store.path).stdout==p.stdout
-        reports.append(dict(case=name,owned=owned,direct=expected[0],activated=expected[1],max_error=maxerr))
+        assert before==brain.store.digest() and call(brain.store.path,query,limit).stdout==p.stdout
+        reports.append(dict(case=name,query=query,limit=limit,owned=owned,direct=expected[0],activated=expected[1],max_error=maxerr))
         print(json.dumps(dict(case=name,owned=len(owned),direct=len(expected[0]),activated=len(expected[1]),max_error=maxerr)),flush=True)
     def fixture(name,bound,typed,expired=False,large=False):
         brain=make(a.out/(name+'.sqlite3'));subject=TowerIpseity(brain)
@@ -66,6 +70,35 @@ def run(a):
         return brain
     for name,bound,typed,expired,large in [('unbound',False,False,False,False),('declarations-only',True,False,False,False),('owned-transit',True,True,False,False),('inaccessible-owned-transit',True,True,True,False),('large-tick-dream',True,True,False,True)]:
         compare(name,fixture(name,bound,typed,expired,large))
+    # Actual certified query tokenization, matching-only seeds and unclamped
+    # positive result limits. Preserve the old no-query cases above.
+    context=fixture('context',False,False)
+    with context.store.transaction() as db:
+        db.execute("UPDATE memories SET text=?,tags_json=? WHERE id='a'",("flask \x00 KELVIN abcİ café",json.dumps(["silver key","BLUE","KELVIN"])))
+        db.execute("UPDATE memories SET text=?,tags_json=? WHERE id='b'",("middle blue",json.dumps(["flask","silver"])))
+        db.execute("UPDATE memories SET text=?,tags_json=? WHERE id='c'",("target after \x00 flask",json.dumps(["a b","café"])))
+        db.execute("UPDATE history_edges SET weight=-.8 WHERE edge_id='e2'")
+    for i,(query,limit) in enumerate([
+        ("flask",48), ("no matching seed",48), ("the and",48), ("",48),
+        ("blue blue silver",48), ("silver key",48), ("KELVIN abcİ café",48),
+        ("I have this account in mind, without claiming I witnessed it: “KELVIN abcİ café”",48),
+        ("target\x00flask",48), ("flask",0), ("flask",-3), ("flask",1),
+        ("flask",1300), ("flask",2), ("blue",3),
+    ]):
+        compare(f"context-{i}",context,query,limit)
+    owned=fixture('context-owned',True,True,True)
+    for i,(query,limit) in enumerate([("flask",48),("middle",48),("target",1),("absent",48)]):
+        compare(f"context-owned-{i}",owned,query,limit)
+    archive=fixture('context-archive',False,False)
+    with archive.store.transaction() as db:
+        db.executemany("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [(f"archive-{i:04d}",1,2,"experience",f"flask archive item {i}","fixture","lived_runtime_memory",0,.8,1,.4,0,None,"[]",1,None) for i in range(1300)])
+    compare("context-archive-full",archive,"flask",1300)
+    # Invalid query bytes fail closed and do not change the original.
+    bad=a.out/"bad-query.bin";bad.write_bytes(b"\xff")
+    before=context.store.digest()
+    assert subprocess.run([str(a.exe),"policy-bridge",str(context.store.path),"--certified-retrieval",str(bad),"48"],capture_output=True).returncode==2
+    assert before==context.store.digest()
     for mode in ('text','event','plane'):
         brain=fixture('tamper-'+mode,True,True)
         with brain.store.transaction() as db:
@@ -88,7 +121,7 @@ def run(a):
         with closing(sqlite3.connect(a.developed.as_uri()+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(p)) as dst:src.backup(dst)
         compare('developed',make(p))
     (a.out/'report.json').write_text(json.dumps(reports,indent=2)+'\n')
-    print(json.dumps(dict(matched_pairs=len(reports),cold_history_refused=True,max_error=max(r['max_error'] for r in reports),scope='certified_no_query_48_only')),flush=True)
+    print(json.dumps(dict(matched_pairs=len(reports),cold_history_refused=True,max_error=max(r['max_error'] for r in reports),scope='certified_contextual_retrieval_and_legacy_no_query')),flush=True)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()

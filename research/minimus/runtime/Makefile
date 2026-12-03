@@ -24,7 +24,7 @@ $(error PCRE2_MODE must be embedded or system)
 endif
 NATIVE_FLAGS = -std=c99 -ffp-contract=off -fno-fast-math
 EXPRESSION = speech_self_hearing.c speech_self_hearing.h speech_delivery.c speech_delivery.h speech_native.c
-SOURCES = lifecycle.c certified_ownership.h custody.h waking.h expression_lifecycle.h hearing_lifecycle.h sensory_lifecycle.h policy_bridge.h deliberation_retrieval.h owned_memory.h retrieval_scope.h thought_lifecycle.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c ../m2/state_digest.h $(EXPRESSION) ../m2/first_person.c ../m2/first_person.h ../m2/fp_unicode.h
+SOURCES = lifecycle.c query_tokens.h certified_ownership.h custody.h waking.h expression_lifecycle.h hearing_lifecycle.h sensory_lifecycle.h policy_bridge.h deliberation_retrieval.h owned_memory.h retrieval_scope.h thought_lifecycle.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c ../m2/state_digest.h $(EXPRESSION) ../m2/first_person.c ../m2/first_person.h ../m2/fp_unicode.h
 LIFECYCLE_UNITS = lifecycle.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c
 
 .PHONY: all controls

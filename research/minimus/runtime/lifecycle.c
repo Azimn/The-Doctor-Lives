@@ -215,19 +215,20 @@ static int rt10_data_version(sqlite3 *db,sqlite3_int64 *version){
 }
 /* Read-only certified retrieval on an original/frozen store. No checkpoint
  * attachment, policy execution, admission or mutation is authorized. */
-static int certified_retrieval_report(const char *path){
- sqlite3 *db=NULL;sqlite3_stmt *q=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *wake=NULL,*json=NULL;sqlite3_int64 tick,prior,after;int ok=0,sealed,required;
+static int certified_retrieval_report(const char *path,const unsigned char *query,size_t length,sqlite3_int64 limit,int contextual){
+ sqlite3 *db=NULL;sqlite3_stmt *q=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *wake=NULL,*json=NULL,*direct_sql=NULL;sqlite3_int64 tick,prior,after;int ok=0,sealed,required;
  if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK||sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024")||!rt10_data_version(db,&prior)||!EXEC("BEGIN"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='minimus_native_checkpoint' OR name='minimus_native_custody')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  sealed=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
- if((sealed&&!custody_verify(db))||get(db,"tick",&wake)||!valid_int(wake,&tick)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick))goto done;
+ if((sealed&&!custody_verify(db))||get(db,"tick",&wake)||!valid_int(wake,&tick)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,query,length,limit))goto done;
  if(sqlite3_prepare_v2(db,"SELECT required FROM rt10_scope",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  required=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
  out=sqlite3_str_new(db);
- sqlite3_str_appendf(out,"{\"scope\":\"certified_no_query_retrieval_preview\",\"ownership_required\":%s,\"owned_memory_ids\":",required?"true":"false");
+ sqlite3_str_appendf(out,"{\"scope\":\"%s\",\"ownership_required\":%s,\"owned_memory_ids\":",contextual?"certified_contextual_retrieval_preview":"certified_no_query_retrieval_preview",required?"true":"false");
  if(!rt10_ids(db,out,"SELECT id FROM rt10_memory_owned ORDER BY id",0))goto done;
  sqlite3_str_appendall(out,",\"direct_memory_scores\":");
- if(!rt_scores_json(db,out,"SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
+ direct_sql=sqlite3_mprintf("SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT %lld",(long long)limit);
+ if(!direct_sql||!rt_scores_json(db,out,direct_sql))goto done;
  sqlite3_str_appendall(out,",\"ranked_memory_scores\":");
  if(!rt_scores_json(db,out,"SELECT id,activated FROM rt10_ranked ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC"))goto done;
  sqlite3_str_appendall(out,",\"activated_memory_ids\":");
@@ -236,13 +237,27 @@ static int certified_retrieval_report(const char *path){
  json=sqlite3_str_finish(out);out=NULL;
  if(!json||!EXEC("COMMIT")||!rt10_data_version(db,&after)||prior!=after)goto done;
  puts(json);ok=1;
- done:sqlite3_finalize(q);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(wake);sqlite3_free(json);minimus_fp_free(fp);
+ done:sqlite3_finalize(q);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(wake);sqlite3_free(json);sqlite3_free(direct_sql);minimus_fp_free(fp);
  if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}return ok;
+}
+/* Query bytes use a file rather than argv so NUL and empty queries survive. */
+static int certified_query_file(const char *path,const char *file,const char *limit_text){
+ FILE *f=NULL;unsigned char *query=NULL;size_t n;char *end;long long limit;int ok=0;
+ errno=0;limit=strtoll(limit_text,&end,10);
+ if(errno||end==limit_text||*end)return 0;
+ if(limit<0)limit=0;
+ f=fopen(file,"rb");query=malloc(1048577u);
+ if(!f||!query)goto done;
+ n=fread(query,1,1048577u,f);
+ if(ferror(f)||n>1048576u||!feof(f))goto done;
+ ok=certified_retrieval_report(path,query,n,(sqlite3_int64)limit,1);
+ done:if(f)fclose(f);free(query);return ok;
 }
 int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
  cmd=argv[1];if(!strcmp(cmd,"certified-memory-fingerprint")&&argc==4){ok=certified_memory_fingerprint_report(argv[2],argv[3]);goto done;}
- if(!strcmp(cmd,"policy-bridge")&&argc==4&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_retrieval_report(argv[2]);goto done;}
+ if(!strcmp(cmd,"policy-bridge")&&argc==4&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_retrieval_report(argv[2],NULL,0,48,0);goto done;}
+ if(!strcmp(cmd,"policy-bridge")&&argc==6&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_query_file(argv[2],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"certified-history-audit")&&argc==3){ok=certified_history_report(argv[2]);goto done;}
  if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
  if(!strcmp(cmd,"init")&&argc==6){ok=native_init(argv[2],argv[3],argv[4],argv[5]);goto done;}

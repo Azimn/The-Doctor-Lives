@@ -71,10 +71,10 @@ static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double produ
  if(rc==SQLITE_DONE)ok=1;
  done:sqlite3_finalize(v);sqlite3_finalize(q);return ok;
 }
-static int rt10_spread(sqlite3 *db){
+static int rt10_spread(sqlite3 *db,sqlite3_int64 limit){
  sqlite3_stmt *q=NULL,*v=NULL;int rc,rr,ok=0;unsigned long budget=0;
  if(!EXEC("CREATE TEMP TABLE rt10_best(node TEXT,depth INTEGER,magnitude REAL,PRIMARY KEY(node,depth));CREATE TEMP TABLE rt10_bonus(memory TEXT PRIMARY KEY,bonus REAL);CREATE TEMP TABLE rt10_frontier(seq INTEGER PRIMARY KEY,node TEXT,product REAL,nodes TEXT,edges TEXT);CREATE TEMP TABLE rt10_paths(seed TEXT,target TEXT,depth INTEGER,product REAL,weight REAL,contribution REAL,nodes TEXT,edges TEXT)"))return 0;
- if(sqlite3_prepare_v2(db,"SELECT seed.id,(SELECT node_id FROM history_nodes WHERE memory_id=seed.id ORDER BY node_id DESC LIMIT 1) FROM (SELECT id FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 3) seed ORDER BY seed.id",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT seed.id,(SELECT node_id FROM history_nodes WHERE memory_id=seed.id ORDER BY node_id DESC LIMIT 1) FROM (SELECT id FROM rt10_direct WHERE query_hits>0 OR NOT EXISTS(SELECT 1 FROM rt10_query) ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 3) seed ORDER BY seed.id",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *seed=col_text(q,0),*node=col_text(q,1);if(!seed)goto done;if(!node)continue;
   if(!EXEC("DELETE FROM rt10_best;DELETE FROM rt10_frontier")||!rt10_edges(db,node,seed,1.,1,NULL,NULL,&budget))goto done;
@@ -83,7 +83,8 @@ static int rt10_spread(sqlite3 *db){
   sqlite3_finalize(v);v=NULL;if(rr!=SQLITE_DONE)goto done;
  }
  if(rc!=SQLITE_DONE)goto done;
- if(!EXEC("CREATE TEMP TABLE rt10_ranked AS SELECT d.*,d.score+coalesce(b.bonus,0)*d.access AS activated FROM rt10_direct d LEFT JOIN rt10_bonus b ON b.memory=d.id ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_ranked AS SELECT d.*,d.score+coalesce(b.bonus,0)*d.access AS activated FROM rt10_direct d LEFT JOIN rt10_bonus b ON b.memory=d.id ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT ?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,limit)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  ok=1;
  done:sqlite3_finalize(q);sqlite3_finalize(v);return ok;
 }

@@ -32,6 +32,7 @@ static void bridge_sql_overlap(sqlite3_context *ctx,int argc,sqlite3_value **v){
 /* Keep canonical ticks integral until after subtraction. Converting absolute
  * ticks to binary64 loses small ages above 2^53. Unsigned subtraction is
  * defined even across the signed endpoints; callers clamp negative ages. */
+#include "query_tokens.h"
 static double rt_age(sqlite3_int64 now,sqlite3_int64 earlier){
  return now>earlier?(double)((uint64_t)now-(uint64_t)earlier):0.;
 }
@@ -52,7 +53,7 @@ static void bridge_sql_salience(sqlite3_context *ctx,int argc,sqlite3_value **v)
  if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived"))
   access=rt_dream_access(now,created,base,rehearsal,sqlite3_value_type(v[5])!=SQLITE_NULL,sqlite3_value_int64(v[5]));
  recency=1./(1.+rt_age(now,updated)/12.);
- score=(base+.34*recency+fmin(.25,.06*log1p((double)rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence)*access;
+ score=(base+.34*recency+fmin(.25,.06*log1p((double)rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence+sqlite3_value_double(v[11]))*access;
  if(access==0.)sqlite3_result_null(ctx);else sqlite3_result_double(ctx,score);
 }
 static int bridge_json(sqlite3_str *out,const char *s0){return s0&&hearing_json_text(out,(const unsigned char*)s0,strlen(s0));}
@@ -79,7 +80,7 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
   * TEMP relations survive COMMIT; discard only our scratch relations before
   * recomputing from the new snapshot. The current audit consumes them before
   * that tick commits. Never reuse earlier scores or touch main-schema data. */
- if(!EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
+ if(!EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
  /* Reviewer-kit legacy lifecycle only; certified retrieval has its own read-only command. */
  if(!rt10_owned(db,fp)||!rt10_register_retrieval(db)||!rt10_scope(db,fp,0)||!rt10_graph_scope(db))goto done;
 
@@ -98,9 +99,9 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  sqlite3_finalize(q);q=NULL;
  /* Direct pre-spreading retrieval: exact original tie ordering and canonical
   * conflict suppression. No query bonus or history pressure without text. */
- if(!rt10_direct_rows(db,tick,terms))goto done;
+ if(!rt10_direct_rows(db,tick,terms,NULL,0))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!rt10_spread(db)||sqlite3_prepare_v2(db,"SELECT id FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(!rt10_spread(db,48)||sqlite3_prepare_v2(db,"SELECT id FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48",-1,&q,NULL)!=SQLITE_OK)goto done;
  n=0;while((rc=sqlite3_step(q))==SQLITE_ROW){if(n++)sqlite3_str_appendchar(rank_ids,1,',');if(!bridge_json(rank_ids,col_text(q,0)))goto done;}
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;

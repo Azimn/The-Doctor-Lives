@@ -16,9 +16,10 @@ static int rt10_scope(sqlite3 *db,void *fp,int certified){
 static int rt10_graph_scope(sqlite3 *db){
  return EXEC("CREATE TEMP VIEW rt10_graph_edges AS SELECT e.* FROM main.history_edges e WHERE (SELECT required FROM rt10_scope)=0 OR (EXISTS(SELECT 1 FROM main.history_nodes n JOIN rt10_allowed a ON a.id=n.memory_id WHERE n.node_id=e.source_node_id) AND EXISTS(SELECT 1 FROM main.history_nodes n JOIN rt10_allowed a ON a.id=n.memory_id WHERE n.node_id=e.target_node_id))");
 }
-static int rt10_direct_rows(sqlite3 *db,sqlite3_int64 tick,const char *terms){
+static int rt10_direct_rows(sqlite3 *db,sqlite3_int64 tick,const char *terms,const unsigned char *query,size_t length){
  sqlite3_stmt *q=NULL;int ok=0;
- if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.text,m.tags_json,m.external,rt10_access(?1,m.created_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt09_overlap(m.text,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class) score FROM main.memories m JOIN rt10_allowed a ON a.id=m.id) SELECT * FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ if(!rt10_query_terms(db,query,length))return 0;
+ if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH hits AS (SELECT m.*, (SELECT count(*) FROM rt10_query t WHERE rt10_token_hit(m.text,t.word) OR EXISTS(SELECT 1 FROM json_each(m.tags_json) j WHERE rt10_tag_hit(CASE j.type WHEN 'true' THEN 'True' WHEN 'false' THEN 'False' WHEN 'null' THEN 'None' ELSE CAST(j.value AS TEXT) END,t.word))) query_hits FROM main.memories m JOIN rt10_allowed a ON a.id=m.id), ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.text,m.tags_json,m.external,m.query_hits,rt10_access(?1,m.created_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt10_exact_overlap(m.text,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class,coalesce(1.0*m.query_hits/nullif((SELECT count(*) FROM rt10_query),0),0.0)) score FROM hits m) SELECT * FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
  sqlite3_finalize(q);return ok;
 }
 /* Original certified no-query open terms: only owned concerns and intentions
@@ -38,11 +39,11 @@ static char *rt10_certified_terms(sqlite3 *db,void *fp){
  done:sqlite3_finalize(q);if(!ok){sqlite3_free(terms);terms=NULL;}return terms;
 }
 static int rt10_register_retrieval(sqlite3 *db){
- return sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_overlap,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_salience",11,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_salience,NULL,NULL)==SQLITE_OK;
+ return sqlite3_create_function(db,"rt10_access",7,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_access,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_overlap,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt10_token_hit",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_token_hit,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt10_tag_hit",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_tag_hit,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt10_exact_overlap",2,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_overlap_exact,NULL,NULL)==SQLITE_OK&&sqlite3_create_function(db,"rt09_salience",12,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,bridge_sql_salience,NULL,NULL)==SQLITE_OK;
 }
-static int rt10_certified_retrieve(sqlite3 *db,void *fp,sqlite3_int64 tick){
+static int rt10_certified_retrieve(sqlite3 *db,void *fp,sqlite3_int64 tick,const unsigned char *query,size_t length,sqlite3_int64 limit){
  char *terms=NULL;int ok=0;
- if(!rt10_scope(db,fp,1)||!rt10_register_retrieval(db)||!(terms=rt10_certified_terms(db,fp))||!rt10_graph_scope(db)||!rt10_direct_rows(db,tick,terms)||!rt10_spread(db))goto done;
+ if(!rt10_scope(db,fp,1)||!rt10_register_retrieval(db)||!(terms=rt10_certified_terms(db,fp))||!rt10_graph_scope(db)||!rt10_direct_rows(db,tick,terms,query,length)||!rt10_spread(db,limit))goto done;
  ok=1;
  done:sqlite3_free(terms);return ok;
 }
