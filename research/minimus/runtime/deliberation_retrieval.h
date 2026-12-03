@@ -41,13 +41,12 @@ static int rt10_owned(sqlite3 *db,void *fp){
  done:sqlite3_finalize(v);sqlite3_finalize(q);return ok;
 }
 static void rt10_access(sqlite3_context *ctx,int argc,sqlite3_value **v){
- double now=sqlite3_value_double(v[0]),created=sqlite3_value_double(v[1]),base=sqlite3_value_double(v[2]),rehearsal=sqlite3_value_double(v[3]),last=sqlite3_value_double(v[4]),anchor,half,peak,access=1.;
+ sqlite3_int64 now=sqlite3_value_int64(v[0]),created=sqlite3_value_int64(v[1]),rehearsal=sqlite3_value_int64(v[3]);
+ double base=sqlite3_value_double(v[2]),access=1.;
  const unsigned char *kind=sqlite3_value_text(v[5]),*evidence=sqlite3_value_text(v[6]);(void)argc;
  if(!kind||!evidence||rehearsal<0||!isfinite(base)){sqlite3_result_error(ctx,"invalid memory",-1);return;}
- if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived")){
-  now=fmax(created,now);anchor=(sqlite3_value_type(v[4])!=SQLITE_NULL&&rehearsal>0)?fmin(now,fmax(created,last)):created;
-  half=fmin(64.,8.+16.*fmax(0.,fmin(1.,base))+8.*log2(1.+rehearsal));peak=.75+.25*pow(2.,-(anchor-created)/half);access=peak*pow(2.,-(now-anchor)/half);if(access<.125)access=0.;
- }
+ if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived"))
+  access=rt_dream_access(now,created,base,rehearsal,sqlite3_value_type(v[4])!=SQLITE_NULL,sqlite3_value_int64(v[4]));
  sqlite3_result_double(ctx,access);
 }
 static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double product,int depth,const char *nodes,const char *edges,unsigned long *budget){
@@ -110,6 +109,23 @@ static int rt10_ids(sqlite3 *db,sqlite3_str *out,const char *sql,int winner){
  sqlite3_str_appendchar(out,1,']');ok=1;
  done:sqlite3_finalize(q);return ok;
 }
+/* Export actual scores from the existing temporary ranked relations, not
+ * a second retrieval implementation. Engineer-only, bounded to 48 records. */
+static int rt_scores_json(sqlite3 *db,sqlite3_str *out,const char *sql){
+ sqlite3_stmt *q=NULL;int rc,n=0,ok=0;
+ if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK)goto done;
+ sqlite3_str_appendchar(out,1,'[');
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  double score=sqlite3_column_double(q,1);const char *id=col_text(q,0);
+  if(!id||!isfinite(score))goto done;
+  if(n++)sqlite3_str_appendchar(out,1,',');
+  sqlite3_str_appendchar(out,1,'[');if(!bridge_json(out,id))goto done;
+  sqlite3_str_appendf(out,",%!.17g]",score);
+ }
+ if(rc!=SQLITE_DONE)goto done;
+ sqlite3_str_appendchar(out,1,']');ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 static int rt10_selection(sqlite3 *db,sqlite3_str *out,int winner){
  sqlite3_stmt *q=NULL;char *cues=NULL,*cur,*end;int ok=0;
  if(sqlite3_create_function(db,"rt10_slug",1,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_slug_sql,NULL,NULL)!=SQLITE_OK||sqlite3_create_function(db,"rt10_lower",1,SQLITE_UTF8|SQLITE_DETERMINISTIC,NULL,rt10_lower_sql,NULL,NULL)!=SQLITE_OK||!EXEC("CREATE TEMP TABLE rt10_cue(word TEXT PRIMARY KEY)"))goto done;
@@ -124,6 +140,10 @@ static int rt10_selection(sqlite3 *db,sqlite3_str *out,int winner){
  if(!rt10_ids(db,out,"SELECT memory FROM rt10_bonus ORDER BY memory",winner))goto done;
  sqlite3_str_appendall(out,",\"ranked_memory_ids\":");
  if(!rt10_ids(db,out,"SELECT id FROM rt10_ranked ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC",winner))goto done;
+ sqlite3_str_appendall(out,",\"direct_memory_scores\":");
+ if(!rt_scores_json(db,out,"SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
+ sqlite3_str_appendall(out,",\"ranked_memory_scores\":");
+ if(!rt_scores_json(db,out,"SELECT id,activated FROM rt10_ranked ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC"))goto done;
  sqlite3_str_appendall(out,",\"candidate_record_ids\":");
  if(!rt10_ids(db,out,"SELECT id FROM rt10_ranked WHERE kind<>'identity_root' OR NOT EXISTS(SELECT 1 FROM rt10_ranked WHERE kind<>'identity_root') ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC",winner))goto done;
  sqlite3_str_appendall(out,",\"selected_record_ids\":");

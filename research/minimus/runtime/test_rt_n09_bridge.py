@@ -49,6 +49,13 @@ def run(a):
             err=abs(x-y);errors[path]=err
             assert np.isclose(x,y,atol=2e-6,rtol=2e-5),(path,x,y,err)
         else:assert x==y,(path,x,y)
+    def compare_retrieval(actual,direct,ranked):
+        for key,rows in [('direct_memory_scores',direct),('ranked_memory_scores',ranked)]:
+            observed=actual[key]
+            assert [x[0] for x in observed]==[row['id'] for _,row in rows],key
+            for (mid,score),(expected,row) in zip(observed,rows):
+                assert abs(score-expected)<=2e-15,(key,mid,score,expected)
+        return True
     pack=a.rt06/'founder.minp'
     due="INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('fixture-due',1,1,'I intend to read.','overdue',1,.7,'fixture')"
     concern="INSERT INTO concerns(id,created_tick,updated_tick,description,status,importance,uncertainty,source) VALUES('fixture-concern',1,1,'I consider authority and danger.','open',.8,.5,'fixture')"
@@ -92,6 +99,7 @@ def run(a):
         check(name+' full scoring audit and tendency',True)
         check(name+' exact owned intentions',actual['owned_intention_ids']==sorted(rid for rid,_ in owned))
         check(name+' exact signed activation ids',actual['activated_memory_ids']==sorted(bonuses))
+        check(name+' ordered retrieval scores at 2e-15 absolute',compare_retrieval(actual,direct,ranked))
         check(name+' exact post-spreading rank',actual['ranked_memory_ids']==[row['id'] for _,row in ranked])
         check(name+' exact policy candidates and selected memories',actual['candidate_record_ids']==candidate_ids and actual['selected_record_ids']==expected['source_record_ids'])
         check(name+' immutable cartridge and oracle neural tick',sha(native.read_bytes())==before and full_state(native)==logical and ref.neural.tick==nt)
@@ -232,6 +240,21 @@ def run(a):
             for sql0 in ('SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id','SELECT * FROM commitments ORDER BY id'):
                 assert [tuple(x) for x in db.execute(sql0)]==[tuple(x) for x in oracle.execute(sql0)],(name,sql0)
         check(name+' original rehearsal and intention continuity',True)
+    # Independent audit regression: absolute tick 2^60 with nearby ages.
+    # The legacy RT-N06 oracle remains pinned; this does NOT qualify the
+    # newer certified typed-owned-memory boundary.
+    tick=2**60
+    sql=[due,"UPDATE meta SET value='%d' WHERE key='tick'"%tick,
+         "UPDATE memories SET active=0",
+         "UPDATE memories SET active=1,created_tick=%d,updated_tick=%d,rehearsal_count=0,last_rehearsed_tick=NULL,base_salience=.4,confidence=.8,tags_json='[]' WHERE rowid=(SELECT min(rowid) FROM memories)"%(tick-24,tick-1),
+         "UPDATE memories SET active=1,created_tick=%d,updated_tick=%d,rehearsal_count=0,last_rehearsed_tick=NULL,base_salience=.4,confidence=.8,tags_json='[]' WHERE rowid=(SELECT min(rowid) FROM memories WHERE rowid>(SELECT min(rowid) FROM memories))"%(tick-24,tick-2),
+         "UPDATE memories SET active=1,kind='dream_recollection',evidence_class='dreamed_not_lived',created_tick=%d,updated_tick=%d,rehearsal_count=2,last_rehearsed_tick=%d,base_salience=.4,confidence=.8,tags_json='[]' WHERE rowid=(SELECT max(rowid) FROM memories)"%(tick-32,tick-16,tick-16)]
+    ref,native=setup('large-tick-age',sql)
+    direct,ranked=ref._ranked_memory_sets(48,audit=False)
+    assert len(direct)==3 and len(ranked)==3
+    before=full_state(native);actual=call('policy-bridge',native)
+    check('large-tick integer age and dream accessibility exact scores',compare_retrieval(actual,direct,ranked))
+    check('large-tick preview immutable',full_state(native)==before)
     fields={}
     for pair in pairs:
         for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)

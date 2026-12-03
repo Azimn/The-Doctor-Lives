@@ -29,14 +29,30 @@ static void bridge_sql_overlap(sqlite3_context *ctx,int argc,sqlite3_value **v){
  if(!a0||!b0)sqlite3_result_error_nomem(ctx);else sqlite3_result_int(ctx,bridge_overlap(a0,b0));
  sqlite3_free(a0);sqlite3_free(b0);
 }
+/* Keep canonical ticks integral until after subtraction. Converting absolute
+ * ticks to binary64 loses small ages above 2^53. Unsigned subtraction is
+ * defined even across the signed endpoints; callers clamp negative ages. */
+static double rt_age(sqlite3_int64 now,sqlite3_int64 earlier){
+ return now>earlier?(double)((uint64_t)now-(uint64_t)earlier):0.;
+}
+static double rt_dream_access(sqlite3_int64 now,sqlite3_int64 created,double base,sqlite3_int64 rehearsal,int has_last,sqlite3_int64 last){
+ sqlite3_int64 anchor=created;double half,peak,access;
+ if(now<created)now=created;
+ if(has_last&&rehearsal>0){anchor=last<created?created:last;if(anchor>now)anchor=now;}
+ half=fmin(64.,8.+16.*fmax(0.,fmin(1.,base))+8.*log2(1.+(double)rehearsal));
+ peak=.75+.25*pow(2.,-rt_age(anchor,created)/half);
+ access=peak*pow(2.,-rt_age(now,anchor)/half);
+ return access<.125?0.:access;
+}
 static void bridge_sql_salience(sqlite3_context *ctx,int argc,sqlite3_value **v){
- double now=sqlite3_value_double(v[0]),created=sqlite3_value_double(v[1]),updated=sqlite3_value_double(v[2]),base=sqlite3_value_double(v[3]),rehearsal=sqlite3_value_double(v[4]),last=sqlite3_value_double(v[5]),confidence=sqlite3_value_double(v[6]),access=1.,score;const unsigned char *kind=sqlite3_value_text(v[9]),*evidence=sqlite3_value_text(v[10]);(void)argc;
+ sqlite3_int64 now=sqlite3_value_int64(v[0]),created=sqlite3_value_int64(v[1]),updated=sqlite3_value_int64(v[2]),rehearsal=sqlite3_value_int64(v[4]);
+ double base=sqlite3_value_double(v[3]),confidence=sqlite3_value_double(v[6]),access=1.,score,recency;
+ const unsigned char *kind=sqlite3_value_text(v[9]),*evidence=sqlite3_value_text(v[10]);(void)argc;
  if(!kind||!evidence||rehearsal<0||!isfinite(base)||!isfinite(confidence)){sqlite3_result_error(ctx,"invalid memory",-1);return;}
- if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived")){
-  double anchor,half,peak;now=fmax(created,now);anchor=(sqlite3_value_type(v[5])!=SQLITE_NULL&&rehearsal>0)?fmin(now,fmax(created,last)):created;
-  half=fmin(64.,8.+16.*fmax(0.,fmin(1.,base))+8.*log2(1.+rehearsal));peak=.75+.25*pow(2.,-(anchor-created)/half);access=peak*pow(2.,-(now-anchor)/half);if(access<.125)access=0.;
- }
- score=(base+.34/(1.+fmax(0.,sqlite3_value_double(v[0])-updated)/12.)+fmin(.25,.06*log1p(rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence)*access;
+ if(!strcmp((const char*)kind,"dream_recollection")&&!strcmp((const char*)evidence,"dreamed_not_lived"))
+  access=rt_dream_access(now,created,base,rehearsal,sqlite3_value_type(v[5])!=SQLITE_NULL,sqlite3_value_int64(v[5]));
+ recency=1./(1.+rt_age(now,updated)/12.);
+ score=(base+.34*recency+fmin(.25,.06*log1p((double)rehearsal))+(sqlite3_value_int(v[7])?.18:0.)+(sqlite3_value_int(v[8])?.55:0.)+.08*confidence)*access;
  if(access==0.)sqlite3_result_null(ctx);else sqlite3_result_double(ctx,score);
 }
 static int bridge_json(sqlite3_str *out,const char *s0){return s0&&hearing_json_text(out,(const unsigned char*)s0,strlen(s0));}
