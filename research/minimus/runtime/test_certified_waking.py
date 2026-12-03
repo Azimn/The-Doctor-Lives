@@ -40,6 +40,8 @@ def run(a):
     assert len(subject.owned_memory_ids())==15
     brain.heartbeat(2)
     assert len(subject.verify_history())==19
+    # Original generic due commitment is only a waking trigger, not an owned intention.
+    brain.add_commitment("Review the experimental notes",due_tick=14)
     source=a.out/"frozen.sqlite3";frozen_copy(brain.store.path,source)
     pack=a.out/"start.minp";pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     with sqlite3.connect(source) as db:
@@ -134,6 +136,40 @@ def run(a):
         check(event+" acquired memory available to certified retrieval",mem in ranked["owned_memory_ids"] and [x[0] for x in ranked["direct_memory_scores"]]==[row["id"] for _,row in direct] and [x[0] for x in ranked["ranked_memory_scores"]]==[row["id"] for _,row in activated])
         old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
         sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
+    # Same learned individual crosses the overdue boundary. Its thoughts
+    # must use the actual certified retrieval and update its own memories.
+    from doctor_lives import cognition as oc, history as oh
+    thought_resources=[]
+    for i in range(2):
+        wake=ref.store.tick;before=call("certified-quiet-inspect",native)
+        resource=a.out/f"thought-{i}.resource"
+        result=call("certified-think-tick",native,f"thought-{i}",wake,resource=resource)
+        rss,wall=resource.read_text().split();thought_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
+        with contextlib.closing(sqlite3.connect(native)) as db:
+            db.row_factory=sqlite3.Row
+            hist=verify_subject_history(db)
+            pol=dict(db.execute("SELECT * FROM policy_decisions WHERE id=?",(result["policy_id"],)).fetchone())
+            ra=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(result["retrieval_id"],)).fetchone())
+        key=hist[-2]["key"].removeprefix(ip.RECORD)
+        ids={"policy":result["policy_id"],"thought":result["thought_id"]}
+        with patch.object(ip,"new_id",return_value=key),patch.object(oc,"new_id",lambda prefix:ids[prefix]),patch.object(oh,"new_id",lambda prefix:result["retrieval_id"]):
+            expected=ref.heartbeat(1)
+        assert len(expected["thoughts"])==1
+        th=expected["thoughts"][0]
+        check("native owned thought "+str(i),result["scope"]=="certified_waking_deliberation" and th["selected_action"]==pol["selected_action"] and hist[-1]["content"][0]["text"]==th["text"])
+        for field in ("base_action_scores","state_pressure","action_scores"):
+            audit_equal(json.loads(pol[field+"_json"]),th[field],"thought."+field)
+        with contextlib.closing(sqlite3.connect(ref.store.path)) as db:
+            db.row_factory=sqlite3.Row
+            ora=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(result["retrieval_id"],)).fetchone())
+            check("thought history "+str(i),verify_subject_history(db)==hist)
+        for field in ("config_json","direct_memory_ids_json","activated_memory_ids_json","path_contributions_json","ranked_memory_ids_json"):
+            audit_equal(json.loads(ra[field]),json.loads(ora[field]),"retrieval."+field)
+        check("exact thought retrieval state "+str(i),ra["state_digest_before"]==ra["state_digest_after"]==ora["state_digest_before"])
+        check("exact rehearsal and clock "+str(i),all(table(native,q)==table(ref.store.path,q) for q in ("SELECT * FROM needs ORDER BY key","SELECT * FROM commitments ORDER BY id","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id")))
+        post=call("certified-quiet-inspect",native)
+        check("no fabricated neural step "+str(i),post["neural_tick"]==before["neural_tick"] and post["checkpoint_sha256"]==before["checkpoint_sha256"] and post["state_revision"]==before["state_revision"]+4)
+        old=sha(native);check("exact thought retry "+str(i),call("certified-think-tick",native,f"thought-{i}",wake)==dict(result,replayed=True) and sha(native)==old)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -173,7 +209,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated))
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

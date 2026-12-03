@@ -299,6 +299,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"sense")&&argc==9){mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
  else if(!strcmp(cmd,"sense-inspect")&&argc==6){}
  else if(!strcmp(cmd,"policy-bridge")&&argc==3){}
+ else if(!strcmp(cmd,"certified-think-tick")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"think-tick")&&argc==5){mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"validate-subject")&&argc==4){if(!read_file(argv[3],&input,1048576u))goto done;}
  else if((strcmp(cmd,"inspect")&&strcmp(cmd,"export")&&strcmp(cmd,"fingerprint"))||argc!=3)goto usage;
@@ -314,7 +315,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")){
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-think-tick")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -333,6 +334,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
   printf("{\"scope\":\"lexical_preflight_only\",\"unchanged_subject\":%s,\"direct_output\":%s,\"state_sha256\":\"%s\",\"admission_authority\":false}\n",unchanged?"true":"false",(flags&64)?"true":"false",digest);ok=1;goto done;
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
+ if(!strcmp(cmd,"certified-think-tick")){ok=rt11_tick_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs,co_waking_policy,co_append_entry);goto done;}
  if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
  if(!strcmp(cmd,"fingerprint")||!strcmp(cmd,"certified-fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}

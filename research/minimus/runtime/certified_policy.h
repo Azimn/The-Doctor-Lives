@@ -19,15 +19,15 @@ static int co_policy_cues(sqlite3 *db){
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
-static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result){
+static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){
  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL;
  sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
- char config_sha[65],decision_sha[65];int i,rc,ok=0;
- if(sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,text,length,14)||!co_policy_state(db)||!co_policy_cues(db))goto done;
+ char config_sha[65],decision_sha[65];int i,rc,ok=0,winner=0;
+ if(sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,text,length,deliberate?48:14)||!co_policy_state(db)||!co_policy_cues(db))goto done;
  /* The source-bound neutral acquisition gate excludes open concerns.
   * Do not silently score a circumstance that requires an unported thought. */
- if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'),(SELECT required FROM rt10_scope)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)||sqlite3_column_int(q,1)!=1)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'),(SELECT required FROM rt10_scope)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||(!deliberate&&sqlite3_column_int(q,0))||sqlite3_column_int(q,1)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT k,json_extract(val,'$.felt') FROM co_policy_state WHERE family='needs' ORDER BY k",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
@@ -61,7 +61,7 @@ static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *
  sqlite3_finalize(q);q=NULL;
  /* Direct retrieval only: no associative bonus in policy history pressure.
   * The first fourteen original direct results are the sole eligible set. */
- if(!EXEC("CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 14;CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND d.query_hits>0 ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8"))goto done;
+ if(!EXEC(deliberate?"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48":"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 14")||!EXEC("CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND d.query_hits>0 ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT score,text,tags_json FROM co_policy_history ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT action,count(*) FROM co_policy_cues c WHERE rt10_token_hit(?1,c.word) OR EXISTS(SELECT 1 FROM json_each(?2) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),c.word)) GROUP BY action ORDER BY action",-1,&v,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   double score=sqlite3_column_double(q,0),weight;const unsigned char *line=sqlite3_column_text(q,1);const char *tags=col_text(q,2);int rr;
@@ -72,7 +72,19 @@ static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *
  }
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;sqlite3_finalize(v);v=NULL;
- (void)bridge_adjust(raw,clip,base,combined,pre,adjusted,&sum);
+ /* Certified no-query concern pressure consumes only admitted projections. */
+ if(!EXEC("CREATE TEMP TABLE co_policy_concerns AS SELECT k,entry,json_extract(val,'$.description') description,json_extract(val,'$.importance') importance,json_extract(val,'$.updated_tick') updated_tick FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'"))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT importance,rt10_exact_overlap(description,'authority coercion control forced order orders'),rt10_exact_overlap(description,'threat danger harm unsafe') FROM co_policy_concerns ORDER BY importance DESC,updated_tick DESC,k",-1,&q,NULL)!=SQLITE_OK)goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  double value=sqlite3_column_double(q,0);
+  if(!isfinite(value))goto done;
+  value=fmax(0.,fmin(1.,value));raw[4][7]+=.025*value;
+  if(sqlite3_column_int(q,1)){raw[4][1]+=.025*value;raw[4][9]-=.020*value;}
+  if(sqlite3_column_int(q,2))raw[4][3]+=.020*value;
+ }
+ if(rc!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ winner=bridge_adjust(raw,clip,base,combined,pre,adjusted,&sum);
  hex_digest((const unsigned char*)bridge_config,strlen(bridge_config),config_sha);hex_digest(text,length,decision_sha);
  out=sqlite3_str_new(db);if(!out)goto done;
  sqlite3_str_appendall(out,"{\"base_action_scores\":");bridge_vector(out,base);sqlite3_str_appendall(out,",\"action_scores\":");bridge_vector(out,adjusted);
@@ -81,12 +93,20 @@ static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *
  sqlite3_str_appendall(out,",\"relationships\":");if(!rt10_ids(db,out,"SELECT entry FROM co_policy_rels ORDER BY json_extract(val,'$.updated_tick') DESC,first_seq,first_pos",0))goto done;
  sqlite3_str_appendall(out,",\"commitments\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_goals ORDER BY importance DESC,updated_tick DESC,ord",0))goto done;
  sqlite3_str_appendall(out,",\"history\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_history ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
- sqlite3_str_appendall(out,",\"concerns\":[]},\"history_retrieval_ids\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
+ sqlite3_str_appendall(out,",\"concerns\":");if(!rt10_ids(db,out,"SELECT entry FROM co_policy_concerns ORDER BY importance DESC,updated_tick DESC,k",0))goto done;
+ sqlite3_str_appendall(out,"},\"history_retrieval_ids\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
  sqlite3_str_appendall(out,",\"unclipped_families\":");bridge_matrix(out,raw);sqlite3_str_appendall(out,",\"families\":");bridge_matrix(out,clip);sqlite3_str_appendall(out,",\"combined\":");bridge_vector(out,combined);
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);
- sqlite3_str_appendf(out,",\"denominator\":%!.17g}}}",sum);
+ sqlite3_str_appendf(out,",\"denominator\":%!.17g}}",sum);
+ if(deliberate){
+  sqlite3_str_appendf(out,",\"selected_action\":\"%s\"",names[winner]);
+  if(!rt10_selection(db,out,winner))goto done;
+ }
+ sqlite3_str_appendchar(out,1,'}');
  json=sqlite3_str_finish(out);out=NULL;if(!json)goto done;
  *result=json;json=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_finalize(v);minimus_fp_free(fp);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(json);return ok;
 }
+static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result){return co_policy_core(db,b,text,length,result,0);}
+static int co_waking_policy(sqlite3 *db,const Boundary *b,char **result){return co_policy_core(db,b,(const unsigned char*)"",0,result,1);}
 #endif
