@@ -27,19 +27,22 @@ static void rt10_access(sqlite3_context *ctx,int argc,sqlite3_value **v){
  }
  sqlite3_result_double(ctx,access);
 }
-static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double product,int depth,unsigned long *budget){
+static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double product,int depth,const char *nodes,const char *edges,unsigned long *budget){
  sqlite3_stmt *q=NULL,*v=NULL;int rc,ok=0;
  if(sqlite3_prepare_v2(db,"SELECT target,weight,edge_id FROM (SELECT target_node_id target,weight,edge_id FROM history_edges WHERE source_node_id=?1 UNION ALL SELECT source_node_id target,weight,edge_id FROM history_edges WHERE target_node_id=?1) ORDER BY target,edge_id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,node))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
-  const char *target=col_text(q,0);double weight=sqlite3_column_double(q,1),next=product*weight,mag=fabs(next),contribution;int accepted;
-  if(!target||!isfinite(next)||++*budget>1000000UL)goto done;
+  const char *target=col_text(q,0),*edge=col_text(q,2);double weight=sqlite3_column_double(q,1),next=product*weight,mag=fabs(next),contribution;int accepted;
+  if(!target||!edge||!isfinite(next)||++*budget>1000000UL)goto done;
   if(sqlite3_prepare_v2(db,"INSERT INTO rt10_best VALUES(?1,?2,?3) ON CONFLICT(node,depth) DO UPDATE SET magnitude=excluded.magnitude WHERE excluded.magnitude>magnitude",-1,&v,NULL)!=SQLITE_OK||sqlite3_bind_text(v,1,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_int(v,2,depth)!=SQLITE_OK||sqlite3_bind_double(v,3,mag)!=SQLITE_OK||sqlite3_step(v)!=SQLITE_DONE)goto done;
   accepted=sqlite3_changes(db);sqlite3_finalize(v);v=NULL;if(!accepted)continue;
   contribution=fmax(-.28,fmin(.28,.28*pow(.55,depth)*next));
   if(sqlite3_prepare_v2(db,"INSERT INTO rt10_bonus SELECT memory_id,?1 FROM history_nodes WHERE node_id=?2 AND memory_id<>?3 ON CONFLICT(memory) DO UPDATE SET bonus=max(-0.28,min(0.28,bonus+excluded.bonus))",-1,&v,NULL)!=SQLITE_OK||sqlite3_bind_double(v,1,contribution)!=SQLITE_OK||sqlite3_bind_text(v,2,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(v,3,seed,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(v)!=SQLITE_DONE)goto done;
   sqlite3_finalize(v);v=NULL;
+  if(sqlite3_prepare_v2(db,"INSERT INTO rt10_paths SELECT ?1,memory_id,?2,?3,?4,?5,json_insert(coalesce(?6,json_array(?7)),'$[#]',?8),json_insert(coalesce(?9,'[]'),'$[#]',?10) FROM history_nodes WHERE node_id=?8 AND memory_id<>?1",-1,&v,NULL)!=SQLITE_OK||
+   sqlite3_bind_text(v,1,seed,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_int(v,2,depth)!=SQLITE_OK||sqlite3_bind_double(v,3,next)!=SQLITE_OK||sqlite3_bind_double(v,4,weight)!=SQLITE_OK||sqlite3_bind_double(v,5,contribution)!=SQLITE_OK||(nodes?sqlite3_bind_text(v,6,nodes,-1,SQLITE_TRANSIENT):sqlite3_bind_null(v,6))!=SQLITE_OK||sqlite3_bind_text(v,7,node,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(v,8,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||(edges?sqlite3_bind_text(v,9,edges,-1,SQLITE_TRANSIENT):sqlite3_bind_null(v,9))!=SQLITE_OK||sqlite3_bind_text(v,10,edge,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(v)!=SQLITE_DONE)goto done;
+  sqlite3_finalize(v);v=NULL;
   if(depth==1&&weight>0){
-   if(sqlite3_prepare_v2(db,"INSERT INTO rt10_frontier(node,product) VALUES(?1,?2)",-1,&v,NULL)!=SQLITE_OK||sqlite3_bind_text(v,1,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_double(v,2,next)!=SQLITE_OK||sqlite3_step(v)!=SQLITE_DONE)goto done;
+   if(sqlite3_prepare_v2(db,"INSERT INTO rt10_frontier(node,product,nodes,edges) VALUES(?1,?2,json_array(?3,?1),json_array(?4))",-1,&v,NULL)!=SQLITE_OK||sqlite3_bind_text(v,1,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_double(v,2,next)!=SQLITE_OK||sqlite3_bind_text(v,3,node,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(v,4,edge,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(v)!=SQLITE_DONE)goto done;
    sqlite3_finalize(v);v=NULL;
   }
  }
@@ -48,13 +51,13 @@ static int rt10_edges(sqlite3 *db,const char *node,const char *seed,double produ
 }
 static int rt10_spread(sqlite3 *db){
  sqlite3_stmt *q=NULL,*v=NULL;int rc,rr,ok=0;unsigned long budget=0;
- if(!EXEC("CREATE TEMP TABLE rt10_best(node TEXT,depth INTEGER,magnitude REAL,PRIMARY KEY(node,depth));CREATE TEMP TABLE rt10_bonus(memory TEXT PRIMARY KEY,bonus REAL);CREATE TEMP TABLE rt10_frontier(seq INTEGER PRIMARY KEY,node TEXT,product REAL)"))return 0;
+ if(!EXEC("CREATE TEMP TABLE rt10_best(node TEXT,depth INTEGER,magnitude REAL,PRIMARY KEY(node,depth));CREATE TEMP TABLE rt10_bonus(memory TEXT PRIMARY KEY,bonus REAL);CREATE TEMP TABLE rt10_frontier(seq INTEGER PRIMARY KEY,node TEXT,product REAL,nodes TEXT,edges TEXT);CREATE TEMP TABLE rt10_paths(seed TEXT,target TEXT,depth INTEGER,product REAL,weight REAL,contribution REAL,nodes TEXT,edges TEXT)"))return 0;
  if(sqlite3_prepare_v2(db,"SELECT seed.id,(SELECT node_id FROM history_nodes WHERE memory_id=seed.id ORDER BY node_id DESC LIMIT 1) FROM (SELECT id FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 3) seed ORDER BY seed.id",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *seed=col_text(q,0),*node=col_text(q,1);if(!seed)goto done;if(!node)continue;
-  if(!EXEC("DELETE FROM rt10_best;DELETE FROM rt10_frontier")||!rt10_edges(db,node,seed,1.,1,&budget))goto done;
-  if(sqlite3_prepare_v2(db,"SELECT node,product FROM rt10_frontier ORDER BY seq",-1,&v,NULL)!=SQLITE_OK)goto done;
-  while((rr=sqlite3_step(v))==SQLITE_ROW){const char *n0=col_text(v,0);double prod=sqlite3_column_double(v,1);if(!n0||!rt10_edges(db,n0,seed,prod,2,&budget))goto done;}
+  if(!EXEC("DELETE FROM rt10_best;DELETE FROM rt10_frontier")||!rt10_edges(db,node,seed,1.,1,NULL,NULL,&budget))goto done;
+  if(sqlite3_prepare_v2(db,"SELECT node,product,nodes,edges FROM rt10_frontier ORDER BY seq",-1,&v,NULL)!=SQLITE_OK)goto done;
+  while((rr=sqlite3_step(v))==SQLITE_ROW){const char *n0=col_text(v,0);double prod=sqlite3_column_double(v,1);const char *nodes=col_text(v,2),*edges=col_text(v,3);if(!n0||!nodes||!edges||!rt10_edges(db,n0,seed,prod,2,nodes,edges,&budget))goto done;}
   sqlite3_finalize(v);v=NULL;if(rr!=SQLITE_DONE)goto done;
  }
  if(rc!=SQLITE_DONE)goto done;

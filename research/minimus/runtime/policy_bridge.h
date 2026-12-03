@@ -47,7 +47,7 @@ static void bridge_matrix(sqlite3_str *out,double v[5][A]){
  int i;sqlite3_str_appendchar(out,1,'{');for(i=0;i<5;i++){sqlite3_str_appendf(out,"%s\"%s\":",i?",":"",bridge_families[i]);bridge_vector(out,v[i]);}sqlite3_str_appendchar(out,1,'}');
 }
 #include "deliberation_retrieval.h"
-static int bridge_read(sqlite3 *db,const Boundary *b){
+static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  sqlite3_stmt *q=NULL;sqlite3_str *out=NULL,*need_ids=NULL,*concern_ids=NULL,*rank_ids=NULL;char *ni=NULL,*ci=NULL,*ri=NULL,*terms=NULL,*json=NULL;void *fp=NULL;
  double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
@@ -90,7 +90,7 @@ static int bridge_read(sqlite3 *db,const Boundary *b){
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);sqlite3_str_appendf(out,",\"denominator\":%!.17g}}",sum);
  if(!rt10_selection(db,out,winner))goto done;
  sqlite3_str_appendchar(out,1,'}');
- json=sqlite3_str_finish(out);out=NULL;if(!json||!EXEC("COMMIT"))goto done;puts(json);ok=1;
+ json=sqlite3_str_finish(out);out=NULL;if(!json)goto done;*result=json;json=NULL;ok=1;
  done:sqlite3_finalize(q);if(fp)minimus_fp_free(fp);sqlite3_free(terms);sqlite3_free(ni);sqlite3_free(ci);sqlite3_free(ri);sqlite3_free(json);
  if(out)sqlite3_free(sqlite3_str_finish(out));
  if(need_ids)sqlite3_free(sqlite3_str_finish(need_ids));
@@ -98,3 +98,5 @@ static int bridge_read(sqlite3 *db,const Boundary *b){
  if(rank_ids)sqlite3_free(sqlite3_str_finish(rank_ids));
  return ok;
 }
+
+static int bridge_read(sqlite3 *db,const Boundary *b){char *json=NULL;int ok=bridge_compute(db,b,&json)&&EXEC("COMMIT");if(ok)puts(json);sqlite3_free(json);return ok;}

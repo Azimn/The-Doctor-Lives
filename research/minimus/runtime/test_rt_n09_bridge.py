@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+from unittest.mock import patch
 import sys
 import numpy as np
 from test_rt_n06 import PINS, blob, sha, frozen_copy
@@ -23,10 +24,12 @@ def run(a):
     a.out.mkdir()
     env=dict(os.environ, PATH='/nonexistent')
     checks=[]; pairs=[]; resources=[]
-    def call(*args, code=0, measure=None):
-        cmd=[str(a.exe), *map(str,args)]
+    def call(*args, code=0, measure=None, fault=None):
+        cmd=[str(a.exe.with_name('minimus-lifecycle-fault') if fault else a.exe), *map(str,args)]
+        e=dict(env)
+        if fault:e['MINIMUS_RT_FAULT']=fault
         if measure: cmd=['/usr/bin/time','-f','%M %e','-o',str(measure),*cmd]
-        p=subprocess.run(cmd,env=env,capture_output=True,timeout=60)
+        p=subprocess.run(cmd,env=e,capture_output=True,timeout=60)
         assert p.returncode==code,(args,p.returncode,p.stderr.decode(errors='replace'))
         if measure:
             rss,wall=measure.read_text().split()
@@ -51,9 +54,9 @@ def run(a):
         ref=PretoriusBrain(d)
         with sqlite3.connect(d/'brain.sqlite3') as db:
             for sql in statements:db.execute(sql)
-            if name=='owned-graph':
+            if name.endswith('owned-graph'):
                 db.execute("INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('owned-lab',1,1,'read the book','overdue',1,.9,'telos:native:fixture-policy')")
-        if name=='owned-graph':
+        if name.endswith('owned-graph'):
             subject=TowerIpseity(ref)
             event=subject.event('Telos','I still intend to read the book.',PhenomenalMode.INTENTION,('owned-lab','fixture-policy'),attribution=SubjectiveSourceKind.SELF_OBSERVED)
             with ref.store.transaction() as db:subject.record(db,'laboratory-intention:owned-lab',(event,),phase='intention')
@@ -102,10 +105,56 @@ def run(a):
     before=sha(native.read_bytes());logical=full_state(native)
     call('policy-bridge',native,code=2)
     check('tampered source refused without mutation',sha(native.read_bytes())==before and full_state(native)==logical)
+    # RT-N11: actual waking tick on an independently opened native
+    # cartridge, compared with original heartbeat including its thought.
+    from doctor_lives import cognition as original_cognition, history as original_history
+    from doctor_lives.tower_ipseity import verify_subject_history
+    from test_rt_n06 import table
+    for name,sql in [('live-due',[due]),('live-concern',[concern]),('live-empty',[due,'UPDATE memories SET active=0']),('live-owned-graph',[concern])]:
+        ref,native=setup(name,sql)
+        initial=call('inspect',native);pre_neural=initial['checkpoint_sha256'];start=initial['waking_tick']
+        result=call('think-tick',native,'first',start)
+        assert not result['replayed'] and result['waking_tick']==start+1
+        ids={'policy':result['policy_id'],'thought':result['thought_id']}
+        with patch.object(original_cognition,'new_id',lambda prefix:ids[prefix]),patch.object(original_history,'new_id',lambda prefix:result['retrieval_id']):
+            expected=ref.heartbeat(1)
+        assert len(expected['thoughts'])==1
+        thought=expected['thoughts'][0]
+        with sqlite3.connect(native) as db,sqlite3.connect(ref.store.path) as oracle:
+            db.row_factory=oracle.row_factory=sqlite3.Row
+            policy=dict(db.execute('SELECT * FROM policy_decisions WHERE id=?',(result['policy_id'],)).fetchone())
+            native_thought=dict(db.execute('SELECT * FROM thoughts WHERE id=?',(result['thought_id'],)).fetchone())
+            check(name+' native thought and selected memories',native_thought['text']==thought['text'] and json.loads(native_thought['source_record_ids_json'])==thought['source_record_ids'] and policy['selected_action']==thought['selected_action'])
+            errs={}
+            for key in ('base_action_scores','action_scores','state_pressure'):compare(json.loads(policy[key+'_json']),thought[key],name+'.'+key,errs)
+            check(name+' actual native policy audit',policy['neural_checkpoint_sha256']==pre_neural and policy['policy_version']==thought['policy_version'])
+            ra=dict(db.execute('SELECT * FROM retrieval_audits WHERE id=?',(result['retrieval_id'],)).fetchone());oa=dict(oracle.execute('SELECT * FROM retrieval_audits WHERE id=?',(result['retrieval_id'],)).fetchone())
+            for key in ('config_json','direct_memory_ids_json','activated_memory_ids_json','path_contributions_json','ranked_memory_ids_json'):
+                compare(json.loads(ra[key]),json.loads(oa[key]),name+'.'+key,errs)
+            check(name+' exact native retrieval source paths and configuration',ra['state_digest_before']==ra['state_digest_after'])
+            check(name+' exact owned history',verify_subject_history(db)==verify_subject_history(oracle))
+            for sql0 in ('SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id','SELECT * FROM needs ORDER BY key','SELECT * FROM commitments ORDER BY id'):
+                assert [tuple(x) for x in db.execute(sql0)]==[tuple(x) for x in oracle.execute(sql0)],(name,sql0)
+            check(name+' exact rehearsal and needs and intentions',True)
+        after=call('inspect',native)
+        check(name+' no neural step and one thought history',after['neural_tick']==initial['neural_tick'] and after['checkpoint_sha256']==pre_neural and after['state_revision']==initial['state_revision']+3 and after['structural_history_entries']==initial['structural_history_entries']+1)
+        before=full_state(native);again=call('think-tick',native,'first',start)
+        check(name+' cold thought retry immutable',again['replayed'] and full_state(native)==before)
+    for fault in ('think-tick-clock','think-tick-thought','think-tick-before-commit','think-tick-after-commit'):
+        _,native=setup(fault,[due]);start=call('inspect',native)['waking_tick'];before=full_state(native)
+        call('think-tick',native,'fault',start,code=91,fault=fault)
+        call('inspect',native)
+        if fault!='think-tick-after-commit':check(fault+' rollback',full_state(native)==before)
+        result=call('think-tick',native,'fault',start)
+        check(fault+' exact retry',result['replayed']==(fault=='think-tick-after-commit') and call('inspect',native)['waking_tick']==start+1)
+    _,native=setup('quiet-think',[])
+    start=call('inspect',native)['waking_tick'];before=full_state(native)
+    call('think-tick',native,'quiet',start,code=2)
+    check('no thought on quiet tick',full_state(native)==before)
     fields={}
     for pair in pairs:
         for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)
-    report=dict(status='pass',scope='no_query_policy_scoring_direct_retrieval_only',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,peak_rss_kib=max(x['peak_rss_kib'] for x in resources),max_field_errors=fields)
+    report=dict(status='pass',scope='no_query_policy_scoring_and_native_waking_thought',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,peak_rss_kib=max(x['peak_rss_kib'] for x in resources),max_field_errors=fields)
     (a.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     groups={k:max((v for f,v in fields.items() if f.startswith(k+'.')),default=0.) for k in ('base_action_scores','action_scores','state_pressure')}
     print(json.dumps(dict(matched_pairs=len(pairs),checks=len(checks),max_errors=groups,peak_rss_kib=report['peak_rss_kib'],executable_bytes=report['executable_bytes'],resources=resources)))
