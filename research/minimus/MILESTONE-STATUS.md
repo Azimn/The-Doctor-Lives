@@ -43,3 +43,7 @@ See [reference reconciliation](release/AS-004-REFERENCE-RECONCILIATION.md). RT-N
 ## Certified continuation reconciliation (2026-12-02/03 UTC)
 
 [Scoped implementation and observed evidence](runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) supersedes the blanket certified-mutation refusal for the new explicitly authorized quiet path only. Certified contextual retrieval is qualified read-only, and four actual original-equivalent certified quiet ticks are independently operational in the common native runtime. Existing protected state fingerprints and source custody gate native state_line admission. This does not qualify certified acquisition, autonomous deliberation, complete Affectus, or a developed historical individual. No formal M0-M5 gate promotion; donor and historical lineage requirements retained.
+
+## Certified acquisition and policy continuation reconciliation (2026-12-03 UTC)
+
+[Observed evidence](runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) now qualifies the explicitly source-bound neutral certified acquisition path and original non-deliberative contextual policy projection on one evolving native founder (four quiet ticks, eight acquisitions, 103 named checks per compiler). The earlier blanket certified acquisition refusal is superseded only for this qualified scope. This is real cross-organ native integration, not independent qualification of complete organs or of certified deliberative cognition. No formal M0-M5 promotion, historical lineage waiver, or production merge.
