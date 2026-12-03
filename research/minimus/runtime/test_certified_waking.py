@@ -147,6 +147,8 @@ def run(a):
         check(event+" acquired memory available to certified retrieval",mem in ranked["owned_memory_ids"] and [x[0] for x in ranked["direct_memory_scores"]]==[row["id"] for _,row in direct] and [x[0] for x in ranked["ranked_memory_scores"]]==[row["id"] for _,row in activated])
         old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
         sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
+    from test_certified_situated import exercise as situated_exercise
+    situated_exercise(a,native,refdir,"experience-7",stimuli[-1],call,check,sha,original_rows,table)
     invalid=a.out/"appraisal-invalid.sqlite3";shutil.copyfile(initial,invalid)
     for label,app in [("out-of-domain",{"creation":1.1})]:
         args=packet(invalid,"eye","visual",label,"I see a flask.",appraisal=app);old=sha(invalid)

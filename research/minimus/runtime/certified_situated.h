@@ -1,0 +1,118 @@
+/* Bounded source-signed laboratory situated choice. Not Tower motor authority. */
+#ifndef MINIMUS_CERTIFIED_SITUATED_H
+#define MINIMUS_CERTIFIED_SITUATED_H
+typedef struct {char *key,*text;int tendency;double reg;} CoOffer;
+static void co_free_offers(CoOffer *a){int i;for(i=0;i<32;i++){sqlite3_free(a[i].key);sqlite3_free(a[i].text);}}
+static int co_offer_packet(sqlite3 *db,const Bytes *raw,CoOffer *offers,int *count,void *fp){
+ sqlite3_stmt *q=NULL;int rc,i,n=0,k,ok=0;const char *key,*text,*tendency;double pressure;
+ if(!raw->bytes||!raw->n||raw->n>32768||memchr(raw->bytes,0,raw->n))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_valid(?1),json_type(?1),json_array_length(?1)",-1,&q,NULL)!=SQLITE_OK||!hearing_text(q,1,raw->bytes,raw->n)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1||!eq(q,1,"array")||sqlite3_column_int(q,2)<1||sqlite3_column_int(q,2)>32)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(j.value,'$.key'),json_extract(j.value,'$.text'),json_extract(j.value,'$.tendency'),json_extract(j.value,'$.regulatory'),json_type(j.value,'$.regulatory'),(SELECT count(*) FROM json_each(j.value)),(SELECT count(DISTINCT key) FROM json_each(j.value)),j.type FROM json_each(?1) j ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!hearing_text(q,1,raw->bytes,raw->n))goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  key=col_text(q,0);text=col_text(q,1);tendency=col_text(q,2);pressure=sqlite3_column_double(q,3);
+  if(n>=32||!eq(q,7,"object")||sqlite3_column_int(q,5)!=4||sqlite3_column_int(q,6)!=4||!key||!sensory_id(key)||!text||strlen(text)>512||strncmp(text,"I could ",8)||strlen(text)<=8||!sensory_normalized((const unsigned char*)text,strlen(text))||minimus_fp_subject_v2(fp,(const unsigned char*)text,strlen(text),0)!=1||!tendency||(!eq(q,4,"integer")&&!eq(q,4,"real"))||!isfinite(pressure)||fabs(pressure)>.20)goto done;
+  for(i=0;i<n;i++)if(!strcmp(offers[i].key,key))goto done;
+  for(k=0;k<A&&strcmp(tendency,names[k]);k++){}
+  if(k==A)goto done;
+  offers[n].key=sqlite3_mprintf("%s",key);offers[n].text=sqlite3_mprintf("%s",text);
+  if(!offers[n].key||!offers[n].text)goto done;
+  offers[n].tendency=k;offers[n].reg=pressure;n++;
+ }
+ if(rc==SQLITE_DONE&&n){*count=n;ok=1;}
+ done:sqlite3_finalize(q);return ok;
+}
+static int co_situated_identity(const char *source,char request[81],char pid[40],char tid[41]){
+ char hash[65],*input=sqlite3_mprintf("MINIMUS:AS004:situated-source:v1\n%s",source);
+ if(!input)return 0;
+ hex_digest((const unsigned char*)input,strlen(input),hash);sqlite3_free(input);
+ snprintf(request,81,"situated:%s",hash);snprintf(pid,40,"policy_%.32s",hash);snprintf(tid,41,"thought_%.32s",hash);return 1;
+}
+static int co_situated_result(sqlite3 *db,const char *request,const char *pid,const char *tid,char **result){
+ sqlite3_stmt *q=NULL;const char *v;int ok=0;
+ if(sqlite3_prepare_v2(db,"SELECT json_object('scope','certified_source_situated_choice','policy_id',p.id,'thought_id',t.id,'selected_action',p.selected_action,'action_scores',json(p.action_scores_json),'appraisal',json(p.state_pressure_json),'waking_tick',p.tick,'motor_authority',json('false')) FROM main.policy_decisions p JOIN main.thoughts t ON t.generated_by='native_situated_source_choice:'||p.id JOIN minimus_native_requests r ON r.id=?1 WHERE p.id=?2 AND t.id=?3 AND p.trigger='native_situated_source_choice' AND t.trigger=p.trigger AND t.tick=p.tick AND r.prior_tick=r.final_tick",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request)||!TEXT(2,pid)||!TEXT(3,tid)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(*result=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
+static int co_situated_inspect(sqlite3 *db,const char *id,const char *type,const char *event){
+ char *source=sensory_source(id,type,event),request[81],pid[40],tid[41],*result=NULL;int ok=0;
+ if(source&&co_situated_identity(source,request,pid,tid)&&co_situated_result(db,request,pid,tid,&result)&&EXEC("COMMIT")){puts(result);ok=1;}
+ sqlite3_free(source);sqlite3_free(result);return ok;
+}
+static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path){
+ sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
+ CoOffer offers[32]={{0}};HearingTime stamp;void *fp=NULL;
+ char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL;
+ char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
+ const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,best=0.;int n=0,i,winner=-1,ok=0;
+ /* Do not silently substitute for the still-unported Tower capture and
+  * receipt-driven developmental, prospective and procedural families. */
+ if(!b->world||*b->world||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-5||c->generation==LLONG_MAX||!(source=sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources WHERE source_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,type)||!(v=col_text(q,1))||strlen(v)!=64||!(secret=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!minimus_state_digest(db,digest))goto done;
+ builder=sqlite3_str_new(db);if(!builder)goto done;
+ sqlite3_str_appendf(builder,"MINIMUS:AS004:situated:v1\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",id,type,event,b->wake,b->rev,c->hash,digest);
+ sqlite3_str_append(builder,(const char*)raw->bytes,(int)raw->n);
+ if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
+ message=sqlite3_str_finish(builder);builder=NULL;
+ if(!message||!sensory_hmac(secret,message,strlen(message),expected)||!sensory_equal(token.bytes,expected,64))goto done;
+ hex_digest((const unsigned char*)message,strlen(message),hash);
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?1)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_clear_scratch(db)||!rt10_scope(db,fp,1))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT m.id,m.text FROM main.memories m JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN minimus_native_requests r ON r.id=?1 WHERE m.source=?2 AND e.source=m.source AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind='observation' AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text AND e.tick=?3 AND m.created_tick=?3 AND r.final_tick=?4",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source_request)||!TEXT(2,source)||!INT(3,wake)||!INT(4,c->tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(mem=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(observation=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ builder=sqlite3_str_new(db);if(!builder)goto done;
+ sqlite3_str_appendall(builder,observation);
+ for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
+ if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
+ query=sqlite3_str_finish(builder);builder=NULL;
+ if(!query||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
+ {char *intent=sqlite3_mprintf("MINIMUS:AS004:situated-abstract:v1:%s",hash);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),abstract_hash);sqlite3_free(intent);}
+ if(!co_context_think(db,c,wake,rev,query,"situated-context",abstract_hash,&stamp,&abstract)||!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&midrev)||midrev!=rev+3||!minimus_state_digest(db,digest))goto done;
+ rt_fault("situated-abstract");
+ {double mod[4]={1.,0.,0.,1.};int weather=0;
+  if(!co_clear_scratch(db)||!co_weather_modulation(db,mod,&weather)||!rt10_certified_retrieve_mod(db,fp,wake,(const unsigned char*)query,strlen(query),48,mod[3]))goto done;
+ }
+ builder=sqlite3_str_new(db);if(!builder||!rt_scores_json(db,builder,"SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
+ direct=sqlite3_str_finish(builder);builder=NULL;if(!direct)goto done;
+ if(!EXEC("CREATE TEMP TABLE co_situated_offers(key TEXT PRIMARY KEY,tendency TEXT,text TEXT,regulatory REAL,base REAL,specific REAL,score REAL,appraisal TEXT)"))goto done;
+ for(i=0;i<n;i++){
+  const char *t=names[offers[i].tendency];
+  if(!co_policy_core(db,&mid,(const unsigned char*)offers[i].text,strlen(offers[i].text),&appraisal,2))goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;
+  base=.20*sqlite3_column_double(q,0);specific=fmax(-.05,fmin(.05,sqlite3_column_double(q,1)));score=base+offers[i].reg+specific;
+  if(!isfinite(base)||!isfinite(score))goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(sqlite3_prepare_v2(db,"INSERT INTO co_situated_offers VALUES(?1,?2,?3,?4,?5,?6,?7,json_extract(?8,'$.state_pressure'))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,offers[i].key)||!TEXT(2,t)||!TEXT(3,offers[i].text)||sqlite3_bind_double(q,4,offers[i].reg)!=SQLITE_OK||sqlite3_bind_double(q,5,base)!=SQLITE_OK||sqlite3_bind_double(q,6,specific)!=SQLITE_OK||sqlite3_bind_double(q,7,score)!=SQLITE_OK||!TEXT(8,appraisal)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  sqlite3_finalize(q);q=NULL;sqlite3_free(appraisal);appraisal=NULL;
+  if(winner<0||score>best||(score==best&&strcmp(offers[i].key,offers[winner].key)<0)){winner=i;best=score;}
+ }
+ if(winner<0||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_object('version','native-situated-source-v1','observation_memory_id',?1,'abstract_policy_id',json_extract(?2,'$.policy_id'),'abstract_action_scores',json_extract(?2,'$.action_scores'),'shared_direct_memory_scores',json(?3),'offer_appraisals',json((SELECT json_group_object(key,json_object('tendency',tendency,'text',text,'regulatory',regulatory,'base',base,'specific_pressure',specific,'final_score',score,'state_pressure',json(appraisal))) FROM (SELECT * FROM co_situated_offers ORDER BY key))),'source_packet_sha256',?4,'physical_authority','none','tower_appraisals','not_implemented_in_laboratory_scope'),(SELECT json_group_object(key,base) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_object(key,score) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j WHERE o.key=?5))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,abstract)||!TEXT(3,direct)||!TEXT(4,hash)||!TEXT(5,offers[winner].key)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(!(v=col_text(q,0))||!(audit_json=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(bases=sqlite3_mprintf("%s",v))||!(v=col_text(q,2))||!(finals=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(candidate=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(selected=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ intention=sqlite3_mprintf("I intend to %s",offers[winner].text+8);history_key=sqlite3_mprintf(PREFIX "decision:%s",pid);
+ if(!intention||!history_key||minimus_fp_subject_v2(fp,(const unsigned char*)intention,strlen(intention),0)!=1)goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.policy_decisions(id,tick,created_at,trigger,selected_action,base_action_scores_json,state_pressure_json,action_scores_json,candidate_record_ids_json,selected_record_ids_json,neural_tick,neural_checkpoint_sha256,policy_version) VALUES(?1,?2,?3,'native_situated_source_choice',?4,?5,?6,?7,?8,?9,?10,?11,'native-situated-source-v1')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,wake)||!TEXT(3,stamp.utc)||!TEXT(4,offers[winner].key)||!TEXT(5,bases)||!TEXT(6,audit_json)||!TEXT(7,finals)||!TEXT(8,candidate)||!TEXT(9,selected)||!INT(10,c->tick)||!TEXT(11,c->hash)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.thoughts(id,tick,text,trigger,generated_by,source_record_ids_json,action_tendencies_json) VALUES(?1,?2,?3,'native_situated_source_choice','native_situated_source_choice:'||?4,?5,?6)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tid)||!INT(2,wake)||!TEXT(3,intention)||!TEXT(4,pid)||!TEXT(5,selected)||!TEXT(6,finals)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Noesis','source_refs',json_array(?1,?2),'text',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!TEXT(2,tid)||!TEXT(3,intention)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5)goto done;
+ sqlite3_finalize(q);q=NULL;rt_fault("situated-decision");
+ if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5||after.count!=b->count+3||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
+ if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET revision=?1,history_head=?2,generation=?3 WHERE id=1 AND generation=?4 AND neural_tick=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.rev)||!TEXT(2,after.head)||!INT(3,c->generation+1)||!INT(4,c->generation)||!INT(5,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request)||!TEXT(2,hash)||!INT(3,c->tick)||!TEXT(4,c->hash)||!INT(5,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_situated_result(db,request,pid,tid,&result)||!custody_write(db,0,NULL))goto done;
+ rt_fault("situated-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("situated-after-commit");
+ puts(result);ok=1;
+ done:sqlite3_finalize(q);co_free_offers(offers);minimus_fp_free(fp);release_boundary(&mid);release_boundary(&after);release_bytes(&token);
+ if(builder)sqlite3_free(sqlite3_str_finish(builder));
+ sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);return ok;
+}
+#endif
