@@ -19,6 +19,9 @@ static int co_policy_cues(sqlite3 *db){
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
+static int co_clear_scratch(sqlite3 *db){
+ return EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_direct;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned");
+}
 static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){
  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL;
  sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
@@ -26,7 +29,7 @@ static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *tex
  char config_sha[65],decision_sha[65];int i,rc,ok=0,winner=0;
  /* Scratch tables belong to the current tick only, including repeated
   * deliberations inside a single native process. */
- if(!EXEC("DROP VIEW IF EXISTS temp.rt10_graph_edges;DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_direct;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;DROP TABLE IF EXISTS temp.rt10_cue;DROP TABLE IF EXISTS temp.rt10_ranked;DROP TABLE IF EXISTS temp.rt10_paths;DROP TABLE IF EXISTS temp.rt10_frontier;DROP TABLE IF EXISTS temp.rt10_bonus;DROP TABLE IF EXISTS temp.rt10_best;DROP TABLE IF EXISTS temp.rt10_direct;DROP TABLE IF EXISTS temp.rt10_owned"))goto done;
+ if(!co_clear_scratch(db))goto done;
  if(sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,text,length,deliberate?48:14)||!co_policy_state(db)||!co_policy_cues(db))goto done;
  /* The source-bound neutral acquisition gate excludes open concerns.
   * Do not silently score a circumstance that requires an unported thought. */

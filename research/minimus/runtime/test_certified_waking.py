@@ -252,6 +252,40 @@ def run(a):
         check("thought exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))==1)
     initial_before=sha(initial);call("certified-think-tick",initial,"quiet",brain.store.tick,code=2)
     check("quiet thought trigger refused",sha(initial)==initial_before)
+    # Original unconscious replay continues the very same learned and
+    # deliberated individual; no waking tick or dream claim is manufactured.
+    sleep_source=a.out/"pre-sleep.sqlite3";shutil.copyfile(native,sleep_source)
+    pre_sleep=call("certified-quiet-inspect",native);before_pack=call("certified-quiet-export",native,binary=True)
+    sleep_resource=a.out/"sleep.resource"
+    receipt=call("certified-sleep",native,"night",pre_sleep["neural_tick"],8,resource=sleep_resource)
+    rss,wall=sleep_resource.read_text().split();sleep_resources=dict(rss_kib=int(rss),wall_seconds=float(wall))
+    native_replays=table(native,"SELECT id,created_at,trigger,record_ids_json,summary FROM sleep_fragments ORDER BY rowid")
+    replay_ids=iter(r[0] for r in native_replays);replay_times=iter(r[1] for r in native_replays)
+    with patch.object(oc,"new_id",lambda prefix:next(replay_ids)),patch.object(oc,"utc_now",lambda:next(replay_times)):
+        expected=ref.sleep(8)
+    check("same individual completes eight unconscious replays",receipt["fragments"]==expected["fragments"]==8 and receipt["experienced_dream"] is False and receipt["waking_tick"]==expected["store_tick"])
+    original_replays=table(ref.store.path,"SELECT id,created_at,trigger,record_ids_json,summary FROM sleep_fragments ORDER BY rowid")
+    check("sleep record count",len(native_replays)==len(original_replays)==8)
+    for nr,rr in zip(native_replays,original_replays):
+        check("exact replay source order and text "+nr[0],nr[:3]==rr[:3] and json.loads(nr[3])==json.loads(rr[3]) and nr[4]==rr[4])
+    check("exact sleep rehearsal",table(native,"SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id")==table(ref.store.path,"SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id"))
+    post_sleep=call("certified-quiet-inspect",native)
+    check("sleep keeps waking clock and history unchanged",post_sleep["waking_tick"]==pre_sleep["waking_tick"] and post_sleep["structural_history_entries"]==pre_sleep["structural_history_entries"] and post_sleep["state_revision"]==pre_sleep["state_revision"]+16)
+    _,nt,arrays_after=decode(call("certified-quiet-export",native,binary=True))
+    _,rt,other=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
+    sleep_error=max(float(np.max(np.abs(arrays_after[name].astype("float64")-other[name].astype("float64")))) for name in FIELDS)
+    check("sleep matches all recurrent arrays",nt==rt==16 and all(np.allclose(arrays_after[name],other[name],atol=2e-6,rtol=2e-5) for name in FIELDS))
+    check("sleep learning changes weights",not np.array_equal(arrays_after["w"],decode(before_pack)[2]["w"]))
+    old=sha(native);check("sleep exact replay immutable",call("certified-sleep",native,"night",pre_sleep["neural_tick"],8)==dict(receipt,replayed=True) and sha(native)==old)
+    for fault in ("sleep-pending","sleep-recurrent","sleep-rehearsed","sleep-before-commit","sleep-after-commit"):
+        branch=a.out/(fault+".sqlite3");shutil.copyfile(sleep_source,branch)
+        original=original_rows(branch)
+        call("certified-sleep",branch,"night",pre_sleep["neural_tick"],8,exe=a.fault,code=91,fault=fault)
+        committed=fault=="sleep-after-commit"
+        check("sleep recovery clock "+fault,call("certified-quiet-inspect",branch)["neural_tick"]==pre_sleep["neural_tick"]+8*int(committed))
+        if not committed:check("sleep batch rollback "+fault,original_rows(branch)==original)
+        replay=call("certified-sleep",branch,"night",pre_sleep["neural_tick"],8)
+        check("sleep exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM sleep_fragments"))==8)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -291,7 +325,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 
