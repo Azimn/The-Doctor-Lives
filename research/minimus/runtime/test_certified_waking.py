@@ -93,7 +93,7 @@ def run(a):
             vf=a.out/(event+".scalars.json");vf.write_bytes(vector)
             return ("certified-appraise",path,source_id,kind,event,tick,payload,vf,token)
         return ("certified-sense",path,source_id,kind,event,tick,payload,token)
-    stimuli=["I see Henry Frankenstein beside a blue flask.","I hear the clock tick.","I see a silver key.","I hear Henry discuss the experiment.","I see café written on a card.","I hear a quiet bell.","I see the creature beside a dark green bottle.","I hear the wooden door creak."]
+    stimuli=["I see Henry Frankenstein beside a blue flask.","I hear the clock tick.","I see a silver key.","I hear Henry discuss the experiment.","I see café written on a card.","I hear a quiet bell.","I see the creature beside a dark green bottle in the garden.","I hear the wooden door creak."]
     appraisals=[None,dict(valence=-.2,arousal=.15,threat=.1,control=-.1),None,dict(valence=.25,novelty=.2,achievement=.3,social=.15),None,dict(isolation=.2,authority=.2,autonomy=-.1,intimacy=.1),None,dict(valence=-.1,creation=.4,achievement=-.2,novelty=-.2)]
     family_activated=set();policy_errors=[]
     def audit_equal(actual,expected,path=""):
@@ -303,6 +303,55 @@ def run(a):
         if not committed:check("sleep batch rollback "+fault,original_rows(branch)==original)
         replay=call("certified-sleep",branch,"night",pre_sleep["neural_tick"],8)
         check("sleep exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM sleep_fragments"))==8)
+    # A source-authorized interpretive reflection after the same individual's
+    # learned sleep. The stimulus is derived from an actually acquired memory.
+    from doctor_lives import conclave as original_conclave
+    from doctor_lives.lab_conclave_reflection import compile_readings
+    reflect_mem,reflect_event,reflect_text=table(native,"SELECT m.id,e.id,m.text FROM memories m JOIN events e ON m.source_event_id=e.id WHERE m.source LIKE '%:experience-6'")[0]
+    context="reflection:"+reflect_mem
+    before_reflect=call("certified-quiet-inspect",native);reflect_source=a.out/"pre-reflection.sqlite3";shutil.copyfile(native,reflect_source)
+    resource=a.out/"reflection.resource"
+    rr=call("certified-reflect",native,reflect_mem,before_reflect["waking_tick"],resource=resource)
+    rss,wall=resource.read_text().split();reflection_resources=dict(rss_kib=int(rss),wall_seconds=float(wall))
+    with contextlib.closing(sqlite3.connect(native)) as db:
+        db.row_factory=sqlite3.Row
+        hist=verify_subject_history(db)
+        rows=[dict(r) for r in db.execute("SELECT * FROM conclave_readings ORDER BY id")]
+        pa=dict(db.execute("SELECT * FROM policy_decisions WHERE id=?",(rr["policy_id"],)).fetchone())
+        ra=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(rr["retrieval_id"],)).fetchone())
+    with patch.object(original_conclave,"engineer_time",lambda:SimpleNamespace(utc_iso=rows[0]["utc_time"],beat=rows[0]["beat_time"])):
+        conclave=original_conclave.Conclave(ref.store,enabled=True)
+        readings=conclave.interpret(original_conclave.Stimulus(reflect_event,"world_verified",context,reflect_text[:2000].strip()))
+    query,packet_rows=compile_readings(readings)
+    check("five original source-bound interpretive spokes",rr["reading_count"]==len(readings)==5 and all(r.truth_status=="neither" for r in readings))
+    check("exact persisted interpretation rows",table(native,"SELECT * FROM conclave_readings ORDER BY id")==table(ref.store.path,"SELECT * FROM conclave_readings ORDER BY id"))
+    check("all rival interpretations enter one owned context",query==ra["query"]==hist[-2]["content"][0]["text"] and all(r["considered"] for r in packet_rows))
+    ids={"thought-context":hist[-2]["key"].removeprefix(ip.RECORD),"policy":rr["policy_id"],"thought":rr["thought_id"]}
+    with patch.object(oc,"new_id",lambda prefix:ids[prefix]),patch.object(oh,"new_id",lambda prefix:rr["retrieval_id"]),patch.object(oc,"utc_now",return_value=pa["created_at"]),patch.object(oh,"utc_now",return_value=ra["created_at"]):
+        expected=ref.think(context,decision_text=query)
+    for field in ("base_action_scores","state_pressure","action_scores"):
+        audit_equal(json.loads(pa[field+"_json"]),expected[field],"reflection."+field)
+    check("reflected selected thought and memories",pa["selected_action"]==expected["selected_action"] and json.loads(pa["selected_record_ids_json"])==expected["source_record_ids"] and hist[-1]["content"][0]["text"]==expected["text"])
+    with contextlib.closing(sqlite3.connect(ref.store.path)) as db:
+        db.row_factory=sqlite3.Row
+        oracle_audit=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(rr["retrieval_id"],)).fetchone())
+        check("reflection exact owned history",hist==verify_subject_history(db))
+    for field in ("config_json","direct_memory_ids_json","activated_memory_ids_json","path_contributions_json","ranked_memory_ids_json"):
+        audit_equal(json.loads(ra[field]),json.loads(oracle_audit[field]),"reflection.retrieval."+field)
+    check("reflection preserves own retrieval state",ra["state_digest_before"]==ra["state_digest_after"] and oracle_audit["state_digest_before"]==oracle_audit["state_digest_after"])
+    check("reflection rehearsal without invented memory",table(native,"SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id")==table(ref.store.path,"SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id"))
+    after_reflect=call("certified-quiet-inspect",native)
+    check("reflection no new waking or neural tick",after_reflect["waking_tick"]==before_reflect["waking_tick"] and after_reflect["neural_tick"]==before_reflect["neural_tick"] and after_reflect["checkpoint_sha256"]==before_reflect["checkpoint_sha256"])
+    old=sha(native);check("reflection exact source replay",call("certified-reflect",native,reflect_mem,before_reflect["waking_tick"])==dict(rr,replayed=True) and sha(native)==old)
+    call("certified-reflect",native,"missing-memory",after_reflect["waking_tick"],code=2);check("reflection refuses unowned input",sha(native)==old)
+    for fault in ("reflection-readings","reflection-context","reflection-before-commit","reflection-after-commit"):
+        branch=a.out/(fault+".sqlite3");shutil.copyfile(reflect_source,branch);rows0=original_rows(branch)
+        call("certified-reflect",branch,reflect_mem,before_reflect["waking_tick"],exe=a.fault,code=91,fault=fault)
+        committed=fault=="reflection-after-commit"
+        call("certified-quiet-inspect",branch)
+        if not committed:check("reflection rollback "+fault,original_rows(branch)==rows0)
+        replay=call("certified-reflect",branch,reflect_mem,before_reflect["waking_tick"])
+        check("reflection exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM conclave_readings"))==5)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -342,7 +391,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,reflection_resources=reflection_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

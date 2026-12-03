@@ -79,7 +79,7 @@ static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *tex
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;sqlite3_finalize(v);v=NULL;
  /* Certified no-query concern pressure consumes only admitted projections. */
- if(!EXEC("CREATE TEMP TABLE co_policy_concerns AS SELECT k,entry,json_extract(val,'$.description') description,json_extract(val,'$.importance') importance,json_extract(val,'$.updated_tick') updated_tick FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'"))goto done;
+ if(!EXEC("CREATE TEMP TABLE co_policy_concerns AS SELECT k,entry,json_extract(val,'$.description') description,json_extract(val,'$.importance') importance,json_extract(val,'$.updated_tick') updated_tick FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open' AND (NOT EXISTS(SELECT 1 FROM rt10_query) OR EXISTS(SELECT 1 FROM rt10_query t WHERE rt10_token_hit(json_extract(val,'$.description'),t.word)))"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT importance,rt10_exact_overlap(description,'authority coercion control forced order orders'),rt10_exact_overlap(description,'threat danger harm unsafe') FROM co_policy_concerns ORDER BY importance DESC,updated_tick DESC,k",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   double value=sqlite3_column_double(q,0);
