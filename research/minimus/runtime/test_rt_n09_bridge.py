@@ -154,6 +154,37 @@ def run(a):
     start=call('inspect',native)['waking_tick'];before=full_state(native)
     call('think-tick',native,'quiet',start,code=2)
     check('no thought on quiet tick',full_state(native)==before)
+    # RT-N12: a single native command autonomously crosses from quiet
+    # waking into an overdue commitment and two successive deliberations.
+    ref,native=setup('mixed-run',[due.replace("'overdue',1","'open',11")])
+    start=call('inspect',native)['waking_tick']
+    assert start==9
+    result=call('live-run',native,'life',start,4)
+    check('native scheduler quiet-to-thought transition',result['quiet_ticks']==2 and result['deliberative_ticks']==2)
+    from test_rt_n06 import table
+    ids=table(native,"SELECT id FROM thoughts WHERE trigger='heartbeat' ORDER BY tick")
+    policies=table(native,"SELECT id FROM policy_decisions WHERE trigger='heartbeat' ORDER BY tick")
+    audits=table(native,"SELECT id FROM retrieval_audits WHERE query='' ORDER BY tick")
+    assert len(ids)==len(policies)==len(audits)==2
+    it={'policy':iter(x[0] for x in policies),'thought':iter(x[0] for x in ids)}
+    ai=iter(x[0] for x in audits)
+    with patch.object(original_cognition,'new_id',lambda prefix:next(it[prefix])),patch.object(original_history,'new_id',lambda prefix:next(ai)):
+        expected=ref.heartbeat(4)
+    check('native scheduler original two thoughts',len(expected['thoughts'])==2)
+    with sqlite3.connect(native) as db,sqlite3.connect(ref.store.path) as oracle:
+        db.row_factory=oracle.row_factory=sqlite3.Row
+        check('mixed native lifecycle exact owned history',verify_subject_history(db)==verify_subject_history(oracle))
+        for sql0 in ('SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id','SELECT * FROM needs ORDER BY key','SELECT * FROM commitments ORDER BY id'):
+            assert [tuple(x) for x in db.execute(sql0)]==[tuple(x) for x in oracle.execute(sql0)],sql0
+    check('mixed native lifecycle exact evolving rehearsal and physiology',True)
+    before=full_state(native)
+    check('mixed native lifecycle exact retry',call('live-run',native,'life',start,4)==result and full_state(native)==before)
+    _,native=setup('mixed-fault',[due.replace("'overdue',1","'open',11")])
+    start=call('inspect',native)['waking_tick']
+    call('live-run',native,'life',start,4,code=91,fault='think-tick-before-commit')
+    check('mixed native lifecycle preserves quiet prefix on thought crash',call('inspect',native)['waking_tick']==start+2)
+    result=call('live-run',native,'life',start,4)
+    check('mixed native lifecycle resumes across thought crash',result['quiet_ticks']==2 and result['deliberative_ticks']==2 and call('inspect',native)['waking_tick']==start+4)
     fields={}
     for pair in pairs:
         for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)

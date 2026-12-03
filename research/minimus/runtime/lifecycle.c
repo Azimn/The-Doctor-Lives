@@ -165,6 +165,30 @@ static int wake_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite
  printf("{\"scope\":\"bounded_quiet_waking_run\",\"completed\":%lld,\"requested_start_tick\":%lld,\"requested_end_tick\":%lld,\"motor_authority\":false}\n",(long long)count,(long long)start,(long long)(start+count));
  return 1;
 }
+/* RT-N12: native waking scheduler chooses the quiet or thought branch.
+ * Existing receipts determine retry routing, never the current trigger. */
+static int live_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite3_int64 start,sqlite3_int64 count){
+ sqlite3_int64 i,thoughts=0;char id[97],thought_key[121];sqlite3_stmt *q=NULL;int ok=0;
+ if(!request_id(prefix)||strlen(prefix)>76||count<1||count>64||start>LLONG_MAX-count-1)return 0;
+ for(i=0;i<count;i++){
+  int n=snprintf(id,sizeof id,"live-run:%s:%lld",prefix,(long long)i),quiet,prior_quiet,prior_thought;
+  if(n<0||(size_t)n>=sizeof id)goto done;
+  n=snprintf(thought_key,sizeof thought_key,"think-tick:%s",id);if(n<0||(size_t)n>=sizeof thought_key)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?1),EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,thought_key)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  prior_quiet=sqlite3_column_int(q,0);prior_thought=sqlite3_column_int(q,1);sqlite3_finalize(q);q=NULL;
+  if(prior_quiet&&prior_thought)goto done;
+  quiet=prior_quiet?1:prior_thought?0:quiet_gate(db,start+i+1);
+  if(quiet==1){if(!heartbeat_ex(db,c,b,id,start+i,0))goto done;}
+  else if(quiet==0){if(!rt11_tick(db,c,b,id,start+i,0))goto done;thoughts++;}
+  else goto done;
+  if(i+1<count){
+   release_boundary(b);release_bytes(&c->image);memset(b,0,sizeof *b);memset(c,0,sizeof *c);
+   if(!EXEC("BEGIN IMMEDIATE")||!boundary(db,b)||!current(db,b,c,0)||!custody_verify(db))goto done;
+  }
+ }
+ printf("{\"scope\":\"native_waking_lifecycle_run\",\"completed\":%lld,\"deliberative_ticks\":%lld,\"quiet_ticks\":%lld,\"requested_end_tick\":%lld,\"motor_authority\":false}\n",(long long)count,(long long)thoughts,(long long)(count-thoughts),(long long)(start+count));ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
  cmd=argv[1];if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
@@ -172,7 +196,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"attach")&&argc==5){mutating=1;if(!read_file(argv[3],&input,MAX_PACK))goto done;}
  else if(!strcmp(cmd,"advance")&&argc==6){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected)||!read_file(argv[5],&input,MAX_OPS))goto done;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
- else if(!strcmp(cmd,"wake-run")&&argc==6){mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
+ else if((!strcmp(cmd,"wake-run")||!strcmp(cmd,"live-run"))&&argc==6){mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"speech-import")&&argc==5){mutating=1;}
  else if(!strcmp(cmd,"seal")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
@@ -208,7 +232,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
   printf("{\"scope\":\"lexical_preflight_only\",\"unchanged_subject\":%s,\"direct_output\":%s,\"state_sha256\":\"%s\",\"admission_authority\":false}\n",unchanged?"true":"false",(flags&64)?"true":"false",digest);ok=1;goto done;
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
- if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected);goto done;}
+ if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
  if(!strcmp(cmd,"fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
@@ -218,11 +242,12 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
  if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"wake-run")){ok=wake_run(db,&b,&c,argv[3],expected,count);goto done;}
+ if(!strcmp(cmd,"live-run")){ok=live_run(db,&b,&c,argv[3],expected,count);goto done;}
  if(!EXEC("COMMIT"))goto done;
  if(!strcmp(cmd,"export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB | think-tick DB REQUEST PRIOR_WAKING_TICK\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }
