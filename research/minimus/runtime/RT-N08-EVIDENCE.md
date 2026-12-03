@@ -1,6 +1,6 @@
 # RT-N08 authenticated neutral sensory ingress evidence
 
-Status: implementation submitted; compiler matrix and measurements not yet observed. Base 79e9207e77f6d0cb22c689df36a4e32a7086a3ac, reference bc8f1e085a8604e4c65a24c96090aa4cd2513f62. AS-004 scoped native research; no formal milestone promotion.
+Status: scoped native neutral sensory ingress implemented and tested; GCC and Clang matrix passed. Implementation commit 66de66c5688b955d7011954b9e05c6af11f2b795. Base 79e9207e77f6d0cb22c689df36a4e32a7086a3ac, reference bc8f1e085a8604e4c65a24c96090aa4cd2513f62. AS-004 scoped native research; no formal milestone promotion.
 
 ## Schema and authority
 
@@ -18,7 +18,18 @@ The existing GCC/Clang matrix extends RT-N06/07 with test_rt_n08.py. The Python 
 
 ## Measurements and results
 
-Not measured or observed at submission. The workflow prints and archives per-compiler report.json including maximum absolute array error, exact test counts, peak RSS in KiB, individual wall seconds, executable bytes and matched case details. No results inferred from RT-N06/07. This file records the implementation and preregistered acceptance procedure, not qualification.
+Observed GitHub Actions run [47005347708](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47005347708), completed successfully for both compilers on implementation commit 66de66c5688b955d7011954b9e05c6af11f2b795. GCC job [143908864592](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47005347708/job/143908864592); Clang job [143908864140](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47005347708/job/143908864140). Independent brain-tests workflow [47005347707](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47005347707) also completed successfully.
+
+| Observed RT-N08 metric | GCC | Clang |
+| --- | ---: | ---: |
+| Checks passed | 55 | 55 |
+| Matched original/native pairs | 3 | 3 |
+| Maximum absolute recurrent array error | 1.1920928955078125e-07 | 1.1920928955078125e-07 |
+| Peak ingress RSS, KiB | 12468 | 12528 |
+| Cold ingress wall latency, seconds (three observations) | 0.06, 0.06, 0.06 | 0.07, 0.07, 0.07 |
+| Executable bytes | 294848 | 279376 |
+
+Per-case peak RSS (KiB), in card-one, sound-one, card-unicode order: GCC 12468, 12400, 12464; Clang 12448, 12528, 12448. These are observed process peaks and coarse wall-clock observations, not worst-case resource guarantees. Both compilers preserved all 4096 neurons and matched the original recurrent arrays within the previously established tolerance. The three authenticated acquisitions per compiler changed the checkpoint digest, advanced the neural tick, and were retrievable with provenance. Negative and recovery controls passed, including exact precommit rollback and rejection of committed replays. Full per-compiler reports are archived by the workflow. Existing RT-N06 also passed 49 checks and four matched pairs per compiler, with maximum absolute array error 1.1920928955078125e-07. RT-N07 passed six pairs per compiler. No new formal milestone gate is asserted.
 
 ## Explicit non-claims
 
