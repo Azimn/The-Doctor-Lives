@@ -255,6 +255,34 @@ def run(a):
     before=full_state(native);actual=call('policy-bridge',native)
     check('large-tick integer age and dream accessibility exact scores',compare_retrieval(actual,direct,ranked))
     check('large-tick preview immutable',full_state(native)==before)
+    # Certified typed declarations must not silently enter the legacy
+    # runtime. This is a refusal guard, not a typed ownership implementation.
+    for suffix,key in [('plane','ipseity:memory-plane:v1:fixture'),('preawakening','ipseity:preawakening-admissions:v1')]:
+        source=a.out/('unsupported-'+suffix+'.sqlite3')
+        frozen_copy(a.rt06/'founder'/'brain.sqlite3',source)
+        with sqlite3.connect(source) as db:
+            db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(key,'{"plane":"evidence"}'))
+        dest=a.out/('unsupported-'+suffix+'-native.sqlite3');before=sha(source.read_bytes())
+        call('init',dest,source,pack,sha(pack.read_bytes()),code=2)
+        check('certified '+suffix+' boundary fails closed before publication',not dest.exists() and sha(source.read_bytes())==before)
+    # P99-inspired scratch scaling: a disk-backed exact graph search, not
+    # approximate LSH or a reduced memory responsibility. 1300 records plus
+    # a signed star graph exercise retrieval beyond its 48-result window.
+    archive_sql=[due,
+      """WITH RECURSIVE seq(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM seq WHERE i<1299)
+      INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json)
+      SELECT printf('archive-fixture-%04d',i),9,9,'observation','I see a book in the study.','fixture:archive','lived_runtime_memory',0,.8,0,CASE WHEN i=0 THEN .98 ELSE .90 END,'[]' FROM seq""",
+      """INSERT INTO history_nodes(node_id,label,node_type,activation,memory_id,provenance_json)
+      SELECT 'node-'||id,'archive fixture','memory',0.,id,'{}' FROM memories WHERE id LIKE 'archive-fixture-%'""",
+      """INSERT INTO history_edges(edge_id,source_node_id,target_node_id,weight,kind,provenance_json)
+      SELECT 'edge-'||id,'node-archive-fixture-0000','node-'||id,CASE WHEN substr(id,-1) IN ('0','3','6','9') THEN -.4 ELSE .6 END,'fixture','{}' FROM memories WHERE id LIKE 'archive-fixture-%' AND id<>'archive-fixture-0000'"""]
+    ref,native=setup('archive-1300',archive_sql)
+    direct,ranked=ref._ranked_memory_sets(48,audit=False)
+    assert len(direct)==len(ranked)==48
+    before=full_state(native);actual=call('policy-bridge',native,measure=a.out/'archive-1300-resource.txt')
+    check('1300-record exact bounded direct and activated result',compare_retrieval(actual,direct,ranked))
+    check('1300-record archive traversal preserves entire state',full_state(native)==before)
+    check('1300-record archive deterministic replay',actual==call('policy-bridge',native))
     fields={}
     for pair in pairs:
         for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)

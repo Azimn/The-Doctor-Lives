@@ -50,8 +50,17 @@ static int run_ops(const Bytes *b){FILE *fp=stream(b);unsigned char m[8];uint32_
  ok=fgetc(fp)==EOF&&!ferror(fp);
  done:if(fclose(fp))ok=0;return ok;
 }
+/* This executable still implements the legacy reviewer-kit history format.
+ * Explicitly refuse certified owned/evidence declarations even if the
+ * history happens to contain only structurally valid legacy records.
+ * Do not migrate or reinterpret the newer owning boundary. */
+static int legacy_ownership_format(sqlite3 *db){
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(sqlite3_prepare_v2(db,"SELECT NOT EXISTS(SELECT 1 FROM main.meta WHERE key='ipseity:preawakening-admissions:v1' OR substr(key,1,length('ipseity:memory-plane:v1:'))='ipseity:memory-plane:v1:')",-1,&q,NULL)==SQLITE_OK&&sqlite3_step(q)==SQLITE_ROW&&sqlite3_column_int(q,0)==1)ok=1;
+ sqlite3_finalize(q);return ok;
+}
 static int boundary(sqlite3 *db,Boundary *b){sqlite3_int64 a,c;
- if(!audit(db,&b->count)||get(db,"tick",&b->wake)||get(db,"state_version",&b->rev)||get(db,HEAD,&b->head)||get(db,"small-tower:world-binding-v1",&b->world)||!b->wake||!b->rev||!valid_int(b->wake,&a)||!valid_int(b->rev,&c))return 0;
+ if(!legacy_ownership_format(db)||!audit(db,&b->count)||get(db,"tick",&b->wake)||get(db,"state_version",&b->rev)||get(db,HEAD,&b->head)||get(db,"small-tower:world-binding-v1",&b->world)||!b->wake||!b->rev||!valid_int(b->wake,&a)||!valid_int(b->rev,&c))return 0;
  if(!b->head)b->head=sqlite3_mprintf("{\"sequence\":0,\"sha256\":null}");
  if(!b->world)b->world=sqlite3_mprintf("");
  return b->head&&b->world;
@@ -216,7 +225,14 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
   sqlite3_close(db);db=NULL;
   if(mutating||sqlite3_open_v2(argv[2],&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
  }
- sqlite3_busy_timeout(db,10000);if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
+ sqlite3_busy_timeout(db,10000);
+ /* P99-style disk-backed scratch rather than a second in-memory archive.
+  * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
+  * not a hard limit on process memory. Never discard candidates to fit. */
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")){
+  if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
+ }
+ if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
  if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
  if(!current(db,&b,&c,!strcmp(cmd,"export")))goto done;
  if(!strcmp(cmd,"custody-preflight")){ok=custody_legacy_report(db);goto done;}
