@@ -7,7 +7,7 @@
 #define MT_M 397u
 #define PH_MAX 512u
 #define PH_PREFIX 512u
-typedef struct { uint32_t w[MT_N], index; } PhRng;
+#include "ph_rng.h"
 static void init_gen(PhRng *s,uint32_t seed){
     uint32_t i;s->w[0]=seed;
     for(i=1;i<MT_N;i++)s->w[i]=1812433253u*(s->w[i-1]^(s->w[i-1]>>30))+i;

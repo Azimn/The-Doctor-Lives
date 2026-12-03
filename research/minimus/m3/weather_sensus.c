@@ -13,10 +13,11 @@
 #define MAX_SET 256
 #define MAX_CAND 64
 
-typedef struct {uint32_t mt[N],index; int cached; double cache;} RNG;
-typedef struct {double state[D],sens[K],opp[K],traj[W][D]; uint32_t count; int64_t tick; uint64_t seq; RNG rng;} Weather;
-typedef struct {int kind; double magnitude;} Driver;
-typedef struct {double magnitude,sensitivity,after[D]; int kind;} Receipt;
+#include "weather_sensus.h"
+typedef M3WeatherRng RNG;
+typedef M3Weather Weather;
+typedef M3WeatherDriver Driver;
+typedef M3WeatherReceipt Receipt;
 static const double weights[K][D]={{-.3,.6,0,0},{.6,0,.4,0},{-.6,.3,0,0},{.5,0,.5,0},{0,.5,0,0},{0,-.4,0,.4},{0,0,-.4,.5},{0,-.2,0,-.5}};
 static double clamp(double x,double a,double b){return fmax(a,fmin(b,x));}
 static uint32_t word(RNG *r){uint32_t y;unsigned i;if(r->index==N){for(i=0;i<N;i++){y=(r->mt[i]&UINT32_C(0x80000000))|(r->mt[(i+1)%N]&UINT32_C(0x7fffffff));r->mt[i]=r->mt[(i+397)%N]^(y>>1)^((y&1)?UINT32_C(0x9908b0df):0);}r->index=0;}y=r->mt[r->index++];y^=y>>11;y^=(y<<7)&UINT32_C(0x9d2c5680);y^=(y<<15)&UINT32_C(0xefc60000);y^=y>>18;return y;}

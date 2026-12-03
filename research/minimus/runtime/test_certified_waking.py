@@ -441,6 +441,84 @@ def run(a):
         if not committed:check("emotional rollback "+fault,original_rows(branch)==rows0)
         call(*args,code=2 if committed else 0)
         check("emotional exactly once "+fault,len(table(branch,"SELECT id FROM concerns"))==1 and len(table(branch,"SELECT id FROM thoughts WHERE trigger='event'"))==1)
+    # Start reviewed weather from the last authenticated perception, then
+    # the ordinary acquisition path itself drives all subsequent updates.
+    from doctor_lives.canonical_affectus_weather import load_reviewed_weather
+    from doctor_lives.tower_affectus import felt_words
+    from dataclasses import asdict
+    donor=load_reviewed_weather(a.root/"doctor_lives/data/affectus_donor")
+    weather_ref=donor.Affectus(donor.AffectusConfig(seed=1842))
+    weather_db=a.out/"weather.sqlite3";shutil.copyfile(native,weather_db)
+    weather_start=call("certified-quiet-inspect",weather_db)
+    start_mem=table(weather_db,"SELECT id FROM memories WHERE source LIKE '%:recall-peer'")[0][0]
+    old=sha(weather_db)
+    call("certified-weather-start",weather_db,"missing-memory",weather_start["waking_tick"],code=2)
+    check("weather refuses invented source",sha(weather_db)==old)
+    weather_origin=a.out/"weather-origin.sqlite3";shutil.copyfile(weather_db,weather_origin)
+    got=call("certified-weather-start",weather_db,start_mem,weather_start["waking_tick"])
+    check("weather starts only from admitted current percept",got["weather_tick"]==1)
+    weather_after_start=call("certified-quiet-inspect",weather_db)
+    check("weather initialization keeps neural and waking continuity",weather_after_start["waking_tick"]==weather_start["waking_tick"] and weather_after_start["neural_tick"]==weather_start["neural_tick"] and weather_after_start["state_revision"]==weather_start["state_revision"]+3)
+    old=sha(weather_db);call("certified-weather-start",weather_db,start_mem,weather_start["waking_tick"],code=2)
+    check("weather cannot be reset or replayed",sha(weather_db)==old)
+    weather_resources=[]
+    def compare_weather(path,mid,wt,actor,valence):
+        source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
+        drivers=(donor.DriverEvent("social_feedback",valence,source),) if actor and valence else ()
+        weather_ref.step(wt,drivers)
+        snap=weather_ref.snapshot()
+        state=json.loads(table(path,"SELECT value FROM meta WHERE key='six_organ_canonical_weather_v1'")[0][0])
+        assert state["schema"]=="pretorius.canonical-affectus-weather.native.v1"
+        assert state["last_tick"]==wt and state["event_seq"]==snap["event_seq"]
+        for name,keys in (("state",donor.DIMS),("sensitivity",donor.DRIVER_KINDS),("opponent",donor.DRIVER_KINDS)):
+            np.testing.assert_allclose([float(v) for v in state[name]],[snap[name][k] for k in keys],rtol=0,atol=1e-12)
+        np.testing.assert_allclose([[float(v) for v in row] for row in state["trajectory"]],[[row[k] for k in donor.DIMS] for row in snap["trajectory"]],rtol=0,atol=1e-12)
+        assert state["rng_state"][:2]==snap["rng_state"][:2] and state["rng_state"][2] is None
+        row=table(path,"SELECT waking_tick,memory_id,driver_json,report_json FROM minimus_affectus_events WHERE weather_tick=?",(wt,))[0]
+        receipt=json.loads(row[2]);report=json.loads(row[3])
+        assert row[0]==state["cursor"] and row[1]==mid and len(receipt)==len(drivers)
+        if drivers:
+            expected=snap["receipts"][-1]
+            assert receipt[0]==dict(kind=expected["driver_kind"],magnitude=expected["magnitude"],sensitivity=expected["sensitivity"],state_after=[v for _,v in expected["state_after"]])
+        felt=weather_ref.emit_interoception(wt,"fixture")
+        assert report["felt"]==felt.value and report["confidence"]==felt.confidence and report["modulation"]==list(asdict(weather_ref.modulation()).values())
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.row_factory=sqlite3.Row;hist=verify_subject_history(db)
+        entry=next(e for e in hist if e["key"]==ip.RECORD+"affect:"+mid)
+        assert entry["phase"]=="affect" and entry["tick"]==state["cursor"]
+        assert [x["text"] for x in entry["content"]]==list(felt_words(felt.value))
+        assert all(x["organ"]=="Affectus" and x["mode"]=="feeling" and x["source_refs"]==[mid] and x["attribution"]=="unknown" for x in entry["content"])
+        check("reviewed weather trajectory, RNG, receipt and felt history "+str(wt),True)
+    compare_weather(weather_db,start_mem,1,None,0.)
+    for i,valence in enumerate([.8]*6+[-.9]*4+[0.]*5+[.5]*3,2):
+        actor="Rosa Brandl" if valence else None
+        percept="I see Rosa Brandl offer a book." if valence>0 else "I hear Rosa Brandl reproach me." if valence<0 else "I hear the clock tick."
+        before=call("certified-quiet-inspect",weather_db);resource=a.out/f"weather-{i}.resource"
+        args=packet(weather_db,"eye","visual",f"weather-{i}",percept,appraisal={"valence":valence} if actor else None,actor=actor)
+        got=call(*args,resource=resource);rss,wall=resource.read_text().split()
+        weather_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
+        compare_weather(weather_db,got["memory_id"],i,actor,valence)
+        after=call("certified-quiet-inspect",weather_db)
+        check("ordinary experience advances both weather and recurrent life "+str(i),after["waking_tick"]==before["waking_tick"]+1 and after["neural_tick"]==before["neural_tick"]+1 and after["state_revision"]==before["state_revision"]+8+int(actor is not None))
+    check("bounded weather trajectory and durable receipt history",len(table(weather_db,"SELECT weather_tick FROM minimus_affectus_events"))==19 and len(json.loads(table(weather_db,"SELECT value FROM meta WHERE key='six_organ_canonical_weather_v1'")[0][0])["trajectory"])==8)
+    for fault in ("weather-receipt","weather-admitted","weather-before-commit","weather-after-commit"):
+        branch=a.out/("weather-start-"+fault+".sqlite3");shutil.copyfile(weather_origin,branch)
+        rows0=original_rows(branch)
+        call("certified-weather-start",branch,start_mem,weather_start["waking_tick"],exe=a.fault,code=91,fault=fault)
+        committed=fault=="weather-after-commit"
+        call("certified-quiet-inspect",branch)
+        if not committed:check("weather initialization rollback "+fault,original_rows(branch)==rows0)
+        call("certified-weather-start",branch,start_mem,weather_start["waking_tick"],code=2 if committed else 0)
+        check("weather initialization exactly once "+fault,len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==1)
+    for fault in ("weather-receipt","weather-admitted","sensory-before-commit","sensory-after-commit"):
+        branch=a.out/("weather-life-"+fault+".sqlite3");shutil.copyfile(weather_db,branch)
+        rows0=original_rows(branch);args=packet(branch,"eye","visual","weather-life-"+fault,"I hear Rosa Brandl speak.",appraisal={"valence":.8},actor="Rosa Brandl")
+        call(*args,exe=a.fault,code=91,fault=fault)
+        committed=fault=="sensory-after-commit"
+        call("certified-quiet-inspect",branch)
+        if not committed:check("weather acquisition rollback "+fault,original_rows(branch)==rows0 and len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==19)
+        call(*args,code=2 if committed else 0)
+        check("weather acquisition exactly once "+fault,len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==20)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
@@ -480,7 +558,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,reflection_resources=reflection_resources,emotional_resources=emotional_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,sleep_resources=sleep_resources,sleep_error=sleep_error,reflection_resources=reflection_resources,emotional_resources=emotional_resources,weather_resources=weather_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

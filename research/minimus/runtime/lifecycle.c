@@ -164,6 +164,7 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "certified_sleep.h"
 #include "certified_reflection.h"
 #include "certified_event.h"
+#include "certified_weather.h"
 /* Bounded native quiet waking loop. Each tick is its own durable transaction.
  * A retry of the identical prefix/start/count recovers earlier receipts.
  * Never advance past the first tick requiring unported deliberation. */
@@ -290,6 +291,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"certified-heartbeat")&&argc==5){certified=1;mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"certified-quiet-inspect")||!strcmp(cmd,"certified-quiet-export"))&&argc==3){certified=1;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
+ else if(!strcmp(cmd,"certified-weather-start")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"certified-reflect")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"certified-sleep")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"certified-live-run")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
@@ -323,7 +325,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")){
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -342,6 +344,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
   printf("{\"scope\":\"lexical_preflight_only\",\"unchanged_subject\":%s,\"direct_output\":%s,\"state_sha256\":\"%s\",\"admission_authority\":false}\n",unchanged?"true":"false",(flags&64)?"true":"false",digest);ok=1;goto done;
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
+ if(!strcmp(cmd,"certified-weather-start")){ok=co_weather_start(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"certified-reflect")){ok=co_reflect(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"certified-sleep")){ok=co_sleep(db,&c,&b,argv[3],expected,count);goto done;}
  if(!strcmp(cmd,"certified-think-tick")){ok=rt11_tick_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs,co_waking_policy,co_append_entry);goto done;}
@@ -350,7 +353,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
- if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition);goto done;}
+ if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")||!strcmp(cmd,"certified-sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
