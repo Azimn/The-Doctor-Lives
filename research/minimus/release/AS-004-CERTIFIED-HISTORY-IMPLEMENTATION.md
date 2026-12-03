@@ -9,3 +9,13 @@ The existing bounded native lexical matcher gains a distinct v2 form check using
 Reproduce with the existing minimus-rt-n03 workflow under both GCC and Clang. The new tests compare the actual pinned certified form and verify_subject_history against the native matcher and common executable. Synthetic mixed legacy/v2 fixtures, including a deliberately unverified binding, exercise the envelope only. Quote-only, ungranted diary, third-person, wrong version, head, tail and altered record controls must reject. Every fixture checks source bytes unchanged. The existing regression oracle remains pinned separately; do not substitute it for certified comparison.
 
 Results: implementation committed; workflow qualification pending at authoring time. Do not promote any milestone from this record alone. No measured resource result yet. The stricter native envelope expects original canonical field counts; arbitrary extra fields are not supported. Historical developed checkpoint copies, typed memory fingerprints, metadata fingerprints, exact eligible phase/source binding, ownership filtering and graph transit, new admission writers, cold continuation, Affectus/Conclave/Phantasmagorium lifecycle integration and full independent individual remain open. No claim of ownership, authenticated historical import, or full certified equivalence.
+
+## Observed first implementation qualification
+
+[Run 47033616263](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47033616263): both GCC job 144004254108 and Clang job 144004253766 completed successfully, including prior integrated regression suites. Both reported exactly:
+
+`{"comparisons": 26016, "mismatches": [], "invalid_controls": 5, "scope": "form only; no ownership or admission authority"}`
+
+GCC executable 353656 bytes; maximum mixed sensory/life RSS 12952 KiB; 1300-record retrieval 9208 KiB, .04 s. Clang executable 326240 bytes; mixed RSS 12868 KiB; 1300-record retrieval 9052 KiB, .04 s. These measurements cover the earlier native runtime with v2 matcher linked, not the certified history audit path or full individual.
+
+[Run 47033796787](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47033796787) Clang job 144004867830 compiled the new common executable, then the certified history setup failed before executing the comparison: `fatal: pathspec 'doctor_lives' did not match any files`; tar exited nonzero. The archive command was executed in the runtime subdirectory. Correct the command to use the repository root, preserving the pinned commit and every test criterion. No history qualification from that failed arm.
