@@ -135,3 +135,11 @@ The [governing charter](../README.md) and [milestone status](../MILESTONE-STATUS
 ## RT-N05 whole-cartridge custody candidate
 
 Native initialization and transaction paths seal the complete schema, cognitive and auxiliary table values, operational receipts and request history, with separately validated neural envelope. Existing unsealed cartridges require explicit trusted-copy migration, no silent adoption. New integrity, continuation and failure controls submitted; qualification pending. No new cognitive or source authority.
+
+## RT-N05 custody evidence
+
+[Successful CI](https://github.com/Azimn/The-Doctor-Lives/actions/runs/46999379546) qualifies 24 whole-cartridge integrity/recovery controls per compiler on the original-schema structural fixture; RT-N03/04, embedded matcher and all prior Expression controls also pass. Native binary GCC 273168 bytes, Clang 253568 bytes, no dynamic PCRE2. Drift in canonical values, auxiliary tables, journals, earlier requests, schema or seal is rejected without repair; transaction failures preserve coherent checkpoint/seal. Explicit legacy migration only. No full-individual claim.
+
+## RT-N06 native source-bound self-perception acquisition candidate
+
+One new native cognitive operation consumes a trusted, already acknowledged same-cartridge local speech receipt under the original laboratory ownership marker. It derives original first-person text or exact withheld-content fallback, validates prior history and current language/source boundary, acquires the canonical event, memory, classification, timecode and ordered history, updates original neutral-experience needs and due commitments, and steps/learns in the existing legacy recurrent substrate. All coupled state and source replay receipt commit atomically. No raw input, speech production, motor authority or original full deliberation. Open-concern branch fails closed. Actual developed original differential, persistence and resource controls submitted; qualification pending.

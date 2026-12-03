@@ -56,6 +56,18 @@ jobs:
       - name: Verify common executable lexical preflight
         working-directory: research/minimus/runtime
         run: python test_rt_n04.py --exe build/minimus-lifecycle --db build/rt-n03-results/native.sqlite3 --out build/rt-n04-results
+      - name: Prepare exact original cognitive oracle
+        run: |
+          mkdir -p "$RUNNER_TEMP/original"
+          git archive bc8f1e085a8604e4c65a24c96090aa4cd2513f62 doctor_lives | tar -x -C "$RUNNER_TEMP/original"
+          python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Compare native self-perception to developed original individual
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n06.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --out build/rt-n06-results
       - name: Re-run previous Expression component controls
         working-directory: research/minimus/runtime
         run: |
@@ -72,4 +84,5 @@ jobs:
             research/minimus/runtime/build/embedded-lexical-report.json
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json
+            research/minimus/runtime/build/rt-n06-results/report.json
           retention-days: 90
