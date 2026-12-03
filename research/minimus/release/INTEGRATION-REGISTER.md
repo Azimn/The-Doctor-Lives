@@ -160,3 +160,7 @@ Decode the verified SQLite-owned neural BLOB while its statement is live; retain
 ## RT-N08 authenticated neutral sensory ingress candidate (AS-004)
 
 [Evidence and protocol](../runtime/RT-N08-EVIDENCE.md): submitted typed visual/auditory ingress, trusted frozen cartridge source registry pinned by custody, event-specific HMAC, existing first-person preflight and IP-N02 exact-byte volatile grant, atomic original neutral Sensus acquisition, recurrent checkpoint and durable replay refusal. Native provenance inspection and GCC/Clang original differential, negative and crash controls added; qualification and measurements pending observed CI. No formal gate promotion, no general world/body or deliberation claim.
+
+## RT-N09 no-query scoring bridge candidate (AS-004)
+
+[Evidence](../runtime/RT-N09-BRIDGE-EVIDENCE.md): read-only direct retrieval and original no-query policy scoring/selection differential submitted. Activated retrieval and native Telos ownership reacquisition remain open; no heartbeat wiring or milestone promotion.
