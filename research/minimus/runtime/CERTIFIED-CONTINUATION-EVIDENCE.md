@@ -141,3 +141,29 @@ The pinned Python `BrainStore.digest` hashes literal SQL text, including JSON fo
   }
 ]
 ```
+
+## Certified continuous-life integration (2026-12-03 UTC)
+
+Scheduler commit `f5273f11df6db4950fb60084cf83a567ab154dac` qualifies the autonomous quiet/deliberative waking branch in the existing native executable: the original due threshold is crossed after learned acquisition, with two quiet and two thought transitions, exact retry and fault recovery after the committed quiet prefix. [Full matrix 47057934721](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47057934721) and [brain-tests 47057934656](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47057934656) passed. Both jobs of earlier 47047253968 also completed successfully.
+
+Unconscious sleep replay commit `9fb92f476f77bad1e723fc0389098525c6557f6e` ports original PretoriusBrain.sleep retrieval, cyclic three-memory replay from current ranked ten, full joined encoder input, Unicode-bounded summary, rehearsal and recurrent learning. First GCC build failed misleading-indentation under Werror in cleanup (47058337022); fix `272c9deadca71631279fa675716ec4ad949e40a9` passed [full matrix 47058459669](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47058459669) and [brain-tests 47058459646](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47058459646), 183 continuation checks/compiler. Replays eight times through recurrent tick 16 without waking-clock advancement or dreamed experience. Entire batch atomically commits (stronger than original individual pending replay writes); empty archive refuses rather than original zero-replay response. Explicit host invocation, not autonomous sleep selection. Fault injection: pending, recurrent, rehearsal, before and after commit. Passive dream rehearsal remains excluded.
+
+Appraisal commit `e2b62157c3ef444e942592f8eae9327c4cf827c7`: signed source-authenticated 12-scalar Experience acquisition, original salience and six need deltas, recurrent learning and shared policy projection. Four non-neutral stimuli interleaved with four neutral. Scope excludes actors, high cognitive pressure >=1 and concern pressure >=.65, failing closed rather than omitting required event thought. Full matrix [47058803607](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47058803607) passed, 191 continuation checks/compiler. This is original Experience appraisal, not complete donor weather or social development.
+
+Conclave commit `e5d2109868b49aa25af0ccf14943e14818c8b004`: links the unchanged native five-spoke implementation, invokes the original interpretation algorithms against an active, authenticated, owned observation, persists original schema readings, derives the original compile_readings-style query, admits Noesis thought context and runs shared certified 48-result contextual retrieval/policy/selection/owned thought/rehearsal. One reflection per source, exact retry, four fault controls, no fabricated facts or physical authority, no additional waking/neural tick. Actual original Conclave.interpret, compile_readings and Noesis contextual thought compared on the same learned and slept founder. This explicit authorized observation reflection is not ordinary Tower autonomous interpretation activation or completed reading. Full [47059689310](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47059689310) GCC job 144091780955 and Clang job 144091781277 completed successfully; [brain-tests 47059689555](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47059689555) success.
+
+| Final scoped measurement (208 named checks/compiler) | GCC | Clang |
+|---|---:|---:|
+| Executable bytes | 430584 | 419232 |
+| Acquisition peak RSS KiB | 13172 | 13176 |
+| Thought peak RSS KiB | 12992 | 13032 |
+| Mixed waking scheduler peak RSS KiB | 13032 | 13092 |
+| Mixed waking scheduler wall seconds | .28 | .24 |
+| Eight sleep replay peak RSS KiB | 13056 | 13100 |
+| Eight sleep replay wall seconds | .23 | .18 |
+| Reflection peak RSS KiB | 13056 | 13120 |
+| Reflection wall seconds | .12 | .10 |
+| Maximum observed sleep array error | 3.5762786865234375e-7 | 3.5762786865234375e-7 |
+| Maximum observed policy error | 1.0069983263916171e-8 | 1.0069983263916171e-8 |
+
+Raw cross-digest matches remain [true,false]. The preserved raw mismatch is not waived by logical comparisons. All measurements are scoped native processes in CI, not whole deployment, long-run or Pentium III evidence. Original-founder differential is not historical developed NPZ lineage. Reproduce via RT-N03, test_certified_waking.py and certified-waking-results/report.json. No formal gate promotion or main merge. See [continuous-life worklist](../AS-004-CONTINUOUS-LIFE-PLAN.md) for the remaining verified provider, situated selection, actual intention formation, full weather and experienced dream integration.

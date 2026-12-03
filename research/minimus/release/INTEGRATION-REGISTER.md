@@ -185,3 +185,7 @@ Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes 
 ## Certified waking thought continuation
 
 [Observed evidence](../runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) records the shared native thought writer, two successive due-trigger thoughts following eight learned acquisitions on the same certified cartridge, successful scoped tests on both compilers and preserved raw cross-runtime digest failure after the first persisted thought. No formal milestone promotion; broader contextual thought, certified scheduler and exact cross-format digest reconciliation remain open.
+
+## AS-004 continuous-life integration
+
+[Observed evidence](../runtime/CERTIFIED-CONTINUATION-EVIDENCE.md): certified autonomous waking scheduler, original unconscious replay, non-neutral authenticated Experience appraisal and all five Conclave spokes participating in owned contextual reflection now run on one native cartridge. Full GCC/Clang integration (208 named continuation checks/compiler) and brain-tests passed on e5d2109868b49aa25af0ccf14943e14818c8b004. Experienced dreaming, actual endogenous intention formation/verified closure, full Affectus weather and ordinary Tower autonomous reflection are not yet integrated. Explicit replay/reflection invocation is not autonomous sleep/interpretation selection. See [remaining dependency worklist](../AS-004-CONTINUOUS-LIFE-PLAN.md). Historical lineage/raw digest and formal gates remain open. No main merge.

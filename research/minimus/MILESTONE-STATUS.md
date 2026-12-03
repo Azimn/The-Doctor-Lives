@@ -47,3 +47,7 @@ See [reference reconciliation](release/AS-004-REFERENCE-RECONCILIATION.md). RT-N
 ## Certified acquisition and policy continuation reconciliation (2026-12-03 UTC)
 
 [Observed evidence](runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) now qualifies the explicitly source-bound neutral certified acquisition path and original non-deliberative contextual policy projection on one evolving native founder (four quiet ticks, eight acquisitions, 103 named checks per compiler). The earlier blanket certified acquisition refusal is superseded only for this qualified scope. This is real cross-organ native integration, not independent qualification of complete organs or of certified deliberative cognition. No formal M0-M5 promotion, historical lineage waiver, or production merge.
+
+## Certified continuous-life reconciliation (2026-12-03 UTC)
+
+[Observed evidence](runtime/CERTIFIED-CONTINUATION-EVIDENCE.md) now includes native certified autonomous waking scheduling, unconscious replay, non-neutral source appraisal and five-spoke owned contextual interpretation, on the same evolving original founder. Both compilers passed 208 named continuation checks and full regressions; brain-tests passed. Full weather, autonomous situated action/intention formation and experienced dreaming remain open, as do historical lineage and exact cross-format raw digest. [Integration worklist](AS-004-CONTINUOUS-LIFE-PLAN.md) specifies source-authority dependencies and acceptance controls. No formal milestone promotion.
