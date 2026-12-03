@@ -72,6 +72,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/original"
           git archive bc8f1e085a8604e4c65a24c96090aa4cd2513f62 doctor_lives | tar -x -C "$RUNNER_TEMP/original"
           python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Audit mixed certified history in the common executable
+        working-directory: research/minimus/runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/certified-history"
+          git archive 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0 doctor_lives | tar -x -C "$RUNNER_TEMP/certified-history"
+          python test_certified_history.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-history-results | tee build/certified-history.json
       - name: Compare native self-perception to developed original individual
         working-directory: research/minimus/runtime
         env:
@@ -118,6 +124,7 @@ jobs:
             research/minimus/runtime/build/rt-n03-results/report.json
             research/minimus/runtime/build/embedded-lexical-report.json
             research/minimus/runtime/build/certified-subject-form.json
+            research/minimus/runtime/build/certified-history.json
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json
             research/minimus/runtime/build/rt-n06-results/report.json

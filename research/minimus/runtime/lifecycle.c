@@ -198,9 +198,30 @@ static int live_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite
  printf("{\"scope\":\"native_waking_lifecycle_run\",\"completed\":%lld,\"deliberative_ticks\":%lld,\"quiet_ticks\":%lld,\"requested_end_tick\":%lld,\"motor_authority\":false}\n",(long long)count,(long long)thoughts,(long long)(count-thoughts),(long long)(start+count));ok=1;
  done:sqlite3_finalize(q);return ok;
 }
+/* Read-only certified envelope and form audit on the original store.
+ * No typed ownership is inferred, no native checkpoint is installed, and
+ * this diagnostic cannot enter any waking or mutating execution path. */
+static int certified_history_report(const char *path){
+ sqlite3 *db=NULL;sqlite3_stmt *q=NULL;void *fp=NULL;sqlite3_int64 entries=0,lines=0;int rc,ok=0;
+ const char *sql="SELECT json_extract(m.value,'$.form_version'),json_extract(j.value,'$.text'),json_type(j.value,'$.diary_fragment') FROM main.meta m,json_each(m.value,'$.content') j WHERE m.key LIKE 'ipseity:tower-history:%' ORDER BY json_extract(m.value,'$.sequence'),j.key";
+ if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK||!EXEC("BEGIN")||!audit_format(db,&entries,1)||!(fp=minimus_fp_new()))goto done;
+ if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK)goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *s0=col_text(q,1),*diary=col_text(q,2);size_t n;int valid0;
+  if(!s0||lines==LLONG_MAX)goto done;
+  n=strlen(s0);
+  valid0=sqlite3_column_type(q,0)==SQLITE_NULL?minimus_fp_unchanged(fp,(const unsigned char*)s0,n):minimus_fp_subject_v2(fp,(const unsigned char*)s0,n,diary&&!strcmp(diary,"true"));
+  if(valid0!=1)goto done;
+  lines++;
+ }
+ if(rc!=SQLITE_DONE||!EXEC("COMMIT"))goto done;
+ printf("{\"scope\":\"certified_history_structure_and_form_only\",\"history_entries\":%lld,\"subject_lines\":%lld,\"ownership_validated\":false,\"admission_authority\":false}\n",(long long)entries,(long long)lines);ok=1;
+ done:sqlite3_finalize(q);minimus_fp_free(fp);if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}return ok;
+}
 int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
- cmd=argv[1];if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
+ cmd=argv[1];if(!strcmp(cmd,"certified-history-audit")&&argc==3){ok=certified_history_report(argv[2]);goto done;}
+ if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
  if(!strcmp(cmd,"init")&&argc==6){ok=native_init(argv[2],argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"attach")&&argc==5){mutating=1;if(!read_file(argv[3],&input,MAX_PACK))goto done;}
  else if(!strcmp(cmd,"advance")&&argc==6){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected)||!read_file(argv[5],&input,MAX_OPS))goto done;}
@@ -264,6 +285,6 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT | certified-history-audit FROZEN_DB\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }

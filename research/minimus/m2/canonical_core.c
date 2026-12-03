@@ -45,13 +45,19 @@ static void pack_append(sqlite3_context *ctx,int argc,sqlite3_value **argv){
 }
 /* Structural audit only: no claim of linguistic/source authority. Ordered
  * SQL query uses SQLite's own sorter and one current snapshot. */
-static int audit(sqlite3 *db,sqlite3_int64 *count){
- sqlite3_stmt *s=NULL;char last[65]={0},hash[65],*last_key=NULL,*head=NULL,*tail=NULL,*expect=NULL;sqlite3_int64 n=0;int rc,ok=0;const char *key,*payload,*digest,*prev,*subject,*embedded;
- const char *sql="SELECT key,json_remove(value,'$.sha256'),json_extract(value,'$.sha256'),json_extract(value,'$.previous_sha256'),json_extract(value,'$.subject'),json_extract(value,'$.key'),json_extract(value,'$.sequence'),json_type(value,'$.sequence'),json_type(value,'$.tick'),json_type(value,'$.content'),json_type(value,'$.phase'),json_type(value,'$.previous_sha256'),json_extract(value,'$.tick'),(SELECT count(*) FROM json_each(meta.value)),(SELECT count(DISTINCT key) FROM json_each(meta.value)) FROM meta WHERE key LIKE 'ipseity:tower-history:%' ORDER BY json_extract(value,'$.sequence')";
+static int audit_format(sqlite3 *db,sqlite3_int64 *count,int allow_v2){
+ sqlite3_stmt *s=NULL;char last[65]={0},hash[65],*last_key=NULL,*head=NULL,*tail=NULL,*expect=NULL;sqlite3_int64 n=0;int rc,ok=0;const char *key,*payload,*digest,*prev,*subject,*embedded,*form,*binding;int fields;
+ const char *sql="SELECT key,json_remove(value,'$.sha256'),json_extract(value,'$.sha256'),json_extract(value,'$.previous_sha256'),json_extract(value,'$.subject'),json_extract(value,'$.key'),json_extract(value,'$.sequence'),json_type(value,'$.sequence'),json_type(value,'$.tick'),json_type(value,'$.content'),json_type(value,'$.phase'),json_type(value,'$.previous_sha256'),json_extract(value,'$.tick'),(SELECT count(*) FROM json_each(meta.value)),(SELECT count(DISTINCT key) FROM json_each(meta.value)),json_type(value,'$.form_version'),json_extract(value,'$.form_version'),json_type(value,'$.memory_binding') FROM meta WHERE key LIKE 'ipseity:tower-history:%' ORDER BY json_extract(value,'$.sequence')";
  if(sqlite3_prepare_v2(db,sql,-1,&s,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(s))==SQLITE_ROW){
   key=col_text(s,0);payload=col_text(s,1);digest=col_text(s,2);prev=col_text(s,3);subject=col_text(s,4);embedded=col_text(s,5);
-  if(!key||strncmp(key,PREFIX,sizeof(PREFIX)-1)||!key[sizeof(PREFIX)-1]||!payload||!digest||strlen(digest)!=64||!subject||strcmp(subject,"pretorius")||!embedded||strcmp(key,embedded)||n==LLONG_MAX||sqlite3_column_type(s,6)!=SQLITE_INTEGER||sqlite3_column_int64(s,6)!=n+1||!col_text(s,7)||strcmp(col_text(s,7),"integer")||!col_text(s,8)||strcmp(col_text(s,8),"integer")||sqlite3_column_int64(s,12)<0||!col_text(s,9)||strcmp(col_text(s,9),"array")||!col_text(s,10)||strcmp(col_text(s,10),"text")||!col_text(s,11)||sqlite3_column_int(s,13)!=8||sqlite3_column_int(s,14)!=8)goto done;
+  if(!key||strncmp(key,PREFIX,sizeof(PREFIX)-1)||!key[sizeof(PREFIX)-1]||!payload||!digest||strlen(digest)!=64||!subject||strcmp(subject,"pretorius")||!embedded||strcmp(key,embedded)||n==LLONG_MAX||sqlite3_column_type(s,6)!=SQLITE_INTEGER||sqlite3_column_int64(s,6)!=n+1||!col_text(s,7)||strcmp(col_text(s,7),"integer")||!col_text(s,8)||strcmp(col_text(s,8),"integer")||sqlite3_column_int64(s,12)<0||!col_text(s,9)||strcmp(col_text(s,9),"array")||!col_text(s,10)||strcmp(col_text(s,10),"text")||!col_text(s,11))goto done;
+  form=col_text(s,15);binding=col_text(s,17);fields=8;
+  if(form){
+   if(!allow_v2||strcmp(form,"integer")||sqlite3_column_int64(s,16)!=2||(binding&&strcmp(binding,"object")))goto done;
+   fields=9+(binding!=NULL);
+  }else if(binding)goto done;
+  if(sqlite3_column_int(s,13)!=fields||sqlite3_column_int(s,14)!=fields)goto done;
   if(n==0?strcmp(col_text(s,11),"null")!=0:(!prev||strcmp(col_text(s,11),"text")||strcmp(prev,last)))goto done;
   hex_digest((const unsigned char*)payload,strlen(payload),hash);if(strcmp(hash,digest))goto done;
   memcpy(last,hash,65);sqlite3_free(last_key);last_key=sqlite3_mprintf("%s",key);if(!last_key)goto done;n++;
@@ -62,6 +68,7 @@ static int audit(sqlite3 *db,sqlite3_int64 *count){
  *count=n;ok=1;
  done:sqlite3_finalize(s);sqlite3_free(last_key);sqlite3_free(head);sqlite3_free(tail);sqlite3_free(expect);return ok;
 }
+static int audit(sqlite3 *db,sqlite3_int64 *count){return audit_format(db,count,0);}
 static void audit_sql(sqlite3_context *ctx,int argc,sqlite3_value **argv){sqlite3_int64 count=0;(void)argc;(void)argv;if(audit(sqlite3_context_db_handle(ctx),&count))sqlite3_result_int64(ctx,count);else sqlite3_result_error(ctx,"broken canonical structural history",-1);}
 
 /* Process-local exact byte handoffs. Issuance remains at original trusted
