@@ -147,7 +147,14 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"validate-subject")&&argc==4){if(!read_file(argv[3],&input,1048576u))goto done;}
  else if((strcmp(cmd,"inspect")&&strcmp(cmd,"export")&&strcmp(cmd,"fingerprint"))||argc!=3)goto usage;
- if(sqlite3_open_v2(argv[2],&db,mutating?SQLITE_OPEN_READWRITE:SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
+ /* A crashed writer can leave a hot rollback journal. Even an inspection
+  * must allow SQLite's internal recovery on an owned writable cartridge.
+  * No file is created, and inspection uses a read transaction only. Frozen
+  * import sources still use the separate strictly read-only connection. */
+ if(sqlite3_open_v2(argv[2],&db,SQLITE_OPEN_READWRITE,NULL)!=SQLITE_OK){
+  sqlite3_close(db);db=NULL;
+  if(mutating||sqlite3_open_v2(argv[2],&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
+ }
  sqlite3_busy_timeout(db,10000);if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!boundary(db,&b))goto done;
  if(!strcmp(cmd,"attach")){ok=attach(db,&b,&input,argv[4],0);goto done;}
  if(!current(db,&b,&c))goto done;
