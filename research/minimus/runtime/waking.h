@@ -29,7 +29,7 @@ static int native_update_needs(sqlite3 *db,sqlite3_int64 tick,int neutral_experi
 }
 static int relax_needs(sqlite3 *db,sqlite3_int64 tick){return native_update_needs(db,tick,0);}
 static void heartbeat_receipt(const char *id,sqlite3_int64 wake,sqlite3_int64 neural,const char *hash,int replay){printf("{\"scope\":\"quiet_waking_heartbeat\",\"request\":\"%s\",\"prior_waking_tick\":%lld,\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"neural_step\":false,\"motor_authority\":false}\n",id,(long long)wake,(long long)(wake+1),(long long)neural,hash,replay?"true":"false");}
-static int heartbeat(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit){sqlite3_stmt *q=NULL;Boundary after={0};char hash[65],input[65],*intent=NULL;sqlite3_int64 wake,rev,now,new_rev,recorded_neural;int rc,ok=0;
+static int heartbeat_ex(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit){sqlite3_stmt *q=NULL;Boundary after={0};char hash[65],input[65],*intent=NULL;sqlite3_int64 wake,rev,now,new_rev,recorded_neural;int rc,ok=0;
  if(expected>=LLONG_MAX-1||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>=LLONG_MAX-1)goto done;
  intent=sqlite3_mprintf("MINIMUS:RT-N02:heartbeat:v1:%lld",(long long)expected);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),input);
  if(sqlite3_prepare_v2(db,"SELECT input_sha,prior_tick,final_tick,checkpoint_sha FROM minimus_native_requests WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id))goto done;
@@ -48,3 +48,6 @@ static int heartbeat(sqlite3 *db,Current *c,const Boundary *b,const char *id,sql
  sqlite3_finalize(q);q=NULL;if(!custody_write(db,0,NULL))goto done;rt_fault("heartbeat-recorded");if(!EXEC("COMMIT"))goto done;rt_fault("heartbeat-committed");if(emit)heartbeat_receipt(id,wake,c->tick,c->hash,0);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(intent);release_boundary(&after);return ok;
 }
+
+/* Preserve the historical caller ABI used by the pinned RT-N07 build. */
+static int heartbeat(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected){return heartbeat_ex(db,c,b,id,expected,1);}

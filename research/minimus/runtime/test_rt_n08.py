@@ -266,15 +266,12 @@ def run(a):
     # the first quiet tick; refuse both initial continuation and exact retry.
     gated_src=a.out/'run-gate-source.sqlite3';shutil.copyfile(frozen,gated_src)
     with sqlite3.connect(gated_src) as db:
-        n=db.execute("SELECT count(*) FROM commitments").fetchone()[0]
-        if n:
-            db.execute("UPDATE commitments SET status='open',due_tick=? WHERE id=(SELECT id FROM commitments LIMIT 1)",(first['waking_tick']+1,))
-    if n:
-        gated=new('run-gate',gated_src);start=call('inspect',gated)
-        call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
-        check('scheduler stops at first unported thought',call('inspect',gated)['waking_tick']==start['waking_tick']+1)
-        old=full_state(gated);call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
-        check('blocked scheduler retry does not duplicate tick',full_state(gated)==old)
+        db.execute("INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('rt-n09-gate',?,?,?,'open',?,.5,'research-control')",(first['waking_tick'],first['waking_tick'],'I must consider the unfinished matter.',first['waking_tick']+1))
+    gated=new('run-gate',gated_src);start=call('inspect',gated)
+    call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
+    check('scheduler stops at first unported thought',call('inspect',gated)['waking_tick']==start['waking_tick']+1)
+    old=full_state(gated);call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
+    check('blocked scheduler retry does not duplicate tick',full_state(gated)==old)
     (a.out/'continuous-report.json').write_text(json.dumps(dict(status='pass',scope='mixed_native_quiet_lifecycle',timeline=timeline,final=final),indent=2)+'\n')
     check('frozen sources untouched',sha(source_db.read_bytes())==source_sha and sha(frozen.read_bytes())==frozen_sha and sha(pack.read_bytes())==sha(original_pack) and sha((founder/'pretorius_recurrent.npz').read_bytes())==sha(original_source))
     report=dict(status='pass',scope='authenticated_neutral_visual_auditory_ingress',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,max_array_error=max(v for row in pairs for v in row['errors'].values()),peak_rss_kib=max(x['peak_rss_kib'] for x in resources))

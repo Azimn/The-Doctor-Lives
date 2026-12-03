@@ -154,7 +154,7 @@ static int wake_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite
  if(!request_id(prefix)||strlen(prefix)>96||count<1||count>64||start>LLONG_MAX-count-1)return 0;
  for(i=0;i<count;i++){
   int n=snprintf(id,sizeof id,"wake-run:%s:%lld",prefix,(long long)i);
-  if(n<0||(size_t)n>=sizeof id||!heartbeat(db,c,b,id,start+i,0))return 0;
+  if(n<0||(size_t)n>=sizeof id||!heartbeat_ex(db,c,b,id,start+i,0))return 0;
   if(i+1<count){
    release_boundary(b);release_bytes(&c->image);memset(b,0,sizeof *b);memset(c,0,sizeof *c);
    if(!EXEC("BEGIN IMMEDIATE")||!boundary(db,b)||!current(db,b,c,0)||!custody_verify(db))return 0;
@@ -210,7 +210,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
- if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected,1);goto done;}
+ if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"wake-run")){ok=wake_run(db,&b,&c,argv[3],expected,count);goto done;}
  if(!EXEC("COMMIT"))goto done;
  if(!strcmp(cmd,"export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
