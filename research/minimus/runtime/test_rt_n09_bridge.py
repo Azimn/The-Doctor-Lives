@@ -1,0 +1,90 @@
+"""Read-only RT-N09 no-query policy scoring differential, pinned oracle."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import numpy as np
+from test_rt_n06 import PINS, blob, sha, frozen_copy
+from test_rt_n08 import full_state
+
+def run(a):
+    assert __debug__
+    for name, digest in PINS.items():
+        assert blob((a.root/'doctor_lives'/name).read_bytes()) == digest
+    sys.path.insert(0, str(a.root))
+    from doctor_lives.cognition import PretoriusBrain
+    a.out.mkdir()
+    env=dict(os.environ, PATH='/nonexistent')
+    checks=[]; pairs=[]; resources=[]
+    def call(*args, code=0, measure=None):
+        cmd=[str(a.exe), *map(str,args)]
+        if measure: cmd=['/usr/bin/time','-f','%M %e','-o',str(measure),*cmd]
+        p=subprocess.run(cmd,env=env,capture_output=True,timeout=60)
+        assert p.returncode==code,(args,p.returncode,p.stderr.decode(errors='replace'))
+        if measure:
+            rss,wall=measure.read_text().split()
+            resources.append(dict(case=measure.stem,peak_rss_kib=int(rss),wall_seconds=float(wall)))
+        return json.loads(p.stdout) if not code else None
+    def check(name,ok):
+        assert ok,name
+        checks.append(name)
+    def compare(x,y,path,errors):
+        if isinstance(y,dict):
+            assert set(x)==set(y),(path,set(x)^set(y))
+            for k,v in y.items():compare(x[k],v,path+'.'+k,errors)
+        elif isinstance(y,float):
+            err=abs(x-y);errors[path]=err
+            assert np.isclose(x,y,atol=2e-6,rtol=2e-5),(path,x,y,err)
+        else:assert x==y,(path,x,y)
+    pack=a.rt06/'founder.minp'
+    due="INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('fixture-due',1,1,'I intend to read.','overdue',1,.7,'fixture')"
+    concern="INSERT INTO concerns(id,created_tick,updated_tick,description,status,importance,uncertainty,source) VALUES('fixture-concern',1,1,'I consider authority and danger.','open',.8,.5,'fixture')"
+    def setup(name,statements):
+        d=a.out/('ref-'+name);shutil.copytree(a.rt06/'founder',d)
+        ref=PretoriusBrain(d)
+        with sqlite3.connect(d/'brain.sqlite3') as db:
+            for sql in statements:db.execute(sql)
+        frozen=a.out/(name+'-frozen.sqlite3');frozen_copy(d/'brain.sqlite3',frozen)
+        native=a.out/(name+'.sqlite3');call('init',native,frozen,pack,sha(pack.read_bytes()))
+        return ref,native
+    for name,sql in [('due',[due]),('concern',[concern]),('both',[due,concern]),('empty',[due,'UPDATE memories SET active=0'])]:
+        ref,native=setup(name,sql)
+        before=sha(native.read_bytes());logical=full_state(native)
+        nt=ref.neural.tick
+        expected=ref.think('heartbeat')
+        actual=call('policy-bridge',native,measure=a.out/(name+'-resource.txt'))
+        errors={}
+        for key in ('base_action_scores','action_scores','state_pressure','selected_action'):
+            compare(actual[key],expected[key],key,errors)
+        check(name+' full scoring audit and tendency',True)
+        check(name+' immutable cartridge and oracle neural tick',sha(native.read_bytes())==before and full_state(native)==logical and ref.neural.tick==nt)
+        check(name+' deterministic replay',call('policy-bridge',native)==actual)
+        if name=='empty':check('empty direct retrieval',actual['state_pressure']['history_retrieval_ids']==[])
+        pairs.append(dict(case=name,selected=actual['selected_action'],errors=errors))
+    _,native=setup('quiet',[])
+    before=sha(native.read_bytes());logical=full_state(native)
+    call('policy-bridge',native,code=2)
+    check('quiet trigger refused without mutation',sha(native.read_bytes())==before and full_state(native)==logical)
+    _,native=setup('tamper',[due])
+    with sqlite3.connect(native) as db:
+        db.execute("UPDATE meta SET value=value||' ' WHERE key LIKE 'ipseity:tower-history:%'")
+    before=sha(native.read_bytes());logical=full_state(native)
+    call('policy-bridge',native,code=2)
+    check('tampered source refused without mutation',sha(native.read_bytes())==before and full_state(native)==logical)
+    fields={}
+    for pair in pairs:
+        for k,v in pair['errors'].items():fields[k]=max(fields.get(k,0.),v)
+    report=dict(status='pass',scope='no_query_policy_scoring_direct_retrieval_only',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,peak_rss_kib=max(x['peak_rss_kib'] for x in resources),max_field_errors=fields)
+    (a.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    groups={k:max((v for f,v in fields.items() if f.startswith(k+'.')),default=0.) for k in ('base_action_scores','action_scores','state_pressure')}
+    print(json.dumps(dict(matched_pairs=len(pairs),checks=len(checks),max_errors=groups,peak_rss_kib=report['peak_rss_kib'],executable_bytes=report['executable_bytes'],resources=resources)))
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for k in ('exe','root','rt06','out'):p.add_argument('--'+k,type=Path,required=True)
+    a=p.parse_args()
+    for k,v in vars(a).items():setattr(a,k,v.resolve())
+    run(a)

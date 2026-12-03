@@ -85,6 +85,13 @@ jobs:
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
         run: python test_rt_n08.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --rt06 build/rt-n06-results --out build/rt-n08-results
+      - name: Compare read-only native no-query deliberation scoring
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n09_bridge.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --rt06 build/rt-n06-results --out build/rt-n09-bridge-results
       - name: Re-run previous Expression component controls
         working-directory: research/minimus/runtime
         run: |
@@ -104,5 +111,6 @@ jobs:
             research/minimus/runtime/build/rt-n06-results/report.json
             research/minimus/runtime/build/rt-n07-results/report.json
             research/minimus/runtime/build/rt-n08-results/report.json
+            research/minimus/runtime/build/rt-n09-bridge-results/report.json
             research/minimus/runtime/build/rt-n08-results/continuous-report.json
           retention-days: 90
