@@ -78,16 +78,23 @@ def run(a):
         check("unchanged recurrent envelope "+str(i),call("certified-quiet-export",native,binary=True)==pack.read_bytes())
     # Continue the same individual through eight source-bound acquisitions.
     sensory_pairs=[];sensory_resources=[]
-    def packet(path,source_id,kind,event,text,override=None):
+    from doctor_lives.neural import SCALAR_KEYS
+    def packet(path,source_id,kind,event,text,override=None,appraisal=None):
         state=call("certified-quiet-inspect",path)
         digest=call("certified-fingerprint",path)["state_sha256"]
         tick=state["waking_tick"]+1
-        message=("\n".join(["MINIMUS:AS004:sensory:v1","pretorius",source_id,kind,event,str(tick),str(state["state_revision"]),state["checkpoint_sha256"],digest])+"\n").encode()+text.encode()
+        domain="MINIMUS:AS004:appraisal:v1" if appraisal is not None else "MINIMUS:AS004:sensory:v1"
+        vector=json.dumps([float(appraisal.get(k,0.0)) for k in SCALAR_KEYS]).encode() if appraisal is not None else None
+        message=("\n".join([domain,"pretorius",source_id,kind,event,str(tick),str(state["state_revision"]),state["checkpoint_sha256"],digest])+"\n").encode()+(vector+b"\n" if vector is not None else b"")+text.encode()
         sign=hmac.new(bytes.fromhex(("11" if source_id=="eye" else "22")*32),message,hashlib.sha256).hexdigest()
         payload=a.out/(event+".utf8");token=a.out/(event+".token")
         payload.write_bytes(text.encode());token.write_text(override or sign)
+        if vector is not None:
+            vf=a.out/(event+".scalars.json");vf.write_bytes(vector)
+            return ("certified-appraise",path,source_id,kind,event,tick,payload,vf,token)
         return ("certified-sense",path,source_id,kind,event,tick,payload,token)
     stimuli=["I see Henry Frankenstein beside a blue flask.","I hear the clock tick.","I see a silver key.","I hear Henry discuss the experiment.","I see café written on a card.","I hear a quiet bell.","I see the creature beside a dark green bottle.","I hear the wooden door creak."]
+    appraisals=[None,dict(valence=-.2,arousal=.15,threat=.1,control=-.1),None,dict(valence=.25,novelty=.2,achievement=.3,social=.15),None,dict(isolation=.2,authority=.2,autonomy=-.1,intimacy=.1),None,dict(valence=-.1,creation=.4,achievement=-.2,novelty=-.2)]
     family_activated=set();policy_errors=[]
     def audit_equal(actual,expected,path=""):
         if isinstance(expected,dict):
@@ -99,13 +106,13 @@ def run(a):
         else:assert actual==expected,(path,actual,expected)
     for i,text in enumerate(stimuli):
         source_id,kind=("eye","visual") if i%2==0 else ("ear","auditory")
-        event="experience-"+str(i);args=packet(native,source_id,kind,event,text)
+        app=appraisals[i];event="experience-"+str(i);args=packet(native,source_id,kind,event,text,appraisal=app)
         before=call("certified-quiet-inspect",native)
         resource=a.out/(event+".resource")
         receipt=call(*args,resource=resource)
         rss,wall=resource.read_text().split();sensory_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
         evt,mem=receipt["event_id"],receipt["memory_id"]
-        projected=project_raw_ingress(dict(channel="world",percept=text,source=f"laboratory-home:sensory:{kind}:{source_id}:{event}",kind="observation"),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        projected=project_raw_ingress(dict(channel="world",percept=text,source=f"laboratory-home:sensory:{kind}:{source_id}:{event}",kind="observation",**(app or {})),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
         mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
         with contextlib.closing(sqlite3.connect(native)) as db:
@@ -121,10 +128,13 @@ def run(a):
         for family,vector in expected["state_pressure"]["families"].items():
             if any(value!=0 for value in vector.values()):family_activated.add(family)
         check(event+" contextual policy and provenance matched",True)
-        check(event+" actual acquisition",receipt["scope"]=="certified_neutral_sensory_ingress" and expected["thought"] is None and receipt["neural_tick"]==before["neural_tick"]+1)
+        check(event+" actual acquisition",receipt["scope"]==("certified_appraised_sensory_ingress" if app is not None else "certified_neutral_sensory_ingress") and expected["thought"] is None and receipt["neural_tick"]==before["neural_tick"]+1)
         nr,rr=original_rows(native),original_rows(ref.store.path)
         assert nr==rr,(event,[k for k in nr if nr[k]!=rr.get(k)])
         check(event+" exact canonical acquisition and state",True)
+        if app is not None:
+            vals=table(native,"SELECT base_salience FROM memories WHERE id=?",(mem,))[0][0]
+            check(event+" appraised salience differs from neutral",vals>.4 or not any(app.get(k,0) for k in ("valence","arousal","novelty","threat")))
         check(event+" certified owned memory",mem in TowerIpseity(ref).owned_memory_ids() and hist[-2]["memory_binding"]["id"]==mem)
         _,nt,arrays=decode(call("certified-quiet-export",native,binary=True))
         _,rt,other=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
@@ -136,6 +146,13 @@ def run(a):
         check(event+" acquired memory available to certified retrieval",mem in ranked["owned_memory_ids"] and [x[0] for x in ranked["direct_memory_scores"]]==[row["id"] for _,row in direct] and [x[0] for x in ranked["ranked_memory_scores"]]==[row["id"] for _,row in activated])
         old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
         sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
+    invalid=a.out/"appraisal-invalid.sqlite3";shutil.copyfile(initial,invalid)
+    for label,app in [("requires-thought",{"valence":.6,"arousal":.5}),("requires-concern",{"threat":.7}),("out-of-domain",{"creation":1.1})]:
+        args=packet(invalid,"eye","visual",label,"I see a flask.",appraisal=app);old=sha(invalid)
+        call(*args,code=2);check("appraisal refuses "+label,sha(invalid)==old)
+    args=packet(invalid,"eye","visual","appraisal-tamper","I see a flask.",appraisal={"novelty":.2})
+    args[-2].write_bytes(json.dumps([.1]*12).encode());old=sha(invalid)
+    call(*args,code=2);check("appraisal scalar authentication",sha(invalid)==old)
     # Same learned individual crosses the overdue boundary. Its thoughts
     # must use the actual certified retrieval and update its own memories.
     from doctor_lives import cognition as oc, history as oh

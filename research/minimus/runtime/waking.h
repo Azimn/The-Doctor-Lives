@@ -9,7 +9,19 @@ static int quiet_gate(sqlite3 *db,sqlite3_int64 next){sqlite3_stmt *q=NULL;int r
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM commitments WHERE status='overdue' OR (status='open' AND due_tick IS NOT NULL AND due_tick<?1))",-1,&q,NULL)==SQLITE_OK&&INT(1,next)&&sqlite3_step(q)==SQLITE_ROW)rc=sqlite3_column_int(q,0)?0:1;
  sqlite3_finalize(q);return rc;
 }
-static int native_update_needs(sqlite3 *db,sqlite3_int64 tick,int neutral_experience){sqlite3_stmt *q=NULL;NativeNeed rows[MAX_NEEDS]={{0}};size_t n=0,i;int ok=0,rc;const char *key;
+/* The twelve scalar positions are the original Experience/encoder order.
+ * Ingress deltas are the actual certified _update_needs equations. */
+static double ingress_need_delta(const char *key,const double *a){
+ if(!a)return !strcmp(key,"fatigue")?.012:0.;
+ if(!strcmp(key,"fatigue"))return .012+fmax(a[1],0.)*.025;
+ if(!strcmp(key,"affiliation"))return a[7]*.06-fmax(a[2],0.)*.035;
+ if(!strcmp(key,"competence"))return fmax(-a[6],0.)*.05-fmax(a[6],0.)*.035;
+ if(!strcmp(key,"autonomy"))return fmax(a[3]-a[4],0.)*.055-fmax(a[4],0.)*.025;
+ if(!strcmp(key,"curiosity"))return fmax(a[5],0.)*.06-fmax(-a[5],0.)*.02;
+ if(!strcmp(key,"continuity"))return fmax(a[8],0.)*.06+fmax(-a[10],0.)*.025;
+ return 0.;
+}
+static int native_update_needs_core(sqlite3 *db,sqlite3_int64 tick,int ingress,const double *appraisal){sqlite3_stmt *q=NULL;NativeNeed rows[MAX_NEEDS]={{0}};size_t n=0,i;int ok=0,rc;const char *key;
  if(sqlite3_prepare_v2(db,"SELECT key,actual,felt FROM needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){double a=sqlite3_column_double(q,1),f0=sqlite3_column_double(q,2);
   if(n==MAX_NEEDS||!(key=col_text(q,0))||!strlen(key)||strlen(key)>MAX_NEED_KEY||!(sqlite3_column_type(q,1)==SQLITE_FLOAT||sqlite3_column_type(q,1)==SQLITE_INTEGER)||!(sqlite3_column_type(q,2)==SQLITE_FLOAT||sqlite3_column_type(q,2)==SQLITE_INTEGER)||!isfinite(a)||!isfinite(f0)||a<0||a>1||f0<0||f0>1)goto done;
@@ -20,13 +32,14 @@ static int native_update_needs(sqlite3 *db,sqlite3_int64 tick,int neutral_experi
  if(sqlite3_prepare_v2(db,"UPDATE needs SET actual=?1,felt=?2,last_tick=?3 WHERE key=?4",-1,&q,NULL)!=SQLITE_OK)goto done;
  for(i=0;i<n;i++){double a=rows[i].actual,f0=rows[i].felt,target=.5,rate,noise;
   if(!strcmp(rows[i].key,"fatigue"))target=.42;else if(!strcmp(rows[i].key,"curiosity"))target=.56;
-  a=clamp_need(neutral_experience?a+(!strcmp(rows[i].key,"fatigue")?.012:0.):a+.08*(target-a));rate=fabs(a-.5)>fabs(f0-.5)?.35:.12;noise=need_noise(tick,rows[i].key);if(!isfinite(noise))goto done;
+  a=clamp_need(ingress?a+ingress_need_delta(rows[i].key,appraisal):a+.08*(target-a));rate=fabs(a-.5)>fabs(f0-.5)?.35:.12;noise=need_noise(tick,rows[i].key);if(!isfinite(noise))goto done;
   f0=clamp_need(f0+rate*(a-f0)+noise);
   if(sqlite3_bind_double(q,1,a)!=SQLITE_OK||sqlite3_bind_double(q,2,f0)!=SQLITE_OK||!INT(3,tick)||!TEXT(4,rows[i].key)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1||sqlite3_reset(q)!=SQLITE_OK||sqlite3_clear_bindings(q)!=SQLITE_OK)goto done;
  }
  ok=1;
  done:sqlite3_finalize(q);for(i=0;i<n;i++)sqlite3_free(rows[i].key);return ok;
 }
+static int native_update_needs(sqlite3 *db,sqlite3_int64 tick,int ingress){return native_update_needs_core(db,tick,ingress,NULL);}
 static int relax_needs(sqlite3 *db,sqlite3_int64 tick){return native_update_needs(db,tick,0);}
 static void heartbeat_receipt(const char *id,sqlite3_int64 wake,sqlite3_int64 neural,const char *hash,int replay,int certified){printf("{\"scope\":\"%s\",\"request\":\"%s\",\"prior_waking_tick\":%lld,\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"neural_step\":false,\"motor_authority\":false}\n",certified?"certified_quiet_waking_heartbeat":"quiet_waking_heartbeat",id,(long long)wake,(long long)(wake+1),(long long)neural,hash,replay?"true":"false");}
 static int heartbeat_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*update_needs)(sqlite3*,sqlite3_int64)){sqlite3_stmt *q=NULL;Boundary after={0};char hash[65],input[65],*intent=NULL;sqlite3_int64 wake,rev,now,new_rev,recorded_neural;int rc,ok=0;

@@ -66,9 +66,9 @@ static int co_append_entry(sqlite3 *db,const char *key,const char *phase,const c
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(head);sqlite3_free(payload);sqlite3_free(entry);sqlite3_free(next);return ok;
 }
-static int co_update_needs(sqlite3 *db,sqlite3_int64 tick,int ingress){
+static int co_update_needs(sqlite3 *db,sqlite3_int64 tick,int ingress,const double *appraisal){
  sqlite3_stmt *q=NULL;sqlite3_str *content=NULL;void *fp=NULL;char *json=NULL,*fallback=NULL,rounded[64],number[64],hash[65];int rc,ok=0,first=1;SDHash digest;
- if(!co_prior_state(db,"needs","key")||!native_update_needs(db,tick,ingress)||!(fp=minimus_fp_new())||sqlite3_prepare_v2(db,"SELECT * FROM main.needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(!co_prior_state(db,"needs","key")||!native_update_needs_core(db,tick,ingress,appraisal)||!(fp=minimus_fp_new())||sqlite3_prepare_v2(db,"SELECT * FROM main.needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
  content=sqlite3_str_new(db);sqlite3_str_appendchar(content,1,'[');
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *key=col_text(q,0),*line;double f=sqlite3_column_double(q,2);int n;
@@ -91,8 +91,8 @@ static int co_update_needs(sqlite3 *db,sqlite3_int64 tick,int ingress){
  ok=1;
  done:sqlite3_finalize(q);if(content)sqlite3_free(sqlite3_str_finish(content));sqlite3_free(json);sqlite3_free(fallback);minimus_fp_free(fp);return ok;
 }
-static int co_relax_needs(sqlite3 *db,sqlite3_int64 tick){return co_update_needs(db,tick,0);}
-static int co_ingress_needs(sqlite3 *db,sqlite3_int64 tick){return co_update_needs(db,tick,1);}
+static int co_relax_needs(sqlite3 *db,sqlite3_int64 tick){return co_update_needs(db,tick,0,NULL);}
+static int co_ingress_needs(sqlite3 *db,sqlite3_int64 tick,const double *appraisal){return co_update_needs(db,tick,1,appraisal);}
 /* Called exclusively after source authorization and exact acquisition row insertion. */
 static int co_sensory_history(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t n,sqlite3_int64 tick,const char *evt,const char *mem){
  sqlite3_stmt *q=NULL;char *key=NULL,*content=NULL,*binding=NULL,*head=NULL,hash[65];const char *v;void *fp=NULL;int ok=0;
