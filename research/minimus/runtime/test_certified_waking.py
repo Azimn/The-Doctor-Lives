@@ -357,7 +357,7 @@ def run(a):
     # and carry its effect into a later ordinary neutral acquisition.
     concern_source=a.out/"pre-concern.sqlite3";shutil.copyfile(native,concern_source)
     emotional_cases=[
-        ("attention","I hear Henry discuss an unexpected experiment.",dict(valence=.6,arousal=.5),False),
+        ("attention","I hear Henry discuss an unexpected experiment.",dict(valence=.85,arousal=.6),False),
         ("danger","I see danger near the apparatus.",dict(threat=.85,valence=-.4),True),
         ("reinforce","I see danger near the apparatus again.",dict(threat=.8,valence=-.2),True),
         ("continuation","I hear the bell.",None,False),
@@ -374,8 +374,8 @@ def run(a):
             policy=dict(db.execute("SELECT * FROM policy_decisions WHERE id=?",(proj["policy_id"],)).fetchone())
             audit=dict(db.execute("SELECT * FROM retrieval_audits WHERE id=?",(proj["retrieval_id"],)).fetchone())
         fresh=[e for e in hist if e["tick"]==got["waking_tick"]]
-        state_ids=iter(e["key"].removeprefix(ip.RECORD) for e in fresh if e["phase"] in ("state_line","thought_context"))
-        ids=iter([evt,mem]);oc_ids={"policy":proj["policy_id"],"thought":proj["thought_id"]}
+        state_ids=iter(e["key"].removeprefix(ip.RECORD) for e in fresh if e["phase"]=="state_line")
+        ids=iter([evt,mem]);oc_ids={"policy":proj["policy_id"],"thought":proj["thought_id"],"thought-context":next(e["key"].removeprefix(ip.RECORD) for e in fresh if e["phase"]=="thought_context")}
         event_rows=table(native,"SELECT id,concern_id FROM concern_events WHERE tick=?",(got["waking_tick"],))
         if event_rows:oc_ids.update(concern_event=event_rows[0][0],concern=event_rows[0][1])
         ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]

@@ -74,14 +74,14 @@ static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *
  done:sqlite3_finalize(q);sqlite3_free(id);sqlite3_free(description);return ok;
 }
 static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const HearingTime *stamp,char **projection,int *changed,int *thought){
- Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],*query=NULL;sqlite3_int64 rev;int ok=0;
+ Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0;
  double pressure=fabs(a[0])+fabs(a[1])+fmax(a[8],0.)+fmax(a[5],0.)+fmax(a[3]-a[4],0.),fatigue;
  *thought=0;
  if(!co_event_concern(db,tick,text,n,a,evt,source,stamp,changed))goto done;
  rt_fault("sensory-concern");
  if(!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&rev))goto done;
  if(sqlite3_prepare_v2(db,"SELECT felt,EXISTS(SELECT 1 FROM main.concerns WHERE status='open') FROM main.needs WHERE key='fatigue'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
- fatigue=sqlite3_column_double(q,0);
+ snprintf(rounded,sizeof rounded,"%.15f",sqlite3_column_double(q,0));fatigue=strtod(rounded,NULL);
  *thought=a[8]>=.8||pressure>=(fabs(fatigue-.5)>.15?1.35:1.)||sqlite3_column_int(q,1);
  sqlite3_finalize(q);q=NULL;
  if(*thought){

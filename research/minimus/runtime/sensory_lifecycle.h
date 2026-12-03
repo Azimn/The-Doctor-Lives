@@ -144,7 +144,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  msg=sqlite3_str_finish(builder);builder=NULL;
  if(!msg||!sensory_hmac(registry,msg,strlen(msg),expected_token)||!sensory_equal(token.bytes,expected_token,64))goto done;
  hex_digest((const unsigned char*)msg,strlen(msg),intent);
- /* Same quiet original acquisition branch, not a substitute for thought. */
+ /* Legacy quiet scope remains restricted; certified input can provoke thought. */
  if(sqlite3_prepare_v2(db,"SELECT (?3=0 AND EXISTS(SELECT 1 FROM concerns WHERE status='open')) OR EXISTS(SELECT 1 FROM memories WHERE source=?1) OR EXISTS(SELECT 1 FROM events WHERE source=?1) OR EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source)||!TEXT(2,request)||!INT(3,certified)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
  sqlite3_finalize(q);q=NULL;
  if(!(fp=minimus_fp_new())||(certified?minimus_fp_subject_v2(fp,text,n,0)!=1:(!hearing_prior_history(db,fp)||!subject_preflight(fp,text,n,&flags,&unchanged)||unchanged!=1||!(flags&1)||(flags&(4|8|16|32))))||!hearing_time(db,&stamp))goto done;
