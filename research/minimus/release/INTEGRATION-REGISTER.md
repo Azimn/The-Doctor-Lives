@@ -164,3 +164,7 @@ Decode the verified SQLite-owned neural BLOB while its statement is live; retain
 ## RT-N09 no-query scoring bridge candidate (AS-004)
 
 [Evidence](../runtime/RT-N09-BRIDGE-EVIDENCE.md): read-only direct retrieval and original no-query policy scoring/selection differential submitted. Activated retrieval and native Telos ownership reacquisition remain open; no heartbeat wiring or milestone promotion.
+
+## AS-004 native waking update (2026-12-02)
+
+Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes earlier scoped runtime descriptions where applicable, without promoting formal milestones. [RT-N12](../runtime/RT-N12-EVIDENCE.md) qualifies native quiet/deliberative scheduling; [RT-N13](../runtime/RT-N13-EVIDENCE.md) qualifies protected Tower intention reacquisition on controlled origin fixtures; [RT-N14](../runtime/RT-N14-EVIDENCE.md) qualifies one continuous native trajectory across authenticated neutral sensory acquisition, actual Noesis thought, Mnemosyne rehearsal and an existing owned Telos intention, with crash recovery. Both GCC and Clang passed each respective matrix. No new planner, subject, store or clock. Source-bound query deliberation, endogenous selected recollection, autonomous goal creation/physical verified completion and full native sleep/dream remain outstanding. The complete native individual is not qualified.
