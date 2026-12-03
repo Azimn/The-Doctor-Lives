@@ -77,3 +77,67 @@ Next: generalize this same certified policy projection to deliberative triggers,
 Candidate `6ea645f9ee001697ba207ea745ec2080ea5fece6` shares the existing certified policy arithmetic and native waking thought writer. It advances a due/open-concern waking tick through owned state update, certified 48-result retrieval, selection, rehearsal, history, checkpoint receipt and custody. It does not admit caller-provided contextual thought or grant motor authority. First [qualification run 47046950980](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47046950980), GCC job 144048970134, failed the second thought's raw cross-runtime retrieval state digest equality assertion. Prior comparisons in that arm (including both thought policy values, selected thought text, history and retrieval audit paths/configuration through the second thought) had succeeded. This is a real failed gate, not a full qualification result.
 
 The pinned Python `BrainStore.digest` hashes literal SQL text, including JSON formatting and its policy decision's NPZ checkpoint hash; the native thought writer stores compact native JSON and a MINP checkpoint hash, plus policy values compared at the established recurrent numerical tolerance. Raw cross-runtime equality after a persisted thought is a stronger condition than the prior RT-N11 semantic comparison. Preserve the original failing run and explicitly measure the raw cross-digest result. The follow-up procedure compares each runtime's before/after retrieval digest, every original table and each logical field of the thought, policy and audit records; it checks both representation-specific checkpoint bindings independently, shares nondeterministic IDs and timestamps, and reports rather than erases any cross-format raw digest difference. The exact cross-format digest gate remains open; a scoped semantic match is not its replacement. Added interruption and refusal controls on the actual learned native state. Follow-up qualification pending at commit.
+
+### Observed follow-up
+
+[Run 47046950980](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47046950980) failed the same exact second-thought cross-digest assertion on both GCC and Clang. Follow-up implementation/test revision `4c8f0a560b721464f2b91452a149245ed6e6a798`: [run 47047253968](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47047253968) completed the certified continuation step successfully on both compilers. Four quiet ticks, eight learned acquisitions and two no-query waking thoughts on one native cartridge, compared with the actual certified founder, including four thought interruption controls. The generic overdue commitment is a reference-compatible trigger, not proof of endogenous Telos formation. Exact raw cross-format state-digest equivalence after a thought remains failed, not waived. Qualification is scoped to the observed no-query due-trigger trajectory; open-concern and contextual thought, broad historical migration and whole scheduler integration still require qualification. Latest job observations at documentation commit:
+
+```json
+[
+  {
+    "id": 144049994845,
+    "name": "integration (gcc)",
+    "status": "in_progress",
+    "conclusion": null,
+    "scoped_step": "success"
+  },
+  {
+    "id": 144049995124,
+    "name": "integration (clang)",
+    "status": "completed",
+    "conclusion": "success",
+    "scoped_step": "success",
+    "report": {
+      "checks": 139,
+      "thought_resources": [
+        {
+          "rss_kib": 12924,
+          "wall_seconds": 0.12
+        },
+        {
+          "rss_kib": 13012,
+          "wall_seconds": 0.13
+        }
+      ],
+      "cross_digest_matches": [
+        true,
+        false
+      ],
+      "representation_differences": [
+        {
+          "tick": 15,
+          "tables": [
+            "policy_decisions",
+            "retrieval_audits",
+            "thoughts"
+          ],
+          "native_digest": "28b76e37870c7903c317ed918a8b9bcfaf55cb649648743dd1d35f37a48f5eed",
+          "reference_digest": "28b76e37870c7903c317ed918a8b9bcfaf55cb649648743dd1d35f37a48f5eed"
+        },
+        {
+          "tick": 16,
+          "tables": [
+            "policy_decisions",
+            "retrieval_audits",
+            "thoughts"
+          ],
+          "native_digest": "fa4d8b14e11cc1ab294355a947975c4754bb48f4bad0696d6d7f23143d53e2c7",
+          "reference_digest": "ce486c98f209464b0ea05e6353b1b069dfb3fd3ec02b1bc5aac4b32df084d1a4"
+        }
+      ],
+      "policy_max_error": 1.1311571068706172e-8,
+      "executable_bytes": 377000
+    }
+  }
+]
+```
