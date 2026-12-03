@@ -94,6 +94,29 @@ def run(a):
         db.executemany("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [(f"archive-{i:04d}",1,2,"experience",f"flask archive item {i}","fixture","lived_runtime_memory",0,.8,1,.4,0,None,"[]",1,None) for i in range(1300)])
     compare("context-archive-full",archive,"flask",1300)
+    if a.baseline:
+        # Same frozen archive, same compiler configuration, same command.
+        # The new contextual/full-result arm is reported separately.
+        timings=[]
+        qpath=a.out/"benchmark-query.bin";qpath.write_bytes(b"flask")
+        for name,exe,args in [
+            ("previous-no-query",a.baseline,[]),
+            ("current-no-query",a.exe,[]),
+            ("current-context-full",a.exe,[str(qpath),"1300"]),
+        ]:
+            for repeat in range(3):
+                resource=a.out/"resource.txt"
+                command=["/usr/bin/time","-f","%M %e","-o",str(resource),str(exe),
+                         "policy-bridge",str(archive.store.path),"--certified-retrieval",*args]
+                result=subprocess.run(command,env=dict(os.environ,PATH="/nonexistent"),capture_output=True,check=True)
+                rss,wall=resource.read_text().split()
+                timings.append(dict(arm=name,repeat=repeat,rss_kib=int(rss),wall_seconds=float(wall),
+                                    result_bytes=len(result.stdout),sha256=hashlib.sha256(result.stdout).hexdigest(),
+                                    executable_bytes=exe.stat().st_size))
+        assert len({x["sha256"] for x in timings if x["arm"]!="current-context-full"})==1
+        assert len({x["sha256"] for x in timings if x["arm"]=="current-context-full"})==1
+        (a.out/"resources.json").write_text(json.dumps(timings,indent=2)+"\n")
+        print(json.dumps({"resource_comparison":timings}),flush=True)
     # Invalid query bytes fail closed and do not change the original.
     bad=a.out/"bad-query.bin";bad.write_bytes(b"\xff")
     before=context.store.digest()
@@ -127,6 +150,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','exe','out'):p.add_argument('--'+k,type=Path,required=True)
     p.add_argument('--developed',type=Path)
+    p.add_argument('--baseline',type=Path)
     a=p.parse_args()
     for k,v in vars(a).items():
         if v is not None:setattr(a,k,v.resolve())

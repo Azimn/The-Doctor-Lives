@@ -76,13 +76,19 @@ jobs:
           python -m pip install numpy==2.2.6 scipy==1.15.3
       - name: Audit mixed certified history in the common executable
         working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/certified-history"
           git -C "$GITHUB_WORKSPACE" archive 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0 doctor_lives | tar -x -C "$RUNNER_TEMP/certified-history"
           python test_certified_history.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-history-results | tee build/certified-history.json
           python test_certified_memory_fingerprints.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-memory-fingerprints | tee build/certified-memory-fingerprints.json
-          python test_rt_n10_certified.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-retrieval-results | tee build/certified-retrieval.log
+          baseline="$RUNNER_TEMP/retrieval-baseline"
+          mkdir -p "$baseline"
+          git -C "$GITHUB_WORKSPACE" archive aa615a0b4a8205f853921d6dd5cc06926505b0a9 research/minimus/runtime research/minimus/m2 research/minimus/min001 | tar -x -C "$baseline"
+          (cd "$baseline/research/minimus/runtime" && "$CC" -I"$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2" -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 "$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2/libpcre2-8.a" -lm -o "$baseline/minimus-lifecycle")
+          python test_rt_n10_certified.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-retrieval-results --baseline "$baseline/minimus-lifecycle" | tee build/certified-retrieval.log
       - name: Compare native self-perception to developed original individual
         working-directory: research/minimus/runtime
         env:
@@ -132,6 +138,7 @@ jobs:
             research/minimus/runtime/build/certified-history.json
             research/minimus/runtime/build/certified-memory-fingerprints.json
             research/minimus/runtime/build/certified-retrieval-results/report.json
+            research/minimus/runtime/build/certified-retrieval-results/resources.json
             research/minimus/runtime/build/certified-retrieval.log
             research/minimus/runtime/build/matcher-budget.json
             research/minimus/runtime/build/custody-results/report.json

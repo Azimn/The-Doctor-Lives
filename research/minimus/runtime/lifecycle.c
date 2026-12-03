@@ -215,29 +215,45 @@ static int rt10_data_version(sqlite3 *db,sqlite3_int64 *version){
 }
 /* Read-only certified retrieval on an original/frozen store. No checkpoint
  * attachment, policy execution, admission or mutation is authorized. */
+/* Stream the engineer report to an anonymous disk spool; publish only after
+ * the entire read snapshot has succeeded and the existing freshness guard
+ * has passed. Result size no longer implies a same-size heap allocation. */
+static int rt10_report_rows(sqlite3 *db,FILE *file,const char *sql,int scored){
+ sqlite3_stmt *q=NULL;sqlite3_str *row=NULL;char *encoded=NULL;int rc,first=1,ok=0;
+ if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK||fputc('[',file)==EOF)goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *id=col_text(q,0);double score=scored?sqlite3_column_double(q,1):0.;
+  if(!id||!isfinite(score)||(!first&&fputc(',',file)==EOF))goto done;
+  first=0;row=sqlite3_str_new(db);
+  if(scored)sqlite3_str_appendchar(row,1,'[');
+  if(!bridge_json(row,id))goto done;
+  if(scored)sqlite3_str_appendf(row,",%!.17g]",score);
+  encoded=sqlite3_str_finish(row);row=NULL;
+  if(!encoded||fputs(encoded,file)==EOF)goto done;
+  sqlite3_free(encoded);encoded=NULL;
+ }
+ if(rc!=SQLITE_DONE||fputc(']',file)==EOF)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);if(row)sqlite3_free(sqlite3_str_finish(row));sqlite3_free(encoded);return ok;
+}
 static int certified_retrieval_report(const char *path,const unsigned char *query,size_t length,sqlite3_int64 limit,int contextual){
- sqlite3 *db=NULL;sqlite3_stmt *q=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *wake=NULL,*json=NULL,*direct_sql=NULL;sqlite3_int64 tick,prior,after;int ok=0,sealed,required;
+ sqlite3 *db=NULL;sqlite3_stmt *q=NULL;FILE *out=NULL;void *fp=NULL;char *wake=NULL,*direct_sql=NULL;sqlite3_int64 tick,prior,after;int ok=0,sealed,required;unsigned char buffer[8192];size_t n;
  if(sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK||sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024")||!rt10_data_version(db,&prior)||!EXEC("BEGIN"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='minimus_native_checkpoint' OR name='minimus_native_custody')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  sealed=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
  if((sealed&&!custody_verify(db))||get(db,"tick",&wake)||!valid_int(wake,&tick)||!(fp=minimus_fp_new())||!rt10_certified_retrieve(db,fp,tick,query,length,limit))goto done;
  if(sqlite3_prepare_v2(db,"SELECT required FROM rt10_scope",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  required=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
- out=sqlite3_str_new(db);
- sqlite3_str_appendf(out,"{\"scope\":\"%s\",\"ownership_required\":%s,\"owned_memory_ids\":",contextual?"certified_contextual_retrieval_preview":"certified_no_query_retrieval_preview",required?"true":"false");
- if(!rt10_ids(db,out,"SELECT id FROM rt10_memory_owned ORDER BY id",0))goto done;
- sqlite3_str_appendall(out,",\"direct_memory_scores\":");
+ if(!(out=tmpfile())||fprintf(out,"{\"scope\":\"%s\",\"ownership_required\":%s,\"owned_memory_ids\":",contextual?"certified_contextual_retrieval_preview":"certified_no_query_retrieval_preview",required?"true":"false")<0)goto done;
+ if(!rt10_report_rows(db,out,"SELECT id FROM rt10_memory_owned ORDER BY id",0)||fputs(",\"direct_memory_scores\":",out)==EOF)goto done;
  direct_sql=sqlite3_mprintf("SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT %lld",(long long)limit);
- if(!direct_sql||!rt_scores_json(db,out,direct_sql))goto done;
- sqlite3_str_appendall(out,",\"ranked_memory_scores\":");
- if(!rt_scores_json(db,out,"SELECT id,activated FROM rt10_ranked ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC"))goto done;
- sqlite3_str_appendall(out,",\"activated_memory_ids\":");
- if(!rt10_ids(db,out,"SELECT memory FROM rt10_bonus ORDER BY memory",0))goto done;
- sqlite3_str_appendall(out,",\"admission_authority\":false,\"motor_authority\":false}");
- json=sqlite3_str_finish(out);out=NULL;
- if(!json||!EXEC("COMMIT")||!rt10_data_version(db,&after)||prior!=after)goto done;
- puts(json);ok=1;
- done:sqlite3_finalize(q);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(wake);sqlite3_free(json);sqlite3_free(direct_sql);minimus_fp_free(fp);
+ if(!direct_sql||!rt10_report_rows(db,out,direct_sql,1)||fputs(",\"ranked_memory_scores\":",out)==EOF)goto done;
+ if(!rt10_report_rows(db,out,"SELECT id,activated FROM rt10_ranked ORDER BY activated DESC,updated_tick DESC,created_tick DESC,id DESC",1)||fputs(",\"activated_memory_ids\":",out)==EOF)goto done;
+ if(!rt10_report_rows(db,out,"SELECT memory FROM rt10_bonus ORDER BY memory",0)||fputs(",\"admission_authority\":false,\"motor_authority\":false}\n",out)==EOF||fflush(out)||fseek(out,0,SEEK_SET)||!EXEC("COMMIT")||!rt10_data_version(db,&after)||prior!=after)goto done;
+ while((n=fread(buffer,1,sizeof buffer,out))!=0)if(fwrite(buffer,1,n,stdout)!=n)goto done;
+ if(ferror(out)||fflush(stdout))goto done;
+ ok=1;
+ done:sqlite3_finalize(q);if(out)fclose(out);sqlite3_free(wake);sqlite3_free(direct_sql);minimus_fp_free(fp);
  if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}return ok;
 }
 /* Query bytes use a file rather than argv so NUL and empty queries survive. */
