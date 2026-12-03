@@ -39,7 +39,7 @@ static int rt11_audit(sqlite3 *db,const char *id,sqlite3_int64 tick,const char *
 }
 static int rt11_tick(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected){
  sqlite3_stmt *q=NULL;Boundary mid={0},after={0};HearingTime stamp;
- char request[121],intent[160],hash[65],pid[40],tid[40],aid[43],digest[65],check[65];char *selection=NULL,*text=NULL,*key=NULL,*content=NULL;
+ char request[121],intent[160],hash[65],pid[40],tid[41],aid[43],digest[65],check[65];char *selection=NULL,*text=NULL,*key=NULL,*content=NULL;
  sqlite3_int64 wake,rev,newrev;int rc,ok=0,n;const char *v;
  if(!request_id(id)||strlen(id)>96||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||expected>=LLONG_MAX-1||rev>=LLONG_MAX-3)goto done;
  n=snprintf(request,sizeof request,"think-tick:%s",id);if(n<0||(size_t)n>=sizeof request)goto done;

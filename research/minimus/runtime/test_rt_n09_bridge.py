@@ -42,6 +42,9 @@ def run(a):
         if isinstance(y,dict):
             assert set(x)==set(y),(path,set(x)^set(y))
             for k,v in y.items():compare(x[k],v,path+'.'+k,errors)
+        elif isinstance(y,list):
+            assert isinstance(x,list) and len(x)==len(y),(path,len(x),len(y))
+            for i,v in enumerate(y):compare(x[i],v,path+'.'+str(i),errors)
         elif isinstance(y,float):
             err=abs(x-y);errors[path]=err
             assert np.isclose(x,y,atol=2e-6,rtol=2e-5),(path,x,y,err)
