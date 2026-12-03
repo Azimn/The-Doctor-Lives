@@ -180,26 +180,26 @@ static int wake_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite
 }
 /* RT-N12: native waking scheduler chooses the quiet or thought branch.
  * Existing receipts determine retry routing, never the current trigger. */
-static int live_run(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite3_int64 start,sqlite3_int64 count){
+static int live_run_core(sqlite3 *db,Boundary *b,Current *c,const char *prefix,sqlite3_int64 start,sqlite3_int64 count,int certified){
  sqlite3_int64 i,thoughts=0;char id[97],thought_key[121];sqlite3_stmt *q=NULL;int ok=0;
- if(!request_id(prefix)||strlen(prefix)>76||count<1||count>64||start>LLONG_MAX-count-1)return 0;
+ if(!request_id(prefix)||strlen(prefix)>(certified?66u:76u)||count<1||count>64||start>LLONG_MAX-count-1)return 0;
  for(i=0;i<count;i++){
-  int n=snprintf(id,sizeof id,"live-run:%s:%lld",prefix,(long long)i),quiet,prior_quiet,prior_thought;
+  int n=snprintf(id,sizeof id,"%s:%s:%lld",certified?"certified-live-run":"live-run",prefix,(long long)i),quiet,prior_quiet,prior_thought;
   if(n<0||(size_t)n>=sizeof id)goto done;
-  n=snprintf(thought_key,sizeof thought_key,"think-tick:%s",id);if(n<0||(size_t)n>=sizeof thought_key)goto done;
+  n=snprintf(thought_key,sizeof thought_key,"%s:%s",certified?"certified-think-tick":"think-tick",id);if(n<0||(size_t)n>=sizeof thought_key)goto done;
   if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?1),EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,thought_key)||sqlite3_step(q)!=SQLITE_ROW)goto done;
   prior_quiet=sqlite3_column_int(q,0);prior_thought=sqlite3_column_int(q,1);sqlite3_finalize(q);q=NULL;
   if(prior_quiet&&prior_thought)goto done;
   quiet=prior_quiet?1:prior_thought?0:quiet_gate(db,start+i+1);
-  if(quiet==1){if(!heartbeat_ex(db,c,b,id,start+i,0))goto done;}
-  else if(quiet==0){if(!rt11_tick(db,c,b,id,start+i,0))goto done;thoughts++;}
+  if(quiet==1){if(!heartbeat_core(db,c,b,id,start+i,0,certified,certified?co_quiet_boundary:boundary,certified?co_relax_needs:relax_needs))goto done;}
+  else if(quiet==0){if(!rt11_tick_core(db,c,b,id,start+i,0,certified,certified?co_quiet_boundary:boundary,certified?co_relax_needs:relax_needs,certified?co_waking_policy:bridge_compute,certified?co_append_entry:NULL))goto done;thoughts++;}
   else goto done;
   if(i+1<count){
    release_boundary(b);release_bytes(&c->image);memset(b,0,sizeof *b);memset(c,0,sizeof *c);
-   if(!EXEC("BEGIN IMMEDIATE")||!boundary(db,b)||!current(db,b,c,0)||!custody_verify(db))goto done;
+   if(!EXEC("BEGIN IMMEDIATE")||!(certified?co_quiet_boundary(db,b):boundary(db,b))||!current(db,b,c,0)||!custody_verify(db))goto done;
   }
  }
- printf("{\"scope\":\"native_waking_lifecycle_run\",\"completed\":%lld,\"deliberative_ticks\":%lld,\"quiet_ticks\":%lld,\"requested_end_tick\":%lld,\"motor_authority\":false}\n",(long long)count,(long long)thoughts,(long long)(count-thoughts),(long long)(start+count));ok=1;
+ printf("{\"scope\":\"%s\",\"completed\":%lld,\"deliberative_ticks\":%lld,\"quiet_ticks\":%lld,\"requested_end_tick\":%lld,\"motor_authority\":false}\n",certified?"certified_waking_lifecycle_run":"native_waking_lifecycle_run",(long long)count,(long long)thoughts,(long long)(count-thoughts),(long long)(start+count));ok=1;
  done:sqlite3_finalize(q);return ok;
 }
 /* Read-only certified envelope and form audit on the original store.
@@ -287,6 +287,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"certified-heartbeat")&&argc==5){certified=1;mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"certified-quiet-inspect")||!strcmp(cmd,"certified-quiet-export"))&&argc==3){certified=1;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
+ else if(!strcmp(cmd,"certified-live-run")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if((!strcmp(cmd,"wake-run")||!strcmp(cmd,"live-run"))&&argc==6){mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"speech-import")&&argc==5){mutating=1;}
  else if(!strcmp(cmd,"seal")&&argc==4){mutating=1;}
@@ -315,7 +316,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-think-tick")){
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -347,7 +348,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"certified-heartbeat")){ok=heartbeat_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs);goto done;}
  if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"wake-run")){ok=wake_run(db,&b,&c,argv[3],expected,count);goto done;}
- if(!strcmp(cmd,"live-run")){ok=live_run(db,&b,&c,argv[3],expected,count);goto done;}
+ if(!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-live-run")){ok=live_run_core(db,&b,&c,argv[3],expected,count,certified);goto done;}
  if(!EXEC("COMMIT"))goto done;
  if(!strcmp(cmd,"export")||!strcmp(cmd,"certified-quiet-export")){ok=writen(stdout,c.image.bytes,c.image.n)&&fflush(stdout)==0;goto done;}
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);

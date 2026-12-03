@@ -41,7 +41,7 @@ def run(a):
     brain.heartbeat(2)
     assert len(subject.verify_history())==19
     # Original generic due commitment is only a waking trigger, not an owned intention.
-    brain.add_commitment("Review the experimental notes",due_tick=14)
+    brain.add_commitment("Review the experimental notes",due_tick=16)
     source=a.out/"frozen.sqlite3";frozen_copy(brain.store.path,source)
     pack=a.out/"start.minp";pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     with sqlite3.connect(source) as db:
@@ -139,6 +139,17 @@ def run(a):
     # Same learned individual crosses the overdue boundary. Its thoughts
     # must use the actual certified retrieval and update its own memories.
     from doctor_lives import cognition as oc, history as oh
+    mixed=a.out/"learned-before-mixed.sqlite3";shutil.copyfile(native,mixed)
+    mixed_source=a.out/"mixed-source.sqlite3";shutil.copyfile(mixed,mixed_source)
+    mixed_start=ref.store.tick
+    for i in range(2):
+        wake=ref.store.tick
+        rec=call("certified-heartbeat",native,f"learned-quiet-{i}",wake)
+        with contextlib.closing(sqlite3.connect(native)) as db:
+            db.row_factory=sqlite3.Row;hist=verify_subject_history(db)
+        with patch.object(ip,"new_id",return_value=hist[-1]["key"].removeprefix(ip.RECORD)):
+            expected=ref.heartbeat(1)
+        check("learned quiet before due "+str(i),not expected["thoughts"] and rec["waking_tick"]==wake+1 and original_rows(native)==original_rows(ref.store.path))
     thought_resources=[];cross_digest_matches=[];representation_differences=[]
     learned=a.out/"learned-before-thought.sqlite3";shutil.copyfile(native,learned)
     learned_pack=call("certified-quiet-export",native,binary=True)
@@ -202,6 +213,31 @@ def run(a):
         post=call("certified-quiet-inspect",native)
         check("no fabricated neural step "+str(i),post["neural_tick"]==before["neural_tick"] and post["checkpoint_sha256"]==before["checkpoint_sha256"] and post["state_revision"]==before["state_revision"]+4)
         old=sha(native);check("exact thought retry "+str(i),call("certified-think-tick",native,f"thought-{i}",wake)==dict(result,replayed=True) and sha(native)==old)
+    # The scheduler must make the same transition choices without host
+    # selecting the branch, without a second store, and on one connection.
+    mixed_resource=a.out/"mixed.resource"
+    mixed_receipt=call("certified-live-run",mixed,"life",mixed_start,4,resource=mixed_resource)
+    rss,wall=mixed_resource.read_text().split()
+    mixed_resources=dict(rss_kib=int(rss),wall_seconds=float(wall))
+    check("scheduler chooses two quiet then two thought ticks",mixed_receipt==dict(scope="certified_waking_lifecycle_run",completed=4,deliberative_ticks=2,quiet_ticks=2,requested_end_tick=mixed_start+4,motor_authority=False))
+    check("scheduler preserves learned recurrent bytes",call("certified-quiet-export",mixed,binary=True)==learned_pack)
+    for q in ("SELECT * FROM needs ORDER BY key","SELECT * FROM commitments ORDER BY id","SELECT id,rehearsal_count,last_rehearsed_tick,updated_tick FROM memories ORDER BY id","SELECT tick,text,trigger,source_record_ids_json,action_tendencies_json FROM thoughts ORDER BY tick"):
+        check("scheduler matches individual transitions "+q,table(mixed,q)==table(native,q))
+    with contextlib.closing(sqlite3.connect(mixed)) as a0,contextlib.closing(sqlite3.connect(native)) as b0:
+        a0.row_factory=b0.row_factory=sqlite3.Row
+        h0,h1=verify_subject_history(a0),verify_subject_history(b0)
+        check("scheduler exact history phases and ticks",[(x["phase"],x["tick"]) for x in h0]==[(x["phase"],x["tick"]) for x in h1])
+        check("scheduler exact subjective state report and thought text",[[{k:v for k,v in item.items() if k!="source_refs"} for item in x["content"]] for x in h0]==[[{k:v for k,v in item.items() if k!="source_refs"} for item in x["content"]] for x in h1])
+    old=sha(mixed);check("scheduler cold full replay",call("certified-live-run",mixed,"life",mixed_start,4)==mixed_receipt and sha(mixed)==old)
+    check("scheduler wrong start refuses",call("certified-live-run",mixed,"life",mixed_start+1,4,code=2) is None and sha(mixed)==old)
+    # Crash during the first thought after two committed quiet ticks.
+    crash=a.out/"mixed-crash.sqlite3"
+    # Use a preserved initial mixed copy created before execution below.
+    shutil.copyfile(mixed_source,crash)
+    call("certified-live-run",crash,"life",mixed_start,4,exe=a.fault,code=91,fault="think-tick-before-commit")
+    check("scheduler preserves completed prefix",call("certified-quiet-inspect",crash)["waking_tick"]==mixed_start+2)
+    check("scheduler resumes same prefix",call("certified-live-run",crash,"life",mixed_start,4)==mixed_receipt)
+    check("scheduler exactly two thought rows after restart",len(table(crash,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))==2)
     # Independent fault copies use the actual learned pre-deliberative state.
     for fault in ("think-tick-clock","think-tick-thought","think-tick-before-commit","think-tick-after-commit"):
         branch=a.out/(fault+".sqlite3");shutil.copyfile(learned,branch)
@@ -255,7 +291,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated),thought_resources=thought_resources,matched_thoughts=2,mixed_resources=mixed_resources,cross_digest_matches=cross_digest_matches,representation_differences=representation_differences)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 
