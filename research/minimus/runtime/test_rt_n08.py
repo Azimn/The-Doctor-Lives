@@ -196,6 +196,86 @@ def run(a):
     args,_=packet(p,'eye-fixture','visual','tamper',b'I see a card.')
     with sqlite3.connect(p) as db:db.execute("UPDATE minimus_native_sources SET key_hex=? WHERE source_id='eye-fixture'",('f'*64,))
     refuse('registry tampering',p,args)
+    # RT-N09: one independently evolving cartridge, not independent forks.
+    # All candidate transitions execute in C in fresh processes with no Python PATH.
+    p=new('continuous-native')
+    refdir=a.out/'continuous-oracle';shutil.copytree(founder,refdir)
+    first=call('inspect',p);timeline=[]
+    def compare_continuous(label,ref):
+        refrows=original_rows(refdir/'brain.sqlite3');natrows=original_rows(p)
+        assert refrows==natrows,(label,[k for k in refrows if refrows[k]!=natrows.get(k)])
+        check(label+' canonical and auxiliary state',call('fingerprint',p)['state_sha256']==ref.store.digest())
+        _,nt,arrays=decode(call('export',p,binary=True))
+        _,rt,other=decode(envelope(ref.neural,original_source,ACTIONS))
+        assert nt==rt
+        errors={name:float(np.max(np.abs(arrays[name].astype('float64')-other[name].astype('float64')))) for name in FIELDS}
+        for name in FIELDS:assert np.allclose(arrays[name],other[name],atol=2e-6,rtol=2e-5),(label,name,errors[name])
+        check(label+' full recurrent continuity',True)
+        with contextlib.closing(sqlite3.connect(p)) as db:
+            db.row_factory=sqlite3.Row
+            history=verify_subject_history(db)
+            assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+        timeline.append(dict(label=label,state=call('inspect',p),history_entries=len(history),errors=errors))
+    prior_packet=None
+    for i,(source,kind,text) in enumerate((
+        ('eye-fixture','visual','I see a blue card on the table.'),
+        ('ear-fixture','auditory','I hear a bell outside the window.'),
+        ('eye-fixture','visual','I see the café card beside a 🧪.'))):
+        label='continuous-'+str(i)
+        ref=PretoriusBrain(refdir)
+        state=call('inspect',p)
+        # Distinct packet files preserve a stale packet across subsequent admissions.
+        args,_=packet(p,source,kind,label,text.encode())
+        content=a.out/(label+'.utf8');content.write_bytes(args[-2].read_bytes())
+        tok=a.out/(label+'.token');tok.write_bytes(args[-1].read_bytes())
+        args=(*args[:-2],content,tok)
+        if prior_packet:refuse(label+' earlier source replay',p,prior_packet)
+        result=call(*args);prior_packet=args
+        canonical_source=f'laboratory-home:sensory:{kind}:{source}:{label}'
+        projected=project_raw_ingress(dict(channel='world',percept=text,source=canonical_source,kind='observation'),context=ProjectionContext(subject_id='pretorius',tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        evt,mem=result['event_id'],result['memory_id']
+        ts=table(p,'SELECT created_at FROM events WHERE id=?',(evt,))[0][0]
+        mt=table(p,'SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?',(mem,))[0]
+        ids=iter([evt,mem])
+        with patch.object(original_store,'new_id',lambda prefix:next(ids)),patch.object(original_store,'utc_now',lambda:ts),patch.object(original_store,'engineer_time',lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])):
+            expected=ref.ingest(projected.experience,projected_event=projected.event)
+        assert expected['thought'] is None
+        compare_continuous(label+' sense',ref)
+        assert result['neural_tick']==state['neural_tick']+1
+        wake=result['waking_tick'];run_id='continuity-'+str(i)
+        # One native invocation owns two distinct waking transactions. Crash
+        # after the first commit on the middle interval, then retry cold.
+        if i==1:
+            call('wake-run',p,run_id,wake,2,exe=a.fault,code=91,fault='heartbeat-committed')
+            check('mixed run partial commit survives restart',call('inspect',p)['waking_tick']==wake+1)
+        run=call('wake-run',p,run_id,wake,2)
+        assert run['completed']==2 and run['requested_end_tick']==wake+2
+        ref=PretoriusBrain(refdir)
+        assert ref.heartbeat(2)['thoughts']==[]
+        compare_continuous(label+' two native waking ticks',ref)
+        after=call('inspect',p)
+        check(label+' waking does not step recurrent state',after['neural_tick']==result['neural_tick'] and after['checkpoint_sha256']==result['checkpoint_sha256'])
+        old=full_state(p);call('wake-run',p,run_id,wake,2)
+        check(label+' exact run retry preserves full state',full_state(p)==old)
+    final=call('inspect',p)
+    check('continuous one subject nine ticks three acquisitions',final['waking_tick']==first['waking_tick']+9 and final['neural_tick']==first['neural_tick']+3 and final['requests']==first['requests']+9 and final['structural_history_entries']==first['structural_history_entries']+3)
+    before=full_state(p)
+    call('wake-run',p,'invalid-count',final['waking_tick'],65,code=2)
+    check('bounded scheduler rejects oversized run',full_state(p)==before)
+    # Original heartbeat would deliberate at the second tick. Preserve only
+    # the first quiet tick; refuse both initial continuation and exact retry.
+    gated_src=a.out/'run-gate-source.sqlite3';shutil.copyfile(frozen,gated_src)
+    with sqlite3.connect(gated_src) as db:
+        n=db.execute("SELECT count(*) FROM commitments").fetchone()[0]
+        if n:
+            db.execute("UPDATE commitments SET status='open',due_tick=? WHERE id=(SELECT id FROM commitments LIMIT 1)",(first['waking_tick']+1,))
+    if n:
+        gated=new('run-gate',gated_src);start=call('inspect',gated)
+        call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
+        check('scheduler stops at first unported thought',call('inspect',gated)['waking_tick']==start['waking_tick']+1)
+        old=full_state(gated);call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
+        check('blocked scheduler retry does not duplicate tick',full_state(gated)==old)
+    (a.out/'continuous-report.json').write_text(json.dumps(dict(status='pass',scope='mixed_native_quiet_lifecycle',timeline=timeline,final=final),indent=2)+'\n')
     check('frozen sources untouched',sha(source_db.read_bytes())==source_sha and sha(frozen.read_bytes())==frozen_sha and sha(pack.read_bytes())==sha(original_pack) and sha((founder/'pretorius_recurrent.npz').read_bytes())==sha(original_source))
     report=dict(status='pass',scope='authenticated_neutral_visual_auditory_ingress',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,max_array_error=max(v for row in pairs for v in row['errors'].values()),peak_rss_kib=max(x['peak_rss_kib'] for x in resources))
     (a.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
