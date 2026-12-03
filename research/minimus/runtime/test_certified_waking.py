@@ -85,7 +85,16 @@ def run(a):
         payload=a.out/(event+".utf8");token=a.out/(event+".token")
         payload.write_bytes(text.encode());token.write_text(override or sign)
         return ("certified-sense",path,source_id,kind,event,tick,payload,token)
-    stimuli=["I see a blue flask.","I hear the clock tick.","I see a silver key.","I hear rain on the glass.","I see café written on a card.","I hear a quiet bell.","I see a dark green bottle.","I hear the wooden door creak."]
+    stimuli=["I see Henry Frankenstein beside a blue flask.","I hear the clock tick.","I see a silver key.","I hear Henry discuss the experiment.","I see café written on a card.","I hear a quiet bell.","I see the creature beside a dark green bottle.","I hear the wooden door creak."]
+    family_activated=set();policy_errors=[]
+    def audit_equal(actual,expected,path=""):
+        if isinstance(expected,dict):
+            assert set(actual)==set(expected),(path,set(actual),set(expected))
+            for k in expected:audit_equal(actual[k],expected[k],path+"."+k)
+        elif isinstance(expected,float):
+            assert np.isclose(actual,expected,atol=2e-6,rtol=2e-5),(path,actual,expected)
+            policy_errors.append(abs(actual-expected))
+        else:assert actual==expected,(path,actual,expected)
     for i,text in enumerate(stimuli):
         source_id,kind=("eye","visual") if i%2==0 else ("ear","auditory")
         event="experience-"+str(i);args=packet(native,source_id,kind,event,text)
@@ -103,6 +112,13 @@ def run(a):
         ids=iter([evt,mem])
         with patch.object(original_store,"new_id",lambda prefix:next(ids)),patch.object(original_store,"utc_now",lambda:ts),patch.object(original_store,"engineer_time",lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])),patch.object(ip,"new_id",return_value=state_key):
             expected=ref.ingest(projected.experience,projected_event=projected.event)
+        projection=receipt["policy_projection"]
+        audit_equal(projection["base_action_scores"],expected["recurrent_action_tendencies"],"base")
+        audit_equal(projection["action_scores"],expected["action_tendencies"],"adjusted")
+        audit_equal(projection["state_pressure"],expected["state_pressure"],"audit")
+        for family,vector in expected["state_pressure"]["families"].items():
+            if any(value!=0 for value in vector.values()):family_activated.add(family)
+        check(event+" contextual policy and provenance matched",True)
         check(event+" actual acquisition",receipt["scope"]=="certified_neutral_sensory_ingress" and expected["thought"] is None and receipt["neural_tick"]==before["neural_tick"]+1)
         nr,rr=original_rows(native),original_rows(ref.store.path)
         assert nr==rr,(event,[k for k in nr if nr[k]!=rr.get(k)])
@@ -118,9 +134,10 @@ def run(a):
         check(event+" acquired memory available to certified retrieval",mem in ranked["owned_memory_ids"] and [x[0] for x in ranked["direct_memory_scores"]]==[row["id"] for _,row in direct] and [x[0] for x in ranked["ranked_memory_scores"]]==[row["id"] for _,row in activated])
         old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
         sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
+    check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
-    for fault in ("sensory-acquired","sensory-neural-written","sensory-before-commit","sensory-after-commit"):
+    for fault in ("sensory-acquired","sensory-policy-projected","sensory-neural-written","sensory-before-commit","sensory-after-commit"):
         path=a.out/(fault+".sqlite3");shutil.copyfile(initial,path)
         args=packet(path,"eye","visual",fault,"I see a glass flask.")
         call(*args,exe=a.fault,code=91,fault=fault)
@@ -156,7 +173,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources)
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources,policy_max_error=max(policy_errors),policy_families=sorted(family_activated))
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

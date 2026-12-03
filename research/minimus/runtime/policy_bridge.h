@@ -63,6 +63,17 @@ static void bridge_vector(sqlite3_str *out,const double *v){
 static void bridge_matrix(sqlite3_str *out,double v[5][A]){
  int i;sqlite3_str_appendchar(out,1,'{');for(i=0;i<5;i++){sqlite3_str_appendf(out,"%s\"%s\":",i?",":"",bridge_families[i]);bridge_vector(out,v[i]);}sqlite3_str_appendchar(out,1,'}');
 }
+/* The same five-family arithmetic is used by the legacy waking bridge
+ * and certified contextual acquisition. No additional motor selector. */
+static void bridge_need_pressure(double raw[5][A],const double need[6]){
+ raw[0][3]=.035*need[0];raw[0][0]=-.030*need[0]+.035*need[1];raw[0][6]=-.025*need[0]+.030*need[1]+.018*need[4];raw[0][1]=.045*need[2];raw[0][9]=-.045*need[2];raw[0][2]=.030*need[3];raw[0][4]=.030*need[3];raw[0][7]=.020*need[4]+.025*need[5];raw[0][8]=.018*need[5];
+}
+static int bridge_adjust(double raw[5][A],double clip[5][A],double base[A],double combined[A],double pre[A],double adjusted[A],double *sum){
+ int i,j,winner=0;*sum=0.;
+ scores();for(i=0;i<A;i++){base[i]=p[i];for(j=0;j<5;j++){clip[j][i]=fmax(-.05,fmin(.05,raw[j][i]));combined[i]+=clip[j][i];}combined[i]=fmax(-.12,fmin(.12,combined[i]));pre[i]=fmax(1e-9,base[i]+combined[i]);*sum+=pre[i];}
+ for(i=0;i<A;i++){adjusted[i]=pre[i]/(*sum);if(adjusted[i]>adjusted[winner])winner=i;}
+ return winner;
+}
 #include "deliberation_retrieval.h"
 #include "owned_memory.h"
 #include "retrieval_scope.h"
@@ -70,7 +81,7 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  sqlite3_stmt *q=NULL;sqlite3_str *out=NULL,*need_ids=NULL,*concern_ids=NULL,*rank_ids=NULL;char *ni=NULL,*ci=NULL,*ri=NULL,*terms=NULL,*json=NULL;void *fp=NULL;
  double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
- char config_sha[65],empty_sha[65];sqlite3_int64 tick,rev;int i,j,rc,n=0,winner=0,ok=0;
+ char config_sha[65],empty_sha[65];sqlite3_int64 tick,rev;int i,rc,n=0,winner=0,ok=0;
  if(!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||!(fp=minimus_fp_new())||!hearing_prior_history(db,fp))goto done;
  /* Only generic commitments (not an unverified native Telos ownership path).
   * In original owned laboratory, generic commitments contribute no open terms. */
@@ -90,7 +101,7 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  while((rc=sqlite3_step(q))==SQLITE_ROW){const char *key=col_text(q,0);double f=sqlite3_column_double(q,1);if(!key||!isfinite(f)||f<0||f>1)goto done;if(n++)sqlite3_str_appendchar(need_ids,1,',');if(!bridge_json(need_ids,key))goto done;for(i=0;i<6;i++)if(!strcmp(key,keys[i]))need[i]=fmax(0.,f-.5)/.45;}
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
- raw[0][3]=.035*need[0];raw[0][0]=-.030*need[0]+.035*need[1];raw[0][6]=-.025*need[0]+.030*need[1]+.018*need[4];raw[0][1]=.045*need[2];raw[0][9]=-.045*need[2];raw[0][2]=.030*need[3];raw[0][4]=.030*need[3];raw[0][7]=.020*need[4]+.025*need[5];raw[0][8]=.018*need[5];
+ bridge_need_pressure(raw,need);
  if(sqlite3_prepare_v2(db,"SELECT id,description,importance FROM concerns WHERE status='open' ORDER BY importance DESC,updated_tick DESC",-1,&q,NULL)!=SQLITE_OK)goto done;
  n=0;while((rc=sqlite3_step(q))==SQLITE_ROW){const char *id=col_text(q,0),*desc=col_text(q,1);double x0=sqlite3_column_double(q,2);char *lower;if(!id||!desc||!isfinite(x0))goto done;x0=fmax(0.,fmin(1.,x0));if(n++)sqlite3_str_appendchar(concern_ids,1,',');if(!bridge_json(concern_ids,id))goto done;lower=bridge_lower(desc);if(!lower)goto done;raw[4][7]+=.025*x0;if(bridge_overlap(lower,"authority coercion control forced order orders")){raw[4][1]+=.025*x0;raw[4][9]-=.020*x0;}if(bridge_overlap(lower,"threat danger harm unsafe"))raw[4][3]+=.020*x0;sqlite3_free(lower);}
  if(rc!=SQLITE_DONE)goto done;
@@ -106,8 +117,7 @@ static int bridge_compute(sqlite3 *db,const Boundary *b,char **result){
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  sqlite3_str_appendchar(need_ids,1,']');sqlite3_str_appendchar(concern_ids,1,']');sqlite3_str_appendchar(rank_ids,1,']');ni=sqlite3_str_finish(need_ids);need_ids=NULL;ci=sqlite3_str_finish(concern_ids);concern_ids=NULL;ri=sqlite3_str_finish(rank_ids);rank_ids=NULL;if(!ni||!ci||!ri)goto done;
- scores();for(i=0;i<A;i++){base[i]=p[i];for(j=0;j<5;j++){clip[j][i]=fmax(-.05,fmin(.05,raw[j][i]));combined[i]+=clip[j][i];}combined[i]=fmax(-.12,fmin(.12,combined[i]));pre[i]=fmax(1e-9,base[i]+combined[i]);sum+=pre[i];}
- for(i=0;i<A;i++){adjusted[i]=pre[i]/sum;if(adjusted[i]>adjusted[winner])winner=i;}
+ winner=bridge_adjust(raw,clip,base,combined,pre,adjusted,&sum);
  hex_digest((const unsigned char*)bridge_config,strlen(bridge_config),config_sha);hex_digest((const unsigned char*)"",0,empty_sha);
  sqlite3_str_appendall(out,"{\"scope\":\"no_query_deliberation_selection_preview\",\"base_action_scores\":");bridge_vector(out,base);sqlite3_str_appendall(out,",\"action_scores\":");bridge_vector(out,adjusted);
  sqlite3_str_appendf(out,",\"selected_action\":\"%s\",\"state_pressure\":{\"version\":\"state-policy-bridge-v0.4\",\"config\":%s,\"config_sha256\":\"%s\",\"source_state_version\":%lld,\"family_cap\":0.05,\"total_cap\":0.12,\"enabled\":true,\"decision_text_sha256\":\"%s\",\"source_ids\":{\"needs\":%s,\"relationships\":[],\"commitments\":[],\"history\":[],\"concerns\":%s},\"history_retrieval_ids\":%s,\"unclipped_families\":",names[winner],bridge_config,config_sha,(long long)rev,empty_sha,ni,ci,ri);

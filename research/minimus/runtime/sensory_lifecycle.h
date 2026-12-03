@@ -92,8 +92,8 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
  puts(result);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(result);sqlite3_free(source);return ok;
 }
-static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64)){
- sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL;
+static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64),int (*project_policy)(sqlite3*,const Boundary*,const unsigned char*,size_t,char**)){
+ sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL,*policy=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
  const unsigned char *text=content->bytes;const char *key;size_t n=content->n;int ok=0,flags,unchanged;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
@@ -136,6 +136,8 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  hex_digest(image.bytes,image.n,hash);
  if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified||
   after.count!=b->count+1+certified||strcmp(after.world,b->world))goto done;
+ if(project_policy&&!project_policy(db,&after,text,n,&policy))goto done;
+ rt_fault("sensory-policy-projected");
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4,waking_tick=?5,revision=?6,history_head=?7 WHERE id=1 AND generation=?8 AND neural_tick=?9",-1,&q,NULL)!=SQLITE_OK||
   !BLOB(1,image.bytes,image.n)||!TEXT(2,hash)||!INT(3,s.tick)||!INT(4,c->generation+1)||!TEXT(5,after.wake)||!TEXT(6,after.rev)||!TEXT(7,after.head)||
   !INT(8,c->generation)||!INT(9,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -146,13 +148,13 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  rt_fault("sensory-receipt-written");
  if(!custody_write(db,0,NULL))goto done;
  rt_fault("sensory-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("sensory-after-commit");
- printf("{\"scope\":\"%s\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":false,\"motor_authority\":false}\n",certified?"certified_neutral_sensory_ingress":"authenticated_neutral_sensory_ingress",evt,mem,(long long)next,(long long)s.tick,hash);ok=1;
+ printf("{\"scope\":\"%s\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":false,\"motor_authority\":false",certified?"certified_neutral_sensory_ingress":"authenticated_neutral_sensory_ingress",evt,mem,(long long)next,(long long)s.tick,hash);if(policy)printf(",\"policy_projection\":%s",policy);puts("}");ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);minimus_grant_drop(grant);minimus_grants_free(grants);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
  if(registry){memset(registry,0,strlen(registry));sqlite3_free(registry);}
- sqlite3_free(msg);sqlite3_free(source);sqlite3_free(lab);
+ sqlite3_free(msg);sqlite3_free(source);sqlite3_free(lab);sqlite3_free(policy);
  release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
 }
 static int sensory_legacy_needs(sqlite3 *db,sqlite3_int64 tick){return native_update_needs(db,tick,1);}
-static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){return sensory_ingress_core(db,c,b,id,type,event,tick,content,token_path,0,boundary,sensory_history,sensory_legacy_needs);}
+static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){return sensory_ingress_core(db,c,b,id,type,event,tick,content,token_path,0,boundary,sensory_history,sensory_legacy_needs,NULL);}
 #endif
