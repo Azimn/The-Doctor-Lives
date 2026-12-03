@@ -151,3 +151,7 @@ One new native cognitive operation consumes a trusted, already acknowledged same
 ## RT-N07 checkpoint allocation optimization candidate
 
 Decode the verified SQLite-owned neural BLOB while its statement is live; retain a separate image only for explicit export. Bind owned checkpoint buffers without transient duplication, maintaining lifetime through finalize. Same native operation, bytes and transaction gates. Matched actual-cartridge memory measurement submitted against the exact RT-N06 baseline, with full regressions; results pending.
+
+## RT-N07 checkpoint allocation optimization qualified
+
+[Evidence](../runtime/RT-N07-EVIDENCE.md), [GCC/Clang matrix](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47001134314): six before/after actual acquisition pairs per compiler, identical exported neural bytes, experience fields, needs and clocks. Peak RSS GCC 16720 to 12708 KiB, Clang 16628 to 12568 KiB. Optimized executable 286192/266680 bytes; linked file closure 4899440 bytes, input/output cartridge 2899968/5054464 bytes. Full RT-N06 49 checks and inherited integration/custody/Expression/lexical controls passed again; brain-tests passed. Baseline link failure corrected and documented. Under preferred 16 MiB for this scoped acquisition only. No full-engine footprint claim. [RT-N05 evidence](../runtime/RT-N05-EVIDENCE.md) records custody qualification separately. No formal milestone promotion.

@@ -1,6 +1,6 @@
 # Project MINIMUS
 
-Status: research initialization, not a qualified implementation.
+Status: active research with scoped native qualifications; not a qualified complete ten-organ implementation. See [milestone status](MILESTONE-STATUS.md) and [integration register](release/INTEGRATION-REGISTER.md).
 Established: 2026-11-30.
 
 ## Mission
