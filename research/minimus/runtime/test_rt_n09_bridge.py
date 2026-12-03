@@ -17,6 +17,9 @@ def run(a):
         assert blob((a.root/'doctor_lives'/name).read_bytes()) == digest
     sys.path.insert(0, str(a.root))
     from doctor_lives.cognition import PretoriusBrain
+    from doctor_lives.tower_ipseity import TowerIpseity
+    from doctor_lives.phenomenology import PhenomenalMode, SubjectiveSourceKind
+    from doctor_lives.history import spreading_activation
     a.out.mkdir()
     env=dict(os.environ, PATH='/nonexistent')
     checks=[]; pairs=[]; resources=[]
@@ -48,19 +51,43 @@ def run(a):
         ref=PretoriusBrain(d)
         with sqlite3.connect(d/'brain.sqlite3') as db:
             for sql in statements:db.execute(sql)
+            if name=='owned-graph':
+                db.execute("INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('owned-lab',1,1,'read the book','overdue',1,.9,'telos:native:fixture-policy')")
+        if name=='owned-graph':
+            subject=TowerIpseity(ref)
+            event=subject.event('Telos','I still intend to read the book.',PhenomenalMode.INTENTION,('owned-lab','fixture-policy'),attribution=SubjectiveSourceKind.SELF_OBSERVED)
+            with ref.store.transaction() as db:subject.record(db,'laboratory-intention:owned-lab',(event,),phase='intention')
+            direct,_=ref._ranked_memory_sets(48,audit=False)
+            ids=[row['id'] for _,row in direct[:5]]
+            assert len(ids)==5
+            with sqlite3.connect(d/'brain.sqlite3') as db:
+                for i,mid in enumerate(ids):
+                    db.execute("INSERT INTO history_nodes VALUES(?,?,?,?,?,?)",('zz-rt10-'+str(i),'fixture','memory',0.,mid,'{}'))
+                for i,j,weight in ((0,1,.8),(1,2,.7),(0,3,-.9),(3,4,-.8),(1,4,.6),(0,1,.9)):
+                    eid='rt10-edge-'+str(i)+'-'+str(j)+'-'+str(weight)
+                    db.execute("INSERT INTO history_edges VALUES(?,?,?,?,?,?)",(eid,'zz-rt10-'+str(i),'zz-rt10-'+str(j),weight,'fixture','{}'))
         frozen=a.out/(name+'-frozen.sqlite3');frozen_copy(d/'brain.sqlite3',frozen)
         native=a.out/(name+'.sqlite3');call('init',native,frozen,pack,sha(pack.read_bytes()))
         return ref,native
-    for name,sql in [('due',[due]),('concern',[concern]),('both',[due,concern]),('empty',[due,'UPDATE memories SET active=0'])]:
+    for name,sql in [('due',[due]),('concern',[concern]),('both',[due,concern]),('empty',[due,'UPDATE memories SET active=0']),('owned-graph',[concern])]:
         ref,native=setup(name,sql)
         before=sha(native.read_bytes());logical=full_state(native)
         nt=ref.neural.tick
+        direct,ranked=ref._ranked_memory_sets(48,audit=False)
+        owned=TowerIpseity(ref).owned_events()
+        bonuses,_=spreading_activation(ref.store,[row['id'] for _,row in direct[:3]])
         expected=ref.think('heartbeat')
+        with sqlite3.connect(ref.store.path) as db:
+            candidate_ids=json.loads(db.execute('SELECT candidate_record_ids_json FROM policy_decisions WHERE id=?',(expected['policy_decision_id'],)).fetchone()[0])
         actual=call('policy-bridge',native,measure=a.out/(name+'-resource.txt'))
         errors={}
         for key in ('base_action_scores','action_scores','state_pressure','selected_action'):
             compare(actual[key],expected[key],key,errors)
         check(name+' full scoring audit and tendency',True)
+        check(name+' exact owned intentions',actual['owned_intention_ids']==sorted(rid for rid,_ in owned))
+        check(name+' exact signed activation ids',actual['activated_memory_ids']==sorted(bonuses))
+        check(name+' exact post-spreading rank',actual['ranked_memory_ids']==[row['id'] for _,row in ranked])
+        check(name+' exact policy candidates and selected memories',actual['candidate_record_ids']==candidate_ids and actual['selected_record_ids']==expected['source_record_ids'])
         check(name+' immutable cartridge and oracle neural tick',sha(native.read_bytes())==before and full_state(native)==logical and ref.neural.tick==nt)
         check(name+' deterministic replay',call('policy-bridge',native)==actual)
         if name=='empty':check('empty direct retrieval',actual['state_pressure']['history_retrieval_ids']==[])
