@@ -155,3 +155,8 @@ Decode the verified SQLite-owned neural BLOB while its statement is live; retain
 ## RT-N07 checkpoint allocation optimization qualified
 
 [Evidence](../runtime/RT-N07-EVIDENCE.md), [GCC/Clang matrix](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47001134314): six before/after actual acquisition pairs per compiler, identical exported neural bytes, experience fields, needs and clocks. Peak RSS GCC 16720 to 12708 KiB, Clang 16628 to 12568 KiB. Optimized executable 286192/266680 bytes; linked file closure 4899440 bytes, input/output cartridge 2899968/5054464 bytes. Full RT-N06 49 checks and inherited integration/custody/Expression/lexical controls passed again; brain-tests passed. Baseline link failure corrected and documented. Under preferred 16 MiB for this scoped acquisition only. No full-engine footprint claim. [RT-N05 evidence](../runtime/RT-N05-EVIDENCE.md) records custody qualification separately. No formal milestone promotion.
+
+
+## RT-N08 authenticated neutral sensory ingress candidate (AS-004)
+
+[Evidence and protocol](../runtime/RT-N08-EVIDENCE.md): submitted typed visual/auditory ingress, trusted frozen cartridge source registry pinned by custody, event-specific HMAC, existing first-person preflight and IP-N02 exact-byte volatile grant, atomic original neutral Sensus acquisition, recurrent checkpoint and durable replay refusal. Native provenance inspection and GCC/Clang original differential, negative and crash controls added; qualification and measurements pending observed CI. No formal gate promotion, no general world/body or deliberation claim.

@@ -138,9 +138,14 @@ static int native_init(const char *dest,const char *source,const char *pack,cons
 #endif
 }
 #include "../m2/first_person.h"
+static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *flags,int *unchanged){
+ *flags=minimus_fp_flags(fp,text,n);*unchanged=minimus_fp_unchanged(fp,text,n);
+ return *flags>=0&&*unchanged>=0;
+}
 #include "waking.h"
 #include "expression_lifecycle.h"
 #include "hearing_lifecycle.h"
+#include "sensory_lifecycle.h"
 int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0};sqlite3_int64 expected=0;uint32_t endian=1;int mutating=0,ok=0,i;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
  cmd=argv[1];if(!strcmp(cmd,"speech-source-digest")&&argc==3){ok=expression_source_report(argv[2]);goto done;}
@@ -153,6 +158,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
+ else if(!strcmp(cmd,"sense")&&argc==9){mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
+ else if(!strcmp(cmd,"sense-inspect")&&argc==6){}
  else if(!strcmp(cmd,"validate-subject")&&argc==4){if(!read_file(argv[3],&input,1048576u))goto done;}
  else if((strcmp(cmd,"inspect")&&strcmp(cmd,"export")&&strcmp(cmd,"fingerprint"))||argc!=3)goto usage;
  /* A crashed writer can leave a hot rollback journal. Even an inspection
@@ -172,7 +179,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"validate-subject")){
   void *fp=minimus_fp_new();int flags,unchanged;char digest[65];
   if(!fp)goto done;
-  flags=minimus_fp_flags(fp,input.bytes,input.n);unchanged=minimus_fp_unchanged(fp,input.bytes,input.n);minimus_fp_free(fp);
+  if(!subject_preflight(fp,input.bytes,input.n,&flags,&unchanged)){minimus_fp_free(fp);goto done;}
+  minimus_fp_free(fp);
   if(flags<0||unchanged<0||!minimus_state_digest(db,digest))goto done;
   if(!EXEC("COMMIT"))goto done;
   printf("{\"scope\":\"lexical_preflight_only\",\"unchanged_subject\":%s,\"direct_output\":%s,\"state_sha256\":\"%s\",\"admission_authority\":false}\n",unchanged?"true":"false",(flags&64)?"true":"false",digest);ok=1;goto done;
@@ -181,6 +189,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
+ if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
+ if(!strcmp(cmd,"sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
  if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
  if(!EXEC("COMMIT"))goto done;
@@ -188,6 +198,6 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }

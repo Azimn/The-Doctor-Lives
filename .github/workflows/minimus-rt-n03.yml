@@ -78,6 +78,13 @@ jobs:
           "$CC" -Ibuild/pcre2 -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle-baseline.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 build/pcre2/libpcre2-8.a -lm -o build/minimus-baseline
           python test_rt_n07_memory.py --before build/minimus-baseline --after build/minimus-lifecycle --db build/rt-n06-results/fault-base.sqlite3 --out build/rt-n07-results
           rm lifecycle-baseline.c
+      - name: Compare authenticated native sensory ingress to original
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n08.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --rt06 build/rt-n06-results --out build/rt-n08-results
       - name: Re-run previous Expression component controls
         working-directory: research/minimus/runtime
         run: |
@@ -96,4 +103,5 @@ jobs:
             research/minimus/runtime/build/custody-results/report.json
             research/minimus/runtime/build/rt-n06-results/report.json
             research/minimus/runtime/build/rt-n07-results/report.json
+            research/minimus/runtime/build/rt-n08-results/report.json
           retention-days: 90
