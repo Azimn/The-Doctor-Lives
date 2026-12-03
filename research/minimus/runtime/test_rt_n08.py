@@ -273,6 +273,92 @@ def run(a):
     old=full_state(gated);call('wake-run',gated,'gate',start['waking_tick'],2,code=2)
     check('blocked scheduler retry does not duplicate tick',full_state(gated)==old)
     (a.out/'continuous-report.json').write_text(json.dumps(dict(status='pass',scope='mixed_native_quiet_lifecycle',timeline=timeline,final=final),indent=2)+'\n')
+    # RT-N14: one developed owned individual, one native cartridge, actual
+    # authenticated sensory acquisition alternating with deliberative waking.
+    # Python provisions the frozen founder and runs the matched oracle only.
+    from doctor_lives.tower_ipseity import TowerIpseity
+    from doctor_lives.phenomenology import PhenomenalMode, SubjectiveSourceKind
+    from doctor_lives import cognition as original_cognition, history as original_history
+    refdir=a.out/'integrated-oracle';shutil.copytree(founder,refdir)
+    ref=PretoriusBrain(refdir);start=ref.store.tick
+    with sqlite3.connect(ref.store.path) as db:
+        db.execute("INSERT INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,source) VALUES('rt14-intention',?,?,?,'open',?,.9,'telos:native:rt14-origin')",(start,start,'read the book',start+2))
+    subject=TowerIpseity(ref)
+    event=subject.event('Telos','I still intend to read the book.',PhenomenalMode.INTENTION,('rt14-intention','rt14-origin'),attribution=SubjectiveSourceKind.SELF_OBSERVED)
+    with ref.store.transaction() as db:subject.record(db,'laboratory-intention:rt14-intention',(event,),phase='intention')
+    src=a.out/'integrated-frozen.sqlite3';frozen_copy(ref.store.path,src)
+    with sqlite3.connect(src) as db:
+        db.execute(SCHEMA)
+        db.executemany('INSERT INTO minimus_native_sources VALUES(?,?,?)',[(k,types[k],v.hex()) for k,v in keys.items()])
+    p=new('integrated-native',src)
+    initial=call('inspect',p);mixed=[];prior_packet=None
+    def compare_mixed(label):
+        # Exact state for ordinary cognitive records; native thought audit
+        # JSON serialization and checkpoint format intentionally differ.
+        with contextlib.closing(sqlite3.connect(p)) as db,contextlib.closing(sqlite3.connect(ref.store.path)) as oracle:
+            db.row_factory=oracle.row_factory=sqlite3.Row
+            check(label+' exact owning history',verify_subject_history(db)==verify_subject_history(oracle))
+            for sql0 in ('SELECT * FROM needs ORDER BY key','SELECT * FROM commitments ORDER BY id','SELECT * FROM memories ORDER BY id','SELECT * FROM events ORDER BY id'):
+                assert [tuple(x) for x in db.execute(sql0)]==[tuple(x) for x in oracle.execute(sql0)],(label,sql0)
+            check(label+' exact memories, events, needs and intentions',True)
+            rows=list(db.execute("SELECT * FROM policy_decisions WHERE trigger='heartbeat' ORDER BY tick"))
+            other=list(oracle.execute("SELECT * FROM policy_decisions WHERE trigger='heartbeat' ORDER BY tick"))
+            assert len(rows)==len(other)
+            for x0,y0 in zip(rows,other):
+                for key in ('id','tick','selected_action','neural_tick','policy_version'):assert x0[key]==y0[key],(label,key)
+                for key in ('candidate_record_ids_json','selected_record_ids_json'):assert json.loads(x0[key])==json.loads(y0[key]),(label,key)
+                for key in ('base_action_scores_json','action_scores_json'):
+                    xx,yy=json.loads(x0[key]),json.loads(y0[key])
+                    assert set(xx)==set(yy)
+                    for action in xx:assert np.isclose(xx[action],yy[action],atol=2e-6,rtol=2e-5),(label,key,action)
+            check(label+' exact policy selection and matched scores',True)
+            assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+        _,nt,arrays=decode(call('export',p,binary=True))
+        _,rt,other=decode(envelope(ref.neural,original_source,ACTIONS))
+        assert nt==rt
+        err={k:float(np.max(np.abs(arrays[k].astype('float64')-other[k].astype('float64')))) for k in FIELDS}
+        for k in FIELDS:assert np.allclose(arrays[k],other[k],atol=2e-6,rtol=2e-5),(label,k,err[k])
+        check(label+' full neural continuity',True)
+        mixed.append(dict(label=label,state=call('inspect',p),errors=err))
+    for i,(source,kind,text,count) in enumerate((
+        ('eye-fixture','visual','I see a book on my table.',3),
+        ('ear-fixture','auditory','I hear the bell near my study.',2))):
+        label='integrated-'+str(i);args,_=packet(p,source,kind,label,text.encode())
+        f=a.out/(label+'.utf8');f.write_bytes(args[-2].read_bytes())
+        tok=a.out/(label+'.token');tok.write_bytes(args[-1].read_bytes())
+        args=(*args[:-2],f,tok)
+        if prior_packet:refuse(label+' old acquisition rejected after thought',p,prior_packet)
+        result=call(*args);prior_packet=args
+        canonical_source=f'laboratory-home:sensory:{kind}:{source}:{label}'
+        projected=project_raw_ingress(dict(channel='world',percept=text,source=canonical_source,kind='observation'),context=ProjectionContext(subject_id='pretorius',tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        evt,mem=result['event_id'],result['memory_id']
+        ts=table(p,'SELECT created_at FROM events WHERE id=?',(evt,))[0][0]
+        mt=table(p,'SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?',(mem,))[0]
+        ids=iter([evt,mem])
+        with patch.object(original_store,'new_id',lambda prefix:next(ids)),patch.object(original_store,'utc_now',lambda:ts),patch.object(original_store,'engineer_time',lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])):
+            expected=ref.ingest(projected.experience,projected_event=projected.event)
+        assert expected['thought'] is None
+        compare_mixed(label+' authenticated acquisition')
+        wake=result['waking_tick']
+        if i==0:
+            call('live-run',p,label,wake,count,exe=a.fault,code=91,fault='think-tick-before-commit')
+            check('integrated quiet prefix survives native thought crash',call('inspect',p)['waking_tick']==wake+1)
+        run=call('live-run',p,label,wake,count,measure=a.out/(label+'-live-resource.txt'))
+        check(label+' original trigger count',run['quiet_ticks']==(1 if i==0 else 0) and run['deliberative_ticks']==2)
+        # Match only nondeterministic original identifiers to the native rows.
+        tids=iter(x[0] for x in table(p,"SELECT id FROM thoughts WHERE trigger='heartbeat' AND tick>? ORDER BY tick",(wake,)))
+        pids=iter(x[0] for x in table(p,"SELECT id FROM policy_decisions WHERE trigger='heartbeat' AND tick>? ORDER BY tick",(wake,)))
+        aids=iter(x[0] for x in table(p,"SELECT id FROM retrieval_audits WHERE query='' AND tick>? ORDER BY tick",(wake,)))
+        byprefix={'thought':tids,'policy':pids}
+        with patch.object(original_cognition,'new_id',lambda prefix:next(byprefix[prefix])),patch.object(original_history,'new_id',lambda prefix:next(aids)):
+            expected=ref.heartbeat(count)
+        assert len(expected['thoughts'])==2
+        compare_mixed(label+' autonomous waking')
+        before=full_state(p);check(label+' exact native run replay',call('live-run',p,label,wake,count)==run and full_state(p)==before)
+    final=call('inspect',p)
+    check('integrated seven waking ticks two experiences four thoughts',final['waking_tick']==initial['waking_tick']+7 and final['neural_tick']==initial['neural_tick']+2 and final['structural_history_entries']==initial['structural_history_entries']+6 and final['requests']==initial['requests']+7)
+    check('integrated owned intention remains overdue, not falsely completed',table(p,"SELECT status FROM commitments WHERE id='rt14-intention'")==[('overdue',)])
+    (a.out/'integrated-report.json').write_text(json.dumps(dict(status='pass',scope='mixed_authenticated_perception_and_native_deliberative_waking',timeline=mixed,final=final),indent=2)+'\n')
     check('frozen sources untouched',sha(source_db.read_bytes())==source_sha and sha(frozen.read_bytes())==frozen_sha and sha(pack.read_bytes())==sha(original_pack) and sha((founder/'pretorius_recurrent.npz').read_bytes())==sha(original_source))
     report=dict(status='pass',scope='authenticated_neutral_visual_auditory_ingress',pairs=pairs,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,max_array_error=max(v for row in pairs for v in row['errors'].values()),peak_rss_kib=max(x['peak_rss_kib'] for x in resources))
     (a.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')

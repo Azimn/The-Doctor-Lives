@@ -113,4 +113,5 @@ jobs:
             research/minimus/runtime/build/rt-n08-results/report.json
             research/minimus/runtime/build/rt-n09-bridge-results/report.json
             research/minimus/runtime/build/rt-n08-results/continuous-report.json
+            research/minimus/runtime/build/rt-n08-results/integrated-report.json
           retention-days: 90

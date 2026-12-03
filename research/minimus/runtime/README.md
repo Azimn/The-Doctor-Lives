@@ -88,3 +88,7 @@ The existing `policy-bridge DB` now additionally returns post-spreading retrieva
 ## RT-N13 Tower-origin intention reacquisition candidate
 
 The original Tower motor and prospective intention origin checks now participate in the same native no-query deliberation bridge. Existing policy and thought origins, protected prospective goal fields, and first-person wording are validated; missing origin remains unowned, conflicting protected origin fails closed. No goal is invented and no motor authority is granted. Differential controls use the original TowerIpseity.owned_events(), retrieval and heartbeat on disposable developed founder fixtures with valid and invalid protected origin rows. These fixtures are not actual world action receipts. Qualification pending.
+
+## RT-N14 integrated waking-life differential candidate
+
+One developed founder with a previously admitted laboratory-owned intention receives authenticated visual and auditory experiences around a native quiet-to-deliberative scheduler transition. Four actual native thoughts, two acquired memories, seven waking ticks, full recurrent arrays, exact source-owned history, original policy selection, crash recovery and exact retries are compared against the pinned original on one continuously evolving cartridge. The intention remains overdue until independently verified motor completion exists. This is integration qualification of existing native paths, not a new organ or motor authority. The workflow archives the integrated report; results pending.
