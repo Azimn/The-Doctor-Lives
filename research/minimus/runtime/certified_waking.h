@@ -55,21 +55,20 @@ static void co_state_key(char key[sizeof PREFIX+44]){
 }
 /* Build the exact certified v2 envelope using the existing atomic append
  * primitive. Only a trusted native state mutation supplies this content. */
-static int co_append_state(sqlite3 *db,const char *content,sqlite3_int64 tick){
- sqlite3_stmt *q=NULL;char key[sizeof PREFIX+44],hash[65],*head=NULL,*payload=NULL,*entry=NULL,*next=NULL;const char *v;int ok=0;
- co_state_key(key);
+static int co_append_entry(sqlite3 *db,const char *key,const char *phase,const char *content,const char *binding,sqlite3_int64 tick){
+ sqlite3_stmt *q=NULL;char hash[65],*head=NULL,*payload=NULL,*entry=NULL,*next=NULL;const char *v;int ok=0;
  if(get(db,HEAD,&head)||!head||sqlite3_get_autocommit(db))goto done;
- if(sqlite3_prepare_v2(db,"SELECT json_object('content',json(?1),'form_version',2,'key',?2,'phase','state_line','previous_sha256',json_extract(?3,'$.sha256'),'sequence',json_extract(?3,'$.sequence')+1,'subject','pretorius','tick',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,content)||!TEXT(2,key)||!TEXT(3,head)||!INT(4,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(payload=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT CASE WHEN ?6 IS NULL THEN json_object('content',json(?1),'form_version',2,'key',?2,'phase',?5,'previous_sha256',json_extract(?3,'$.sha256'),'sequence',json_extract(?3,'$.sequence')+1,'subject','pretorius','tick',?4) ELSE json_object('content',json(?1),'form_version',2,'key',?2,'memory_binding',json(?6),'phase',?5,'previous_sha256',json_extract(?3,'$.sha256'),'sequence',json_extract(?3,'$.sequence')+1,'subject','pretorius','tick',?4) END",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,content)||!TEXT(2,key)||!TEXT(3,head)||!INT(4,tick)||!TEXT(5,phase)||sqlite3_bind_text(q,6,binding,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(payload=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;hex_digest((const unsigned char*)payload,strlen(payload),hash);
- if(sqlite3_prepare_v2(db,"SELECT json_object('content',json_extract(?1,'$.content'),'form_version',2,'key',json_extract(?1,'$.key'),'phase','state_line','previous_sha256',json_extract(?1,'$.previous_sha256'),'sequence',json_extract(?1,'$.sequence'),'sha256',?2,'subject','pretorius','tick',json_extract(?1,'$.tick')),json_object('sequence',json_extract(?1,'$.sequence'),'sha256',?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,payload)||!TEXT(2,hash)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(entry=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(next=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT CASE WHEN json_type(?1,'$.memory_binding') IS NULL THEN json_object('content',json_extract(?1,'$.content'),'form_version',2,'key',json_extract(?1,'$.key'),'phase',json_extract(?1,'$.phase'),'previous_sha256',json_extract(?1,'$.previous_sha256'),'sequence',json_extract(?1,'$.sequence'),'sha256',?2,'subject','pretorius','tick',json_extract(?1,'$.tick')) ELSE json_object('content',json_extract(?1,'$.content'),'form_version',2,'key',json_extract(?1,'$.key'),'memory_binding',json_extract(?1,'$.memory_binding'),'phase',json_extract(?1,'$.phase'),'previous_sha256',json_extract(?1,'$.previous_sha256'),'sequence',json_extract(?1,'$.sequence'),'sha256',?2,'subject','pretorius','tick',json_extract(?1,'$.tick')) END,json_object('sequence',json_extract(?1,'$.sequence'),'sha256',?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,payload)||!TEXT(2,hash)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(entry=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(next=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT minimus_ipseity_append(?1,?2,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,entry)||!TEXT(3,payload)||!TEXT(4,head)||!TEXT(5,next)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1)goto done;
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(head);sqlite3_free(payload);sqlite3_free(entry);sqlite3_free(next);return ok;
 }
-static int co_relax_needs(sqlite3 *db,sqlite3_int64 tick){
+static int co_update_needs(sqlite3 *db,sqlite3_int64 tick,int ingress){
  sqlite3_stmt *q=NULL;sqlite3_str *content=NULL;void *fp=NULL;char *json=NULL,*fallback=NULL,rounded[64],number[64],hash[65];int rc,ok=0,first=1;SDHash digest;
- if(!co_prior_state(db,"needs","key")||!native_update_needs(db,tick,0)||!(fp=minimus_fp_new())||sqlite3_prepare_v2(db,"SELECT * FROM main.needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(!co_prior_state(db,"needs","key")||!native_update_needs(db,tick,ingress)||!(fp=minimus_fp_new())||sqlite3_prepare_v2(db,"SELECT * FROM main.needs ORDER BY key",-1,&q,NULL)!=SQLITE_OK)goto done;
  content=sqlite3_str_new(db);sqlite3_str_appendchar(content,1,'[');
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *key=col_text(q,0),*line;double f=sqlite3_column_double(q,2);int n;
@@ -82,15 +81,32 @@ static int co_relax_needs(sqlite3 *db,sqlite3_int64 tick){
   sd_init(&digest);if(!co_row(&digest,q))goto done;sd_final(&digest,hash);
   if(!first)sqlite3_str_appendchar(content,1,',');
   first=0;
-  sqlite3_str_appendf(content,"{\"attribution\":\"self_observed\",\"external\":false,\"mode\":\"state_report\",\"organ\":\"%s\",\"source_refs\":[],\"state\":{\"cause\":\"heartbeat_relaxation\",\"family\":\"needs\",\"key\":\"%s\",\"row_sha256\":\"%s\",\"tick\":%lld,\"values\":{\"felt\":%s,\"key\":\"%s\"}},\"text\":",!strcmp(key,"fatigue")?"Corpus":"Affectus",key,hash,(long long)tick,number,key);
+  sqlite3_str_appendf(content,"{\"attribution\":\"self_observed\",\"external\":false,\"mode\":\"state_report\",\"organ\":\"%s\",\"source_refs\":[],\"state\":{\"cause\":\"%s\",\"family\":\"needs\",\"key\":\"%s\",\"row_sha256\":\"%s\",\"tick\":%lld,\"values\":{\"felt\":%s,\"key\":\"%s\"}},\"text\":",!strcmp(key,"fatigue")?"Corpus":"Affectus",ingress?"ingress_needs":"heartbeat_relaxation",key,hash,(long long)tick,number,key);
   if(!hearing_json_text(content,(const unsigned char*)line,strlen(line)))goto done;
   sqlite3_str_appendchar(content,1,'}');sqlite3_free(fallback);fallback=NULL;
  }
  if(rc!=SQLITE_DONE||first)goto done;
  sqlite3_finalize(q);q=NULL;sqlite3_str_appendchar(content,1,']');json=sqlite3_str_finish(content);content=NULL;
- if(!json||!co_append_state(db,json,tick))goto done;
+ {char entry_key[sizeof PREFIX+44];co_state_key(entry_key);if(!json||!co_append_entry(db,entry_key,"state_line",json,NULL,tick))goto done;}
  ok=1;
  done:sqlite3_finalize(q);if(content)sqlite3_free(sqlite3_str_finish(content));sqlite3_free(json);sqlite3_free(fallback);minimus_fp_free(fp);return ok;
+}
+static int co_relax_needs(sqlite3 *db,sqlite3_int64 tick){return co_update_needs(db,tick,0);}
+static int co_ingress_needs(sqlite3 *db,sqlite3_int64 tick){return co_update_needs(db,tick,1);}
+/* Called exclusively after source authorization and exact acquisition row insertion. */
+static int co_sensory_history(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t n,sqlite3_int64 tick,const char *evt,const char *mem){
+ sqlite3_stmt *q=NULL;char *key=NULL,*content=NULL,*binding=NULL,*head=NULL,hash[65];const char *v;void *fp=NULL;int ok=0;
+ if(!(fp=minimus_fp_new())||minimus_fp_subject_v2(fp,text,n,0)!=1||get(db,HEAD,&head)||!head||strcmp(head,b->head))goto done;
+ key=sqlite3_mprintf(PREFIX "acquisition:%s",mem);if(!key)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','lived','external',json('false'),'mode','percept','organ','Sensus','source_refs',json_array(?1,?2),'text',?3)) FROM main.memories m JOIN main.events e ON e.id=m.source_event_id WHERE m.id=?1 AND e.id=?2 AND m.text=?3 AND m.kind='observation' AND m.kind=e.kind AND m.source=e.source AND m.evidence_class='lived_runtime_memory' AND m.evidence_class=e.evidence_class AND m.external=0 AND e.external=0 AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,evt)||!hearing_text(q,3,text,n)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_memory_fingerprint(db,mem,hash))goto done;
+ binding=sqlite3_mprintf("{\"fingerprint\":\"%s\",\"id\":\"%s\"}",hash,mem);if(!binding)goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('ipseity:memory-plane:v1:'||?1,'{\"diary_fragment\": false, \"plane\": \"owned\"}')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_append_entry(db,key,"acquisition",content,binding,tick))goto done;
+ ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(key);sqlite3_free(content);sqlite3_free(binding);sqlite3_free(head);minimus_fp_free(fp);return ok;
 }
 /* Source custody digest is a verification receipt, not a signature or a
  * grant to mutate an arbitrary original. The caller pins a frozen original

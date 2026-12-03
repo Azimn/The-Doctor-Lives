@@ -92,14 +92,14 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
  puts(result);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(result);sqlite3_free(source);return ok;
 }
-static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){
+static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64)){
  sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
  const unsigned char *text=content->bytes;const char *key;size_t n=content->n;int ok=0,flags,unchanged;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
  Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0};
  sqlite3_str *builder=NULL;
- if(!(source=sensory_source(id,type,event))||!sensory_request(source,request)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||!valid_int(tick,&next)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-2||next!=wake+1||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||!sensory_normalized(text,n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+ if(!(source=sensory_source(id,type,event))||!sensory_request(source,request)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||!valid_int(tick,&next)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?3:2)||next!=wake+1||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||!sensory_normalized(text,n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
  if(get(db,"ipseity:laboratory-ownership-required:v1",&lab)||!lab)goto done;
  /* This table is trusted provisioning data, copied at native init and
   * included in custody_digest. No input packet supplies the verifier key. */
@@ -107,7 +107,7 @@ static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *
  sqlite3_finalize(q);q=NULL;
  if(!minimus_state_digest(db,prior_digest))goto done;
  builder=sqlite3_str_new(db);if(!builder)goto done;
- sqlite3_str_appendf(builder,"MINIMUS:RT-N08:v1\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",id,type,event,tick,b->rev,c->hash,prior_digest);
+ sqlite3_str_appendf(builder,"%s\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",certified?"MINIMUS:AS004:sensory:v1":"MINIMUS:RT-N08:v1",id,type,event,tick,b->rev,c->hash,prior_digest);
  sqlite3_str_append(builder,(const char*)text,(int)n);
  if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
  msg=sqlite3_str_finish(builder);builder=NULL;
@@ -116,7 +116,7 @@ static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *
  /* Same quiet original acquisition branch, not a substitute for thought. */
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM memories WHERE source=?1) OR EXISTS(SELECT 1 FROM events WHERE source=?1) OR EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source)||!TEXT(2,request)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!(fp=minimus_fp_new())||!hearing_prior_history(db,fp)||!subject_preflight(fp,text,n,&flags,&unchanged)||unchanged!=1||!(flags&1)||(flags&(4|8|16|32))||!hearing_time(db,&stamp))goto done;
+ if(!(fp=minimus_fp_new())||(certified?minimus_fp_subject_v2(fp,text,n,0)!=1:(!hearing_prior_history(db,fp)||!subject_preflight(fp,text,n,&flags,&unchanged)||unchanged!=1||!(flags&1)||(flags&(4|8|16|32))))||!hearing_time(db,&stamp))goto done;
  /* IP-N02 exact-byte, process-local, single-use handoff. Only the
   * authenticated source + owning lexical gate above may issue. Durable
   * request receipt independently rejects reuse after a cold restart. */
@@ -125,7 +125,7 @@ static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *
  hearing_id("evt_",evt);hearing_id("mem_",mem);
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!sensory_rows(db,source,text,n,0,next,evt,mem,&stamp)||!sensory_history(db,b,text,n,next,evt,mem)||!native_update_needs(db,next,1))goto done;
+ if(!sensory_rows(db,source,text,n,0,next,evt,mem,&stamp)||!append_history(db,b,text,n,next,evt,mem)||!update_needs(db,next))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,next)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("sensory-acquired");
  /* Legacy v0.4 has only the twelve Experience scalar inputs. The original
@@ -134,8 +134,8 @@ static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *
  if(minimus_encode(text,n,scalars,-1,x)!=0||!finite_array(x,D))goto done;
  step(0.0f,1);if(!valid()||s.tick!=(uint64_t)(c->tick+1)||!save_image(&image))goto done;
  hex_digest(image.bytes,image.n,hash);
- if(!boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2||
-  after.count!=b->count+1||strcmp(after.world,b->world))goto done;
+ if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified||
+  after.count!=b->count+1+certified||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4,waking_tick=?5,revision=?6,history_head=?7 WHERE id=1 AND generation=?8 AND neural_tick=?9",-1,&q,NULL)!=SQLITE_OK||
   !BLOB(1,image.bytes,image.n)||!TEXT(2,hash)||!INT(3,s.tick)||!INT(4,c->generation+1)||!TEXT(5,after.wake)||!TEXT(6,after.rev)||!TEXT(7,after.head)||
   !INT(8,c->generation)||!INT(9,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -146,11 +146,13 @@ static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *
  rt_fault("sensory-receipt-written");
  if(!custody_write(db,0,NULL))goto done;
  rt_fault("sensory-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("sensory-after-commit");
- printf("{\"scope\":\"authenticated_neutral_sensory_ingress\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":false,\"motor_authority\":false}\n",evt,mem,(long long)next,(long long)s.tick,hash);ok=1;
+ printf("{\"scope\":\"%s\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":false,\"motor_authority\":false}\n",certified?"certified_neutral_sensory_ingress":"authenticated_neutral_sensory_ingress",evt,mem,(long long)next,(long long)s.tick,hash);ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);minimus_grant_drop(grant);minimus_grants_free(grants);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
  if(registry){memset(registry,0,strlen(registry));sqlite3_free(registry);}
  sqlite3_free(msg);sqlite3_free(source);sqlite3_free(lab);
  release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
 }
+static int sensory_legacy_needs(sqlite3 *db,sqlite3_int64 tick){return native_update_needs(db,tick,1);}
+static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){return sensory_ingress_core(db,c,b,id,type,event,tick,content,token_path,0,boundary,sensory_history,sensory_legacy_needs);}
 #endif

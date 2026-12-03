@@ -1,6 +1,9 @@
 """Certified owned quiet waking: actual original founder, native cold continuation.
 No physical action, deliberation, arbitrary admission or historical migration claim."""
-import argparse, contextlib, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, sys
+import argparse, contextlib, hashlib, hmac, json, os, pathlib, shutil, sqlite3, subprocess, sys
+from types import SimpleNamespace
+import numpy as np
+from test_rt_n01 import decode, FIELDS
 from unittest.mock import patch
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, original_rows, table
@@ -11,6 +14,9 @@ def run(a):
     from doctor_lives.neural import ACTIONS
     from doctor_lives.tower_ipseity import TowerIpseity, LABORATORY_OWNERSHIP, verify_subject_history
     from doctor_lives import tower_ipseity as ip
+    from doctor_lives.ingress import project_raw_ingress
+    from doctor_lives.projection import ProjectionContext
+    from doctor_lives import store as original_store
     a.out.mkdir()
     env=dict(os.environ,PATH="/nonexistent")
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -36,6 +42,9 @@ def run(a):
     assert len(subject.verify_history())==19
     source=a.out/"frozen.sqlite3";frozen_copy(brain.store.path,source)
     pack=a.out/"start.minp";pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
+    with sqlite3.connect(source) as db:
+        db.execute("CREATE TABLE minimus_native_sources(source_id TEXT PRIMARY KEY NOT NULL,source_type TEXT NOT NULL,key_hex TEXT NOT NULL)")
+        db.executemany("INSERT INTO minimus_native_sources VALUES(?,?,?)",[("eye","visual","11"*32),("ear","auditory","22"*32)])
     source_bytes=sha(source);pack_bytes=sha(pack)
     custody=call("certified-quiet-source-digest",source)["custody_sha256"]
     native=a.out/"native.sqlite3"
@@ -43,6 +52,9 @@ def run(a):
     initial=a.out/"initial.sqlite3";shutil.copyfile(native,initial)
     refdir=a.out/"reference";shutil.copytree(founder,refdir)
     ref=PretoriusBrain(refdir)
+    with sqlite3.connect(ref.store.path) as db:
+        db.execute("CREATE TABLE minimus_native_sources(source_id TEXT PRIMARY KEY NOT NULL,source_type TEXT NOT NULL,key_hex TEXT NOT NULL)")
+        db.executemany("INSERT INTO minimus_native_sources VALUES(?,?,?)",[("eye","visual","11"*32),("ear","auditory","22"*32)])
     checks=[];resources=[]
     def check(name,result):
         assert result,name
@@ -62,6 +74,60 @@ def run(a):
         check("exact canonical state and history "+str(i),original_rows(native)==original_rows(ref.store.path))
         check("exact cold replay "+str(i),call("certified-heartbeat",native,f"quiet-{i}",wake)==dict(receipt,replayed=True))
         check("unchanged recurrent envelope "+str(i),call("certified-quiet-export",native,binary=True)==pack.read_bytes())
+    # Continue the same individual through eight source-bound acquisitions.
+    sensory_pairs=[];sensory_resources=[]
+    def packet(path,source_id,kind,event,text,override=None):
+        state=call("certified-quiet-inspect",path)
+        digest=call("certified-fingerprint",path)["state_sha256"]
+        tick=state["waking_tick"]+1
+        message=("\n".join(["MINIMUS:AS004:sensory:v1","pretorius",source_id,kind,event,str(tick),str(state["state_revision"]),state["checkpoint_sha256"],digest])+"\n").encode()+text.encode()
+        sign=hmac.new(bytes.fromhex(("11" if source_id=="eye" else "22")*32),message,hashlib.sha256).hexdigest()
+        payload=a.out/(event+".utf8");token=a.out/(event+".token")
+        payload.write_bytes(text.encode());token.write_text(override or sign)
+        return ("certified-sense",path,source_id,kind,event,tick,payload,token)
+    stimuli=["I see a blue flask.","I hear the clock tick.","I see a silver key.","I hear rain on the glass.","I see café written on a card.","I hear a quiet bell.","I see a dark green bottle.","I hear the wooden door creak."]
+    for i,text in enumerate(stimuli):
+        source_id,kind=("eye","visual") if i%2==0 else ("ear","auditory")
+        event="experience-"+str(i);args=packet(native,source_id,kind,event,text)
+        before=call("certified-quiet-inspect",native)
+        resource=a.out/(event+".resource")
+        receipt=call(*args,resource=resource)
+        rss,wall=resource.read_text().split();sensory_resources.append(dict(rss_kib=int(rss),wall_seconds=float(wall)))
+        evt,mem=receipt["event_id"],receipt["memory_id"]
+        projected=project_raw_ingress(dict(channel="world",percept=text,source=f"laboratory-home:sensory:{kind}:{source_id}:{event}",kind="observation"),context=ProjectionContext(subject_id="pretorius",tick=ref.store.tick,source_state_digest=ref.store.digest()),_laboratory_verified=True)
+        ts=table(native,"SELECT created_at FROM events WHERE id=?",(evt,))[0][0]
+        mt=table(native,"SELECT recorded_utc,recorded_bmt_date,recorded_beat FROM memory_timecodes WHERE memory_id=?",(mem,))[0]
+        with contextlib.closing(sqlite3.connect(native)) as db:
+            db.row_factory=sqlite3.Row;hist=verify_subject_history(db)
+        state_key=hist[-1]["key"].removeprefix(ip.RECORD)
+        ids=iter([evt,mem])
+        with patch.object(original_store,"new_id",lambda prefix:next(ids)),patch.object(original_store,"utc_now",lambda:ts),patch.object(original_store,"engineer_time",lambda:SimpleNamespace(utc_iso=mt[0],bmt_date=mt[1],beat=mt[2])),patch.object(ip,"new_id",return_value=state_key):
+            expected=ref.ingest(projected.experience,projected_event=projected.event)
+        check(event+" actual acquisition",receipt["scope"]=="certified_neutral_sensory_ingress" and expected["thought"] is None and receipt["neural_tick"]==before["neural_tick"]+1)
+        nr,rr=original_rows(native),original_rows(ref.store.path)
+        assert nr==rr,(event,[k for k in nr if nr[k]!=rr.get(k)])
+        check(event+" exact canonical acquisition and state",True)
+        check(event+" certified owned memory",mem in TowerIpseity(ref).owned_memory_ids() and hist[-2]["memory_binding"]["id"]==mem)
+        _,nt,arrays=decode(call("certified-quiet-export",native,binary=True))
+        _,rt,other=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
+        errors={name:float(np.max(np.abs(arrays[name].astype("float64")-other[name].astype("float64")))) for name in FIELDS}
+        check(event+" matched recurrent arrays",nt==rt and all(np.allclose(arrays[name],other[name],atol=2e-6,rtol=2e-5) for name in FIELDS))
+        query=a.out/"cue.txt";query.write_text(text)
+        ranked=call("policy-bridge",native,"--certified-retrieval",query,14)
+        direct,activated=ref._ranked_memory_sets(14,query=text)
+        check(event+" acquired memory available to certified retrieval",mem in ranked["owned_memory_ids"] and [x[0] for x in ranked["direct_memory_scores"]]==[row["id"] for _,row in direct] and [x[0] for x in ranked["ranked_memory_scores"]]==[row["id"] for _,row in activated])
+        old=sha(native);call(*args,code=2);check(event+" duplicate rejected",sha(native)==old)
+        sensory_pairs.append(dict(event=event,max_array_error=max(errors.values()),neural_tick=nt))
+    check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
+    before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
+    for fault in ("sensory-acquired","sensory-neural-written","sensory-before-commit","sensory-after-commit"):
+        path=a.out/(fault+".sqlite3");shutil.copyfile(initial,path)
+        args=packet(path,"eye","visual",fault,"I see a glass flask.")
+        call(*args,exe=a.fault,code=91,fault=fault)
+        committed=fault=="sensory-after-commit"
+        check("sensory restart "+fault,call("certified-quiet-inspect",path)["neural_tick"]==int(committed))
+        call(*args,code=2 if committed else 0)
+        check("sensory exactly once "+fault,len(table(path,"SELECT id FROM events WHERE source=?",("laboratory-home:sensory:visual:eye:"+fault,)))==1)
     check("source unchanged",sha(source)==source_bytes and sha(pack)==pack_bytes)
     for fault in ("heartbeat-mutated","heartbeat-recorded","heartbeat-committed"):
         path=a.out/(fault+".sqlite3");shutil.copyfile(initial,path)
@@ -90,7 +156,7 @@ def run(a):
         before=sha(initial);call(cmd,initial,*args,code=2)
         check("unsupported path blocked "+cmd,sha(initial)==before)
     out=dict(matched_ticks=4,checks=checks,resources=resources,executable_bytes=a.exe.stat().st_size,
-             scope="certified_owned_quiet_needs_only")
+             scope="certified_owned_quiet_and_sensory",sensory_pairs=sensory_pairs,sensory_resources=sensory_resources)
     (a.out/"report.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out))
 

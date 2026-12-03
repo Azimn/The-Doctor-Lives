@@ -292,6 +292,9 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
+ else if(!strcmp(cmd,"certified-sense")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
+ else if(!strcmp(cmd,"certified-sense-inspect")&&argc==6){certified=1;}
+ else if(!strcmp(cmd,"certified-fingerprint")&&argc==3){certified=1;}
  else if(!strcmp(cmd,"sense")&&argc==9){mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
  else if(!strcmp(cmd,"sense-inspect")&&argc==6){}
  else if(!strcmp(cmd,"policy-bridge")&&argc==3){}
@@ -330,12 +333,13 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
  if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
- if(!strcmp(cmd,"fingerprint")){ok=fingerprint(db,&c);goto done;}
+ if(!strcmp(cmd,"fingerprint")||!strcmp(cmd,"certified-fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
+ if(!strcmp(cmd,"certified-sense")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs);goto done;}
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
- if(!strcmp(cmd,"sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
+ if(!strcmp(cmd,"sense-inspect")||!strcmp(cmd,"certified-sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
  if(!strcmp(cmd,"certified-heartbeat")){ok=heartbeat_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs);goto done;}
  if(!strcmp(cmd,"heartbeat")){ok=heartbeat(db,&c,&b,argv[3],expected);goto done;}
