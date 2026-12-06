@@ -7,6 +7,7 @@
 #include "../m2/canonical_core.c"
 #include "../m2/state_digest.h"
 #include "certified_ownership.h"
+#include "dialogue_moves.h"
 /* Share the existing canonical SHA-256 with Expression. */
 void minimus_runtime_sha256(const unsigned char *data,size_t n,char out[65]){
  hex_digest(data,n,out);
@@ -279,7 +280,16 @@ static int certified_query_file(const char *path,const char *file,const char *li
 }
 int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0},appraisal={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i,certified=0;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
- cmd=argv[1];if(!strcmp(cmd,"certified-memory-fingerprint")&&argc==4){ok=certified_memory_fingerprint_report(argv[2],argv[3]);goto done;}
+ cmd=argv[1];
+ if(!strcmp(cmd,"dialogue-moves")&&argc==3){
+  MdMove moves[MD_MAX_MOVES];int n;
+  if(!read_file(argv[2],&input,MD_MAX_BYTES)||(n=md_segment((const char*)input.bytes,input.n,moves))<0)goto done;
+  printf("{\"scope\":\"lexical_dialogue_segmentation\",\"moves\":[");
+  for(i=0;i<n;i++)printf("%s{\"offset\":%zu,\"length\":%zu,\"flags\":%u}",i?",":"",moves[i].offset,moves[i].length,moves[i].flags);
+  printf("],\"admission_authority\":false,\"response_generated\":false}\n");
+  ok=fflush(stdout)==0;goto done;
+ }
+ if(!strcmp(cmd,"certified-memory-fingerprint")&&argc==4){ok=certified_memory_fingerprint_report(argv[2],argv[3]);goto done;}
  if(!strcmp(cmd,"policy-bridge")&&argc==4&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_retrieval_report(argv[2],NULL,0,48,0);goto done;}
  if(!strcmp(cmd,"policy-bridge")&&argc==6&&!strcmp(argv[3],"--certified-retrieval")){ok=certified_query_file(argv[2],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"certified-history-audit")&&argc==3){ok=certified_history_report(argv[2]);goto done;}
@@ -373,6 +383,6 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB [--certified-retrieval] | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT | certified-history-audit FROZEN_DB | certified-memory-fingerprint FROZEN_DB MEMORY_ID\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle dialogue-moves UTF8_FILE | init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB [--certified-retrieval] | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT | certified-history-audit FROZEN_DB | certified-memory-fingerprint FROZEN_DB MEMORY_ID\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);release_bytes(&appraisal);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }
