@@ -110,20 +110,20 @@ static int co_weather_feeling(sqlite3_str *out,const char *memory,const char *li
  sqlite3_str_appendchar(out,1,'}');return sqlite3_str_errcode(out)==SQLITE_OK;
 }
 static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,int start,int *advanced){
- sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;M3Weather weather;M3WeatherDriver driver;M3WeatherReceipt receipt;
+ sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;M3Weather weather;M3WeatherDriver driver[2];M3WeatherReceipt receipt[2];
  char *raw=NULL,*snapshot=NULL,*source=NULL,*event=NULL,*content=NULL,*report=NULL,*key=NULL,*binding=NULL;
  char fingerprint[65],dirs[4],number[64];double levels[4],mod[4],confidence,valence;sqlite3_int64 cursor=-1;
  const char *v;void *fp=NULL;int ok=0,n=0,count=0,i;
  *advanced=0;
  if(get(db,CO_WEATHER_META,&raw))goto done;
  if(!raw&&!start){ok=1;goto done;}
- if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&!co_weather_decode(db,raw,&weather,&cursor))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-1)goto done;
+ if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&!co_weather_decode(db,raw,&weather,&cursor))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-2)goto done;
  /* Bind to actual current owned perception. The caller is either the
   * in-flight authenticated acquisition or start after its durable receipt. */
  if(sqlite3_prepare_v2(db,"SELECT m.source,e.id,json_extract(e.payload_json,'$.actor'),json_extract(e.payload_json,'$.scalars.valence'),json_extract(h.value,'$.memory_binding.fingerprint') FROM main.memories m JOIN main.events e ON e.id=m.source_event_id JOIN main.meta h ON h.key='ipseity:tower-history:acquisition:'||m.id WHERE m.id=?1 AND m.created_tick=?2 AND e.tick=?2 AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind IN ('observation','social') AND m.kind=e.kind AND m.source=e.source AND substr(m.source,1,length('laboratory-home:sensory:'))='laboratory-home:sensory:' AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(h.value,'$.memory_binding.id')=m.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(source=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(event=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(binding=sqlite3_mprintf("%s",v)))goto done;
  valence=sqlite3_column_double(q,3);
  if(sqlite3_column_type(q,3)==SQLITE_NULL||!isfinite(valence)||fabs(valence)>1.)goto done;
- n=tower_weather_social(sqlite3_column_type(q,2)==SQLITE_TEXT,sqlite3_column_type(q,2)==SQLITE_TEXT?valence:0.,&driver);if(n<0)goto done;
+ n=tower_weather_social(sqlite3_column_type(q,2)==SQLITE_TEXT,sqlite3_column_type(q,2)==SQLITE_TEXT?valence:0.,driver);if(n<0)goto done;
  sqlite3_finalize(q);q=NULL;
  if(!co_memory_fingerprint(db,memory,fingerprint)||strcmp(fingerprint,binding))goto done;
  if(start){
@@ -132,7 +132,15 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
   sqlite3_finalize(q);q=NULL;
   if(!EXEC("CREATE TABLE minimus_affectus_events(weather_tick INTEGER PRIMARY KEY,waking_tick INTEGER NOT NULL UNIQUE,memory_id TEXT NOT NULL UNIQUE,source_event_id TEXT NOT NULL UNIQUE,source TEXT NOT NULL UNIQUE,driver_json TEXT NOT NULL,report_json TEXT NOT NULL)")||!co_weather_clock(db))goto done;
  }
- if(m3_weather_step(&weather,weather.tick<0?1:weather.tick+1,n?&driver:NULL,(size_t)n,n?&receipt:NULL)!=0||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0||!(snapshot=co_weather_encode(db,&weather,wake))||!(fp=minimus_fp_new()))goto done;
+ /* Fault-test binary only: exercise the same canonical transaction writer
+  * with a controlled completed-activity + social driver packet. This is
+  * not a provider authorization or a production input path. */
+#ifdef RT_FAULT_TEST
+ if(getenv("MINIMUS_TEST_WEATHER_PAIR")&&start){
+  n=tower_weather_drivers("action","read","I read.",1,.25,driver);if(n!=2)goto done;
+ }
+#endif
+ if(m3_weather_step(&weather,weather.tick<0?1:weather.tick+1,n?driver:NULL,(size_t)n,n?receipt:NULL)!=0||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0||!(snapshot=co_weather_encode(db,&weather,wake))||!(fp=minimus_fp_new()))goto done;
  builder=sqlite3_str_new(db);if(!builder)goto done;sqlite3_str_appendchar(builder,1,'[');
  for(i=0;i<4;i++){
   if(levels[i]!=0.&&!co_weather_feeling(builder,memory,co_weather_words[i][levels[i]>0.?1:0],&count,fp))goto done;
@@ -149,10 +157,13 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
  sqlite3_str_appendall(builder,",\"modulation\":");if(!co_weather_vec(builder,mod,4,0))goto done;
  sqlite3_str_appendchar(builder,1,'}');report=sqlite3_str_finish(builder);builder=NULL;if(!report)goto done;
  builder=sqlite3_str_new(db);if(!builder)goto done;sqlite3_str_appendchar(builder,1,'[');
- if(n){
-  sqlite3_str_appendall(builder,"{\"kind\":\"social_feedback\",\"magnitude\":");if(!co_weather_num(builder,receipt.magnitude,0))goto done;
-  sqlite3_str_appendall(builder,",\"sensitivity\":");if(!co_weather_num(builder,receipt.sensitivity,0))goto done;
-  sqlite3_str_appendall(builder,",\"state_after\":");if(!co_weather_vec(builder,receipt.after,4,0))goto done;
+ for(i=0;i<n;i++){
+  const char *kind=NULL;
+  switch(receipt[i].kind){case 1:kind="goal_progress";break;case 2:kind="goal_impediment";break;case 3:kind="social_feedback";break;case 7:kind="rest_density";break;default:goto done;}
+  if(i)sqlite3_str_appendchar(builder,1,',');
+  sqlite3_str_appendf(builder,"{\"kind\":\"%s\",\"magnitude\":",kind);if(!co_weather_num(builder,receipt[i].magnitude,0))goto done;
+  sqlite3_str_appendall(builder,",\"sensitivity\":");if(!co_weather_num(builder,receipt[i].sensitivity,0))goto done;
+  sqlite3_str_appendall(builder,",\"state_after\":");if(!co_weather_vec(builder,receipt[i].after,4,0))goto done;
   sqlite3_str_appendchar(builder,1,'}');
  }
  sqlite3_str_appendchar(builder,1,']');
