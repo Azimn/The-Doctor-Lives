@@ -15,7 +15,8 @@ class Store:
     def tick(self):
         with contextlib.closing(self.connect()) as db:return int(db.execute("SELECT value FROM meta WHERE key='tick'").fetchone()[0])
     def get_memory(self,mid):
-        with contextlib.closing(self.connect()) as db:return db.execute("SELECT * FROM memories WHERE id=?",(mid,)).fetchone()
+        with contextlib.closing(self.connect()) as db:
+            row=db.execute("SELECT * FROM memories WHERE id=?",(mid,)).fetchone();return dict(row) if row is not None else None
     def set_meta(self,key,value,db):db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)",(key,value))
     def bump_state_version(self,db):db.execute("UPDATE meta SET value=CAST(CAST(value AS INTEGER)+1 AS TEXT) WHERE key='state_version'")
     @contextlib.contextmanager
