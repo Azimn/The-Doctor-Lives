@@ -22,3 +22,16 @@ Full weather and situated choice are mutually dependent at the integration bound
 ## Owner-authorized implementation flexibility
 
 Apply [functional floor and creative native engineering](FUNCTIONAL-FLOOR.md) to each remaining dependency. The listed original mechanisms are concrete reference contracts, not a requirement to duplicate internal algorithms when a compact alternative preserves or improves full functional and behavioral capability. Compare qualified alternatives under frozen protocols; do not remove capabilities or relax protected invariants. Continue the same dependency worklist.
+
+## Owner integration priorities (2026-12-06)
+
+Prioritize autonomous goal formation and completion, full Affectus emotional weather, experienced dreaming, and independent communication. These are existing integration responsibilities, not a request for replacement organs or a new milestone. The source boundary has advanced: [original Tower read and full-event verification](runtime/tower_provider/README.md) passed authentic pinned-provider tests, including policy-linked completed activity and refusal of modified policy/operation/type/hash/epoch. It does not yet grant motor authority or admit native experience.
+
+| Priority | Integration target | Required demonstration |
+| --- | --- | --- |
+| Telos | Bind native situated choice to actual admitted Tower observations and offers, reuse existing native reserve/complete participants, persist policy-linked intention before effect and reconcile full original event plus admitted memory. | Endogenously selected intention survives restart and competing activity, resumes and closes once on the matching verified outcome. Wrong policy and duplicate outcome refuse. No externally seeded intention substituted. |
+| Affectus | Extend existing canonical native weather beyond laboratory social signals to actual Tower goal progress, impediment, rest density and signed social feedback. Preserve original RNG, opponent processes, habituation and modulation; defer optional geometry until baseline continuous life works. | Actual verified receipt-driven trajectory, persistence, and weather lesion/restoration effect on selected behavior. |
+| Phantasmagorium | Bind existing donor-derived kernels and source-seeded night composition to actual completed sleep and read/rest, same-epoch memory cues, original nonfactual ownership and persisted donor state. | Naturally selected sleep, possible dream recall with explicit dreamed provenance, restart and subsequent cognitive relevance. Unconscious replay alone is insufficient. |
+| Expression | Bind native subject-owned expression and durable delivery/self-hearing mechanisms to actual conversational intent and the established hybrid dialogue architecture. | Renderer-free native conversation, contextual memory and character-consistent expression, acknowledged output admitted once; optional renderer cannot write canonical state or decide for the individual. |
+
+Complete these in the existing single subject/runtime; retain necessary provider, source custody and full situated-decision dependencies. Prioritize observable end-to-end behavior rather than additional standalone kernels. Preserve reference V1.0 and existing formal qualification gates. No completion claim is implied by this priority update.
