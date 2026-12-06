@@ -1,0 +1,38 @@
+/* AS-004: original Tower regulation arithmetic. Caller owns source custody. */
+#include <stddef.h>
+#include <string.h>
+#include <stdint.h>
+#include <math.h>
+#define ROOMS 5
+#define OFFERS 32
+#define HISTORY 128
+static const char *const room_keys[ROOMS]={"bedchamber","garden","kitchen","laboratory","library"};
+static const char *const room_text[ROOMS]={"I am in my bedchamber.","I am in my garden path.","I am in my kitchen and hearth.","I am in my laboratory.","I am in my library."};
+static const char *const edge_text[ROOMS]={"I can make my way to my bedchamber.","I can make my way to my garden path.","I can make my way to my kitchen and hearth.","I can make my way to my laboratory.","I can make my way to my library."};
+static int room(const char *s){int i;for(i=0;i<ROOMS;i++)if(!strncmp(s,room_text[i],strlen(room_text[i])))return i;return -1;}
+static int move(const char *s){int i;if(strncmp(s,"move_",5))return -1;for(i=0;i<ROOMS;i++)if(!strcmp(s+5,room_keys[i]))return i;return -1;}
+static int first(const unsigned *graph,int start,int target){int q[ROOMS],steps[ROOMS],head=0,tail=0,i,node,step;unsigned seen=1u<<start;if(start==target)return -1;q[tail]=start;steps[tail++]=-1;while(head<tail){node=q[head];step=steps[head++];for(i=0;i<ROOMS;i++)if((graph[node]&(1u<<i))&&!(seen&(1u<<i))){int f=step<0?i:step;if(i==target)return f;seen|=1u<<i;q[tail]=i;steps[tail++]=f;}}return -1;}
+static int has(const char *const *offers,size_t n,const char *key){size_t i;for(i=0;i<n;i++)if(!strcmp(offers[i],key))return 1;return 0;}
+static void add(const char *const *offers,size_t n,double *scores,const char *key,double value){size_t i;for(i=0;i<n;i++)if(!strcmp(offers[i],key)&&scores[i]<value)scores[i]=value;}
+static void route(const unsigned *graph,int start,int target,const char *const *offers,size_t n,double *scores,double value){int r=first(graph,start,target);size_t i;if(r<0)return;for(i=0;i<n;i++)if(move(offers[i])==r&&scores[i]<value)scores[i]=value;}
+static int bounded(const char *s,size_t max){size_t n=0;if(!s)return 0;while(n<=max&&s[n])n++;return n<=max;}
+/* Output is aligned to the authenticated offer order. Missing scores are zero.
+ * Returns 0 on success; rejects malformed input without writing output.
+ * No world map, clock, memory write, selector or motor authority. */
+int minimus_tower_regulation(const char *current,const char *const *offers,size_t n,const char *const *remembered,size_t nh,double *out){
+ unsigned graph[ROOMS]={0};double scores[OFFERS]={0};size_t i,j;int r,k,severe,tired,hungry,urgent,mental=0;
+ if(!bounded(current,4096)||!out||!offers||!n||n>OFFERS||nh>HISTORY||(nh&&!remembered)||(r=room(current))<0)return -1;
+ for(i=0;i<n;i++){if(!bounded(offers[i],64)||!*offers[i])return -1;for(j=0;j<i;j++)if(!strcmp(offers[i],offers[j]))return -1;}
+ for(i=0;i<nh;i++){if(!bounded(remembered[i],4096))return -1;k=room(remembered[i]);if(k>=0)for(j=0;j<ROOMS;j++)if(strstr(remembered[i],edge_text[j]))graph[k]|=1u<<j;}
+ graph[r]=0;for(i=0;i<n;i++){k=move(offers[i]);if(k>=0)graph[r]|=1u<<k;}
+ severe=strstr(current,"I feel worn out")!=NULL;tired=severe||strstr(current,"I am getting tired.")!=NULL;
+ if(tired){add(offers,n,scores,"rest",severe?.08:.045);add(offers,n,scores,"sleep",severe?.20:.16);if(!has(offers,n,"rest")&&!has(offers,n,"sleep"))route(graph,r,0,offers,n,scores,severe?.20:.16);}
+ urgent=strstr(current,"I am painfully hungry.")!=NULL;hungry=urgent||strstr(current,"I could do with something to eat.")!=NULL;
+ if(hungry){add(offers,n,scores,"eat",urgent?.20:.16);add(offers,n,scores,"cook",urgent?.10:.075);if(!has(offers,n,"eat")&&!has(offers,n,"cook"))route(graph,r,2,offers,n,scores,urgent?.20:.14);}
+ else for(i=0;i<n;i++)if(!strcmp(offers[i],"eat")||!strcmp(offers[i],"cook"))scores[i]=-.16;
+ if(strstr(current,"I long for something to occupy my mind.")){
+  const char *const tasks[]={"read","study","inspect","work"};for(i=0;i<4;i++)if(has(offers,n,tasks[i])){add(offers,n,scores,tasks[i],.09);mental=1;}
+  if(!mental){route(graph,r,4,offers,n,scores,.09);route(graph,r,3,offers,n,scores,.09);}
+ }
+ memcpy(out,scores,n*sizeof *out);return 0;
+}
