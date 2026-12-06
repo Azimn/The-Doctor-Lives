@@ -97,10 +97,23 @@ class TowerReadProvider {
   const events=s.events.map(e=>{
    if(!e||!Number.isSafeInteger(e.sequence)||e.sequence<=last||e.sequence>s.cursor)fail('Out of order source events');
    last=e.sequence;
-   return {sequence:e.sequence,sha256:e.sha256,policy_ref:e.policyRef,epistemic:e.epistemic,receipt:eventReceipt(s.epoch,e)};
+   if(e.policyRef!==null&&(typeof e.policyRef!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(e.policyRef)))fail('Invalid policy reference');
+   if(e.operation!==null&&(typeof e.operation!=='string'||!ID.test(e.operation)))fail('Invalid physical operation');
+   if(!['witnessed_experience','received_testimony'].includes(e.epistemic))fail('Unknown event provenance');
+   return {sequence:e.sequence,sha256:e.sha256,kind:e.kind,operation:e.operation,policy_ref:e.policyRef,epistemic:e.epistemic,receipt:eventReceipt(s.epoch,e)};
   });
   return {schema:s.schema,epoch:s.epoch,revision:s.revision,cursor:s.cursor,busy:s.busy,deceased:s.deceased,
    observation:observation(s),offers,events};
+ }
+ // Re-fetch and compare the whole event, including engineering fields
+ // absent from VirtualWorldReceipt. Never infer policyRef from receipt text.
+ verifyEvent(event){
+  if(!event||!Number.isSafeInteger(event.sequence)||event.sequence<1||
+     !event.receipt||event.receipt.world_epoch!==this.epoch)return false;
+  const latest=this.snapshot();
+  if(event.sequence>latest.cursor)return false;
+  const found=this.snapshot(event.sequence-1).events.find(e=>e.sequence===event.sequence);
+  return !!found&&isDeepStrictEqual(found,event);
  }
  verifyReceipt(receipt){
   if(!receipt||receipt.world_id!=='small-tower'||receipt.world_epoch!==this.epoch||typeof receipt.event_id!=='string')return false;
