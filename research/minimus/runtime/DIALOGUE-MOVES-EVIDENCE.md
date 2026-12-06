@@ -27,3 +27,7 @@ Reproduce: python research/minimus/runtime/test_dialogue_moves.py --cc gcc --arc
 ## Next integration
 
 Reuse the original 2015 authored contextual responders as a reviewed phrase inventory and continuation rules, not its separate SQLite identity, learned world or control authority. In the one canonical MINIMUS subject, bind turn segmentation to authenticated auditory acquisition and relevant owned memory. Track active topic, speaker and unresolved move references from the same subject history. Route understood spans through contextual Noesis; preserve an unanswered question instead of calling an entire turn solved. Pass only subject-authorized propositions to Expression and any optional Vernaculator realization; forbid semantic upgrades and arbitrary appended assertions. Reuse the existing acknowledged output and self-hearing journal. Compare same-input and independently authored adaptive visits, report per-move relevance, repeated repair, topic continuity, contradictory content and actual conversation quality separately. Require independent evaluation before promoting. No new LLM dependency, second brain, or changes to production V1.0.
+
+## Observed CI
+
+[Run 47713715613](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47713715613) passed both compiler jobs, including structural controls, common runtime build, and no-database diagnostic output verification. The private archive replay was local, not part of CI. Common brain-tests run 47713715492 was still in progress when checked; no full regression claim. No release gate change.
