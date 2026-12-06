@@ -20,8 +20,10 @@ def run(a):
     a.out.mkdir()
     env=dict(os.environ,PATH="/nonexistent")
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False):
         e=dict(env)
+        e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
+        if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
         cmd=[str(exe or a.exe),*map(str,args)]
         if resource:cmd=["/usr/bin/time","-f","%M %e","-o",str(resource),*cmd]
@@ -464,11 +466,13 @@ def run(a):
     old=sha(weather_db);call("certified-weather-start",weather_db,start_mem,weather_start["waking_tick"],code=2)
     check("weather cannot be reset or replayed",sha(weather_db)==old)
     weather_resources=[]
-    def compare_weather(path,mid,wt,actor,valence):
+    def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
+        model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
         drivers=(donor.DriverEvent("social_feedback",valence,source),) if actor and valence else ()
-        weather_ref.step(wt,drivers)
-        snap=weather_ref.snapshot()
+        if packet_override is not None:drivers=tuple(donor.DriverEvent(kind,value,source) for kind,value in packet_override)
+        model.step(wt,drivers)
+        snap=model.snapshot()
         state=json.loads(table(path,"SELECT value FROM meta WHERE key='six_organ_canonical_weather_v1'")[0][0])
         assert state["schema"]=="pretorius.canonical-affectus-weather.native.v1"
         assert state["last_tick"]==wt and state["event_seq"]==snap["event_seq"]
@@ -480,10 +484,10 @@ def run(a):
         receipt=json.loads(row[2]);report=json.loads(row[3])
         assert row[0]==state["cursor"] and row[1]==mid and len(receipt)==len(drivers)
         if drivers:
-            expected=snap["receipts"][-1]
-            assert receipt[0]==dict(kind=expected["driver_kind"],magnitude=expected["magnitude"],sensitivity=expected["sensitivity"],state_after=[v for _,v in expected["state_after"]])
-        felt=weather_ref.emit_interoception(wt,"fixture")
-        assert report["felt"]==felt.value and report["confidence"]==felt.confidence and report["modulation"]==list(asdict(weather_ref.modulation()).values())
+            for actual,expected in zip(receipt,snap["receipts"][-len(drivers):]):
+                assert actual==dict(kind=expected["driver_kind"],magnitude=expected["magnitude"],sensitivity=expected["sensitivity"],state_after=[v for _,v in expected["state_after"]])
+        felt=model.emit_interoception(wt,"fixture")
+        assert report["felt"]==felt.value and report["confidence"]==felt.confidence and report["modulation"]==list(asdict(model.modulation()).values())
         with contextlib.closing(sqlite3.connect(path)) as db:
             db.row_factory=sqlite3.Row;hist=verify_subject_history(db)
         entry=next(e for e in hist if e["key"]==ip.RECORD+"affect:"+mid)
@@ -554,6 +558,28 @@ def run(a):
         if not committed:check("weather acquisition rollback "+fault,original_rows(branch)==rows0 and len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==19)
         call(*args,code=2 if committed else 0)
         check("weather acquisition exactly once "+fault,len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==20)
+    # Exercise ordered multi-driver persistence in the same canonical writer,
+    # using a controlled packet on a genuine admitted laboratory memory.
+    # Production executable cannot select this synthetic test-only packet.
+    pair=[("goal_progress",.6),("social_feedback",.25)]
+    for label,fault in [("normal",None),("rollback","weather-receipt"),("after-commit","weather-after-commit")]:
+        branch=a.out/("weather-pair-"+label+".sqlite3");shutil.copyfile(weather_origin,branch)
+        old=sha(branch)
+        args=("certified-weather-start",branch,start_mem,weather_start["waking_tick"])
+        if fault:
+            call(*args,exe=a.fault,weather_pair=True,fault=fault,code=91)
+            call("certified-quiet-inspect",branch)
+            if label=="rollback":
+                check("ordered weather pair rolls back atomically",sha(branch)==old)
+            else:
+                call(*args,exe=a.fault,weather_pair=True,code=2)
+        if label!="after-commit":call(*args,exe=a.fault,weather_pair=True)
+        compare_weather(branch,start_mem,1,None,0.,reference=donor.Affectus(donor.AffectusConfig(seed=1842)),packet_override=pair)
+        check("ordered weather pair exactly once "+label,len(table(branch,"SELECT weather_tick FROM minimus_affectus_events"))==1)
+    branch=a.out/"weather-pair-production.sqlite3";shutil.copyfile(weather_origin,branch)
+    call("certified-weather-start",branch,start_mem,weather_start["waking_tick"],weather_pair=True)
+    compare_weather(branch,start_mem,1,None,0.,reference=donor.Affectus(donor.AffectusConfig(seed=1842)))
+    check("production ignores synthetic weather pair switch",True)
     check("actual owned needs, history and relationship pressure",{"needs","history","relationships"}<=family_activated)
     check("learned weights changed",not np.array_equal(arrays["w"],decode(pack.read_bytes())[2]["w"]))
     before=sha(native);args=packet(native,"eye","visual","forged","I see a red flask.","0"*64);call(*args,code=2);check("forged sensory token refused",sha(native)==before)
