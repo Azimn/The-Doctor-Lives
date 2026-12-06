@@ -1,0 +1,41 @@
+name: MINIMUS native dialogue moves
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/runtime/dialogue_moves.*'
+      - 'research/minimus/runtime/test_dialogue_moves.py'
+      - 'research/minimus/runtime/lifecycle.c'
+      - 'research/minimus/runtime/Makefile'
+      - '.github/workflows/minimus-dialogue-moves.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  moves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Structural controls
+        run: python3 research/minimus/runtime/test_dialogue_moves.py --cc ${{ matrix.cc }}
+      - name: Build existing native runtime
+        working-directory: research/minimus/runtime
+        run: make CC=${{ matrix.cc }}
+      - name: Verify diagnostic output without database
+        working-directory: research/minimus/runtime
+        run: |
+          printf 'I am cold, but would you close the window?' > /tmp/dialogue.txt
+          ./build/minimus-lifecycle dialogue-moves /tmp/dialogue.txt > /tmp/moves.json
+          python3 - <<'PY'
+          import json
+          raw=open('/tmp/dialogue.txt','rb').read()
+          r=json.load(open('/tmp/moves.json'))
+          assert r['scope']=='lexical_dialogue_segmentation'
+          assert not r['admission_authority'] and not r['response_generated']
+          assert [m['flags'] for m in r['moves']]==[0,5]
+          assert b''.join(raw[m['offset']:m['offset']+m['length']] for m in r['moves'])==raw
+          PY
