@@ -42,9 +42,20 @@ test('real pinned provider: observations, feasible offers, changes, event verifi
   assert.equal(b.cursor,result.cursor);
   const actual=original(world,{op:'observe',after:a.cursor});
   assert.deepEqual(b.events.map(x=>x.sequence),actual.events.map(x=>x.sequence));
+  assert.deepEqual(b.events.map(x=>[x.kind,x.operation,x.policy_ref,x.sha256,x.epistemic]),
+                   actual.events.map(x=>[x.kind,x.operation,x.policyRef,x.sha256,x.epistemic]));
+  const finished=b.events.find(e=>e.kind==='completed'&&e.policy_ref==='test-policy');
+  assert.ok(finished,'test-selected movement has a genuine policy-linked completion');
+  assert.equal(finished.operation,offer.key.startsWith('move_')?'doctor_move':offer.key);
   assert.ok(b.events.length>0,'expected original witnessed events');
   for(const e of b.events){
    assert.ok(p.verifyReceipt(e.receipt));
+   assert.ok(p.verifyEvent(e));
+   assert.equal(p.verifyEvent({...e,policy_ref:'different-policy'}),false);
+   assert.equal(p.verifyEvent({...e,kind:e.kind==='completed'?'action_failed':'completed'}),false);
+   assert.equal(p.verifyEvent({...e,operation:'invented'}),false);
+   assert.equal(p.verifyEvent({...e,sha256:'0'.repeat(64)}),false);
+   assert.equal(p.verifyEvent({...e,receipt:{...e.receipt,world_epoch:'foreign'}}),false);
    assert.equal(p.verifyReceipt({...e.receipt,first_person:'I witnessed an invented fact.'}),false);
    assert.equal(p.verifyReceipt({...e.receipt,operation:'invented'}),false);
   }
