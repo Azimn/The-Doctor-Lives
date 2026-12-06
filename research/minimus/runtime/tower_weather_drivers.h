@@ -8,7 +8,12 @@
  * an observation in the original receipt contract, not an action.
  * Caller must authenticate the original receipt and exact owned memory.
  * On invalid input, return -1 without modifying output. */
-static int tower_weather_drivers(const char *kind,const char *operation,
+static inline int tower_weather_social(int actor,double valence,M3WeatherDriver *out){
+ if(!out||(actor!=0&&actor!=1)||!isfinite(valence)||fabs(valence)>1.||(!actor&&valence!=0.))return -1;
+ if(!actor||valence==0.)return 0;
+ out->kind=3;out->magnitude=valence;return 1;
+}
+static inline int tower_weather_drivers(const char *kind,const char *operation,
  const char *text,int actor,double valence,M3WeatherDriver out[2]){
  M3WeatherDriver local[2];int n=0;
  if(!kind||!operation||!text||!*text||!out||(actor!=0&&actor!=1)||
@@ -24,7 +29,7 @@ static int tower_weather_drivers(const char *kind,const char *operation,
    local[n].kind=2;local[n++].magnitude=.6;
   }
  }else return -1;
- if(actor&&valence!=0.){local[n].kind=3;local[n++].magnitude=valence;}
+ {int social=tower_weather_social(actor,valence,local+n);if(social<0)return -1;n+=social;}
  if(n)memcpy(out,local,(size_t)n*sizeof *out);
  return n;
 }
