@@ -1,0 +1,37 @@
+name: MINIMUS Tower Phantasmagorium request differential
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/runtime/tower_phanta_request.c'
+      - 'research/minimus/runtime/test_tower_phanta_request.py'
+      - '.github/workflows/minimus-tower-phanta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phanta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0
+          path: certified-reference
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Septimus---Web-Sim
+          ref: 2e2ffb0658dea77da4b6cece1b783ad236bf30ff
+          path: original-tower
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy scipy
+      - run: python research/minimus/runtime/test_tower_phanta_request.py --root certified-reference --tower original-tower --cc ${{ matrix.cc }}
