@@ -1,0 +1,31 @@
+name: MINIMUS Tower regulation differential
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/runtime/tower_regulation.c'
+      - 'research/minimus/runtime/test_tower_regulation.py'
+      - '.github/workflows/minimus-tower-regulation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regulation:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0
+          path: certified-reference
+      - name: Verify original source blobs
+        shell: bash
+        run: |
+          set -eu
+          test "$(git hash-object certified-reference/doctor_lives/tower_prospective.py)" = 7299a7ceed8e70cc1ae49170c25c9cb0573ed7f1
+          test "$(git hash-object certified-reference/doctor_lives/tower_regulation.py)" = cac55ea099c48d5cf662d1f39872cdb436a102e6
+      - name: Compare native and original regulatory appraisal
+        run: python3 research/minimus/runtime/test_tower_regulation.py --root certified-reference --cc ${{ matrix.cc }} --lib /tmp/minimus-regulation.so
