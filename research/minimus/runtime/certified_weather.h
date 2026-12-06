@@ -7,6 +7,7 @@
 #ifndef MINIMUS_CERTIFIED_WEATHER_H
 #define MINIMUS_CERTIFIED_WEATHER_H
 #include "../m3/weather_sensus.h"
+#include "tower_weather_drivers.h"
 #include "../phantasmagorium/ph_rng.h"
 #define CO_WEATHER_META "six_organ_canonical_weather_v1"
 #define CO_WEATHER_SCHEMA "pretorius.canonical-affectus-weather.native.v1"
@@ -122,7 +123,7 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
  if(sqlite3_prepare_v2(db,"SELECT m.source,e.id,json_extract(e.payload_json,'$.actor'),json_extract(e.payload_json,'$.scalars.valence'),json_extract(h.value,'$.memory_binding.fingerprint') FROM main.memories m JOIN main.events e ON e.id=m.source_event_id JOIN main.meta h ON h.key='ipseity:tower-history:acquisition:'||m.id WHERE m.id=?1 AND m.created_tick=?2 AND e.tick=?2 AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind IN ('observation','social') AND m.kind=e.kind AND m.source=e.source AND substr(m.source,1,length('laboratory-home:sensory:'))='laboratory-home:sensory:' AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(h.value,'$.memory_binding.id')=m.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(source=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(event=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(binding=sqlite3_mprintf("%s",v)))goto done;
  valence=sqlite3_column_double(q,3);
  if(sqlite3_column_type(q,3)==SQLITE_NULL||!isfinite(valence)||fabs(valence)>1.)goto done;
- if(sqlite3_column_type(q,2)==SQLITE_TEXT&&valence!=0.){driver.kind=3;driver.magnitude=valence;n=1;}
+ n=tower_weather_social(sqlite3_column_type(q,2)==SQLITE_TEXT,sqlite3_column_type(q,2)==SQLITE_TEXT?valence:0.,&driver);if(n<0)goto done;
  sqlite3_finalize(q);q=NULL;
  if(!co_memory_fingerprint(db,memory,fingerprint)||strcmp(fingerprint,binding))goto done;
  if(start){
