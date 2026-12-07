@@ -7,6 +7,7 @@ on:
       - 'research/minimus/runtime/test_autonomous_tower_life.py'
       - 'research/minimus/runtime/tower_phanta_life.h'
       - 'research/minimus/runtime/tower_host_status.h'
+      - 'research/minimus/runtime/tower_source_progress.h'
       - 'research/minimus/runtime/tower_provider/**'
       - 'research/minimus/runtime/sensory_lifecycle.h'
       - 'research/minimus/runtime/certified_weather.h'

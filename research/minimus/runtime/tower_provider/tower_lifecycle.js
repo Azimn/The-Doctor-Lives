@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cryp
 const {spawnSync}=require('node:child_process');
 const {TowerReadProvider,source}=require('./tower_read_provider');
 const {signReceipt,signOffers,signOutcome,signSocial,signFailure}=require('./tower_sign_receipt');
+const {progress,afterCheckpoint,batch,tagOf,signProgress}=require('./tower_source_progress');
 function run(program,args,options={}){
  const env={...process.env};delete env.NODE_OPTIONS;delete env.NODE_PATH;
  delete env.MINIMUS_RT_FAULT;delete env.MINIMUS_TEST_WEATHER_PAIR;
@@ -25,7 +26,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  scratch=fs.mkdtempSync(path.join(os.tmpdir(),'minimus-tower-'));
  const native=(cmd,...args)=>run(exe,[cmd,db,...args.map(String)]);
  const state=()=>[native('certified-quiet-inspect'),native('certified-fingerprint').state_sha256];
- const status=()=>native('certified-tower-status',epoch);
+ const status=(tag='-')=>progress(native('certified-tower-progress',epoch,tag));
  const input=(name,value)=>{const f=path.join(scratch,name);fs.writeFileSync(f,value,{mode:0o600});return f;};
  const receipt=(r,event=null)=>{
   const [s,d]=state(),social=r.actor!==null,v=social?signSocial(p,event,s,d,key):event?(event.kind==='action_failed'?signFailure(p,event,s,d,key):signOutcome(p,event,s,d,key)):signReceipt(p,r,s,d,key);
@@ -43,20 +44,35 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  };
  const admitted=[];
  function reconcile(){
-  const snap=p.snapshot(),prior=status(),seen=new Set(prior.seen);
-  for(const e of snap.events){
-   const r=e.receipt,tag=r.kind+':'+r.event_id;
-   if(seen.has(tag))continue;
-   if(e.epistemic!=='witnessed_experience'||(r.actor!==null&&r.social_kind!=='social'))
-    throw Error('Unsupported source event requires reviewed ingress: '+e.kind);
-   if(e.kind==='completed'||e.kind==='action_failed'){
-    const pending=status().pending;
-    if(!pending||pending.policy!==e.policy_ref)throw Error('Completion has no matching pending native intention');
-    admitted.push(receipt(r,e));
-   }else admitted.push(receipt(r,r.actor!==null?e:null));
-   seen.add(tag);
+  // All durable progress is derived from the same sealed native cartridge.
+  // A receipt committed just before host failure is detected by exact ID,
+  // not by volatile memory, active retrieval state or a host sidecar.
+  for(;;){
+   const prior=status(),snap=afterCheckpoint(p,prior),next=batch(snap,prior);
+   if(next.cursor===prior.cursor)return snap;
+   for(const e of next.events){
+    const r=e.receipt,tag=tagOf(e);
+    const ingress=status(tag);
+    if(ingress.cursor!==prior.cursor||ingress.anchor!==prior.anchor)
+     throw Error('Concurrent canonical source progress');
+    if(ingress.seen)continue;
+    if(e.epistemic!=='witnessed_experience'||(r.actor!==null&&r.social_kind!=='social'))
+     throw Error('Unsupported source event requires reviewed ingress: '+e.kind);
+    if(e.kind==='completed'||e.kind==='action_failed'){
+     if(!ingress.pending||ingress.pending.policy!==e.policy_ref)
+      throw Error('Completion has no matching pending native intention');
+     admitted.push(receipt(r,e));
+    }else admitted.push(receipt(r,r.actor!==null?e:null));
+   }
+   const [s,d]=state(),checkpoint=signProgress(p,prior,snap,s,d,key);
+   const result=native('certified-tower-source-advance',epoch,checkpoint.from,
+    checkpoint.to,checkpoint.revision,input('source-manifest',checkpoint.manifest),
+    input('source-progress-token',checkpoint.token));
+   if(result.cursor!==checkpoint.to||result.anchor!==checkpoint.anchor||
+      result.admitted!==next.events.length||result.motor_authority!==false)
+    throw Error('Native source progress disagrees with authenticated batch');
+   if(result.cursor===snap.cursor)return {...snap,events:[]};
   }
-  return snap;
  }
  const outcome=()=>{const a=admitted.find(x=>x.intention_closed);if(!a||!['kept','broken'].includes(a.intention_status))throw Error('Missing terminal outcome');return {completed:a.intention_status==='kept',failed:a.intention_status==='broken',terminal:true};};
  const recovered=status().pending;
@@ -64,7 +80,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  if(recovered&&!pending)return {policy:recovered.policy,selected:recovered.choice,admitted,...outcome(),recovered:true,revision:snap.revision};
  if(!pending){
   if(snap.busy||snap.deceased)throw Error('No available autonomous activity');
-  if(!status().seen.includes('observation:'+snap.observation.event_id))admitted.push(receipt(snap.observation));
+  if(!status('observation:'+snap.observation.event_id).seen)admitted.push(receipt(snap.observation));
   const [s,d]=state(),o=signOffers(p,s,d,key);
   native('certified-tower-situated',epoch,'observation',o.revision,input('offers',o.packet),input('offer-token',o.token));
   pending=status().pending;

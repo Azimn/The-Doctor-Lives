@@ -34,7 +34,7 @@ function signReceipt(provider,receipt,state,digest,key){
 function signOffers(provider,state,digest,key){
  if(!(provider instanceof TowerReadProvider)||!Buffer.isBuffer(key)||key.length!==32||
     !state||!HEX.test(state.checkpoint_sha256)||!HEX.test(digest))throw Error('Invalid situated source context');
- const s=provider.snapshot();
+ const s=provider.current();
  if(s.busy||s.deceased||!s.offers.length)throw Error('No feasible physical offers');
  const packet=JSON.stringify(s.offers.map(o=>({...o,regulatory:0})));
  const fields=['MINIMUS:AS004:tower-situated:v1','pretorius',s.epoch,'observation',s.revision,

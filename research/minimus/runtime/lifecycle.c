@@ -168,6 +168,7 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "certified_event.h"
 #include "certified_situated.h"
 #include "tower_host_status.h"
+#include "tower_source_progress.h"
 #include "certified_weather.h"
 /* Bounded native quiet waking loop. Each tick is its own durable transaction.
  * A retry of the identical prefix/start/count recovers earlier receipts.
@@ -309,6 +310,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if((!strcmp(cmd,"certified-quiet-inspect")||!strcmp(cmd,"certified-quiet-export"))&&argc==3){certified=1;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"certified-tower-status")&&argc==4){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-progress")&&argc==5){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-source-advance")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,32768))goto done;}
  else if(!strcmp(cmd,"certified-weather-preview")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-weather-start")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"certified-situated")||!strcmp(cmd,"certified-tower-situated"))&&argc==8){certified=1;mutating=1;if(!read_file(argv[6],&input,32768))goto done;}
@@ -369,6 +372,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
  if(!strcmp(cmd,"certified-tower-status")){ok=co_tower_status(db,&b,argv[3]);goto done;}
+ if(!strcmp(cmd,"certified-tower-progress")){ok=co_tower_progress(db,&b,argv[3],argv[4]);goto done;}
+ if(!strcmp(cmd,"certified-tower-source-advance")){ok=co_tower_source_advance(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"certified-weather-preview")){ok=co_weather_preview(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-weather-start")){ok=co_weather_start(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"certified-situated")||!strcmp(cmd,"certified-tower-situated")){ok=co_situated(db,&c,&b,argv[3],argv[4],argv[5],&input,argv[7],!strcmp(cmd,"certified-tower-situated"));goto done;}

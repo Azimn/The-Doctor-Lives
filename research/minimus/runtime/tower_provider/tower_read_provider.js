@@ -67,6 +67,7 @@ class TowerReadProvider {
   this.root=source(root);
   this.world=path.resolve(world);
   this.epoch=epoch;
+  this.cursorFloor=0;
   // Do not implicitly enroll, create or migrate a world.
   this.checkWorld();
  }
@@ -102,27 +103,29 @@ class TowerReadProvider {
    if(!['witnessed_experience','received_testimony'].includes(e.epistemic))fail('Unknown event provenance');
    return {sequence:e.sequence,sha256:e.sha256,kind:e.kind,operation:e.operation,policy_ref:e.policyRef,epistemic:e.epistemic,receipt:eventReceipt(s.epoch,e)};
   });
+  this.cursorFloor=Math.max(this.cursorFloor,s.cursor);
   return {schema:s.schema,epoch:s.epoch,revision:s.revision,cursor:s.cursor,busy:s.busy,deceased:s.deceased,
    observation:observation(s),offers,events};
  }
+ current(){return this.snapshot(this.cursorFloor);}
  // Re-fetch and compare the whole event, including engineering fields
  // absent from VirtualWorldReceipt. Never infer policyRef from receipt text.
  verifyEvent(event){
   if(!event||!Number.isSafeInteger(event.sequence)||event.sequence<1||
      !event.receipt||event.receipt.world_epoch!==this.epoch)return false;
-  const latest=this.snapshot();
+  const latest=this.current();
   if(event.sequence>latest.cursor)return false;
   const found=this.snapshot(event.sequence-1).events.find(e=>e.sequence===event.sequence);
   return !!found&&isDeepStrictEqual(found,event);
  }
  verifyReceipt(receipt){
   if(!receipt||receipt.world_id!=='small-tower'||receipt.world_epoch!==this.epoch||typeof receipt.event_id!=='string')return false;
-  if(/^[a-f0-9]{48}$/.test(receipt.event_id))return isDeepStrictEqual(this.snapshot().observation,receipt);
+  if(/^[a-f0-9]{48}$/.test(receipt.event_id))return isDeepStrictEqual(this.current().observation,receipt);
   const m=/^L([1-9][0-9]*)-[a-f0-9]{32}$/.exec(receipt.event_id);
   if(!m)return false;
   const seq=Number(m[1]);
   if(!Number.isSafeInteger(seq))return false;
-  const latest=this.snapshot();
+  const latest=this.current();
   if(seq>latest.cursor)return false;
   const event=this.snapshot(seq-1).events.find(e=>e.sequence===seq);
   return !!event&&isDeepStrictEqual(event.receipt,receipt);
