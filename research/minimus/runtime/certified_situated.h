@@ -182,6 +182,64 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
+
+/* The trusted Tower host operates an idempotent written transcript sink.
+ * A prepared public line is never self-perceived until the sink ACK is
+ * authenticated. The ACK and perception commit together in this cartridge. */
+static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,const char *policy,char key[100],min_receipt *receipt){
+ sqlite3_stmt *q=NULL;int k,rc=-1;
+ if(!b->world||!*b->world||!sensory_id(epoch)||strlen(policy)!=39||strncmp(policy,"policy_",7)||strspn(policy+7,"0123456789abcdef")!=32)goto done;
+ k=snprintf(key,100,"tower-conversation:%s",policy);if(k<0||k>=100)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE p.id=?1 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND json_extract(?2,'$.epoch')=?3 AND c.status IN ('open','overdue','kept','broken')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,b->world)||!TEXT(3,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE||!expression_schema(db))goto done;
+ rc=min_speech_inspect_snapshot(db,(min_span){key,k},receipt);
+ done:sqlite3_finalize(q);return rc;
+}
+static int co_expression_preview(sqlite3 *db,const Boundary *b,const char *epoch,const char *policy){
+ char key[100];min_receipt receipt;sqlite3_stmt *q=NULL;char *out=NULL;const char *v;int ok=0,rc=co_expression_lookup(db,b,epoch,policy,key,&receipt);
+ if(rc!=1&&rc!=3)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_object('key',?1,'content',?2,'digest',?3,'state',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!hearing_text(q,2,(const unsigned char*)receipt.text,(size_t)receipt.text_n)||!TEXT(3,receipt.digest)||!TEXT(4,rc==1?"prepared":"acknowledged")||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(out=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;puts(out);ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(out);return ok;
+}
+static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char *epoch,const char *policy,const char *token_path){
+ sqlite3_stmt *q=NULL;Boundary after={0};Bytes token={0},image={0};HearingTime stamp;min_receipt receipt;Current next_c;
+ char key[100],expected[65],hash[65],evt[37],mem[37];char *secret=NULL,*message=NULL,*source=NULL,*text=NULL,*projection=NULL;const char *v;
+ sqlite3_int64 wake,rev,next,aw,ar;double scalars[12]={0};int rc,ok=0,changed=0,thought=0;size_t n;
+ rc=co_expression_lookup(db,b,epoch,policy,key,&receipt);
+ if((rc!=1&&rc!=3)||!read_file(token_path,&token,64)||token.n!=64||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT key_hex FROM main.minimus_native_sources WHERE source_id='small-tower' AND source_type='world'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)!=64||!(secret=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ message=sqlite3_mprintf("MINIMUS:tower-written-sink:v1\n%s\n%s\n%s\n%s\nlocal-written-transcript",epoch,policy,key,receipt.digest);
+ source=sqlite3_mprintf("local-emission:%s",key);
+ if(!message||!source||!sensory_hmac(secret,message,strlen(message),expected)||!sensory_equal(token.bytes,expected,64))goto done;
+ if(rc==3){
+  if(strcmp(receipt.sink,"local-written-transcript")||hearing_find(db,source,receipt.tick+1,evt,mem)!=1||!EXEC("COMMIT"))goto done;
+  printf("{\"acknowledged\":true,\"replayed\":true,\"memory_id\":\"%s\"}\n",mem);ok=1;goto done;
+ }
+ if(receipt.tick!=wake||receipt.neural_tick!=c->tick||wake>=LLONG_MAX-1||rev>=LLONG_MAX-8||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||hearing_find(db,source,wake+1,evt,mem)!=0)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.commitments WHERE source='telos:native:tower:'||?1 AND status IN ('open','overdue')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ sqlite3_finalize(q);q=NULL;
+ next=wake+1;
+ text=sqlite3_mprintf("%s%s%s",hearing_prefix,receipt.text,hearing_end);if(!text||!hearing_time(db,&stamp))goto done;n=strlen(text);
+ if(sqlite3_prepare_v2(db,"UPDATE main.emissions SET state='acknowledged',sink_id='local-written-transcript',emitted_utc=?2,emitted_bmt_date=?3,emitted_beat=?4 WHERE delivery_key=?1 AND state='prepared' AND content_sha256=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,stamp.utc)||!TEXT(3,stamp.date)||!TEXT(4,stamp.beat)||!TEXT(5,receipt.digest)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;hearing_id("evt_",evt);hearing_id("mem_",mem);
+ if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!hearing_rows(db,source,(const unsigned char*)text,n,0,next,evt,mem,&stamp)||!co_sensory_history(db,b,(const unsigned char*)text,n,next,evt,mem)||!co_ingress_needs(db,next,scalars))goto done;
+ if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,next)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(minimus_encode((const unsigned char*)text,n,scalars,-1,x)!=0||!finite_array(x,D))goto done;
+ step(0.0f,1);if(!valid()||s.tick!=(uint64_t)(c->tick+1)||!save_image(&image))goto done;
+ hex_digest(image.bytes,image.n,hash);next_c=*c;next_c.tick=(sqlite3_int64)s.tick;memcpy(next_c.hash,hash,65);
+ if(!co_event_cognition(db,&next_c,next,(const unsigned char*)text,n,scalars,evt,source,NULL,&stamp,&projection,&changed,&thought))goto done;
+ if(!co_quiet_boundary(db,&after)||!valid_int(after.wake,&aw)||!valid_int(after.rev,&ar)||aw!=next||ar!=rev+3+changed+3*thought||after.count!=b->count+2+changed+2*thought||strcmp(after.world,b->world))goto done;
+ if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4,waking_tick=?5,revision=?6,history_head=?7 WHERE id=1 AND generation=?8 AND neural_tick=?9",-1,&q,NULL)!=SQLITE_OK||!BLOB(1,image.bytes,image.n)||!TEXT(2,hash)||!INT(3,s.tick)||!INT(4,c->generation+1)||!TEXT(5,after.wake)||!TEXT(6,after.rev)||!TEXT(7,after.head)||!INT(8,c->generation)||!INT(9,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!custody_write(db,0,NULL))goto done;
+ rt_fault("tower-expression-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("tower-expression-after-commit");
+ printf("{\"acknowledged\":true,\"replayed\":false,\"memory_id\":\"%s\"}\n",mem);ok=1;
+ done:sqlite3_finalize(q);if(secret){memset(secret,0,strlen(secret));sqlite3_free(secret);}sqlite3_free(message);sqlite3_free(source);sqlite3_free(text);sqlite3_free(projection);release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
+}
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;

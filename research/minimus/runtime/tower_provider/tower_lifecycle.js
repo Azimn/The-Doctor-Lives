@@ -91,6 +91,30 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   reconcileCadence();
   return r;
  };
+ // Real durable written delivery, not simulated speech or a listener reply.
+ // A delivery key maps to one immutable file, allowing exact crash replay.
+ const deliverExpression=policy=>{
+  const r=native('certified-tower-expression-preview',epoch,policy);
+  if(r.key!=='tower-conversation:'+policy||!['prepared','acknowledged'].includes(r.state)||
+     typeof r.content!=='string'||crypto.createHash('sha256').update(r.content,'utf8').digest('hex')!==r.digest)
+   throw Error('Invalid native public expression');
+  const dir=db+'.written-transcript',file=path.join(dir,policy+'.txt');
+  fs.mkdirSync(dir,{recursive:true,mode:0o700});
+  const data=Buffer.from(r.content,'utf8');
+  // Write a complete durable temporary file and publish atomically without replacing.
+  const tmp=path.join(dir,'.'+policy+'.'+crypto.randomBytes(12).toString('hex'));
+  const fd=fs.openSync(tmp,'wx',0o600);
+  try{fs.writeFileSync(fd,data);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  try{fs.linkSync(tmp,file);}catch(e){if(e.code!=='EEXIST')throw e;}finally{fs.unlinkSync(tmp);}
+  const existing=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  try{if(!fs.fstatSync(existing).isFile()||!fs.readFileSync(existing).equals(data))throw Error('Written sink conflict');fs.fsyncSync(existing);}finally{fs.closeSync(existing);}
+  for(const folder of [dir,path.dirname(dir)]){const dfd=fs.openSync(folder,'r');try{fs.fsyncSync(dfd);}finally{fs.closeSync(dfd);}}
+  const msg=['MINIMUS:tower-written-sink:v1',epoch,policy,r.key,r.digest,'local-written-transcript'].join('\n');
+  const token=crypto.createHmac('sha256',key).update(msg,'utf8').digest('hex');
+  const ack=native('certified-tower-expression-ack',epoch,policy,input('expression-token',token));
+  if(!ack.acknowledged||typeof ack.memory_id!=='string')throw Error('Native expression acknowledgment refused');
+  return ack;
+ };
  const admitted=[];
  function reconcile(){
   // All durable progress is derived from the same sealed native cartridge.
@@ -137,6 +161,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   if(!pending)throw Error('Native choice did not reserve its intention');
  }
  if(options.reserveOnly)return {pending,admitted,reserved_only:true};
+ if(pending.choice==='converse')deliverExpression(pending.policy);
  // Replay identical original dispatch after any clean process restart.
  // Request ID, revision and action are derived solely from the committed brain.
  if(![100,1000].includes(pending.dispatch_steps))throw Error('Invalid persisted dispatch budget');

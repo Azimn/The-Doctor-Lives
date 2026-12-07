@@ -327,6 +327,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
  else if(!strcmp(cmd,"certified-speech-status")&&argc==4){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-expression-preview")&&argc==5){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-expression-ack")&&argc==6){certified=1;mutating=1;}
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"certified-social")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-appraise")&&argc==10){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
@@ -355,7 +357,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-tower-social")||!strcmp(cmd,"certified-tower-outcome")||!strcmp(cmd,"certified-tower-sense")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-tower-situated")||!strcmp(cmd,"certified-situated")){
+ if(!strcmp(cmd,"certified-tower-expression-ack")||!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-tower-social")||!strcmp(cmd,"certified-tower-outcome")||!strcmp(cmd,"certified-tower-sense")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-tower-situated")||!strcmp(cmd,"certified-situated")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -389,6 +391,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
  if(!strcmp(cmd,"fingerprint")||!strcmp(cmd,"certified-fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
+ if(!strcmp(cmd,"certified-tower-expression-preview")){ok=co_expression_preview(db,&b,argv[3],argv[4]);goto done;}
+ if(!strcmp(cmd,"certified-tower-expression-ack")){ok=co_expression_ack(db,&c,&b,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"speech-status")||!strcmp(cmd,"certified-speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-tower-social")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[10],argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}

@@ -53,11 +53,20 @@ def verify_assembly(db,native):
     for (pid,) in conversations:
         key="tower-conversation:"+pid
         assert "emissions" in tables
-        assert native("certified-speech-status",db,key)["state"]=="prepared"
-        assert table(db,"SELECT sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))==[(None,None)]
+        assert native("certified-speech-status",db,key)["state"]=="acknowledged"
+        content,digest,sink,utc=table(db,"SELECT content,content_sha256,sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))[0]
+        assert sink=="local-written-transcript" and utc
+        transcript=pathlib.Path(str(db)+".written-transcript")/(pid+".txt")
+        assert transcript.read_bytes()==content.encode("utf-8")
+        assert hashlib.sha256(transcript.read_bytes()).hexdigest()==digest
+        memories=table(db,"SELECT id,text FROM memories WHERE source=? AND kind='confirmed_written_utterance' AND external=0",("local-emission:"+key,))
+        assert len(memories)==1 and content in memories[0][1]
+        entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:acquisition:"+memories[0][0],))[0][0])
+        assert entry["content"][0]["organ"]=="Expression" and entry["content"][0]["mode"]=="self_perception"
+        assert entry["memory_binding"]["id"]==memories[0][0]
     print(json.dumps(dict(assembly_conclave_read_completions=len(reads),
                           assembly_expression_prepared=len(conversations),
-                          expression_acknowledged=False)),flush=True)
+                          assembly_expression_acknowledged=len(conversations))),flush=True)
     return len(reads),len(conversations)
 
 def main(a):
