@@ -11,6 +11,33 @@ from test_tower_life_outcomes import verify_life_outcomes, run_natural_life
 HERE=pathlib.Path(__file__).resolve().parent
 KEY='33'*32
 
+def verify_dream_lineage(db):
+    """Resolve the actual recalled journal, independently of the current night."""
+    journals = {key: json.loads(raw) for key, raw in table(
+        db, "SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")}
+    recalls = 0
+    for key, entry in journals.items():
+        mid = entry["recollection_memory_id"]
+        if mid is None:
+            assert all(entry[name] is None for name in (
+                "recalled_night", "recalled_event_key", "recalled_source_memory_id",
+                "recalled_cue_ids")), key
+            continue
+        prior = journals[entry["recalled_event_key"]]
+        assert prior["operation"] == "sleep"
+        assert prior["night"] == entry["recalled_night"] <= entry["night"]
+        assert entry["recalled_source_memory_id"] == prior["source_memory_id"]
+        assert entry["recalled_cue_ids"] == prior["cue_ids"]
+        assert len(prior["cue_ids"]) == 2
+        for cue in set(prior["cue_ids"]):
+            assert table(db, "SELECT evidence_class,external FROM memories WHERE id=?", (cue,)) == [
+                ("lived_runtime_memory", 0)]
+        record = table(db, "SELECT evidence_class,external,text FROM memories WHERE id=?", (mid,))[0]
+        assert record[:2] == ("dreamed_not_lived", 1)
+        assert record[2] == "I recall a dream: " + prior["report"], key
+        recalls += 1
+    return recalls
+
 def main(a):
     sys.path.insert(0,str(a.root))
     from doctor_lives.small_tower import initialize_tower, SmallTowerSource
@@ -91,6 +118,8 @@ console.log(JSON.stringify(records.map(x=>x.result)));"""
             else:
                 assert supply["route_elapsed_lower_bound"]==0
         assert route_checks>0 and positive>0
+        recalls=verify_dream_lineage(db)
+        print(json.dumps(dict(verified_dream_lineage=recalls)))
         print(json.dumps(dict(physical_receipt_count=cadence["count"],verified_elapsed_pulses=cadence["elapsed"],
                               physical_duration_matches_original=True,physical_duration_used_for_policy=True,
                               actual_route_cadence_comparisons=route_checks,positive_route_elapsed=positive)))
@@ -190,6 +219,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     assert_progress(native,db,provider,epoch)
     verify_lived_appraisals(db,provider,epoch)
     metrics=verify_life_outcomes(db,provider,epoch,choices)
+    print(json.dumps(dict(verified_dream_lineage=verify_dream_lineage(db))))
     print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],first_sleep_recollection=recollected,initial_dispatch_replay_checked=True,initial_fatigue_fixture=True,**metrics)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()

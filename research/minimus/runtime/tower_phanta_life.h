@@ -21,7 +21,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  "My reflection stepped away from the window and took my place at the table.",
  "I opened the notebook and found the same room drawn on every page."};
  sqlite3_stmt *q=NULL;PhRng rng;void *fp=NULL;
- char digest[65],hash[65],rid[37],recall[2820];char *prefix=NULL,*key=NULL,*cue[5]={0},*ids[5]={0},*report=NULL,*entry=NULL,*binding=NULL,*recall_source=NULL,*raw=NULL,*journal[90]={0};
+ char digest[65],hash[65],rid[37],recall[2820];char *prefix=NULL,*key=NULL,*cue[5]={0},*ids[5]={0},*report=NULL,*entry=NULL,*binding=NULL,*recall_source=NULL,*raw=NULL,*journal[90]={0},*journal_key[90]={0};
  int64_t days[90];double strength[90];int mask[90];uint64_t seed=0;double draw,value;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
  const char *v;HearingTime stamp;
  *revisions=0;*entries=0;
@@ -73,9 +73,9 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  if(sqlite3_prepare_v2(db,"INSERT INTO meta(key,value) VALUES(?1,json_object('version','minimus-compact-native-v1','source_memory_id',?2,'source_sha256',?3,'operation',?4,'night',?5,'rhythm',?6,'report',?7,'recall_strength',?8,'cue_ids',json_array(?9,?10),'epistemic_status',CASE WHEN ?4='sleep' THEN 'dreamed_not_lived' ELSE 'hypothetical_only' END,'factual_memory_eligible',json('false'),'world_authority',json('false'),'motor_authority',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,mid)||!TEXT(3,digest)||!TEXT(4,op)||!INT(5,night)||!INT(6,mode)||!TEXT(7,report)||sqlite3_bind_double(q,8,value)!=SQLITE_OK||!TEXT(9,ids[i])||!TEXT(10,ids[chosen])||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sleep){
-  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report') FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
   while((rc=sqlite3_step(q))==SQLITE_ROW){
-   if(nn>=90||!(v=col_text(q,2))||!(journal[nn]=sqlite3_mprintf("%s",v)))goto done;
+   if(nn>=90||!(v=col_text(q,2))||!(journal[nn]=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(journal_key[nn]=sqlite3_mprintf("%s",v)))goto done;
    days[nn]=sqlite3_column_int64(q,0);strength[nn]=sqlite3_column_double(q,1)*pow(.93,(double)(night-days[nn]));mask[nn]=1;nn++;
   }
   if(rc!=SQLITE_DONE||!nn||ph_rng_seed(&rng,seed)||ph_rng_random(&rng,&draw))goto done;
@@ -102,11 +102,13 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
   if(!raw||!co_append_entry(db,raw,"imagination",entry,binding,tick))goto done;
   *entries=1;
  }
- if(sqlite3_prepare_v2(db,"UPDATE meta SET value=json_set(value,'$.recollection_memory_id',?2,'$.recalled_night',?3) WHERE key=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||sqlite3_bind_text(q,2,sleep&&chosen>=0?rid:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||(sleep&&chosen>=0?!INT(3,days[chosen]):sqlite3_bind_null(q,3)!=SQLITE_OK)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ /* Link the recollection to the actual selected journal, not necessarily
+  * the current night's cues. These are provenance, never factual evidence. */
+ if(sqlite3_prepare_v2(db,"UPDATE meta SET value=json_set(value,'$.recollection_memory_id',?2,'$.recalled_night',?3,'$.recalled_event_key',?4,'$.recalled_source_memory_id',(SELECT json_extract(j.value,'$.source_memory_id') FROM meta j WHERE j.key=?4),'$.recalled_cue_ids',json((SELECT json_extract(j.value,'$.cue_ids') FROM meta j WHERE j.key=?4))) WHERE key=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||sqlite3_bind_text(q,2,sleep&&chosen>=0?rid:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||(sleep&&chosen>=0?!INT(3,days[chosen]):sqlite3_bind_null(q,3)!=SQLITE_OK)||sqlite3_bind_text(q,4,sleep&&chosen>=0?journal_key[chosen]:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  *revisions=1+*entries;ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);sqlite3_free(prefix);sqlite3_free(key);sqlite3_free(report);sqlite3_free(entry);sqlite3_free(binding);sqlite3_free(recall_source);sqlite3_free(raw);
- for(i=0;i<5;i++){sqlite3_free(cue[i]);sqlite3_free(ids[i]);}for(i=0;i<90;i++)sqlite3_free(journal[i]);return ok;
+ for(i=0;i<5;i++){sqlite3_free(cue[i]);sqlite3_free(ids[i]);}for(i=0;i<90;i++){sqlite3_free(journal[i]);sqlite3_free(journal_key[i]);}return ok;
 }
 #endif
