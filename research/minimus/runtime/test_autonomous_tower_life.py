@@ -6,6 +6,7 @@ import argparse, pathlib, hashlib, json, os, sqlite3, subprocess, sys
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
+from test_tower_experience import verify_lived_appraisals
 HERE=pathlib.Path(__file__).resolve().parent
 KEY='33'*32
 
@@ -83,6 +84,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         assert_progress(native,db,provider,epoch)
         # Replan from real post-failure conditions, not a retry of the old goal.
         again=host('reserve');assert again['pending']['policy']!=p['policy']
+        verify_lived_appraisals(db,provider,epoch)
         print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
         return
     # Third process resumes/reconciles the actual completion without policy input.
@@ -125,6 +127,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     broken=table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='broken'")[0][0]
     assert kept+broken==a.cycles
     assert_progress(native,db,provider,epoch)
+    verify_lived_appraisals(db,provider,epoch)
     print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()

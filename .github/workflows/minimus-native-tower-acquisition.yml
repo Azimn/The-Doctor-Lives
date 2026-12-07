@@ -6,6 +6,10 @@ on:
       - 'research/minimus/runtime/test_native_tower_acquisition.py'
       - 'research/minimus/runtime/test_autonomous_tower_life.py'
       - 'research/minimus/runtime/test_tower_source_progress_native.py'
+      - 'research/minimus/runtime/test_tower_experience.py'
+      - 'research/minimus/runtime/tower_experience.*'
+      - 'research/minimus/runtime/certified_tower_experience.h'
+      - 'research/minimus/runtime/certified_situated.h'
       - 'research/minimus/runtime/tower_phanta_life.h'
       - 'research/minimus/runtime/tower_host_status.h'
       - 'research/minimus/runtime/tower_source_progress.h'
@@ -46,6 +50,8 @@ jobs:
       - run: python -m pip install numpy==2.2.6 scipy==1.15.3
       - name: Source progress and process custody controls
         run: node --test research/minimus/runtime/tower_provider/test_tower_source_progress.js research/minimus/runtime/tower_provider/test_tower_host_guard.js
+      - name: Differential original Noesis consequence and procedure arithmetic
+        run: python research/minimus/runtime/test_tower_experience.py --root certified-reference --cc ${{ matrix.cc }}
       - name: Build canonical native runtime
         run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
       - name: Authentic Tower acquisition, recurrent state and Affectus
