@@ -649,7 +649,9 @@ class PretoriusBrain:
                     memory_id=memory_id,event_id=event_id,external=exp.external,tick=tick,digest=subject_digest,
                     projected=projected_event)
                 pressures.advance(subject, conn, tick, exp=exp, memory_id=memory_id,
-                                  trust=prior_pressure_trust)
+                                  trust=prior_pressure_trust,
+                                  trusted_semantics=(projected_event is not None and
+                                      projected_event.subjective_source.kind is SubjectiveSourceKind.LIVED))
             self._update_needs(conn, tick, exp)
             self._update_relationship(conn, tick, exp, event_id)
             self._maybe_add_concern(conn, tick, exp)
