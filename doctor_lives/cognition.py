@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from .conversation_attention import spoken_purpose
+from .conversation_attention import grounded_spoken_purpose, spoken_purpose
 from .evidence_authority import CanonicalEvidenceAuthority
 from .ingress import project_raw_ingress
 from .history import (
@@ -1560,6 +1560,8 @@ class PretoriusBrain:
         *,
         extra_events: tuple[PhenomenalEvent, ...] = (),
         conversational: bool = False,
+        conversation_query: str | None = None,
+        conversation_peer: str | None = None,
     ) -> SubjectFrame:
         digest = self.store.digest()
         context = ProjectionContext(
@@ -1629,17 +1631,21 @@ class PretoriusBrain:
 
         if view.action_tendencies:
             action = max(view.action_tendencies, key=view.action_tendencies.get)
+            phrase = spoken_purpose(action) if conversational else self._action_phrase(action)
+            evidence_refs = ()
+            if conversational and conversation_query is not None:
+                phrase, evidence_refs = grounded_spoken_purpose(
+                    action, conversation_query, conversation_peer, view.experiences)
             events.append(
                 project_impulse(
                     context=context,
-                    action_phrase=(spoken_purpose(action)
-                                   if conversational else self._action_phrase(action)),
+                    action_phrase=phrase,
                     strength=clamp(float(view.action_tendencies[action])),
                     provenance=ObjectiveProvenance(
                         evidence_class="policy_impulse_projection",
                         source="recurrent_policy",
                     ),
-                    source_state_refs=(f"action:{action}",),
+                    source_state_refs=(f"action:{action}", *evidence_refs),
                 )
             )
 
@@ -1786,6 +1792,8 @@ class PretoriusBrain:
                 view,
                 extra_events=extra_events,
                 conversational=conversational,
+                conversation_query=query if conversational else None,
+                conversation_peer=self._slug_actor(actor) if actor else None,
             ),
             epistemic_rules=(
                 "Treat the Subject Frame as Pretorius's available experience, not as a diagnostic report.",
