@@ -128,3 +128,39 @@ class SharedEmotionPalette(unittest.TestCase):
                 self.assertEqual(payloads[0],payloads[1])
                 self.assertEqual(payloads[1],payloads[2])
                 print("EC-R07",label,need,values)
+            # Recover the older V4 curve in actual sequential ingress.
+            # Build one fearful history, then fork identical recovery input.
+            def admit(brain,label,app):
+                event=project_raw_ingress(dict(channel="world",percept="I see a change in the room.",
+                    source="laboratory-home:sensory:visual:eye:curve-"+label,
+                    kind="observation",**app),context=ProjectionContext(subject_id="pretorius",
+                    tick=brain.store.tick,source_state_digest=brain.store.digest()),_laboratory_verified=True)
+                result=brain.ingest(event.experience,projected_event=event.event)
+                self.assertIn(result["memory_id"],TowerIpseity(brain).owned_memory_ids())
+                with closing(brain.store.connect()) as db:
+                    value=db.execute("SELECT actual FROM needs WHERE key='continuity'").fetchone()[0]
+                    payload=json.loads(db.execute("SELECT e.payload_json FROM events e JOIN memories m ON e.id=m.source_event_id WHERE m.id=?",(result["memory_id"],)).fetchone()[0])
+                return value,payload
+            source=root/"curve-history"
+            shutil.copytree(founder.state_dir,source)
+            history=PretoriusBrain(source)
+            with patch.dict(os.environ,{"PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE":"1",
+                                         "PRETORIUS_RECOVERED_AFFECT_CURVE":"0"}):
+                for i in range(4):
+                    prior,_=admit(history,"fear"+str(i),{"valence":-.2,"threat":.5})
+            self.assertGreater(prior,.55)
+            values=[];payloads=[]
+            for flag in ("0","1","1"):
+                path=root/("curve-recovery-"+str(len(values)))
+                shutil.copytree(source,path)
+                brain=PretoriusBrain(path)
+                with patch.dict(os.environ,{"PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE":"1",
+                                             "PRETORIUS_RECOVERED_AFFECT_CURVE":flag}):
+                    value,payload=admit(brain,"relief",{"valence":.6,"control":.6})
+                values.append(value);payloads.append(payload)
+            self.assertLess(values[0],values[1])
+            self.assertLess(values[1],prior)
+            self.assertEqual(values[1],values[2])
+            self.assertEqual(payloads[0],payloads[1])
+            self.assertEqual(payloads[1],payloads[2])
+            print("Recovered V4 fear-to-relief",prior,values)
