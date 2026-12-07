@@ -33,7 +33,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  key=sqlite3_mprintf("phantasmagorium:minimus-event:%s",digest);
  if(!prefix||!key||!(fp=minimus_fp_new()))goto done;
  /* Never erase or silently replace the historical donor journal. */
- if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM meta WHERE key=?1 OR key='phantasmagorium:original-v05-state:v1' OR key LIKE 'phantasmagorium:tower-event:%')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM meta WHERE key=?1 OR key='phantasmagorium:canonical-v05' OR key LIKE 'phantasmagorium:tower-event:%')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT coalesce(max(json_extract(value,'$.night')),0) FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  night=sqlite3_column_int64(q,0);if(night<0||night>=LLONG_MAX-1)goto done;
