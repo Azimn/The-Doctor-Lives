@@ -182,7 +182,7 @@ def restore(subject, db, tick):
     return system, previous
 
 
-def appraise_experience(system, exp, trust):
+def appraise_experience(system, exp, trust, *, trusted_semantics=False):
     """Adapt existing typed scalars. No keyword guessing from raw speech.
 
     Accusation, repair and bereavement require explicit source-backed event
@@ -191,7 +191,7 @@ def appraise_experience(system, exp, trust):
     conservative adapters for vessels defined but not activated by the donor.
     """
     values = {k:_number(v,-1,1) for k,v in exp.scalars().items()}
-    typed = (set(exp.tags) if not exp.external and
+    typed = (set(exp.tags) if trusted_semantics and not exp.external and
              exp.source.startswith(("laboratory-home:", "virtual-world:small-tower:")) else set())
     valence = values["valence"]
     appraisal = SimpleNamespace(
@@ -225,10 +225,12 @@ def felt_line(system):
         return "I have a feeling of "+p.name+" that I do not entirely understand."
     if name == "trust_wound":
         return "I feel wounded in my trust."
+    if name == "startle":
+        return "I feel startled."
     return "I feel "+name+"."
 
 
-def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5):
+def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5, trusted_semantics=False):
     """Persist one owned transition in the existing ingress/heartbeat transaction."""
     if not enabled() or not subject._bound_in(db):
         return
@@ -240,7 +242,7 @@ def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5):
     if exp is not None:
         if not memory_id:
             raise PermissionError("Emotional appraisal requires admitted memory")
-        appraise_experience(system,exp,trust)
+        appraise_experience(system,exp,trust,trusted_semantics=trusted_semantics)
     if previous is None and not system.pressures:
         return
     if exp is None and previous is not None and not any(
