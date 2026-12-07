@@ -126,7 +126,14 @@ class SpontaneousThoughtTests(unittest.TestCase):
                 return [row for audit in outputs[name][2]
                         for row in audit.get("identity_balance_contributions", [])]
             self.assertFalse(costs("combined"))
-            self.assertTrue(costs("all"))
+            # The certified founder need not contain any pinned memories.
+            # Do not manufacture one or infer pin status from biography.
+            eligible = {r["id"] for r in founder.store.memories_with_classification()
+                        if r["id"] in subject.owned_memory_ids()
+                        and "pinned" in r.get("tags", [])
+                        and not (founder._tokens(r["text"]) & founder._open_terms())}
+            self.assertEqual({r["memory_id"] for r in costs("all")}, eligible)
+            print("EC-R06 actual eligible pins", len(eligible))
             self.assertTrue(all(row["memory_id"] != mid for row in costs("all")))
             with patch.dict(os.environ, {"PRETORIUS_EXPERIMENTAL_CHARGE":"0",
                                          "PRETORIUS_EXPERIMENTAL_HABITUATION":"0",
