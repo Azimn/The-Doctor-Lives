@@ -225,3 +225,31 @@ def appraise_subjectively(
         social_meaning=_social_meaning(event, context, threat_opportunity),
         provenance=provenance,
     )
+
+
+# ANIMUS boundary adapter. Original Ensemble equations above are unchanged.
+def relationship_appraisal_enabled():
+    import os
+    return os.environ.get("PRETORIUS_RECOVERED_SUBJECT_APPRAISAL") == "1"
+
+
+def appraise_relationship(event_id, event_type, social, intimacy, prior_peer):
+    """Return only the original relationship-relevance component.
+
+    Affection is an explicitly limited proxy for personal importance in the
+    existing ANIMUS relationship schema, not proof of attachment. Other
+    Ensemble context fields retain their neutral defaults and their outputs
+    are not used. Caller verifies the prior relationship row and admits the
+    event inside the same owning transaction.
+    """
+    import math
+    trust, affection = float(prior_peer["trust"]), float(prior_peer["affection"])
+    social, intimacy = float(social), float(intimacy)
+    if (not all(math.isfinite(v) for v in (trust, affection, social, intimacy))
+            or not 0 <= trust <= 1 or not 0 <= affection <= 1
+            or not -1 <= social <= 1 or not -1 <= intimacy <= 1):
+        raise ValueError("Invalid relationship appraisal inputs")
+    event = SemanticEventAnnotation(event_id=event_id, event_type=event_type,
+                                    interpersonal=max(abs(social), abs(intimacy)))
+    context = SubjectAppraisalContext(relationship_importance=affection, trust=trust)
+    return appraise_subjectively(event, context).relationship_relevance
