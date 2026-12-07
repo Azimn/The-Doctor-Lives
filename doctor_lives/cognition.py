@@ -712,6 +712,9 @@ class PretoriusBrain:
         charge_enabled = owned_ids is not None and enabled()
         significance_active = charge_enabled and significance_enabled()
         charge_audit = []
+        from .attention_habituation import enabled as habituation_enabled, habituation_penalty
+        habituation_active = owned_ids is not None and habituation_enabled()
+        habituation_audit = []
         charges = {}
         if charge_enabled:
             with closing(self.store.connect()) as conn:
@@ -745,6 +748,14 @@ class PretoriusBrain:
                                          "charge": charges[row["id"]],
                                          "concern_related": concern_related,
                                          "applied_bonus": bonus * accessibility})
+            if habituation_active:
+                penalty = habituation_penalty(
+                    now, row.get("last_rehearsed_tick"), row.get("rehearsal_count", 0),
+                    query_present=bool(query_tokens),
+                    concern_related=bool(self._tokens(str(row["text"])) & open_terms))
+                if audit and penalty:
+                    habituation_audit.append({"memory_id": row["id"], "penalty": min(score, penalty) * accessibility})
+                score = max(0.0, score - penalty)
             direct_ranked.append((score * accessibility, row))
         direct_ranked.sort(
             key=lambda item: (item[0], item[1]["updated_tick"], item[1]["created_tick"], item[1]["id"]),
@@ -798,6 +809,8 @@ class PretoriusBrain:
                     "experimental_emotional_charge": charge_enabled,
                     "experimental_personal_significance": significance_active,
                     "emotional_charge_contributions": charge_audit,
+                    "experimental_attention_habituation": habituation_active,
+                    "attention_habituation_contributions": habituation_audit,
                     "canon_conflict_suppressed_memory_ids": sorted(suppressed_by_canon),
                     "memory_planes": ([{"memory_id": r["id"], "plane":
                                        "owned" if r["id"] in owned_ids else "evidence"}
