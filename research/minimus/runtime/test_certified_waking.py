@@ -317,6 +317,42 @@ def run(a):
     print(json.dumps(dict(experimental_spontaneous_ticks=len(idle_thoughts),quiet_control_ticks=span,
                           spontaneous_ticks=[r[1] for r in idle_thoughts],
                           no_conversational_prompt=True,physical_cadence_qualified=False)),flush=True)
+    # EC-R04: combine real native emotional retrieval and unprompted thought.
+    # Do not select the target memory or require a particular mental outcome.
+    charged_idle=a.out/"charged-idle-source.sqlite3";shutil.copyfile(initial,charged_idle)
+    acquisition=call(*packet(charged_idle,"eye","visual","charged-folio",
+        "I see a blue folio with a torn cover.",appraisal={"valence":-.7,"arousal":.2}))
+    check("EC-R04 acquisition is below immediate thought threshold",not acquisition["deliberation_performed"])
+    target=acquisition["memory_id"]
+    start_charge=call("certified-quiet-inspect",charged_idle)["waking_tick"]
+    window=min(7,due-start_charge) if due is not None else 7
+    check("EC-R04 quiet opportunity",window>=6)
+    cq=a.out/"idle-charge-query.txt";cq.write_text("",encoding="utf-8")
+    before_charge=sha(charged_idle)
+    plain=dict(call("policy-bridge",charged_idle,"--certified-retrieval",cq,48)["direct_memory_scores"])
+    boosted=dict(call("policy-bridge",charged_idle,"--certified-retrieval",cq,48,charge=True)["direct_memory_scores"])
+    check("EC-R04 actual no-cue retrieval contribution",0.<boosted[target]-plain[target]<=.12)
+    check("EC-R04 evaluation is read-only",sha(charged_idle)==before_charge)
+    idle_results={}
+    for label,charge,spont in (("quiet",False,False),("lesion",False,True),
+                                ("intact",True,True),("restored",True,True)):
+        fork=a.out/("ec-r04-"+label+".sqlite3");shutil.copyfile(charged_idle,fork)
+        receipt=call("certified-live-run",fork,"emotion-idle",start_charge,window,
+                     spontaneous=spont,charge=charge)
+        rows=table(fork,"SELECT tick,source_record_ids_json,text FROM thoughts WHERE trigger='spontaneous' ORDER BY tick")
+        check("EC-R04 no fabricated event "+label,table(fork,"SELECT * FROM events ORDER BY id")==
+              table(charged_idle,"SELECT * FROM events ORDER BY id"))
+        check("EC-R04 no heartbeat thought "+label,not table(fork,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))
+        check("EC-R04 observed thought count "+label,len(rows)==receipt["deliberative_ticks"])
+        idle_results[label]=[(tick,target in json.loads(refs),text) for tick,refs,text in rows]
+    check("EC-R04 quiet control",not idle_results["quiet"])
+    check("EC-R04 spontaneous thought persists with charge lesioned",bool(idle_results["lesion"]))
+    check("EC-R04 restoration",idle_results["intact"]==idle_results["restored"] and bool(idle_results["intact"]))
+    print(json.dumps(dict(experiment="EC-R04",source_memory_id=target,
+                          no_query_charge_delta=boosted[target]-plain[target],
+                          observed_thoughts=idle_results,
+                          selection_changed=idle_results["intact"]!=idle_results["lesion"],
+                          whole_life_causal_qualification=False)),flush=True)
     # Original unconscious replay continues the very same learned and
     # deliberated individual; no waking tick or dream claim is manufactured.
     sleep_source=a.out/"pre-sleep.sqlite3";shutil.copyfile(native,sleep_source)
