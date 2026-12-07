@@ -15,3 +15,7 @@ Next use the actual stored selected decision and full verified revision to bind 
 ## Initial execution and harness correction
 
 Both GCC and Clang built successfully and reached the committed native Tower decision on the genuine learned cartridge; the test then failed its revision assertion because it compared Python argument tuple index 5 (offer-file path) rather than index 4 (full revision). Test-only commit f39b5c5c886b32e00db83c3760d0baf1a62b04bd corrects the three affected tuple references, leaving native behavior and criteria unchanged. Corrected [run 47721528840](https://github.com/Azimn/The-Doctor-Lives/actions/runs/47721528840) was in progress when checked. Do not count the original failing run as a pass or claim full qualification yet.
+
+## Observed corrected test result
+
+GCC completed successfully: one native situated choice among five actual feasible offers, all five regulation comparisons, three choice crash controls, selected `move_kitchen`, no motor authority. The same run repeated all three authentic acquisitions and weather transitions, three acquisition crash controls and four host refusals. Maximum recurrent array error 1.1920928955078125e-07. Clang also completed successfully. Both jobs repeat the same scoped test. No physical dispatch or full policy parity is claimed.
