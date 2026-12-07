@@ -142,7 +142,9 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
             query=entry["content"][0]["text"]
             suffix="".join(" I associate this impression with "+cue.rstrip(".")+"." for cue in cues)
-            assert cues and query.endswith(suffix),(context,query,cues)
+            assert query.endswith(suffix),(context,query,cues)
+            if not cues:
+                assert " I associate this impression with " not in query
             assert hashlib.sha256(query.encode()).hexdigest()==state["raw_decision_text_sha256"]
             count+=1
         assert count==a.cycles

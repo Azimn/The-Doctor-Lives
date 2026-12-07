@@ -53,7 +53,7 @@ static char *co_string_array(sqlite3 *db,const char *a,const char *b,const char 
  sqlite3_str_appendchar(out,1,']');ok=1;
  done:s0=sqlite3_str_finish(out);if(!ok){sqlite3_free(s0);return NULL;}return s0;
 }
-static int co_conclave_readings(sqlite3 *db,const char *event,const char *context,const char *stimulus,const HearingTime *stamp,int *count){
+static int co_conclave_readings(sqlite3 *db,const char *event,const char *context,const char *stimulus,const HearingTime *stamp,int *count,int allow_silence){
  sqlite3_stmt *q=NULL;Draft *draft=NULL;char *cues=NULL,*observations=NULL,*suggestions=NULL;int k,rc,ok=0;
  if(!EXEC(co_conclave_schema)||!EXEC("INSERT OR IGNORE INTO conclave_meta(key,value) VALUES('version','conclave.kernel.v1')")||sqlite3_prepare_v2(db,"SELECT value FROM conclave_meta WHERE key='version'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,"conclave.kernel.v1"))goto done;
  sqlite3_finalize(q);q=NULL;
@@ -72,7 +72,8 @@ static int co_conclave_readings(sqlite3 *db,const char *event,const char *contex
    !TEXT(1,draft->id)||!TEXT(2,co_spokes[k])||!TEXT(3,context)||!TEXT(4,draft->key)||!TEXT(5,draft->proposition)||!TEXT(6,draft->question)||!TEXT(7,draft->scope)||!TEXT(8,event)||!TEXT(9,co_works[k])||!TEXT(10,draft->trace)||!TEXT(11,cues)||!TEXT(12,observations)||!TEXT(13,suggestions)||!TEXT(14,stamp->utc)||!TEXT(15,stamp->beat)||sqlite3_step(q)!=SQLITE_DONE)goto done;
   sqlite3_finalize(q);q=NULL;sqlite3_free(cues);cues=NULL;sqlite3_free(observations);observations=NULL;sqlite3_free(suggestions);suggestions=NULL;(*count)++;
  }
- ok=*count>0;
+ /* Ordinary interpretation may legitimately find no applicable spoke. */
+ ok=allow_silence||*count>0;
  done:sqlite3_finalize(q);free(draft);sqlite3_free(cues);sqlite3_free(observations);sqlite3_free(suggestions);return ok;
 }
 /* Same owned contextual thought writer for admitted perception and reflection.
@@ -143,7 +144,7 @@ static int co_reflect(sqlite3 *db,Current *c,const Boundary *b,const char *memor
  sqlite3_finalize(q);q=NULL;
  if(!sensory_request(source,source_request)||sqlite3_prepare_v2(db,"SELECT 1 FROM minimus_native_requests WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source_request)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||!co_conclave_readings(db,event,context_key,stimulus,&stamp,&count))goto done;
+ if(!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||!co_conclave_readings(db,event,context_key,stimulus,&stamp,&count,0))goto done;
  rt_fault("reflection-readings");
  if(sqlite3_prepare_v2(db,"SELECT group_concat(line,' ') FROM (SELECT 'I consider this possible interpretation: '||proposition||' I ask myself: '||question line FROM conclave_readings WHERE context_key=?1 AND state NOT IN ('withdrawn','ignored') ORDER BY tradition_id,id)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context_key)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(query=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
@@ -170,7 +171,7 @@ static int co_tower_read_reflection(sqlite3 *db,Current *c,sqlite3_int64 tick,co
  *performed=0;
  k=snprintf(context,sizeof context,"reflection:%s",memory);
  if(k<0||(size_t)k>=sizeof context||n>2000||memchr(text,0,n)||!(stimulus=sqlite3_mprintf("%.*s",(int)n,text)))goto done;
- if(!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&rev)||!co_conclave_readings(db,event,context,stimulus,stamp,&count))goto done;
+ if(!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&rev)||!co_conclave_readings(db,event,context,stimulus,stamp,&count,0))goto done;
  if(sqlite3_prepare_v2(db,"SELECT group_concat(line,' ') FROM (SELECT 'I consider this possible interpretation: '||proposition||' I ask myself: '||question line FROM conclave_readings WHERE context_key=?1 AND state NOT IN ('withdrawn','ignored') ORDER BY tradition_id,id)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(query=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  hex_digest((const unsigned char*)context,strlen(context),hash);
