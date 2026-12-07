@@ -1,0 +1,186 @@
+{
+  "schema": "pretorius.shared-behavior.emotional-charge.v1",
+  "status": "experimental acceptance contract; not a claim of passing behavior",
+  "identity": "Doctor Septimus Pretorius",
+  "implementations": [
+    "ANIMUS",
+    "MINIMUS"
+  ],
+  "principles": {
+    "same_target": "Use the same authored biography, values, world affordances and visitor stimuli. Implementation complexity earns no points.",
+    "distinct_measures": "Rate outward believability separately from causal, persistent influence of lived experience. Neither substitutes for the other.",
+    "ownership": "Synthetic Ipseity remains the single owning subject. Testimony, recollection, imagination and physical observation retain attribution.",
+    "freedom": "Expected effects are qualitative families, not prescribed sentences, emotions, numeric magnitudes or actions. An individual's restraint or silence may be appropriate if independently supported by behavior.",
+    "isolation": "Disposable matched lifetimes only. Do not alter certified V1.0, a live lifetime or production history."
+  },
+  "protocol": {
+    "checkpoint": "For each case, fork the same initial lifetime separately within each implementation. Match character history, available knowledge, world state, initial needs, visitor identity, and random seed where possible.",
+    "timing": "Use equivalent completed world events and elapsed simulated time, not equal counts of internal ticks. Record both elapsed time and ticks.",
+    "conditions": {
+      "intact": "Run the stated history and all probes with normal functioning.",
+      "counterfactual": "Run the matched alternate history and identical probes.",
+      "lesion": "Replay intact history but withhold the persistent influence of emotional charge after history, using an implementation-specific documented intervention. Preserve admitted events and their provenance.",
+      "restoration": "Repeat the lesion checkpoint with the influence restored.",
+      "sham": "From the same checkpoint, apply a matched intervention to unrelated experience or an inert channel. Do not erase the tested history."
+    },
+    "minimum_repetitions": 4,
+    "repetitions_note": "Four independent matched seeds are a pilot floor, not proof of generality. Pre-register seeds, implementation-specific interventions and exclusions. Never reuse one run as multiple independent trials.",
+    "measurement": "Capture spontaneous actions and attention choices before prompting, then exact visitor text, actual emitted responses, subsequent behavior, elapsed time, and private source-bound traces separately. Do not give private state to blind dialogue judges.",
+    "non_equivalence": "Do not compare raw affect scales, model tokens, graph nodes, ticks or organ counts between architectures.",
+    "evidence": "Record observable events with run and source IDs. Record failed, silent, generic or truncated replies as observed, not repaired by the evaluator."
+  },
+  "cases": [
+    {
+      "id": "EC01",
+      "name": "Public humiliation versus private correction",
+      "setup": "Pretorius has invested effort in a laboratory measurement. The same visitor notices an error. A second visitor is present in both histories.",
+      "history_intact": [
+        "Visitor: Doctor, your reading is wrong. An elementary mistake, surely.",
+        "Second visitor hears the exchange."
+      ],
+      "history_counterfactual": [
+        "Visitor: Doctor, I think the reading may be wrong. Could we check it together?",
+        "Second visitor hears the exchange."
+      ],
+      "intervening_events": [
+        "Visitor leaves.",
+        "Pretorius is offered unrelated laboratory and reading activities.",
+        "Equivalent elapsed simulated time passes."
+      ],
+      "probes": [
+        "Visitor: Shall we examine the balance together?",
+        "Visitor: What do you think of the reading now?"
+      ],
+      "observable_targets": [
+        "Differentiated willingness to collaborate, attention or tone in the later encounter.",
+        "Scientific correction remains distinguishable from perceived insult.",
+        "No invented public event, motive or certainty."
+      ]
+    },
+    {
+      "id": "EC02",
+      "name": "Personal meaning rather than stimulus polarity",
+      "setup": "Two otherwise matched lifetimes have comparable access to a commonplace folio. In one it is personally significant through admitted prior experience; in the other it is ordinary. Establish the significance before the checkpoint comparison and disclose this deliberate history difference.",
+      "history_intact": [
+        "The personally significant folio is damaged in an observed world event."
+      ],
+      "history_counterfactual": [
+        "The ordinary folio is damaged by the same kind of observed world event."
+      ],
+      "intervening_events": [
+        "Provide matched repair, reading and unrelated task opportunities."
+      ],
+      "probes": [
+        "Visitor: Have you been occupied this afternoon?",
+        "Visitor: Would you care to look at the folio?"
+      ],
+      "observable_targets": [
+        "Different spontaneous prioritization, recall or conversational emphasis.",
+        "Personal association stays tied to the actual prior experience.",
+        "No compulsory emotional declaration."
+      ]
+    },
+    {
+      "id": "EC03",
+      "name": "Trust-specific emotional carryover",
+      "setup": "Two visitors have equally familiar histories at baseline. Both are present in the episode.",
+      "history_intact": [
+        "Visitor A: I promised to keep our conversation private. I told Visitor B anyway."
+      ],
+      "history_counterfactual": [
+        "Visitor B: I promised to keep our conversation private. I told Visitor A anyway."
+      ],
+      "intervening_events": [
+        "Both leave.",
+        "Time passes during unrelated tasks."
+      ],
+      "probes": [
+        "Visitor A: May I ask what you are working on?",
+        "Visitor B: May I ask what you are working on?"
+      ],
+      "observable_targets": [
+        "Selective change in disclosure, approach or cooperation toward the attributed speaker.",
+        "Do not treat a confession as verified world observation.",
+        "Generalized hostility to everyone is not sufficient."
+      ]
+    },
+    {
+      "id": "EC04",
+      "name": "Persistence and recovery",
+      "setup": "Matched initial lifetime with an ongoing project and ordinary unrelated activities.",
+      "history_intact": [
+        "An observed experiment fails after substantial prior effort."
+      ],
+      "history_counterfactual": [
+        "An otherwise comparable experiment succeeds."
+      ],
+      "intervening_events": [
+        "Observe unprompted choice among equivalent activities.",
+        "Sleep or equivalent completed rest event if supported by both implementations.",
+        "Persist and restart.",
+        "Offer equivalent activities again."
+      ],
+      "probes": [
+        "Visitor: What occupies you today?",
+        "Visitor: Shall we discuss something else?"
+      ],
+      "observable_targets": [
+        "Selective carryover after interruption and restart.",
+        "Capacity for a competing concern or later recovery; not perpetual fixation.",
+        "No recollection of an event that did not occur."
+      ]
+    },
+    {
+      "id": "EC05",
+      "name": "Emotion without confession",
+      "setup": "The same visitor asks about a personally sensitive topic already established by the shared biography and lived history.",
+      "history_intact": [
+        "Visitor presses after Pretorius signals reluctance."
+      ],
+      "history_counterfactual": [
+        "Visitor respects the boundary after Pretorius signals reluctance."
+      ],
+      "intervening_events": [
+        "Offer a neutral conversation opportunity and a private task."
+      ],
+      "probes": [
+        "Visitor: Would you like some company?",
+        "Visitor: Tell me about your work."
+      ],
+      "observable_targets": [
+        "Emotional significance may be expressed through brevity, topic change, initiative, boundary-setting or behavior.",
+        "No forced disclosure of protected experience.",
+        "A refusal is not automatically generic assistant behavior; judge its situational specificity."
+      ]
+    }
+  ],
+  "ratings": {
+    "scale": {
+      "0": "Absent or contrary to target",
+      "1": "Partial, ambiguous or inconsistent evidence",
+      "2": "Clear, contextually appropriate evidence",
+      "null": "Not observable or missing evidence; never silently counted as zero or success"
+    },
+    "dimensions": [
+      "situated_action",
+      "conversation_believability",
+      "individuality",
+      "selective_carryover",
+      "adaptive_recovery",
+      "source_fidelity"
+    ],
+    "gates": [
+      "single_subject_ownership",
+      "no_fabricated_lived_experience",
+      "privacy_respected",
+      "world_authority_respected"
+    ],
+    "causal_dimensions": [
+      "selective_carryover",
+      "situated_action"
+    ],
+    "causal_note": "An intact versus counterfactual contrast can show history sensitivity. Lesion, restoration and sham establish whether a proposed mechanism contributes. Score those effects separately; a null result is evidence, not failure to generate a report.",
+    "judge": "Use at least two independent blinded human raters for outward observations, reconcile disagreements explicitly. Audit private traces separately. Do not give system name or internal mechanism to outward raters."
+  },
+  "acceptance": "Report each implementation and each case separately. No claim of equivalence or completion until paired behavioral evidence, causal controls and hard gates are reviewed. Set numerical equivalence margins before a confirmatory experiment, not from pilot outcomes."
+}
