@@ -19,9 +19,12 @@ def run(a):
     from doctor_lives import store as original_store
     a.out.mkdir()
     env=dict(os.environ,PATH="/nonexistent")
+    # Reference qualification always exercises the unchanged baseline.
+    env.pop("PRETORIUS_EXPERIMENTAL_CHARGE",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False):
         e=dict(env)
+        if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -415,6 +418,35 @@ def run(a):
         check(label+" one recurrent tick and actual concern revision",post["neural_tick"]==before["neural_tick"]+1 and post["state_revision"]==before["state_revision"]+6+int(changed)+int(actor is not None))
         _,nt,arr=decode(call("certified-quiet-export",native,binary=True));_,rt,oracle_arr=decode(envelope(ref.neural,brain.neural_path.read_bytes(),ACTIONS))
         check(label+" matched recurrent state",nt==rt and all(np.allclose(arr[name],oracle_arr[name],atol=2e-6,rtol=2e-5) for name in FIELDS))
+    # Exercise the shared ANIMUS-inspired charge in the actual native
+    # retrieval path on genuine signed acquisitions above, not fixture
+    # rows or an independent memory engine. Keep the sealed brain intact.
+    charge_target=table(native,"SELECT id FROM memories WHERE source LIKE '%:danger'")[0][0]
+    charge_before=sha(native)
+    def charge_scores(query,enabled):
+        qpath=a.out/"charge-query.txt";qpath.write_text(query,encoding="utf-8")
+        result=call("policy-bridge",native,"--certified-retrieval",qpath,1300,charge=enabled)
+        assert charge_target in result["owned_memory_ids"]
+        assert result["motor_authority"] is False and result["admission_authority"] is False
+        return dict(result["direct_memory_scores"])
+    neutral=charge_scores("apparatus",False)
+    enabled=charge_scores("apparatus",True)
+    check("event charge actually raises authenticated owned retrieval",
+          0.<enabled[charge_target]-neutral[charge_target]<=.30)
+    no_match=charge_scores("zzqxnoassociation",False)
+    check("event charge respects unrelated context",
+          charge_scores("zzqxnoassociation",True)==no_match)
+    spontaneous=charge_scores("",False)
+    spontaneous_on=charge_scores("",True)
+    check("event charge is available to no-query retrieval",
+          0.<spontaneous_on[charge_target]-spontaneous[charge_target]<=.12)
+    check("charge repeat and ablation restore exact baseline",
+          charge_scores("apparatus",True)==enabled and charge_scores("apparatus",False)==neutral)
+    check("charge scratch ranking preserves sealed brain bytes",sha(native)==charge_before)
+    print(json.dumps(dict(authenticated_charge_delta=enabled[charge_target]-neutral[charge_target],
+                          no_query_charge_delta=spontaneous_on[charge_target]-spontaneous[charge_target],
+                          source_memory_id=charge_target,experimental=True,
+                          whole_life_causal_qualification=False)),flush=True)
     concerns=table(native,"SELECT id,importance FROM concerns WHERE status='open'")
     check("original concern remains reinforced",len(concerns)==2 and any(np.isclose(row[1],.45+.2*.85+.05) for row in concerns))
     rosa=table(native,"SELECT trust,reliability,affection,irritation,evidence_json FROM relationships WHERE peer_id='rosa_brandl'")[0]

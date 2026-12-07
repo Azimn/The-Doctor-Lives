@@ -16,8 +16,11 @@ static const char ec_query[] =
 "       CASE WHEN json_type(e.payload_json,'$.scalars.intimacy') IN ('integer','real') AND abs(json_extract(e.payload_json,'$.scalars.intimacy'))<=1 THEN abs(json_extract(e.payload_json,'$.scalars.intimacy')) ELSE 0.0 END AS intimacy, "
 "       CASE WHEN json_type(e.payload_json,'$.scalars.autonomy') IN ('integer','real') AND abs(json_extract(e.payload_json,'$.scalars.autonomy'))<=1 THEN abs(json_extract(e.payload_json,'$.scalars.autonomy')) ELSE 0.0 END AS autonomy, "
 "       CASE WHEN json_type(e.payload_json,'$.scalars.control') IN ('integer','real') AND abs(json_extract(e.payload_json,'$.scalars.control'))<=1 THEN abs(json_extract(e.payload_json,'$.scalars.control')) ELSE 0.0 END AS control "
-" FROM main.memories m JOIN main.events e ON e.id=m.source_event_id "
-" WHERE m.active=1 AND m.authored=0 AND m.created_tick<=?1 "
+" FROM temp.rt10_direct d JOIN temp.rt10_memory_owned o ON o.id=d.id "
+" JOIN main.memories m ON m.id=d.id JOIN main.events e ON e.id=m.source_event_id "
+" WHERE (SELECT required FROM temp.rt10_scope)=1 "
+" AND d.access>0 AND (d.query_hits>0 OR NOT EXISTS(SELECT 1 FROM temp.rt10_query)) "
+" AND m.active=1 AND m.authored=0 AND m.created_tick<=?1 "
 " AND m.evidence_class IN ('lived_runtime_memory','external_statement') "
 " AND e.evidence_class=m.evidence_class AND e.external=m.external "
 " AND e.source=m.source AND e.kind=m.kind AND e.tick=m.created_tick "
@@ -36,7 +39,12 @@ static int ec_apply(sqlite3 *db, sqlite3_int64 tick){
  int rc,ok=0;
  if(!mode||strcmp(mode,"1"))return 1;
  /* Ownership is enforced again by membership in the scratch relations. */
- if(sqlite3_prepare_v2(db,ec_query,-1,&q,NULL)!=SQLITE_OK||
+ /* Index the existing transient candidate set, not the durable archive.
+  * Only already-owned eligible candidates are appraised; a neutral or
+  * unrelated archive entry never needs an UPDATE. */
+ if(sqlite3_exec(db,"CREATE INDEX IF NOT EXISTS temp.rt10_charge_id ON rt10_direct(id)",
+    NULL,NULL,NULL)!=SQLITE_OK||
+    sqlite3_prepare_v2(db,ec_query,-1,&q,NULL)!=SQLITE_OK||
     sqlite3_bind_int64(q,1,tick)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,
     "UPDATE temp.rt10_direct SET score=score+?1*access*"
@@ -47,7 +55,10 @@ static int ec_apply(sqlite3 *db, sqlite3_int64 tick){
     -1,&u,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const unsigned char *id=sqlite3_column_text(q,0);
-  if(!id||sqlite3_bind_double(u,1,sqlite3_column_double(q,1))!=SQLITE_OK||
+  double bonus=sqlite3_column_double(q,1);
+  if(!id)goto done;
+  if(bonus<=0.)continue;
+  if(sqlite3_bind_double(u,1,bonus)!=SQLITE_OK||
      sqlite3_bind_text(u,2,(const char*)id,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
      sqlite3_step(u)!=SQLITE_DONE||sqlite3_reset(u)!=SQLITE_OK)goto done;
  }

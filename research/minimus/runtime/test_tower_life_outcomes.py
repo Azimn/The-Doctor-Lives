@@ -178,13 +178,15 @@ def verify_unprompted_private_activity(db, choices):
         # Check the exact existing protected private_thought entry, not
         # merely a generated string or an intention mislabeled as thought.
         history = rows(db, """
-            SELECT value FROM meta
-            WHERE key LIKE 'ipseity:%'
-              AND json_extract(value,'$.phase')='private_thought'
-              AND json_extract(value,'$.content[0].source_refs[0]')=?
-        """, (thought["id"],))
+            SELECT value FROM meta WHERE key=?
+        """, ("ipseity:tower-history:thought:" + thought["id"],))
         assert len(history) == 1, (thought["id"], history)
-        content = json.loads(history[0]["value"])["content"][0]
+        entry = json.loads(history[0]["value"])
+        assert entry["phase"] == "private_thought"
+        assert entry["tick"] == thought["tick"]
+        content = entry["content"][0]
+        assert content["source_refs"][0] == thought["id"]
+        assert content["source_refs"][1] == audit["abstract_policy_id"]
         assert content["text"] == thought["text"]
         assert content["mode"] == "internal_thought"
         assert content["attribution"] == "self_observed"
