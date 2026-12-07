@@ -73,7 +73,8 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  if(options.reserveOnly)return {pending,admitted,reserved_only:true};
  // Replay identical original dispatch after any clean process restart.
  // Request ID, revision and action are derived solely from the committed brain.
- const request={id:'native_'+pending.policy,steps:1000,revision:pending.revision,choice:pending.choice,policyRef:pending.policy};
+ if(![100,1000].includes(pending.dispatch_steps))throw Error('Invalid persisted dispatch budget');
+ const request={id:'native_'+pending.policy,steps:pending.dispatch_steps,revision:pending.revision,choice:pending.choice,policyRef:pending.policy};
  pulse(request);
  if(options.dispatchOnly)return {pending,admitted,dispatched_only:true};
  snap=reconcile();
