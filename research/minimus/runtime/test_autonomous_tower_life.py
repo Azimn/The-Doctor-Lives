@@ -67,8 +67,10 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         db.execute("INSERT INTO minimus_native_sources VALUES('small-tower','world',?)",(KEY,))
     pack=a.out/'start.minp';pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     db=a.out/'native.sqlite3';key=a.out/'source.key';key.write_text(KEY);key.chmod(0o600)
-    def native(*args):
-        p=subprocess.run([str(a.exe),*map(str,args)],capture_output=True,text=True,timeout=120)
+    def native(*args,dream_association=False):
+        env=dict(os.environ)
+        env["PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"]="1" if dream_association else "0"
+        p=subprocess.run([str(a.exe),*map(str,args)],env=env,capture_output=True,text=True,timeout=120)
         assert p.returncode==0,(args,p.stderr)
         return json.loads(p.stdout)
     native('init-certified-quiet',db,source,pack,hashlib.sha256(pack.read_bytes()).hexdigest(),native('certified-quiet-source-digest',source)['custody_sha256'])
@@ -199,6 +201,29 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         q=a.out/'dream-query.txt';q.write_text(r[3])
         preview=native('policy-bridge',db,'--certified-retrieval',q,48)
         assert mid in preview['owned_memory_ids']
+        # Real recalled dream from the native completion, not a seeded answer.
+        # Compare the exact same sealed cartridge, then restore the feature.
+        before=hashlib.sha256(db.read_bytes()).hexdigest()
+        q.write_text("",encoding="utf-8")
+        baseline=native("policy-bridge",db,"--certified-retrieval",q,48)
+        intact=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
+        restored=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
+        assert intact==restored
+        assert baseline==native("policy-bridge",db,"--certified-retrieval",q,48)
+        a0=dict(baseline["direct_memory_scores"]);a1=dict(intact["direct_memory_scores"])
+        cues=set(report["recalled_cue_ids"])
+        delta={k:a1[k]-a0[k] for k in a0.keys()&a1.keys()}
+        assert any(0<delta.get(k,0)<=.100000001 for k in cues),delta
+        assert all(abs(v)<1e-9 or (k in cues and 0<v<=.100000001) for k,v in delta.items())
+        assert abs(delta.get(mid,0))<1e-9
+        q.write_text("zzqxnoassociation",encoding="utf-8")
+        assert native("policy-bridge",db,"--certified-retrieval",q,48)==native(
+            "policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
+        assert hashlib.sha256(db.read_bytes()).hexdigest()==before
+        print(json.dumps(dict(experiment="BQ-07-association",recall=mid,
+                              cue_deltas={k:delta.get(k) for k in cues},
+                              ranking_changed=baseline["ranked_memory_ids"]!=intact["ranked_memory_ids"],
+                              behavioral_qualification=False)),flush=True)
         with sqlite3.connect(db) as conn:
             conn.row_factory=sqlite3.Row
             h=verify_subject_history(conn)

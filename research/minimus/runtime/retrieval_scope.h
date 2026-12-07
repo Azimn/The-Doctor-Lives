@@ -18,11 +18,44 @@ static int rt10_graph_scope(sqlite3 *db){
 }
 #include "emotional_charge.h"
 #include "attention_habituation.h"
+/* Experimental: recall can cue actual lived memories, never create evidence. */
+static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION");
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(!mode||strcmp(mode,"1"))return 1;
+ const char *sql=
+ "WITH recent AS (SELECT j.key,j.value,m.created_tick,d.access "
+ "FROM main.meta j JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
+ "JOIN temp.rt10_direct d ON d.id=m.id JOIN temp.rt10_memory_owned o ON o.id=m.id "
+ "WHERE substr(j.key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' "
+ "AND m.source='phantasmagorium:dream-recollection:'||substr(j.key,length('phantasmagorium:minimus-event:')+1) "
+ "AND m.active=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' AND m.external=1 "
+ "AND m.created_tick<=?1 AND m.created_tick>?1-24 AND d.access>0 "
+ "AND (d.query_hits>0 OR NOT EXISTS(SELECT 1 FROM temp.rt10_query)) "
+ "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
+ "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), "
+ "cues AS (SELECT c.value id,max(.10*r.access*(1.0-(?1-r.created_tick)/24.0)) bonus "
+ "FROM recent r JOIN main.meta p ON p.key=json_extract(r.value,'$.recalled_event_key'), "
+ "json_each(r.value,'$.recalled_cue_ids') c "
+ "WHERE substr(p.key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' "
+ "AND json_extract(p.value,'$.operation')='sleep' AND json_extract(p.value,'$.night')=json_extract(r.value,'$.recalled_night') "
+ "AND json_extract(p.value,'$.source_memory_id')=json_extract(r.value,'$.recalled_source_memory_id') "
+ "AND json_type(p.value,'$.cue_ids')='array' AND json_array_length(p.value,'$.cue_ids')=2 "
+ "AND json_extract(p.value,'$.cue_ids')=json_extract(r.value,'$.recalled_cue_ids') "
+ "AND c.type='text' GROUP BY c.value) "
+ "UPDATE temp.rt10_direct AS d SET score=score+c.bonus*d.access FROM cues c "
+ "JOIN main.memories m ON m.id=c.id JOIN temp.rt10_memory_owned o ON o.id=c.id "
+ "WHERE d.id=c.id AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' "
+ "AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN "
+ "('protected','private_only','do_not_disclose','confidential','content_withheld'))";
+ if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)==SQLITE_OK&&sqlite3_bind_int64(q,1,tick)==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ sqlite3_finalize(q);return ok;
+}
 static int rt10_direct_rows_mod(sqlite3 *db,sqlite3_int64 tick,const char *terms,const unsigned char *query,size_t length,double decay){
  sqlite3_stmt *q=NULL;int ok=0;
  if(!rt10_query_terms(db,query,length))return 0;
  if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH hits AS (SELECT m.*, (SELECT count(*) FROM rt10_query t WHERE rt10_token_hit(m.text,t.word) OR EXISTS(SELECT 1 FROM json_each(m.tags_json) j WHERE rt10_tag_hit(CASE j.type WHEN 'true' THEN 'True' WHEN 'false' THEN 'False' WHEN 'null' THEN 'None' ELSE CAST(j.value AS TEXT) END,t.word))) query_hits FROM main.memories m JOIN rt10_allowed a ON a.id=m.id), ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.text,m.tags_json,m.external,m.query_hits,rt10_exact_overlap(m.text,?2) concern_hit,rt10_access(?1,m.created_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt10_exact_overlap(m.text,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class,coalesce(1.0*m.query_hits/nullif((SELECT count(*) FROM rt10_query),0),0.0),?3) score FROM hits m) SELECT * FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_bind_double(q,3,decay)==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
- sqlite3_finalize(q);return ok&&ec_apply(db,tick)&&identity_balance_apply(db)&&habituation_apply(db,tick);
+ sqlite3_finalize(q);return ok&&ec_apply(db,tick)&&identity_balance_apply(db)&&habituation_apply(db,tick)&&dream_association_apply(db,tick);
 }
 static int rt10_direct_rows(sqlite3 *db,sqlite3_int64 tick,const char *terms,const unsigned char *query,size_t length){return rt10_direct_rows_mod(db,tick,terms,query,length,1.);}
 /* Original certified no-query open terms: only owned concerns and intentions
