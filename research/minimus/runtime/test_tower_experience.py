@@ -316,7 +316,10 @@ def verify_supply_provenance(db, policy, audit, candidate_ids, selected_ids, epo
     if garden is not None:
         refs.add(garden)
         record = memory(garden, "observation")
-        assert room(record["text"]) == "garden"
+        # Developmental room() returns the full sentence; prospective
+        # room identity is the normalized key used by supply regulation.
+        from doctor_lives.tower_prospective import _room as prospective_room
+        assert prospective_room(record["text"]) == "garden", (policy["id"], record["text"])
         gp = rows(db, "SELECT tick,state_pressure_json FROM policy_decisions WHERE id=?",
                   (supply["last_garden_policy_id"],))
         assert len(gp) == 1 and gp[0]["tick"] == record["created_tick"]
