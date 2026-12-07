@@ -7,7 +7,7 @@ from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
 from test_tower_experience import verify_lived_appraisals
-from test_tower_life_outcomes import verify_life_outcomes, run_natural_life
+from test_tower_life_outcomes import verify_life_outcomes, run_natural_life, verify_unprompted_private_activity
 HERE=pathlib.Path(__file__).resolve().parent
 KEY='33'*32
 
@@ -128,8 +128,11 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     if a.expression_assembly:
         assert not a.fail_sleep and not a.progress_controls
         conversation=None
+        choices=[]
         for _ in range(a.cycles):
             step=host()
+            assert step["terminal"] and step["completed"]!=step["failed"]
+            choices.append(step["selected"])
             if step["selected"]=="converse":
                 conversation=step
                 break
@@ -149,8 +152,39 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         again=native("certified-tower-expression-ack",db,epoch,pid,token)
         assert again["replayed"] and hashlib.sha256(db.read_bytes()).hexdigest()==before
         assert again["memory_id"] in native("policy-bridge",db,"--certified-retrieval")["owned_memory_ids"]
+        request=table(db,"SELECT prior_tick,final_tick FROM minimus_native_requests WHERE id=?",("tower-expression:"+pid,))
+        assert len(request)==1 and request[0][1]==request[0][0]+1
         print(json.dumps(dict(expression_actual_delivery=True,forged_ack_refused=True,
                               cold_ack_replay_immutable=True,owned_self_perception=True)),flush=True)
+        # Continue this exact cartridge and world, not a separately prepared
+        # dream/reading fixture. No new goals or selected actions supplied.
+        # Require actual sleep recall and Conclave reading on the same lifetime.
+        for _ in range(a.cycles-len(choices)):
+            reads,spoken=verify_assembly(db,native)
+            if reads and spoken and verify_dream_lineage(db):
+                break
+            step=host()
+            assert step["terminal"] and step["completed"]!=step["failed"]
+            choices.append(step["selected"])
+        reads,spoken=verify_assembly(db,native)
+        recalls=verify_dream_lineage(db)
+        assert reads and spoken and recalls,("Incomplete ten-organ trajectory",choices,reads,spoken,recalls)
+        assert_progress(native,db,provider,epoch)
+        verify_lived_appraisals(db,provider,epoch)
+        life=verify_life_outcomes(db,provider,epoch,choices)
+        private=verify_unprompted_private_activity(db,choices)
+        with sqlite3.connect(db) as conn:
+            conn.row_factory=sqlite3.Row
+            history=verify_subject_history(conn)
+            checkpoint=conn.execute("SELECT neural_tick,initial_tick,generation FROM minimus_native_checkpoint").fetchone()
+            receipts=conn.execute("SELECT count(*),max(generation) FROM minimus_native_requests").fetchone()
+        assert checkpoint[0]>checkpoint[1] and receipts[0]==receipts[1]==checkpoint[2]
+        organs={item.get("organ") for entry in history for item in entry["content"]}
+        assert {"Sensus","Corpus","Affectus","Noesis","Expression","Phantasmagorium"}<=organs,organs
+        print(json.dumps(dict(ten_organ_assembly_exercised=True,one_cartridge=True,
+                              choices=choices,conclave_reads=reads,expression_deliveries=spoken,
+                              owned_dream_recalls=recalls,history_entries=len(history),
+                              neural_steps=checkpoint[0]-checkpoint[1],**life,**private)),flush=True)
         return
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls

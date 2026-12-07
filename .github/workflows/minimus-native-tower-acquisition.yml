@@ -69,12 +69,12 @@ jobs:
           PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --fault research/minimus/runtime/build/minimus-lifecycle-fault --out /tmp/tower-progress-controls --progress-controls
 
-      - name: Native-selected Expression delivery and certified self-perception
+      - name: Continuous ten-organ assembly with native Expression delivery
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
-        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-expression --expression-assembly --cycles 8
+        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-expression --expression-assembly --cycles 32
 
       - name: Sustained autonomous life from unmodified original founder
         env:
