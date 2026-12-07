@@ -34,6 +34,15 @@ class SpontaneousThoughtTests(unittest.TestCase):
                       penalty(4,query=True), penalty(4,concern=True)):
             self.assertEqual(value,0)
 
+    def test_identity_attention_contract(self):
+        from doctor_lives.attention_habituation import identity_attention_cost as cost
+        for pinned in (False, True):
+            for query in (False, True):
+                for concern in (False, True):
+                    self.assertEqual(cost(pinned=pinned, query_present=query,
+                                          concern_related=concern),
+                                     .40 if pinned and not query and not concern else 0.0)
+
     def test_owned_idle_thought_and_charge_ablation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -59,17 +68,20 @@ class SpontaneousThoughtTests(unittest.TestCase):
             mid = result["memory_id"]
             self.assertIn(mid, subject.owned_memory_ids())
             outputs = {}
-            for name, spontaneous, charge, habituation in (
-                    ("quiet","0","0","0"),("lesion","1","0","0"),
-                    ("intact","1","1","0"),("restore","1","1","0"),
-                    ("habituation_only","1","0","1"),("combined","1","1","1"),
-                    ("combined_restore","1","1","1")):
+            for name, spontaneous, charge, habituation, balance in (
+                    ("quiet","0","0","0","0"),("lesion","1","0","0","0"),
+                    ("intact","1","1","0","0"),("restore","1","1","0","0"),
+                    ("habituation_only","1","0","1","0"),("combined","1","1","1","0"),
+                    ("combined_restore","1","1","1","0"),
+                    ("balance_only","1","0","0","1"),("balance_habituation","1","0","1","1"),
+                    ("all","1","1","1","1"),("all_restore","1","1","1","1")):
                 shutil.copytree(founder.state_dir, root/name)
                 brain = PretoriusBrain(root/name)
                 with patch.dict(os.environ, {"PRETORIUS_EXPERIMENTAL_SPONTANEOUS":spontaneous,
                                              "PRETORIUS_EXPERIMENTAL_CHARGE":charge,
                                              "PRETORIUS_EXPERIMENTAL_SIGNIFICANCE":"0",
-                                             "PRETORIUS_EXPERIMENTAL_HABITUATION":habituation}):
+                                             "PRETORIUS_EXPERIMENTAL_HABITUATION":habituation,
+                                             "PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE":balance}):
                     # Every heartbeat is a new opportunity on the existing clock.
                     # No visitor text or selected recollection is supplied.
                     thought = brain.heartbeat(7)["thoughts"]
@@ -109,6 +121,25 @@ class SpontaneousThoughtTests(unittest.TestCase):
             self.assertEqual(observed("combined"), observed("combined_restore"))
             print("EC-R05 observed", {name: observed(name) for name in
                    ("intact","habituation_only","combined","combined_restore")})
+            self.assertEqual(observed("all"), observed("all_restore"))
+            def costs(name):
+                return [row for audit in outputs[name][2]
+                        for row in audit.get("identity_balance_contributions", [])]
+            self.assertFalse(costs("combined"))
+            self.assertTrue(costs("all"))
+            self.assertTrue(all(row["memory_id"] != mid for row in costs("all")))
+            with patch.dict(os.environ, {"PRETORIUS_EXPERIMENTAL_CHARGE":"0",
+                                         "PRETORIUS_EXPERIMENTAL_HABITUATION":"0",
+                                         "PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE":"0"}):
+                baseline = founder._ranked_memory_sets(100,query="homunculi",audit=False)
+                before = founder.store.digest()
+                with patch.dict(os.environ, {"PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE":"1"}):
+                    balanced = founder._ranked_memory_sets(100,query="homunculi",audit=False)
+                self.assertEqual(baseline, balanced)
+                self.assertEqual(before, founder.store.digest())
+            print("EC-R06 observed", {name: [(t["tick"],mid in t["source_record_ids"],
+                        t["text"]) for t in outputs[name][0]] for name in
+                        ("combined","balance_only","balance_habituation","all","all_restore")})
             # Record whether the charged experience actually entered thought.
             # Null selection effect is evidence, not a failing arithmetic test.
             print("EC-R04 selection", {name: [mid in t["source_record_ids"]
