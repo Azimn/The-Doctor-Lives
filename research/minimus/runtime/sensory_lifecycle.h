@@ -208,7 +208,11 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   /* The host authenticated the full original event and its policy link.
    * Reuse the original immediate/longer-term completion participant before
    * publishing the acquisition. No matching open intention, no closure. */
-  if(tt_reconcile(db,world_policy,"completed",world_op,id,event,mem,(const char*)text,next)!=1)goto done;
+  {char *owned_text=sqlite3_mprintf("%.*s",(int)n,text);int reconciled;
+   if(!owned_text)goto done;
+   reconciled=tt_reconcile(db,world_policy,"completed",world_op,id,event,mem,owned_text,next);sqlite3_free(owned_text);
+   if(reconciled!=1)goto done;
+  }
   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('small-tower:native-verified-outcome:'||?1,json_object('source_sha256',?2,'event_id',?3,'operation',?4,'memory_id',?5))",-1,&q,NULL)!=SQLITE_OK||
      !TEXT(1,world_policy)||!TEXT(2,world_hash)||!TEXT(3,event)||!TEXT(4,world_op)||!TEXT(5,mem)||sqlite3_step(q)!=SQLITE_DONE)goto done;
   sqlite3_finalize(q);q=NULL;
