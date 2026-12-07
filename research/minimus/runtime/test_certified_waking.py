@@ -343,6 +343,59 @@ def run(a):
         check("EC-R07 raw event unchanged "+label,payloads[0]==payloads[1]==payloads[2])
         print(json.dumps(dict(experiment="EC-R07",emotion=label,need=need,
                               baseline=values[0],enabled=values[1])),flush=True)
+    # EC-R08: run the affect palette, charge, habituation, identity balance
+    # and spontaneous Noesis on the same sealed individual, not separate demos.
+    # The identical signed acquisition is replayed from the same founder in
+    # the palette lesion. Restore the enabled trajectory from its own snapshot.
+    ec08={}
+    for label,palette in (("palette_lesion",False),("intact",True)):
+        acquired=a.out/("ec-r08-"+label+"-acquired.sqlite3")
+        shutil.copyfile(initial,acquired)
+        app={"valence":.4,"achievement":.6}
+        got=call(*packet(acquired,"eye","visual","ec-r08-pride",
+            "I see the repaired apparatus working.",appraisal=app),palette=palette)
+        mid=got["memory_id"]
+        tick=call("certified-quiet-inspect",acquired)["waking_tick"]
+        duration=min(7,due-tick) if due is not None else 7
+        check("EC-R08 quiet window "+label,duration>=6)
+        need=table(acquired,"SELECT actual FROM needs WHERE key='competence'")[0][0]
+        event_payload=json.loads(table(acquired,"SELECT payload_json FROM events WHERE id=?",
+                                       (got["event_id"],))[0][0])
+        outcomes=[]
+        for replica in range(2 if palette else 1):
+            fork=a.out/("ec-r08-"+label+"-"+str(replica)+".sqlite3")
+            shutil.copyfile(acquired,fork)
+            resource=a.out/("ec-r08-"+label+"-"+str(replica)+".resource")
+            receipt=call("certified-live-run",fork,"ec-r08-idle",tick,duration,
+                         spontaneous=True,charge=True,habituation=True,
+                         balance=True,palette=palette,resource=resource)
+            rows=table(fork,"SELECT id,tick,text,source_record_ids_json FROM thoughts "
+                            "WHERE trigger='spontaneous' ORDER BY tick")
+            check("EC-R08 endogenous thought "+label,len(rows)==receipt["deliberative_ticks"] and bool(rows))
+            check("EC-R08 no fabricated event "+label,table(fork,"SELECT * FROM events ORDER BY id")==
+                  table(acquired,"SELECT * FROM events ORDER BY id"))
+            check("EC-R08 no new commitment "+label,table(fork,"SELECT * FROM commitments ORDER BY id")==
+                  table(acquired,"SELECT * FROM commitments ORDER BY id"))
+            with contextlib.closing(sqlite3.connect(fork)) as conn:
+                conn.row_factory=sqlite3.Row
+                hist=verify_subject_history(conn)
+            for tid,thought_tick,thought_text,refs in rows:
+                check("EC-R08 owned thought "+tid,any(h["phase"]=="private_thought" and
+                      h["tick"]==thought_tick and h["content"][0]["source_refs"][0]==tid and
+                      h["content"][0]["text"]==thought_text for h in hist))
+            outcomes.append(dict(thoughts=[(t,mid in json.loads(refs),text) for _,t,text,refs in rows],
+                                 competence=table(fork,"SELECT actual FROM needs WHERE key='competence'")[0][0]))
+            rss,wall=resource.read_text().split()
+            print(json.dumps(dict(experiment="EC-R08",condition=label,replica=replica,
+                                  rss_kib=int(rss),wall_seconds=float(wall))),flush=True)
+        if palette:
+            check("EC-R08 exact restored trajectory",outcomes[0]==outcomes[1])
+        ec08[label]=dict(initial_competence=need,event_payload=event_payload,outcome=outcomes[0])
+    check("EC-R08 authenticated stimulus unchanged",ec08["intact"]["event_payload"]==ec08["palette_lesion"]["event_payload"])
+    check("EC-R08 palette affects actual need",ec08["intact"]["initial_competence"]<ec08["palette_lesion"]["initial_competence"])
+    print(json.dumps(dict(experiment="EC-R08",conditions=ec08,
+                          palette_changes_thought=ec08["intact"]["outcome"]["thoughts"]!=ec08["palette_lesion"]["outcome"]["thoughts"],
+                          whole_life_causal_qualification=False)),flush=True)
     # EC-R04: combine real native emotional retrieval and unprompted thought.
     # Do not select the target memory or require a particular mental outcome.
     charged_idle=a.out/"charged-idle-source.sqlite3";shutil.copyfile(initial,charged_idle)

@@ -4,9 +4,8 @@ on:
     branches: [research/project-minimus]
     paths:
       - '.github/workflows/minimus-rt-n03.yml'
-      - 'research/minimus/runtime/**'
-      - 'research/minimus/m2/first_person.c'
-      - 'research/minimus/m2/first_person.h'
+      - 'research/minimus/**'
+      - 'tests/test_shared_emotion_palette.py'
   workflow_dispatch:
 permissions:
   contents: read

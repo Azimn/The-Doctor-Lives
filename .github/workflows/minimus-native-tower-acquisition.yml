@@ -3,22 +3,8 @@ on:
   push:
     branches: [research/project-minimus]
     paths:
-      - 'research/minimus/runtime/test_native_tower_acquisition.py'
-      - 'research/minimus/runtime/test_autonomous_tower_life.py'
-      - 'research/minimus/runtime/test_tower_source_progress_native.py'
-      - 'research/minimus/runtime/test_tower_experience.py'
-      - 'research/minimus/runtime/test_tower_life_outcomes.py'
-      - 'research/minimus/runtime/tower_experience.*'
-      - 'research/minimus/runtime/certified_tower_experience.h'
-      - 'research/minimus/runtime/certified_situated.h'
-      - 'research/minimus/runtime/tower_phanta_life.h'
-      - 'research/minimus/runtime/tower_host_status.h'
-      - 'research/minimus/runtime/tower_source_progress.h'
-      - 'research/minimus/runtime/tower_provider/**'
-      - 'research/minimus/runtime/sensory_lifecycle.h'
-      - 'research/minimus/runtime/certified_weather.h'
-      - 'research/minimus/runtime/certified_waking.h'
-      - 'research/minimus/runtime/lifecycle.c'
+      - 'research/minimus/**'
+      - 'tests/test_shared_emotion_palette.py'
       - '.github/workflows/minimus-native-tower-acquisition.yml'
   workflow_dispatch:
 permissions:
