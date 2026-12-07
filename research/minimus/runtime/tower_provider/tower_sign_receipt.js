@@ -41,4 +41,18 @@ function signOffers(provider,state,digest,key){
   String(integer(state.waking_tick)),String(integer(state.state_revision)),state.checkpoint_sha256,digest,packet];
  return {epoch:s.epoch,revision:s.revision,packet,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
 }
-module.exports={signReceipt,signOffers};
+// The full original event, not merely its subjective receipt, establishes
+// policy origin. This is a trusted host seam, not a motor operation.
+function signOutcome(provider,event,state,digest,key){
+ if(!event||event.kind!=='completed'||!ID.test(event.policy_ref||'')||
+    !HEX.test(event.sha256||'')||!event.receipt||event.receipt.kind!=='action'||
+    event.operation!==event.receipt.operation||!provider.verifyEvent(event))
+  throw Error('Unverified policy-linked completion');
+ const result=signReceipt(provider,event.receipt,state,digest,key);
+ const fields=['MINIMUS:AS004:tower-outcome:v1','pretorius',result.epoch,result.kind,
+  result.event,String(result.tick),String(integer(state.state_revision)),state.checkpoint_sha256,
+  digest,event.policy_ref,event.sha256,result.operation,result.text];
+ return {...result,policy:event.policy_ref,source_hash:event.sha256,
+  token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
+}
+module.exports={signReceipt,signOffers,signOutcome};

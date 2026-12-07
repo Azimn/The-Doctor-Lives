@@ -196,6 +196,74 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
     old=sha(path);call(*ar,code=2);assert sha(path)==old
     ar=choice_args(path,'tamper');ar[-2].write_text(ar[-2].read_text()+' ')
     call(*ar,code=2);assert sha(path)==old
+    # Execute the native decision, never an externally chosen activity.
+    # Test host dispatches exactly the persisted policy; original provider
+    # owns physics and its idempotent request. No production host claim.
+    pid=got['policy_id'];selected=got['selected_action'];rid='telos_tower_'+pid
+    def commitment(path):
+        return table(path,"SELECT status,source,description,outcome FROM commitments WHERE id=?",(rid,))[0]
+    assert commitment(native)[0]=='open' and commitment(native)[1]=='telos:native:tower:'+pid
+    assert commitment(native)[2]==rows[selected]['text'][8:].rstrip('.')
+    # Verify open intention is reacquired through the actual native policy.
+    q=a.out/'intention-query.txt';q.write_text(rows[selected]['text'])
+    lookup=call('policy-bridge',native,'--certified-retrieval',q,14)
+    assert rid in lookup['owned_intention_ids']
+    for label in ('situated-abstract','situated-decision','situated-after-commit'):
+        assert commitment(a.out/(label+'.sqlite3'))[0]=='open'
+    s=provider.snapshot();assert s['revision']==audit['tower_revision']
+    assert selected in [o['key'] for o in s['offers']]
+    after=s['cursor']
+    req=dict(id='native_'+pid,steps=1000,revision=s['revision'],choice=selected,policyRef=pid)
+    provider.pulse(req)
+    s=provider.snapshot(after);n=0
+    while s['busy'] and n<10:
+        n+=1;provider.pulse(dict(id='native_resume_'+str(n),steps=1000,revision=s['revision'],choice=None,policyRef=None));s=provider.snapshot(after)
+    assert not s['busy']
+    event=next(e for e in s['events'] if e['kind']=='completed' and e['policyRef']==pid)
+    r=provider.event_receipt(event)
+    assert provider.verify_receipt(r)
+    # Use the independently verified JS event (including exact policy ref)
+    # for the signature, not a host-supplied guessed operation or origin.
+    outcome_script="""const {TowerReadProvider}=require(process.argv[1]+'/tower_read_provider.js');
+const {signOutcome}=require(process.argv[1]+'/tower_sign_receipt.js');
+const fs=require('node:fs'),v=JSON.parse(fs.readFileSync(0,'utf8'));
+const p=new TowerReadProvider(v.root,v.world,v.epoch);
+const event=p.snapshot(v.sequence-1).events.find(e=>e.sequence===v.sequence);
+if(v.alter)Object.assign(event,v.alter);
+console.log(JSON.stringify(signOutcome(p,event,v.state,v.digest,Buffer.from(v.key,'hex'))));"""
+    def outcome_args(path,label,alter=None,refuse=False):
+        state=call('certified-quiet-inspect',path)
+        digest=call('certified-fingerprint',path)['state_sha256']
+        p=subprocess.run(['node','-e',outcome_script,str(HERE/'tower_provider')],input=json.dumps(dict(root=str(a.tower),world=str(world),epoch=epoch,state=state,digest=digest,key=KEY,sequence=event['sequence'],alter=alter)),text=True,capture_output=True,timeout=60)
+        if refuse:assert p.returncode!=0;return
+        assert p.returncode==0,p.stderr
+        o=json.loads(p.stdout);f=a.out/(label+'.outcome.txt');t=a.out/(label+'.outcome.token')
+        f.write_text(o['text'],encoding='utf-8');t.write_text(o['token'])
+        return ('certified-tower-outcome',path,o['epoch'],o['kind'],o['event'],o['tick'],o['operation'],f,t,o['policy'],o['source_hash'])
+    assert commitment(native)[0]=='open'
+    outcome_args(native,'bad-origin',{'policy_ref':'forged'},True)
+    outcome_args(native,'bad-hash',{'sha256':'0'*64},True)
+    args=outcome_args(native,'actual-outcome')
+    old=sha(native)
+    wrong=list(args);wrong[-2]='other_policy';call(*wrong,code=2);assert sha(native)==old
+    for fault in ('tower-outcome-closed','sensory-before-commit','sensory-after-commit'):
+        path=a.out/(fault+'-outcome.sqlite3');shutil.copyfile(native,path);old=sha(path)
+        ar=outcome_args(path,fault+'-outcome')
+        call(*ar,exe=a.fault,fault=fault,code=91)
+        call('certified-quiet-inspect',path)
+        if fault!='sensory-after-commit':
+            assert sha(path)==old and commitment(path)[0]=='open'
+            call(*ar)
+        else:call(*ar,code=2)
+        assert commitment(path)[0]=='kept'
+    result=call(*args)
+    assert result['scope']=='certified_tower_outcome_ingress' and result['intention_closed']
+    assert commitment(native)[0]=='kept' and commitment(native)[3]==r.first_person
+    full=json.loads(table(native,"SELECT value FROM meta WHERE key=?",('small-tower:native-verified-outcome:'+pid,))[0][0])
+    assert full['memory_id']==result['memory_id'] and full['event_id']==r.event_id
+    verify_history(native,result['memory_id'],'Corpus')
+    old=sha(native);call(*args,code=2);call(*outcome_args(native,'fresh-duplicate'),code=2);assert sha(native)==old
+    print(json.dumps(dict(native_selected_activity=selected,native_intentions_reserved=1,verified_native_intentions_closed=1,outcome_crash_controls=3,host_refusals=2,native_motor_scheduler=False)))
     print(json.dumps(dict(native_tower_choices=1,feasible_offers=len(offers),selected=got['selected_action'],regulation_comparisons=len(offers),choice_crash_controls=3,motor_authority=False)))
     print(json.dumps(dict(authentic_tower_acquisitions=transitions,neural_max_abs_error=max_error,weather_ticks=transitions,crash_controls=3,host_refusals=4,motor_authority=False)))
 if __name__=='__main__':
