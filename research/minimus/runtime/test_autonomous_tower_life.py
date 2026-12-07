@@ -112,6 +112,45 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
         return json.loads(p.stdout)
+    if a.conclave_parity:
+        from doctor_lives.conclave import Stimulus, METHODS
+        os.environ["PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"]="1"
+        for _ in range(a.cycles):
+            step=host()
+            assert step["terminal"]
+        os.environ.pop("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE",None)
+        count=0
+        for pid,raw in table(db,"SELECT id,state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice'"):
+            audit=json.loads(raw)
+            mid=audit["observation_memory_id"]
+            event,observation=table(db,"SELECT source_event_id,text FROM memories WHERE id=?",(mid,))[0]
+            context="tower:"+hashlib.sha256(event.encode()).hexdigest()[:32]
+            stimulus=Stimulus(event,"world_verified",context,observation)
+            expected=[]
+            for tradition,method in METHODS.items():
+                draft=method(stimulus)
+                if draft is None:
+                    continue
+                rid="conclave:"+hashlib.sha256("|".join((event,context,"world_verified",observation,tradition)).encode()).hexdigest()[:32]
+                expected.append((rid,tradition,draft.proposition_key,draft.proposition,draft.question,draft.claim_scope,list(draft.memory_cues)))
+            expected.sort(key=lambda r:r[0])
+            actual=table(db,"SELECT id,tradition_id,proposition_key,proposition,question,claim_scope,memory_cues_json FROM conclave_readings WHERE context_key=? ORDER BY id",(context,))
+            assert [(*r[:6],json.loads(r[6])) for r in actual]==expected,(context,actual,expected)
+            cues=list(dict.fromkeys(cue for r in expected for cue in r[6]))[:12]
+            abstract=audit["abstract_policy_id"]
+            state=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(abstract,))[0][0])
+            entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
+            query=entry["content"][0]["text"]
+            suffix="".join(" I associate this impression with "+cue.rstrip(".")+"." for cue in cues)
+            assert cues and query.endswith(suffix),(context,query,cues)
+            assert hashlib.sha256(query.encode()).hexdigest()==state["raw_decision_text_sha256"]
+            count+=1
+        assert count==a.cycles
+        assert_progress(native,db,provider,epoch)
+        print(json.dumps(dict(v1_situated_conclave_contexts=count,exact_donor_readings=True,
+                              exact_cue_order=True,actual_owned_decision_query=True,
+                              improved_behavior_not_yet_established=True)),flush=True)
+        return
     if a.expression_assembly:
         assert not a.fail_sleep and not a.progress_controls
         conversation=None
@@ -381,6 +420,7 @@ if __name__=='__main__':
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
+    p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,33))

@@ -252,6 +252,30 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  printf("{\"acknowledged\":true,\"replayed\":false,\"memory_id\":\"%s\"}\n",mem);ok=1;
  done:sqlite3_finalize(q);if(secret){memset(secret,0,strlen(secret));sqlite3_free(secret);}sqlite3_free(message);sqlite3_free(source);sqlite3_free(text);sqlite3_free(projection);release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
 }
+
+/* V1.0 situated Conclave participant. Experimental during differential
+ * qualification: original bounded cue order, only actual owned observation,
+ * no claim of factual truth, no additional clock or action authority. */
+static int co_situated_conclave(sqlite3 *db,const char *memory,const char *observation,sqlite3_str *builder,const HearingTime *stamp){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"),*v;
+ sqlite3_stmt *q=NULL;char digest[65],context[40],*event=NULL;int count=0,rc,ok=0;size_t n;
+ if(!mode||strcmp(mode,"1"))return 1;
+ if(sqlite3_prepare_v2(db,"SELECT e.id FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.id=?1 AND m.text=?2 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND e.source=m.source AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!TEXT(2,observation)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ hex_digest((const unsigned char*)event,strlen(event),digest);
+ snprintf(context,sizeof context,"tower:%.32s",digest);
+ if(strlen(observation)>2000||!co_conclave_readings(db,event,context,observation,stamp,&count))goto done;
+ /* Python donor Conclave.cues: order by reading id, then array index,
+  * stable deduplication, first 12, excluding withdrawn and ignored. */
+ if(sqlite3_prepare_v2(db,"WITH ordered AS (SELECT j.value cue,row_number() OVER(ORDER BY r.id,CAST(j.key AS INTEGER)) ord FROM main.conclave_readings r,json_each(r.memory_cues_json) j WHERE r.context_key=?1 AND r.state NOT IN ('withdrawn','ignored') AND j.type='text') SELECT cue FROM ordered GROUP BY cue ORDER BY min(ord) LIMIT 12",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context))goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  v=col_text(q,0);if(!v||!(n=strlen(v))||n>2200)goto done;
+  while(n&&v[n-1]=='.')n--;
+  if(n)sqlite3_str_appendf(builder," I associate this impression with %.*s.",(int)n,v);
+ }
+ ok=rc==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
+ done:sqlite3_finalize(q);sqlite3_free(event);return ok;
+}
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
@@ -287,12 +311,13 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   for(i=0;i<n;i++)experience_keys[i]=offers[i].key;
   if(!co_tower_experience(db,id,wake,observation,experience_keys,(size_t)n,experiences))goto done;
  }
- builder=sqlite3_str_new(db);if(!builder)goto done;
+ builder=sqlite3_str_new(db);if(!builder||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
  sqlite3_str_appendall(builder,observation);
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
+ if(tower&&!co_situated_conclave(db,mem,observation,builder,&stamp))goto done;
  if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
  query=sqlite3_str_finish(builder);builder=NULL;
- if(!query||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
+ if(!query)goto done;
  {char *intent=sqlite3_mprintf("MINIMUS:AS004:situated-abstract:v1:%s",hash);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),abstract_hash);sqlite3_free(intent);}
  if(!co_context_think(db,c,wake,rev,query,"situated-context",abstract_hash,&stamp,&abstract)||!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&midrev)||midrev!=rev+3||!minimus_state_digest(db,digest))goto done;
  rt_fault("situated-abstract");
