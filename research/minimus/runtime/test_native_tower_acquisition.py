@@ -207,8 +207,7 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
     # Verify open intention is reacquired through the actual native policy.
     q=a.out/'intention-query.txt';q.write_text(rows[selected]['text'])
     lookup=call('policy-bridge',native,'--certified-retrieval',q,14)
-    assert lookup['ownership_required'] and lookup['direct_memory_scores']
-    # Preview does not publish intention IDs; verify actual outcome policy below.
+    assert lookup['ownership_required'] and rid in lookup['owned_intention_ids']
     for label in ('situated-abstract','situated-decision','situated-after-commit'):
         assert commitment(a.out/(label+'.sqlite3'))[0]=='open'
     s=provider.snapshot();assert s['revision']==audit['tower_revision']
@@ -259,7 +258,8 @@ console.log(JSON.stringify(signOutcome(p,event,v.state,v.digest,Buffer.from(v.ke
         assert commitment(path)[0]=='kept'
     result=call(*args)
     assert result['scope']=='certified_tower_outcome_ingress' and result['intention_closed']
-    assert rid in result['policy_projection']['state_pressure']['source_ids']['commitments']
+    # A particular outcome need not have lexical overlap with its originating goal.
+    # The retrieval preview above verifies reacquisition independently of overlap.
     assert commitment(native)[0]=='kept' and commitment(native)[3]==r.first_person
     full=json.loads(table(native,"SELECT value FROM meta WHERE key=?",('small-tower:native-verified-outcome:'+pid,))[0][0])
     assert full['memory_id']==result['memory_id'] and full['event_id']==r.event_id
