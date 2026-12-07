@@ -35,7 +35,7 @@ int tt_reserve(sqlite3 *db,const char *pid,const char *choice,sqlite3_int64 tick
  sqlite3_stmt *q=NULL;char *rid=NULL,*source=NULL,*description=NULL;const char *v;size_t n;sqlite3_int64 created;int rc=-1,changed;
  if(!tt_id(pid,100)||!tt_id(choice,64)||tick<0||!tt_start(db))return -1;
  rid=sqlite3_mprintf(T_RID "%s",pid);source=sqlite3_mprintf(T_PREFIX "%s",pid);
- if(!rid||!source||!PREP("SELECT p.tick,t.text FROM policy_decisions p JOIN thoughts t ON t.generated_by='noesis_world_affordance:'||p.id AND t.trigger=p.trigger JOIN meta h ON h.key='ipseity:tower-history:decision:'||p.id WHERE p.id=?1 AND p.trigger='noesis_world_affordance' AND p.selected_action=?2 AND json_type(p.state_pressure_json,'$.ipseity.required')='true' AND json_extract(h.value,'$.phase')='decision' AND json_extract(h.value,'$.content[0].text')=t.text AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1') AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?3 AS TEXT))")||!B(1,pid)||!B(2,choice)||!N(3,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(!rid||!source||!PREP("SELECT p.tick,t.text FROM policy_decisions p JOIN thoughts t ON t.generated_by=p.trigger||':'||p.id AND t.trigger=p.trigger JOIN meta h ON h.key='ipseity:tower-history:decision:'||p.id WHERE p.id=?1 AND p.selected_action=?2 AND ((p.trigger='noesis_world_affordance' AND json_type(p.state_pressure_json,'$.ipseity.required')='true') OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64 AND json_extract(h.value,'$.content[0].organ')='Noesis' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=p.id AND json_extract(h.value,'$.content[0].source_refs[1]')=t.id AND json_type(h.value,'$.content[0].external')='false')) AND json_extract(h.value,'$.phase')='decision' AND json_extract(h.value,'$.content[0].text')=t.text AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1') AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?3 AS TEXT))")||!B(1,pid)||!B(2,choice)||!N(3,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  created=sqlite3_column_int64(q,0);v=tt_text(q,1);
  if(created<0||created>tick||!v||strncmp(v,"I intend to ",12))goto done;
  description=sqlite3_mprintf("%s",v+12);if(!description)goto done;
@@ -60,7 +60,7 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  if(!tt_start(db))return -1;
  rid=sqlite3_mprintf(T_RID "%s",pid);source=sqlite3_mprintf(T_PREFIX "%s",pid);key=sqlite3_mprintf(T_OUT "%s",pid);
  expected=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",epoch,!strcmp(status,"kept")?"action":"observation",event_id);
- if(!rid||!source||!key||!expected||!PREP("SELECT c.source,p.selected_action FROM commitments c LEFT JOIN policy_decisions p ON p.id=?2 AND p.trigger='noesis_world_affordance' WHERE c.id=?1")||!B(1,rid)||!B(2,pid))goto done;
+ if(!rid||!source||!key||!expected||!PREP("SELECT c.source,p.selected_action FROM commitments c LEFT JOIN policy_decisions p ON p.id=?2 AND (p.trigger='noesis_world_affordance' OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64)) WHERE c.id=?1")||!B(1,rid)||!B(2,pid))goto done;
  step=sqlite3_step(q);if(step==SQLITE_DONE){rc=0;goto done;}
  if(step!=SQLITE_ROW||!tt_eq(q,0,source)||!(v=tt_text(q,1))||!(action=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;

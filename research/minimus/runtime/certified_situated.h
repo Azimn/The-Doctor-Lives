@@ -1,6 +1,7 @@
 /* Bounded source-signed laboratory situated choice. Not Tower motor authority. */
 #ifndef MINIMUS_CERTIFIED_SITUATED_H
 #define MINIMUS_CERTIFIED_SITUATED_H
+int tt_reserve(sqlite3 *,const char *,const char *,sqlite3_int64);
 int minimus_tower_regulation(const char *,const char *const *,size_t,const char *const *,size_t,double *);
 typedef struct {char *key,*text;int tendency;double reg;} CoOffer;
 static void co_free_offers(CoOffer *a){int i;for(i=0;i<32;i++){sqlite3_free(a[i].key);sqlite3_free(a[i].text);}}
@@ -84,7 +85,11 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  if(!co_clear_scratch(db)||!rt10_scope(db,fp,1))goto done;
  if(sqlite3_prepare_v2(db,"SELECT m.id,m.text FROM main.memories m JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN minimus_native_requests r ON r.id=?1 WHERE m.source=?2 AND e.source=m.source AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind=?5 AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text AND e.tick=?3 AND m.created_tick=?3 AND r.final_tick=?4",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source_request)||!TEXT(2,source)||!INT(3,wake)||!INT(4,c->tick)||!TEXT(5,tower?"virtual_world_observation":"observation")||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(mem=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(observation=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
- if(tower&&!co_tower_regulate(db,id,wake,observation,offers,n))goto done;
+ if(tower){
+  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM commitments WHERE status IN ('open','overdue') AND substr(source,1,length('telos:native:tower:'))='telos:native:tower:')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(!co_tower_regulate(db,id,wake,observation,offers,n))goto done;
+ }
  builder=sqlite3_str_new(db);if(!builder)goto done;
  sqlite3_str_appendall(builder,observation);
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
@@ -123,7 +128,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Noesis','source_refs',json_array(?1,?2),'text',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!TEXT(2,tid)||!TEXT(3,intention)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5)goto done;
+ if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||(tower&&tt_reserve(db,pid,offers[winner].key,wake)!=1)||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("situated-decision");
  if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5||after.count!=b->count+3||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET revision=?1,history_head=?2,generation=?3 WHERE id=1 AND generation=?4 AND neural_tick=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.rev)||!TEXT(2,after.head)||!INT(3,c->generation+1)||!INT(4,c->generation)||!INT(5,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
