@@ -7,6 +7,7 @@ from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
 from test_tower_experience import verify_lived_appraisals
+from test_tower_life_outcomes import verify_life_outcomes, run_natural_life
 HERE=pathlib.Path(__file__).resolve().parent
 KEY='33'*32
 
@@ -27,10 +28,12 @@ const S=require(path.join(root,'src/store'));const H=require(path.join(root,'src
 const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
 if(s.activity||s.location!=='bedchamber')throw Error('unexpected founder');
 s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
-    subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
+    if not a.natural:
+        subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
     provider=SmallTowerSource(a.tower,world);snap=provider.snapshot()
-    assert any(o['key']=='sleep' for o in snap['offers']),snap
-    assert 'I feel worn out' in provider.observe().first_person
+    if not a.natural:
+        assert any(o['key']=='sleep' for o in snap['offers']),snap
+        assert 'I feel worn out' in provider.observe().first_person
     source=a.out/'source.sqlite3';frozen_copy(brain.store.path,source)
     with sqlite3.connect(source) as db:
         db.execute("CREATE TABLE minimus_native_sources(source_id TEXT PRIMARY KEY NOT NULL,source_type TEXT NOT NULL,key_hex TEXT NOT NULL)")
@@ -49,6 +52,10 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
         return json.loads(p.stdout)
+    if a.natural:
+        assert not a.fail_sleep and not a.progress_controls
+        run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
+        return
     first=host('reserve');p=first['pending']
     assert p['choice']=='sleep',p
     assert provider.snapshot()['revision']==snap['revision']
@@ -128,11 +135,13 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     assert kept+broken==a.cycles
     assert_progress(native,db,provider,epoch)
     verify_lived_appraisals(db,provider,epoch)
-    print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
+    metrics=verify_life_outcomes(db,provider,epoch,choices)
+    print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],first_sleep_recollection=recollected,host_process_restarts=2,initial_fatigue_fixture=True,**metrics)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
+    p.add_argument('--natural',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,33))
