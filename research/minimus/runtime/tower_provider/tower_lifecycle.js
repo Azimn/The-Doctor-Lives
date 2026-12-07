@@ -58,7 +58,9 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   }
   return snap;
  }
+ const recovered=status().pending;
  let snap=reconcile(),pending=status().pending;
+ if(recovered&&!pending)return {policy:recovered.policy,selected:recovered.choice,admitted,completed:true,recovered:true,revision:snap.revision};
  if(!pending){
   if(snap.busy||snap.deceased)throw Error('No available autonomous activity');
   if(!status().seen.includes('observation:'+snap.observation.event_id))admitted.push(receipt(snap.observation));

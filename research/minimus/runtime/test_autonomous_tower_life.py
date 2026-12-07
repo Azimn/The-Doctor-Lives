@@ -1,0 +1,90 @@
+"""End-to-end native cognitive life with real original physics and fresh host
+processes. A deliberately fatigued original-world fixture creates a sleep
+opportunity, not a selected policy or seeded goal. No action supplied to host.
+"""
+import argparse, pathlib, hashlib, json, os, sqlite3, subprocess, sys
+from test_rt_n01 import envelope
+from test_rt_n06 import frozen_copy, table
+HERE=pathlib.Path(__file__).resolve().parent
+KEY='33'*32
+
+def main(a):
+    sys.path.insert(0,str(a.root))
+    from doctor_lives.small_tower import initialize_tower, SmallTowerSource
+    from doctor_lives.organs import SixOrganRuntime
+    from doctor_lives.neural import ACTIONS
+    from doctor_lives.tower_ipseity import verify_subject_history
+    a.out.mkdir()
+    epoch='minimus-autonomous-life';world=a.out/'world.json';founder=a.out/'founder'
+    initialize_tower(founder,a.tower,world,epoch=epoch)
+    runtime=SixOrganRuntime.open(founder);brain=runtime._port.brain
+    # A reviewed physical starting-condition manipulation, not a fake event.
+    # The original provider continues all activity physics and receipt creation.
+    js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store'));const H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(s.activity||s.location!=='bedchamber')throw Error('unexpected founder');
+s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
+    subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
+    provider=SmallTowerSource(a.tower,world);snap=provider.snapshot()
+    assert any(o['key']=='sleep' for o in snap['offers']),snap
+    assert 'I feel worn out' in provider.observe().first_person
+    source=a.out/'source.sqlite3';frozen_copy(brain.store.path,source)
+    with sqlite3.connect(source) as db:
+        db.execute("CREATE TABLE minimus_native_sources(source_id TEXT PRIMARY KEY NOT NULL,source_type TEXT NOT NULL,key_hex TEXT NOT NULL)")
+        db.execute("INSERT INTO minimus_native_sources VALUES('small-tower','world',?)",(KEY,))
+    pack=a.out/'start.minp';pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
+    db=a.out/'native.sqlite3';key=a.out/'source.key';key.write_text(KEY);key.chmod(0o600)
+    def native(*args):
+        p=subprocess.run([str(a.exe),*map(str,args)],capture_output=True,text=True,timeout=120)
+        assert p.returncode==0,(args,p.stderr)
+        return json.loads(p.stdout)
+    native('init-certified-quiet',db,source,pack,hashlib.sha256(pack.read_bytes()).hexdigest(),native('certified-quiet-source-digest',source)['custody_sha256'])
+    def host(mode='cycle'):
+        p=subprocess.run(['node',str(HERE/'tower_provider/tower_lifecycle.js'),str(a.tower),str(world),epoch,str(db),str(a.exe),str(key),mode],capture_output=True,text=True,timeout=180)
+        assert p.returncode==0,(mode,p.stdout,p.stderr)
+        return json.loads(p.stdout)
+    first=host('reserve');p=first['pending']
+    assert p['choice']=='sleep',p
+    assert provider.snapshot()['revision']==snap['revision']
+    assert native('certified-tower-status',db,epoch)['pending']==p
+    # Fresh host process dispatches the exact same persisted reservation.
+    second=host('dispatch');assert second['pending']==p
+    assert native('certified-tower-status',db,epoch)['pending']==p
+    # Third process resumes/reconciles the actual completion without policy input.
+    done=host();assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
+    assert native('certified-tower-status',db,epoch)['pending'] is None
+    assert table(db,"SELECT status FROM commitments WHERE id=?",(p['commitment_id'],))[0][0]=='kept'
+    source_events=provider.snapshot()['events']
+    actual=next(e for e in source_events if e['kind']=='completed' and e['operation']=='sleep' and e['policyRef']==p['policy'])
+    report_rows=table(db,"SELECT value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")
+    assert len(report_rows)==1
+    report=json.loads(report_rows[0][0]);assert report['operation']=='sleep' and report['night']==1
+    assert report['epistemic_status']=='dreamed_not_lived' and not report['factual_memory_eligible'] and not report['world_authority'] and not report['motor_authority']
+    source_memory=table(db,"SELECT source,evidence_class FROM memories WHERE id=?",(report['source_memory_id'],))[0]
+    receipt=provider.event_receipt(actual);assert provider.verify_receipt(receipt)
+    assert source_memory[0]=='virtual-world:small-tower:'+epoch+':action:'+receipt.event_id
+    assert source_memory[1]=='lived_runtime_memory'
+    recollected=bool(report['recollection_memory_id'])
+    if recollected:
+        mid=report['recollection_memory_id'];r=table(db,"SELECT kind,evidence_class,external,text FROM memories WHERE id=?",(mid,))[0]
+        assert r[:3]==('dream_recollection','dreamed_not_lived',1) and r[3].startswith('I recall a dream: ')
+        q=a.out/'dream-query.txt';q.write_text(r[3])
+        preview=native('policy-bridge',db,'--certified-retrieval',q,48)
+        assert mid in preview['owned_memory_ids']
+        with sqlite3.connect(db) as conn:
+            conn.row_factory=sqlite3.Row
+            h=verify_subject_history(conn)
+        assert any(e['phase']=='imagination' and e['content'][0]['attribution']=='dreamed' for e in h)
+    # A further independently selected waking activity uses the same cartridge.
+    again=host();assert again['completed'] and again['policy']!=p['policy']
+    assert native('certified-tower-status',db,epoch)['pending'] is None
+    assert table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='kept'")[0][0]==2
+    assert table(db,"SELECT count(*) FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%' AND json_extract(value,'$.operation')='sleep'")[0][0]>=1
+    print(json.dumps(dict(autonomous_completed_activities=2,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
+    a=p.parse_args()
+    for k,v in vars(a).items():setattr(a,k,v.resolve())
+    main(a)
