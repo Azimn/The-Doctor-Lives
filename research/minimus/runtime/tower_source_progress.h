@@ -330,4 +330,88 @@ static int co_tower_source_advance(sqlite3 *db,const Current *c,const Boundary *
  sqlite3_free(key);sqlite3_free(message);release_bytes(&token);release_boundary(&after);
  return ok;
 }
+
+/* Physical pulse accounting, independent of the physical event cursor.
+ * The trusted pinned-source host attests the original persisted request
+ * ledger prefix. No waking tick, action selection, or memory is produced.
+ * The sealed prefix binds subsequent attestations to the same history. */
+typedef struct {sqlite3_int64 count,total;char chain[65],revision[65];} TowerCadence;
+static char *tc_key(const char *epoch){
+ return sqlite3_mprintf("small-tower:native-pulse-cadence:v1:%s",epoch);
+}
+static int tc_load(sqlite3 *db,const char *epoch,TowerCadence *v){
+ sqlite3_stmt *q=NULL;char *key=tc_key(epoch);
+ const char *chain,*rev;int rc,ok=0;
+ memset(v,0,sizeof *v);memset(v->chain,'0',64);
+ if(!key||sqlite3_prepare_v2(db,
+  "SELECT json_extract(value,'$.count'),json_extract(value,'$.elapsed'),"
+  "json_extract(value,'$.chain'),json_extract(value,'$.revision') FROM main.meta WHERE key=?1",
+  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,key))goto done;
+ rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}
+ if(rc!=SQLITE_ROW||sqlite3_column_type(q,0)!=SQLITE_INTEGER||
+    sqlite3_column_type(q,1)!=SQLITE_INTEGER)goto done;
+ v->count=sqlite3_column_int64(q,0);v->total=sqlite3_column_int64(q,1);
+ chain=col_text(q,2);rev=col_text(q,3);
+ if(v->count<1||v->total<v->count||v->total>TSP_MAX_SEQUENCE||
+    !tsp_hex(chain,64)||!tsp_hex(rev,64)||
+    sqlite3_column_bytes(q,2)!=64||sqlite3_column_bytes(q,3)!=64)goto done;
+ memcpy(v->chain,chain,65);memcpy(v->revision,rev,65);
+ ok=sqlite3_step(q)==SQLITE_DONE;
+ done:sqlite3_finalize(q);sqlite3_free(key);return ok;
+}
+static int tc_status(sqlite3 *db,const Boundary *b,const char *epoch){
+ TowerCadence v;
+ if(!tsp_world(db,b,epoch)||!tc_load(db,epoch,&v)||!EXEC("COMMIT"))return 0;
+ printf("{\"count\":%lld,\"elapsed\":%lld,\"chain\":\"%s\",\"revision\":\"%s\",\"motor_authority\":false}\n",
+  (long long)v.count,(long long)v.total,v.chain,v.revision);
+ return 1;
+}
+static int tc_advance(sqlite3 *db,const Current *c,const Boundary *b,
+ const char *epoch,const char *count_text,const char *total_text,const char *chain,
+ const char *revision,const char *token_path){
+ TowerCadence old;sqlite3_int64 count,total,dc,dt;
+ sqlite3_stmt *q=NULL;Bytes token={0};Boundary after={0};
+ char *registry=NULL,*message=NULL,*key=NULL;const char *v;
+ char digest[65],expected[65];int ok=0;
+ if(!tsp_world(db,b,epoch)||!tc_load(db,epoch,&old)||
+    !tsp_decimal(count_text,&count)||!tsp_decimal(total_text,&total)||
+    count<=old.count||total<=old.total||!tsp_hex(chain,64)||
+    !strcmp(chain,old.chain)||!tsp_hex(revision,64)||
+    !read_file(token_path,&token,64)||token.n!=64||
+    !minimus_state_digest(db,digest))goto done;
+ dc=count-old.count;dt=total-old.total;
+ if(dt<dc||(dt-1)/1000>=dc)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources "
+  "WHERE source_id='small-tower'",-1,&q,NULL)!=SQLITE_OK||
+  sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,"world")||
+  !(v=col_text(q,1))||!tsp_hex(v,64)||!(registry=sqlite3_mprintf("%s",v))||
+  sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ message=sqlite3_mprintf("MINIMUS:AS004:tower-pulse-cadence:v1\npretorius\n%s\n%lld\n%lld\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s",
+  epoch,(long long)old.count,(long long)old.total,old.chain,count_text,total_text,
+  chain,revision,b->wake,b->rev,c->hash,digest);
+ if(!message||!sensory_hmac(registry,message,strlen(message),expected)||
+  !sensory_equal(token.bytes,expected,64))goto done;
+ key=tc_key(epoch);
+ if(!key||sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES(?1,"
+  "json_object('count',?2,'elapsed',?3,'chain',?4,'revision',?5)) "
+  "ON CONFLICT(key) DO UPDATE SET value=excluded.value",-1,&q,NULL)!=SQLITE_OK||
+  !TEXT(1,key)||!INT(2,count)||!INT(3,total)||!TEXT(4,chain)||!TEXT(5,revision)||
+  sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ sqlite3_finalize(q);q=NULL;
+ rt_fault("tower-cadence-written");
+ if(!co_quiet_boundary(db,&after)||strcmp(after.wake,b->wake)||
+  strcmp(after.rev,b->rev)||strcmp(after.head,b->head)||strcmp(after.world,b->world)||
+  after.count!=b->count||!custody_write(db,0,NULL))goto done;
+ rt_fault("tower-cadence-before-commit");
+ if(!EXEC("COMMIT"))goto done;
+ rt_fault("tower-cadence-after-commit");
+ printf("{\"count\":%lld,\"elapsed\":%lld,\"chain\":\"%s\",\"revision\":\"%s\",\"motor_authority\":false}\n",
+  (long long)count,(long long)total,chain,revision);ok=1;
+ done:sqlite3_finalize(q);
+ if(registry){memset(registry,0,strlen(registry));sqlite3_free(registry);}
+ sqlite3_free(message);sqlite3_free(key);release_bytes(&token);release_boundary(&after);
+ return ok;
+}
+
 #endif

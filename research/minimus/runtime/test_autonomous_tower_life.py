@@ -55,6 +55,20 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls
         run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
+        # Independent arithmetic over the original verified save, not the
+        # host's signed aggregate or event cursor.
+        ledger_js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+const records=Object.values(s.doctorWorld.requests);
+console.log(JSON.stringify({count:records.length,elapsed:records.reduce((n,x)=>n+x.result.elapsed,0)}));"""
+        expected=json.loads(subprocess.check_output(["node","-e",ledger_js,str(a.tower),str(world)],text=True))
+        cadence=native("certified-tower-cadence",db,epoch)
+        assert {k:cadence[k] for k in expected}==expected and expected["count"]>=a.cycles
+        assert cadence["motor_authority"] is False
+        assert len(cadence["chain"])==64
+        print(json.dumps(dict(physical_receipt_count=cadence["count"],verified_elapsed_pulses=cadence["elapsed"],
+                              physical_duration_matches_original=True,physical_duration_used_for_policy=False)))
         return
     first=host('reserve');p=first['pending']
     assert p['choice']=='sleep',p
@@ -65,7 +79,10 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     second=host('dispatch');assert second['pending']==p
     assert second['pulse_receipt']['replayed'] is False
     dispatched_world=provider.snapshot()
+    cadence_before=native('certified-tower-cadence',db,epoch)
     replay=host('dispatch');assert replay['pending']==p
+    assert native('certified-tower-cadence',db,epoch)==cadence_before
+    assert cadence_before['count']==1 and cadence_before['elapsed']==second['pulse_receipt']['elapsed']
     replay_receipt=dict(replay['pulse_receipt'])
     assert replay_receipt.pop('replayed') is True
     first_receipt=dict(second['pulse_receipt']);first_receipt.pop('replayed')

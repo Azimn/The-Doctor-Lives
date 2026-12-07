@@ -311,6 +311,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"certified-tower-status")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-tower-progress")&&argc==5){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-cadence")&&argc==4){certified=1;}
+ else if(!strcmp(cmd,"certified-tower-cadence-advance")&&argc==9){certified=1;mutating=1;}
  else if(!strcmp(cmd,"certified-tower-source-advance")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,32768))goto done;}
  else if(!strcmp(cmd,"certified-weather-preview")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-weather-start")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
@@ -373,6 +375,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
  if(!strcmp(cmd,"certified-tower-status")){ok=co_tower_status(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-tower-progress")){ok=co_tower_progress(db,&b,argv[3],argv[4]);goto done;}
+ if(!strcmp(cmd,"certified-tower-cadence")){ok=tc_status(db,&b,argv[3]);goto done;}
+ if(!strcmp(cmd,"certified-tower-cadence-advance")){ok=tc_advance(db,&c,&b,argv[3],argv[4],argv[5],argv[6],argv[7],argv[8]);goto done;}
  if(!strcmp(cmd,"certified-tower-source-advance")){ok=co_tower_source_advance(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"certified-weather-preview")){ok=co_weather_preview(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-weather-start")){ok=co_weather_start(db,&c,&b,argv[3],expected);goto done;}

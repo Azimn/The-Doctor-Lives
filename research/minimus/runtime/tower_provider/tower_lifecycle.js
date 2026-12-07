@@ -14,6 +14,39 @@ function run(program,args,options={}){
  if(p.error||p.status!==0)throw Error('Lifecycle command refused: '+args[0]+' '+String(p.error||p.stderr).slice(-500));
  return JSON.parse(p.stdout);
 }
+
+// Original request entries are durable in the pinned provider's verified
+// save. Re-read under the existing host guard; never estimate from events,
+// elapsed wall time or the size of a requested pulse.
+function pulseLedger(provider,prior){
+ provider.checkWorld();source(provider.root);
+ const {load}=require(path.join(provider.root,'src/store'));
+ const {externalIdentity,readCanon}=require(path.join(provider.root,'src/history'));
+ const port=require(path.join(provider.root,'src/doctor_world_port'));
+ const s=load(provider.world,externalIdentity(path.join(provider.root,'identity.json')),
+  readCanon(path.join(provider.root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+ if(s.doctorWorld?.epoch!==provider.epoch||!s.doctorWorld.requests||
+    typeof s.doctorWorld.requests!=='object'||Array.isArray(s.doctorWorld.requests))
+  throw Error('Missing original pulse ledger');
+ const hex=/^[a-f0-9]{64}$/;
+ let count=0,elapsed=0,chain='0'.repeat(64),matched=prior.count===0&&prior.elapsed===0&&prior.chain===chain;
+ for(const [id,entry] of Object.entries(s.doctorWorld.requests)){
+  const r=entry?.result;
+  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)||!hex.test(entry?.signature)||
+     !r||r.requestId!==id||!Number.isSafeInteger(r.elapsed)||r.elapsed<1||r.elapsed>1000||
+     !Number.isSafeInteger(r.cursor)||r.cursor<0||!hex.test(r.revision)||
+     typeof r.busy!=='boolean'||typeof r.deceased!=='boolean'||r.replayed!==false)
+   throw Error('Invalid saved original pulse receipt');
+  elapsed+=r.elapsed;count++;
+  if(!Number.isSafeInteger(elapsed))throw Error('Physical duration overflow');
+  chain=crypto.createHash('sha256').update(JSON.stringify([chain,id,entry.signature,r.elapsed,
+   r.revision,r.cursor,r.busy,r.deceased])).digest('hex');
+  if(count===prior.count)matched=elapsed===prior.elapsed&&chain===prior.chain;
+ }
+ if(!matched)throw Error('Original physical pulse ledger diverged from sealed prefix');
+ return {count,elapsed,chain,revision:port.revision(s)};
+}
+
 function cycle({root,world,epoch,db,exe,key},options={}){
  db=fs.realpathSync(db);exe=fs.realpathSync(exe);
  if(!Buffer.isBuffer(key)||key.length!==32)throw Error('Explicit trusted source key required');
@@ -33,6 +66,21 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   const args=[v.epoch,v.kind,v.event,v.tick,v.operation,input('text',v.text),input('token',v.token)];
   return social?native('certified-tower-social',...args,v.actor,input('vector',v.vector)):event?native('certified-tower-outcome',...args,v.policy,v.source_hash):native('certified-tower-sense',...args);
  };
+ const reconcileCadence=()=>{
+  const prior=native('certified-tower-cadence',epoch),next=pulseLedger(p,prior);
+  if(next.count===prior.count)return prior;
+  const [s,d]=state();
+  const fields=['MINIMUS:AS004:tower-pulse-cadence:v1','pretorius',epoch,
+   String(prior.count),String(prior.elapsed),prior.chain,String(next.count),String(next.elapsed),
+   next.chain,next.revision,String(s.waking_tick),String(s.state_revision),s.checkpoint_sha256,d];
+  const token=crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex');
+  const got=native('certified-tower-cadence-advance',epoch,next.count,next.elapsed,next.chain,
+   next.revision,input('cadence-token',token));
+  if(got.count!==next.count||got.elapsed!==next.elapsed||got.chain!==next.chain||
+     got.revision!==next.revision||got.motor_authority!==false)
+   throw Error('Native physical cadence disagrees with original ledger');
+  return got;
+ };
  const pulse=request=>{
   p.checkWorld();source(p.root);
   const r=run(process.execPath,[path.join(p.root,'src/doctor_world_cli.js'),p.world],
@@ -40,6 +88,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   if(r.requestId!==request.id||!Number.isSafeInteger(r.cursor)||r.cursor<0||
      !Number.isSafeInteger(r.elapsed)||r.elapsed<1||r.elapsed>request.steps||
      !/^[a-f0-9]{64}$/.test(r.revision)||typeof r.busy!=='boolean'||typeof r.deceased!=='boolean'||typeof r.replayed!=='boolean')throw Error('Invalid original pulse result');
+  reconcileCadence();
   return r;
  };
  const admitted=[];
@@ -75,6 +124,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   }
  }
  const outcome=()=>{const a=admitted.find(x=>x.intention_closed);if(!a||!['kept','broken'].includes(a.intention_status))throw Error('Missing terminal outcome');return {completed:a.intention_status==='kept',failed:a.intention_status==='broken',terminal:true};};
+ reconcileCadence(); // Recover physical pulses committed before a host crash.
  const recovered=status().pending;
  let snap=reconcile(),pending=status().pending;
  if(recovered&&!pending)return {policy:recovered.policy,selected:recovered.choice,admitted,...outcome(),recovered:true,revision:snap.revision};
@@ -92,7 +142,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  if(![100,1000].includes(pending.dispatch_steps))throw Error('Invalid persisted dispatch budget');
  const request={id:'native_'+pending.policy,steps:pending.dispatch_steps,revision:pending.revision,choice:pending.choice,policyRef:pending.policy};
  const pulse_receipt=pulse(request);
- // Diagnostic transport receipt only. Not native authenticated cadence custody.
+ // Original persisted pulse is now attested into sealed native custody.
  if(options.dispatchOnly)return {pending,admitted,dispatched_only:true,pulse_receipt};
  snap=reconcile();
  for(let n=0;snap.busy&&n<64;n++){
