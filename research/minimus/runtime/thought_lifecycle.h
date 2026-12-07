@@ -60,7 +60,7 @@ static int rt11_persist_thought(sqlite3 *db,Current *c,const Boundary *mid,sqlit
 static int rt11_tick_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,sqlite3_int64 expected,int emit,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*update_needs)(sqlite3*,sqlite3_int64),int (*project_policy)(sqlite3*,const Boundary*,char**),int (*append_entry)(sqlite3*,const char*,const char*,const char*,const char*,sqlite3_int64)){
  sqlite3_stmt *q=NULL;Boundary mid={0},after={0};HearingTime stamp;
  char request[121],intent[160],hash[65],pid[40],tid[41],aid[43],digest[65],check[65];char *selection=NULL,*text=NULL;
- sqlite3_int64 wake,rev,newrev;int rc,ok=0,n;
+ sqlite3_int64 wake,rev,newrev;int rc,ok=0,n,gate;
  if(!request_id(id)||strlen(id)>96||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||expected>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?4:3))goto done;
  n=snprintf(request,sizeof request,"%s:%s",certified?"certified-think-tick":"think-tick",id);if(n<0||(size_t)n>=sizeof request)goto done;
  n=snprintf(intent,sizeof intent,"%s:%s:%lld",certified?"MINIMUS:AS004:think-tick:v1":"MINIMUS:RT-N11:think-tick:v1",id,(long long)expected);if(n<0||(size_t)n>=sizeof intent)goto done;
@@ -79,13 +79,14 @@ static int rt11_tick_core(sqlite3 *db,Current *c,const Boundary *b,const char *i
  if(rc!=SQLITE_DONE||expected!=wake||c->generation==LLONG_MAX)goto done;
  sqlite3_finalize(q);q=NULL;
  /* This entry point is the complementary branch to quiet heartbeat. */
- if(quiet_gate(db,wake+1)!=0||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=wake+1)goto done;
+ gate=waking_gate(db,b,wake+1,certified);
+ if((gate!=0&&gate!=2)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=wake+1)goto done;
  sqlite3_finalize(q);q=NULL;if(!update_needs(db,wake+1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("think-tick-clock");
  if(!read_boundary(db,&mid)||!minimus_state_digest(db,digest)||!project_policy(db,&mid,&selection)||!minimus_state_digest(db,check)||strcmp(digest,check)||!(text=rt11_thought(db,selection,certified))||!hearing_time(db,&stamp))goto done;
  if(!rt11_audit(db,aid,wake+1,selection,digest,stamp.utc,certified,""))goto done;
- if(!rt11_persist_thought(db,c,&mid,wake+1,"heartbeat",pid,tid,selection,text,&stamp,certified,append_entry))goto done;
+ if(!rt11_persist_thought(db,c,&mid,wake+1,gate==2?"spontaneous":"heartbeat",pid,tid,selection,text,&stamp,certified,append_entry))goto done;
  if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+3+certified)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("think-tick-thought");
  if(!read_boundary(db,&after)||!valid_int(after.rev,&newrev)||newrev!=rev+3+certified||after.count!=b->count+1+certified||strcmp(after.wake,mid.wake)||strcmp(after.world,b->world))goto done;

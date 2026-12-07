@@ -9,6 +9,33 @@ static int quiet_gate(sqlite3 *db,sqlite3_int64 next){sqlite3_stmt *q=NULL;int r
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM commitments WHERE status='overdue' OR (status='open' AND due_tick IS NOT NULL AND due_tick<?1))",-1,&q,NULL)==SQLITE_OK&&INT(1,next)&&sqlite3_step(q)==SQLITE_ROW)rc=sqlite3_column_int(q,0)?0:1;
  sqlite3_finalize(q);return rc;
 }
+/* The existing certified waking scheduler may qualify an experimental
+ * endogenous opportunity on the same waking clock. 0=original thought,
+ * 1=quiet, 2=spontaneous thought, -1=invalid. The original concern/due
+ * gate always wins. Only the laboratory scope is enabled until authentic
+ * Tower physical cadence is in native custody; no fabricated world time.
+ * Curiosity shortens the interval since the last real persisted thought.
+ * No sidecar, random seed, new clock, or durable duplicate of felt state. */
+static int waking_gate(sqlite3 *db,const Boundary *b,sqlite3_int64 next,int certified){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_SPONTANEOUS");
+ sqlite3_stmt *q=NULL;
+ sqlite3_int64 last;
+ double curiosity;
+ int interval,rc=quiet_gate(db,next),ok=-1;
+ if(rc!=1||!certified||!b->world||*b->world||!mode||strcmp(mode,"1"))return rc;
+ if(next<1||sqlite3_prepare_v2(db,
+   "SELECT coalesce((SELECT max(tick) FROM main.thoughts WHERE tick<?1),0),felt "
+   "FROM main.needs WHERE key='curiosity'",-1,&q,NULL)!=SQLITE_OK||
+   !INT(1,next)||sqlite3_step(q)!=SQLITE_ROW||
+   sqlite3_column_type(q,0)!=SQLITE_INTEGER||
+   (sqlite3_column_type(q,1)!=SQLITE_FLOAT&&sqlite3_column_type(q,1)!=SQLITE_INTEGER))goto done;
+ last=sqlite3_column_int64(q,0);curiosity=sqlite3_column_double(q,1);
+ if(last<0||last>=next||!isfinite(curiosity)||curiosity<0.||curiosity>1.||
+    sqlite3_step(q)!=SQLITE_DONE)goto done;
+ interval=curiosity>=.60?4:curiosity>=.53?5:6;
+ ok=next-last>=interval?2:1;
+ done:sqlite3_finalize(q);return ok;
+}
 /* The twelve scalar positions are the original Experience/encoder order.
  * Ingress deltas are the actual certified _update_needs equations. */
 static double ingress_need_delta(const char *key,const double *a){
@@ -49,7 +76,7 @@ static int heartbeat_core(sqlite3 *db,Current *c,const Boundary *b,const char *i
  rc=sqlite3_step(q);if(rc==SQLITE_ROW){const char *saved=col_text(q,3);recorded_neural=sqlite3_column_int64(q,1);if(!eq(q,0,input)||recorded_neural!=sqlite3_column_int64(q,2)||!saved||strlen(saved)!=64)goto done;memcpy(hash,saved,65);sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;if(emit)heartbeat_receipt(id,expected,recorded_neural,hash,1,certified);ok=1;goto done;}
  if(rc!=SQLITE_DONE||expected!=wake||c->generation==LLONG_MAX)goto done;
  sqlite3_finalize(q);q=NULL;
- rc=quiet_gate(db,wake+1);if(rc!=1){if(rc==0)fprintf(stderr,"heartbeat requires original deliberation; no mutation performed\n");goto done;}
+ rc=waking_gate(db,b,wake+1,certified);if(rc!=1){if(rc==0||rc==2)fprintf(stderr,"heartbeat requires deliberation; no mutation performed\n");goto done;}
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=wake+1)goto done;
  sqlite3_finalize(q);q=NULL;if(!update_needs(db,wake+1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake+1)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=0)goto done;

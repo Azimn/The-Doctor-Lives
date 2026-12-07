@@ -199,9 +199,9 @@ static int live_run_core(sqlite3 *db,Boundary *b,Current *c,const char *prefix,s
   if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?1),EXISTS(SELECT 1 FROM minimus_native_requests WHERE id=?2)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,thought_key)||sqlite3_step(q)!=SQLITE_ROW)goto done;
   prior_quiet=sqlite3_column_int(q,0);prior_thought=sqlite3_column_int(q,1);sqlite3_finalize(q);q=NULL;
   if(prior_quiet&&prior_thought)goto done;
-  quiet=prior_quiet?1:prior_thought?0:quiet_gate(db,start+i+1);
+  quiet=prior_quiet?1:prior_thought?0:waking_gate(db,b,start+i+1,certified);
   if(quiet==1){if(!heartbeat_core(db,c,b,id,start+i,0,certified,certified?co_quiet_boundary:boundary,certified?co_relax_needs:relax_needs))goto done;}
-  else if(quiet==0){if(!rt11_tick_core(db,c,b,id,start+i,0,certified,certified?co_quiet_boundary:boundary,certified?co_relax_needs:relax_needs,certified?co_waking_policy:bridge_compute,certified?co_append_entry:NULL))goto done;thoughts++;}
+  else if(quiet==0||quiet==2){if(!rt11_tick_core(db,c,b,id,start+i,0,certified,certified?co_quiet_boundary:boundary,certified?co_relax_needs:relax_needs,certified?co_waking_policy:bridge_compute,certified?co_append_entry:NULL))goto done;thoughts++;}
   else goto done;
   if(i+1<count){
    release_boundary(b);release_bytes(&c->image);memset(b,0,sizeof *b);memset(c,0,sizeof *c);

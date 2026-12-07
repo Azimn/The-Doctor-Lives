@@ -21,10 +21,13 @@ def run(a):
     env=dict(os.environ,PATH="/nonexistent")
     # Reference qualification always exercises the unchanged baseline.
     env.pop("PRETORIUS_EXPERIMENTAL_CHARGE",None)
+    env.pop("PRETORIUS_EXPERIMENTAL_SIGNIFICANCE",None)
+    env.pop("PRETORIUS_EXPERIMENTAL_SPONTANEOUS",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False):
         e=dict(env)
         if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
+        if spontaneous:e["PRETORIUS_EXPERIMENTAL_SPONTANEOUS"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -277,6 +280,43 @@ def run(a):
         check("thought exact recovery "+fault,replay["replayed"]==committed and len(table(branch,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))==1)
     initial_before=sha(initial);call("certified-think-tick",initial,"quiet",brain.store.tick,code=2)
     check("quiet thought trigger refused",sha(initial)==initial_before)
+    # A real, sealed, quiet founder, before the existing due commitment.
+    # The host chooses neither thought content nor the deliberative branch.
+    idle=a.out/"spontaneous-idle.sqlite3";shutil.copyfile(initial,idle)
+    idle_control=a.out/"spontaneous-control.sqlite3";shutil.copyfile(initial,idle_control)
+    idle_crash=a.out/"spontaneous-crash.sqlite3";shutil.copyfile(initial,idle_crash)
+    idle_state=call("certified-quiet-inspect",idle)
+    start=idle_state["waking_tick"]
+    due=table(idle,"SELECT min(due_tick) FROM commitments WHERE status='open' AND due_tick IS NOT NULL")[0][0]
+    span=min(8,due-start) if due is not None else 8
+    check("spontaneous test has quiet opportunity",span>=6)
+    baseline=call("certified-live-run",idle_control,"idle",start,span)
+    result=call("certified-live-run",idle,"idle",start,span,spontaneous=True)
+    idle_thoughts=table(idle,"SELECT id,tick,text,source_record_ids_json FROM thoughts WHERE trigger='spontaneous' ORDER BY tick")
+    check("idle baseline stays quiet",baseline["deliberative_ticks"]==0)
+    check("spontaneous thought without external prompt",0<len(idle_thoughts)==result["deliberative_ticks"]<span)
+    check("no original due-trigger thoughts in idle window",not table(idle,"SELECT id FROM thoughts WHERE trigger='heartbeat'"))
+    check("spontaneous thought refractory interval",all(4<=b[1]-a0[1]<=6 for a0,b in zip(idle_thoughts,idle_thoughts[1:])))
+    with contextlib.closing(sqlite3.connect(idle)) as conn:
+        conn.row_factory=sqlite3.Row
+        hist=verify_subject_history(conn)
+    for tid,tick,text,refs in idle_thoughts:
+        entries=[h for h in hist if h["phase"]=="private_thought" and h["content"][0]["source_refs"][0]==tid]
+        check("spontaneous owned thought "+tid,len(entries)==1 and entries[0]["tick"]==tick and entries[0]["content"][0]["text"]==text and entries[0]["content"][0]["attribution"]=="self_observed")
+        check("spontaneous thought has typed references "+tid,isinstance(json.loads(refs),list))
+    check("idle thought leaves neural bytes untouched",call("certified-quiet-export",idle,binary=True)==call("certified-quiet-export",idle_control,binary=True))
+    check("idle thought creates no sensed event or motor commitment",
+          table(idle,"SELECT * FROM events ORDER BY id")==table(idle_control,"SELECT * FROM events ORDER BY id") and
+          table(idle,"SELECT * FROM commitments ORDER BY id")==table(idle_control,"SELECT * FROM commitments ORDER BY id"))
+    old=sha(idle)
+    check("spontaneous full replay immutable",call("certified-live-run",idle,"idle",start,span,spontaneous=True)==result and sha(idle)==old)
+    call("certified-live-run",idle_crash,"idle",start,span,exe=a.fault,code=91,fault="think-tick-before-commit",spontaneous=True)
+    check("spontaneous fault preserves committed quiet prefix",call("certified-quiet-inspect",idle_crash)["waking_tick"]==idle_thoughts[0][1]-1)
+    check("spontaneous resumes without duplicate thought",call("certified-live-run",idle_crash,"idle",start,span,spontaneous=True)==result and
+          table(idle_crash,"SELECT tick,text,source_record_ids_json FROM thoughts WHERE trigger='spontaneous' ORDER BY tick")==[(r[1],r[2],r[3]) for r in idle_thoughts])
+    print(json.dumps(dict(experimental_spontaneous_ticks=len(idle_thoughts),quiet_control_ticks=span,
+                          spontaneous_ticks=[r[1] for r in idle_thoughts],
+                          no_conversational_prompt=True,physical_cadence_qualified=False)),flush=True)
     # Original unconscious replay continues the very same learned and
     # deliberated individual; no waking tick or dream claim is manufactured.
     sleep_source=a.out/"pre-sleep.sqlite3";shutil.copyfile(native,sleep_source)
