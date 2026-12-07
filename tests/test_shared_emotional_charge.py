@@ -1,4 +1,4 @@
-"""Shared EC-R01: event-bound memory charge, not full behavioral qualification."""
+"""Shared EC-R01/R02: event charge and concern resonance, not behavioral qualification."""
 import json
 import os
 from pathlib import Path
@@ -26,8 +26,8 @@ int main(int argc,char **argv){
  sqlite3 *db=NULL;sqlite3_stmt *q=NULL;int rc;
  if(argc!=2||sqlite3_open(argv[1],&db)!=SQLITE_OK)return 1;
  if(sqlite3_exec(db,
- "CREATE TEMP TABLE rt10_direct(id TEXT,score REAL,access REAL,query_hits INTEGER);"
- "INSERT INTO rt10_direct SELECT id,1.0,1.0,CASE WHEN id='unrelated' THEN 0 ELSE 1 END FROM memories;"
+ "CREATE TEMP TABLE rt10_direct(id TEXT,score REAL,access REAL,query_hits INTEGER,concern_hit INTEGER);"
+ "INSERT INTO rt10_direct SELECT id,1.0,1.0,CASE WHEN id='unrelated' THEN 0 ELSE 1 END,CASE WHEN id IN ('charged','unrelated','neutral','unowned') THEN 1 ELSE 0 END FROM memories;"
  "CREATE TEMP TABLE rt10_query(word TEXT);INSERT INTO rt10_query VALUES('folio');"
  "CREATE TEMP TABLE rt10_scope(required INTEGER);INSERT INTO rt10_scope VALUES(1);"
  "CREATE TEMP TABLE rt10_memory_owned(id TEXT);INSERT INTO rt10_memory_owned SELECT id FROM memories WHERE id<>'unowned';",
@@ -91,6 +91,14 @@ class SharedChargeTests(unittest.TestCase):
             self.assertEqual(contextual_bonus(.15, query_present=True, related=False), 0)
             self.assertEqual(contextual_bonus(.15, query_present=True, related=True), .15)
             self.assertAlmostEqual(contextual_bonus(.15, query_present=False, related=False), .06)
+            self.assertAlmostEqual(contextual_bonus(.15, query_present=True,
+                                    related=True, concern_related=True), .225)
+            self.assertEqual(contextual_bonus(.15, query_present=True,
+                             related=False, concern_related=True), 0)
+            self.assertEqual(contextual_bonus(0, query_present=True,
+                             related=True, concern_related=True), 0)
+            self.assertAlmostEqual(contextual_bonus(.3, query_present=True,
+                                    related=True, concern_related=True), .45)
             self.assertEqual(db.total_changes, before)
 
     @unittest.skipUnless(NATIVE.exists() and shutil.which("cc"), "MINIMUS C99 compiler required")
@@ -105,8 +113,9 @@ class SharedChargeTests(unittest.TestCase):
             subprocess.run(["cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
                             "-pedantic", "-I", str(NATIVE.parent), str(src),
                             "-lsqlite3", "-o", str(exe)], check=True, capture_output=True)
-            def run(mode):
-                env = dict(os.environ, PRETORIUS_EXPERIMENTAL_CHARGE=mode)
+            def run(mode, significance="0"):
+                env = dict(os.environ, PRETORIUS_EXPERIMENTAL_CHARGE=mode,
+                           PRETORIUS_EXPERIMENTAL_SIGNIFICANCE=significance)
                 result = subprocess.check_output([str(exe), str(db_path)], env=env, text=True)
                 return {k: float(v) for k, v in (line.split() for line in result.splitlines())}
             off, on = run("0"), run("1")
@@ -117,6 +126,14 @@ class SharedChargeTests(unittest.TestCase):
             for unchanged in ("unowned", "unrelated", "neutral", "invalid", "dream",
                               "authored", "private", "mismatch", "inactive", "future"):
                 self.assertEqual(on[unchanged], 1.0)
+            resonant = run("1", "1")
+            self.assertAlmostEqual(resonant["charged"], 1.225)
+            for key in on:
+                if key != "charged":
+                    self.assertEqual(resonant[key], on[key])
+            self.assertEqual(run("0", "1"), off)
+            self.assertEqual(run("1", "0"), on)
+            self.assertEqual(run("1", "1"), resonant)
             self.assertEqual(run("1"), on)
             self.assertEqual(run("0"), off)
             with sqlite3.connect(db_path) as db:
