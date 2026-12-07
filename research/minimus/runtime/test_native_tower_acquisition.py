@@ -159,7 +159,7 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
     assert not got['motor_authority'] and sha(world)==world_before
     offers=json.loads(args[-2].read_text())
     snapshot=provider.snapshot()
-    assert args[5]==snapshot['revision']
+    assert args[4]==snapshot['revision']
     assert [(o['key'],o['text']) for o in offers]==[(o['key'],o['text']) for o in snapshot['offers']]
     obs=provider.observe().first_person
     prior=[r[0] for r in table(start,"SELECT text FROM memories WHERE active=1 AND external=0 AND evidence_class='lived_runtime_memory' AND substr(source,1,length(?))=? ORDER BY created_tick DESC,id DESC LIMIT 128",('virtual-world:small-tower:'+epoch+':observation:',)*2)]
@@ -179,7 +179,7 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
     with contextlib.closing(sqlite3.connect(native)) as db:
         db.row_factory=sqlite3.Row;h=verify_subject_history(db)[-1]
     assert h['phase']=='decision' and h['content'][0]['text']=='I intend to '+rows[got['selected_action']]['text'][8:]
-    assert call('certified-tower-situated-inspect',native,epoch,'observation',args[5])==got
+    assert call('certified-tower-situated-inspect',native,epoch,'observation',args[4])==got
     old=sha(native);call(*args,code=2);call(*choice_args(native,'duplicate-choice'),code=2);assert sha(native)==old
     for label in ('situated-abstract','situated-decision','situated-after-commit'):
         path=a.out/(label+'.sqlite3');shutil.copyfile(start,path);old=sha(path)
@@ -190,7 +190,7 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
             assert sha(path)==old
             call(*ar)
         else:call(*ar,code=2)
-        assert call('certified-tower-situated-inspect',path,epoch,'observation',ar[5])['selected_action']==got['selected_action']
+        assert call('certified-tower-situated-inspect',path,epoch,'observation',ar[4])['selected_action']==got['selected_action']
     path=a.out/'altered-choice.sqlite3';shutil.copyfile(start,path)
     ar=choice_args(path,'nonzero-regulation',lambda values:values[0].update(regulatory=.19))
     old=sha(path);call(*ar,code=2);assert sha(path)==old
