@@ -678,21 +678,32 @@ class PretoriusBrain:
         rows = [row for row in all_rows if row["id"] not in suppressed_by_canon
                 and (owned_ids is None or row["id"] in owned_ids)]
         query_tokens = self._tokens(semantic_subject_text(query or ""))
+        from .emotional_charge import enabled, charge_by_memory, contextual_bonus
+        charge_enabled = owned_ids is not None and enabled()
+        charges = {}
+        if charge_enabled:
+            with closing(self.store.connect()) as conn:
+                charges = charge_by_memory(conn, now)
         direct_ranked: list[tuple[float, dict[str, Any]]] = []
         for row in rows:
             accessibility = dream_accessibility(row, now)
             if accessibility == 0.0:
                 continue
             score = self._salience(row, now, open_terms)
+            related = False
             if query_tokens:
                 row_tokens = self._tokens(str(row["text"])) | {
                     str(x).lower() for x in row.get("tags", [])
                 }
+                related = bool(query_tokens & row_tokens)
                 overlap = len(query_tokens & row_tokens) / max(1, len(query_tokens))
                 score += min(1.0, 1.0 * overlap)
             if conversational and query:
                 from .conversation_attention import conversational_bonus
                 score += conversational_bonus(row, query)
+            if charge_enabled:
+                score += contextual_bonus(charges.get(row["id"], 0.0),
+                                          query_present=bool(query_tokens), related=related)
             direct_ranked.append((score * accessibility, row))
         direct_ranked.sort(
             key=lambda item: (item[0], item[1]["updated_tick"], item[1]["created_tick"], item[1]["id"]),
@@ -743,6 +754,7 @@ class PretoriusBrain:
                     "direct_memory_ids_semantics": "pre_spreading_ranked_retrieval",
                     "ranked_memory_ids_semantics": "post_spreading_ranked_retrieval",
                     "signed_inhibition": "terminal_negative_pressure",
+                    "experimental_emotional_charge": charge_enabled,
                     "canon_conflict_suppressed_memory_ids": sorted(suppressed_by_canon),
                     "memory_planes": ([{"memory_id": r["id"], "plane":
                                        "owned" if r["id"] in owned_ids else "evidence"}
