@@ -2,6 +2,19 @@
 import os
 
 
+def identity_balance_enabled():
+    return os.environ.get("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE") == "1"
+
+
+def identity_attention_cost(*, pinned, query_present, concern_related):
+    """Keep pins as retention anchors, not permanent priority over present life.
+
+    Reduce only the original unconditional .55 salience bonus, leaving .15.
+    Explicit search and current concerns retain the original full bonus.
+    """
+    return .40 if pinned and not query_present and not concern_related else 0.0
+
+
 def enabled():
     return os.environ.get("PRETORIUS_EXPERIMENTAL_HABITUATION") == "1"
 
