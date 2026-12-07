@@ -35,6 +35,7 @@ static const char ec_query[] =
 
 static int ec_apply(sqlite3 *db, sqlite3_int64 tick){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_CHARGE");
+ const char *significance=getenv("PRETORIUS_EXPERIMENTAL_SIGNIFICANCE");
  sqlite3_stmt *q=NULL,*u=NULL;
  int rc,ok=0;
  if(!mode||strcmp(mode,"1"))return 1;
@@ -47,7 +48,8 @@ static int ec_apply(sqlite3 *db, sqlite3_int64 tick){
     sqlite3_prepare_v2(db,ec_query,-1,&q,NULL)!=SQLITE_OK||
     sqlite3_bind_int64(q,1,tick)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,
-    "UPDATE temp.rt10_direct SET score=score+?1*access*"
+    "UPDATE temp.rt10_direct SET score=score+min(0.45,?1*"
+    "CASE WHEN ?3=1 AND concern_hit=1 THEN 1.5 ELSE 1.0 END)*access*"
     "CASE WHEN NOT EXISTS(SELECT 1 FROM temp.rt10_query) THEN 0.4 "
     "WHEN query_hits>0 THEN 1.0 ELSE 0.0 END WHERE id=?2 "
     "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
@@ -60,6 +62,7 @@ static int ec_apply(sqlite3 *db, sqlite3_int64 tick){
   if(bonus<=0.)continue;
   if(sqlite3_bind_double(u,1,bonus)!=SQLITE_OK||
      sqlite3_bind_text(u,2,(const char*)id,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
+     sqlite3_bind_int(u,3,significance&&!strcmp(significance,"1"))!=SQLITE_OK||
      sqlite3_step(u)!=SQLITE_DONE||sqlite3_reset(u)!=SQLITE_OK)goto done;
  }
  ok=rc==SQLITE_DONE;
