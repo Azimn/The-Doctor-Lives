@@ -138,12 +138,13 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
 }
 static int co_phanta(sqlite3 *,sqlite3_int64,const char *,const char *,const char *,const char *,int *,int *);
 int tt_reconcile(sqlite3 *,const char *,const char *,const char *,const char *,const char *,const char *,const char *,sqlite3_int64);
+static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arousal,double *out);
 static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,const char *world_policy,const char *world_hash,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){
  sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL,*policy=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
  const unsigned char *text=content->bytes;const char *key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0,closed=0,phrev=0,phentries=0,failed=world_policy&&!strcmp(type,"observation");Current next_c;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
- Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0};
+ Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0},neural_scalars[12];
  sqlite3_str *builder=NULL;
  if(world_policy){
   const char *dash=strrchr(event,'-');
@@ -193,6 +194,8 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   * request receipt independently rejects reuse after a cold restart. */
  if(!(grants=minimus_grants_new())||!minimus_grant_issue(grants,0,msg,strlen(msg))||!(grant=minimus_grant_take(grants,0))||!minimus_grant_matches(grant,msg,strlen(msg))||minimus_grants_pending(grants))goto done;
  minimus_grant_drop(grant);grant=NULL;
+ memcpy(neural_scalars,scalars,sizeof scalars);
+ if(certified&&actor&&!co_social_neural_appraisal(db,actor,scalars[1],&neural_scalars[1]))goto done;
  hearing_id("evt_",evt);hearing_id("mem_",mem);
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -202,7 +205,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  /* Legacy v0.4 has only the twelve Experience scalar inputs. The original
   * neutral Experience uses zero for all; its extra felt-need dict keys are
   * ignored by this exact encoder profile, not by future expanded profiles. */
- if(minimus_encode(text,n,scalars,-1,x)!=0||!finite_array(x,D))goto done;
+ if(minimus_encode(text,n,neural_scalars,-1,x)!=0||!finite_array(x,D))goto done;
  step(0.0f,1);if(!valid()||s.tick!=(uint64_t)(c->tick+1)||!save_image(&image))goto done;
  hex_digest(image.bytes,image.n,hash);
  next_c=*c;next_c.tick=(sqlite3_int64)s.tick;memcpy(next_c.hash,hash,sizeof hash);
