@@ -2,7 +2,7 @@
 processes. A deliberately fatigued original-world fixture creates a sleep
 opportunity, not a selected policy or seeded goal. No action supplied to host.
 """
-import argparse, pathlib, hashlib, json, os, sqlite3, subprocess, sys
+import argparse, pathlib, hashlib, hmac, json, os, sqlite3, subprocess, sys
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
@@ -86,10 +86,23 @@ const S=require(path.join(root,'src/store'));const H=require(path.join(root,'src
 const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
 if(s.activity||s.location!=='bedchamber')throw Error('unexpected founder');
 s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
-    if not a.natural:
+    if a.expression_assembly:
+        # A physical visitor opportunity, no cognitive mutation or forced policy.
+        # Bed maintenance removes sleep/rest for the brief starting interval;
+        # walking away remains available to the native selector.
+        js=js.replace("s.needs.energy=12;s.needs.hunger=18;",
+            "s.needs.energy=78;s.needs.hunger=18;s.needs.company=0;"
+            "const p=s.people.visitor_01;p.present=true;p.room=s.location;"
+            "p.arrivalTick=s.clock.centibeats;p.manuallyIntroduced=false;"
+            "p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;"
+            "s.worldLosses.bed=s.clock.centibeats+1200;")
+    if not a.natural or a.expression_assembly:
         subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
     provider=SmallTowerSource(a.tower,world);snap=provider.snapshot()
-    if not a.natural:
+    if a.expression_assembly:
+        assert any(o['key']=='converse' for o in snap['offers']),snap
+        assert "I see Rosa Brandl here with me." in provider.observe().first_person
+    elif not a.natural:
         assert any(o['key']=='sleep' for o in snap['offers']),snap
         assert 'I feel worn out' in provider.observe().first_person
     source=a.out/'source.sqlite3';frozen_copy(brain.store.path,source)
@@ -112,6 +125,33 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
         return json.loads(p.stdout)
+    if a.expression_assembly:
+        assert not a.fail_sleep and not a.progress_controls
+        conversation=None
+        for _ in range(a.cycles):
+            step=host()
+            if step["selected"]=="converse":
+                conversation=step
+                break
+        assert conversation is not None,"Native selector never used the real conversation opportunity"
+        pid=conversation["policy"]
+        assert verify_assembly(db,native)[1]>=1
+        preview=native("certified-tower-expression-preview",db,epoch,pid)
+        assert preview["state"]=="acknowledged"
+        before=hashlib.sha256(db.read_bytes()).hexdigest()
+        msg="\n".join(("MINIMUS:tower-written-sink:v1",epoch,pid,preview["key"],
+                       preview["digest"],"local-written-transcript"))
+        token=a.out/"ack-token";token.write_text("0"*64)
+        denied=subprocess.run([str(a.exe),"certified-tower-expression-ack",str(db),epoch,pid,str(token)],
+                              capture_output=True,text=True,timeout=120)
+        assert denied.returncode!=0 and hashlib.sha256(db.read_bytes()).hexdigest()==before
+        token.write_text(hmac.new(bytes.fromhex(KEY),msg.encode(),hashlib.sha256).hexdigest())
+        again=native("certified-tower-expression-ack",db,epoch,pid,token)
+        assert again["replayed"] and hashlib.sha256(db.read_bytes()).hexdigest()==before
+        assert again["memory_id"] in native("policy-bridge",db,"--certified-retrieval")["owned_memory_ids"]
+        print(json.dumps(dict(expression_actual_delivery=True,forged_ack_refused=True,
+                              cold_ack_replay_immutable=True,owned_self_perception=True)),flush=True)
+        return
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls
         run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
@@ -284,6 +324,7 @@ if __name__=='__main__':
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
+    p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,33))
