@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/minimus/runtime/test_native_tower_acquisition.py'
       - 'research/minimus/runtime/test_autonomous_tower_life.py'
+      - 'research/minimus/runtime/test_tower_source_progress_native.py'
       - 'research/minimus/runtime/tower_phanta_life.h'
       - 'research/minimus/runtime/tower_host_status.h'
       - 'research/minimus/runtime/tower_source_progress.h'
@@ -20,7 +21,7 @@ permissions:
 jobs:
   acquisition:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -67,3 +68,10 @@ jobs:
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-failure --fail-sleep
+
+      - name: Native source checkpoint crash and authenticated manifest controls
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --fault research/minimus/runtime/build/minimus-lifecycle-fault --out /tmp/tower-progress-controls --progress-controls

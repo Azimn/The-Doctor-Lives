@@ -106,6 +106,33 @@ static int tsp_load(sqlite3 *db,const char *epoch,TowerSourceProgress *p){
  done:sqlite3_finalize(q);sqlite3_free(key);return ok;
 }
 
+/* Disallow re-admission behind a sealed source checkpoint and conflicting
+ * hashes or kinds for the same physical sequence. The revision-observation
+ * domain remains independent. This also protects direct authenticated
+ * ingress callers that do not use the new host transport.
+ */
+static int tsp_ingress_allowed(sqlite3 *db,const char *epoch,const char *kind,const char *event){
+ TowerSourceProgress progress;
+ sqlite3_stmt *q=NULL;
+ char *tag=sqlite3_mprintf("%s:%s",kind,event);
+ char *action=NULL,*observation=NULL;
+ sqlite3_int64 sequence;
+ int ok=0;
+ if(!tag||!tsp_tag(tag,&sequence)||!tsp_load(db,epoch,&progress))goto done;
+ if(!sequence){ok=1;goto done;}
+ if(sequence<=progress.cursor)goto done;
+ action=sqlite3_mprintf("virtual-world:small-tower:%s:action:L%lld-",epoch,(long long)sequence);
+ observation=sqlite3_mprintf("virtual-world:small-tower:%s:observation:L%lld-",epoch,(long long)sequence);
+ if(!action||!observation||sqlite3_prepare_v2(db,
+   "SELECT EXISTS(SELECT 1 FROM main.events WHERE substr(source,1,length(?1))=?1 "
+   "OR substr(source,1,length(?2))=?2)",-1,&q,NULL)!=SQLITE_OK||
+   !TEXT(1,action)||!TEXT(2,observation)||sqlite3_step(q)!=SQLITE_ROW||
+   sqlite3_column_int(q,0)!=0)goto done;
+ ok=sqlite3_step(q)==SQLITE_DONE;
+ done:sqlite3_finalize(q);sqlite3_free(tag);sqlite3_free(action);sqlite3_free(observation);
+ return ok;
+}
+
 /* The event ledger is authoritative even after a memory becomes inactive.
  * Exactly one event and exactly one originating lived memory must exist.
  * A receipt is not replayed merely because retrieval stopped presenting it. */

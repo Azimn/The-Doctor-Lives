@@ -213,3 +213,27 @@ test('child stdio inherits guard descriptors without replacing standard streams'
  assert.deepEqual(childStdio([6,9]),['pipe','pipe','pipe',6,9]);
  for(const bad of [null,{},[NaN],[-1],['3'],[3.5]])assert.throws(()=>childStdio(bad));
 });
+
+test('interrupted atomic marker publication recovers only its own stage link', {skip:!linux},t=>{
+ const {db,world}=fixture(t);
+ const guard=acquireTowerGuard(db,world);
+ const marker=db+'.tower-host.lock';
+ const bytes=fs.readFileSync(marker);
+ guard.release();
+ const stage=marker+'.'+'f'.repeat(32)+'.stage';
+ fs.writeFileSync(stage,bytes,{mode:0o600});
+ fs.linkSync(stage,marker);
+ assert.equal(fs.statSync(marker).nlink,2);
+ expectAvailable(db,world);
+ assert.equal(fs.existsSync(stage),false);
+ assert.equal(fs.existsSync(marker),false);
+ // An extra link with no recognized staging identity remains untouched.
+ fs.writeFileSync(marker,bytes,{mode:0o600});
+ const unknown=marker+'.foreign';
+ fs.linkSync(marker,unknown);
+ assert.throws(()=>acquireTowerGuard(db,world),/Unowned additional/);
+ assert.equal(fs.statSync(marker).nlink,2);
+ assert.deepEqual(fs.readFileSync(unknown),bytes);
+ fs.unlinkSync(unknown);
+ expectAvailable(db,world);
+});

@@ -5,6 +5,7 @@ opportunity, not a selected policy or seeded goal. No action supplied to host.
 import argparse, pathlib, hashlib, json, os, sqlite3, subprocess, sys
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
+from test_tower_source_progress_native import assert_progress, run_progress_controls
 HERE=pathlib.Path(__file__).resolve().parent
 KEY='33'*32
 
@@ -40,17 +41,25 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         assert p.returncode==0,(args,p.stderr)
         return json.loads(p.stdout)
     native('init-certified-quiet',db,source,pack,hashlib.sha256(pack.read_bytes()).hexdigest(),native('certified-quiet-source-digest',source)['custody_sha256'])
-    def host(mode='cycle'):
-        p=subprocess.run(['node',str(HERE/'tower_provider/tower_lifecycle.js'),str(a.tower),str(world),epoch,str(db),str(a.exe),str(key),mode],capture_output=True,text=True,timeout=180)
+    def host(mode='cycle', exe=None, expect_failure=False):
+        p=subprocess.run(['node',str(HERE/'tower_provider/tower_lifecycle.js'),str(a.tower),str(world),epoch,str(db),str(exe or a.exe),str(key),mode],capture_output=True,text=True,timeout=180)
+        if expect_failure:
+            assert p.returncode!=0,(mode,p.stdout,p.stderr)
+            return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
         return json.loads(p.stdout)
     first=host('reserve');p=first['pending']
     assert p['choice']=='sleep',p
     assert provider.snapshot()['revision']==snap['revision']
+    assert_progress(native,db,provider,epoch)
     assert native('certified-tower-status',db,epoch)['pending']==p
     # Fresh host process dispatches the exact same persisted reservation.
     second=host('dispatch');assert second['pending']==p
     assert native('certified-tower-status',db,epoch)['pending']==p
+    if a.progress_controls:
+        assert a.fault is not None and not a.fail_sleep
+        run_progress_controls(a,native,host,db,provider,epoch,KEY,p)
+        return
     if a.fail_sleep:
         # The original provider, not the test, emits a real policy-linked
         # failure when a previously started sleep loses its physical bed.
@@ -71,6 +80,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         memory=table(db,"SELECT id FROM memories WHERE source=?",('virtual-world:small-tower:'+epoch+':observation:'+r.event_id,))[0][0]
         drivers=json.loads(table(db,"SELECT driver_json FROM minimus_affectus_events WHERE memory_id=?",(memory,))[0][0])
         assert [d['kind'] for d in drivers]==['goal_impediment']
+        assert_progress(native,db,provider,epoch)
         # Replan from real post-failure conditions, not a retry of the old goal.
         again=host('reserve');assert again['pending']['policy']!=p['policy']
         print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
@@ -79,6 +89,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     done=host();assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
     assert native('certified-tower-status',db,epoch)['pending'] is None
     assert table(db,"SELECT status FROM commitments WHERE id=?",(p['commitment_id'],))[0][0]=='kept'
+    assert_progress(native,db,provider,epoch)
     source_events=provider.snapshot()['events']
     actual=next(e for e in source_events if e['kind']=='completed' and e['operation']=='sleep' and e['policyRef']==p['policy'])
     report_rows=table(db,"SELECT value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")
@@ -113,12 +124,16 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     kept=table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='kept'")[0][0]
     broken=table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='broken'")[0][0]
     assert kept+broken==a.cycles
+    assert_progress(native,db,provider,epoch)
     print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
+    p.add_argument('--progress-controls',action='store_true')
+    p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,33))
     a=p.parse_args()
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
+    if a.fault is not None: a.fault=a.fault.resolve()
     main(a)

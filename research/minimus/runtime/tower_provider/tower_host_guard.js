@@ -21,9 +21,13 @@ function sameInode(a,b){
  return !!a&&!!b&&a.dev===b.dev&&a.ino===b.ino;
 }
 
-function privateRegular(s){
- return !!s&&s.isFile()&&s.nlink===1n&&(s.mode&0o077n)===0n&&
+function privateFile(s){
+ return !!s&&s.isFile()&&(s.mode&0o077n)===0n&&
   (typeof process.getuid!=='function'||s.uid===BigInt(process.getuid()));
+}
+
+function privateRegular(s){
+ return privateFile(s)&&s.nlink===1n;
 }
 
 function checkIdentity(file,fd){
@@ -65,17 +69,37 @@ function markerBytes(guard){
   inode:String(guard.st.ino)})+'\n','utf8');
 }
 
+function recoverPublishedStage(file,actual){
+ // If death occurs immediately after link(), the fully written marker has
+ // exactly two names. Recover only the one staging name with our format
+ // and inode. An arbitrary additional hardlink is not ours to delete.
+ const dir=path.dirname(file),prefix=path.basename(file)+'.';
+ const candidates=[];
+ for(const entry of fs.readdirSync(dir)){
+  if(!entry.startsWith(prefix)||!/^[a-f0-9]{32}\.stage$/.test(entry.slice(prefix.length)))continue;
+  const candidate=path.join(dir,entry),st=statOrNull(candidate);
+  if(sameInode(actual,st)&&privateFile(st))candidates.push(candidate);
+ }
+ if(candidates.length!==1)throw Error('Unowned additional marker link requires explicit recovery');
+ const stage=candidates[0];
+ if(!sameInode(actual,statOrNull(stage))||!sameInode(actual,statOrNull(file)))
+  throw Error('Published marker identity changed during recovery');
+ fs.unlinkSync(stage);
+}
+
 function readOwnedMarker(file,expected){
  const before=statOrNull(file);
  if(!before)return null;
- if(!privateRegular(before)||before.size!==BigInt(expected.length))
-  throw Error('Unowned legacy host lock requires explicit operator recovery: '+file);
+ const refuse=()=>Error('Unowned legacy host lock requires explicit operator recovery: '+file);
+ if(!privateFile(before)||![1n,2n].includes(before.nlink)||before.size!==BigInt(expected.length))
+  throw refuse();
  const fd=fs.openSync(file,O.O_RDONLY|O.O_NOFOLLOW|O.O_NONBLOCK);
  try{
-  const actual=checkIdentity(file,fd);
-  if(!sameInode(before,actual)||!fs.readFileSync(fd).equals(expected))
-   throw Error('Unowned legacy host lock requires explicit operator recovery: '+file);
-  return actual;
+  const actual=fs.fstatSync(fd,{bigint:true});
+  if(!privateFile(actual)||!sameInode(before,actual)||!sameInode(actual,statOrNull(file))||
+     !fs.readFileSync(fd).equals(expected))throw refuse();
+  if(actual.nlink===2n)recoverPublishedStage(file,actual);
+  return checkIdentity(file,fd);
  }finally{closeQuiet(fd);}
 }
 

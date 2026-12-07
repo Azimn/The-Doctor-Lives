@@ -3,6 +3,7 @@
  * pin it through the existing custody seal. No runtime source enrollment. */
 #ifndef MINIMUS_SENSORY_LIFECYCLE_H
 #define MINIMUS_SENSORY_LIFECYCLE_H
+static int tsp_ingress_allowed(sqlite3 *db,const char *epoch,const char *kind,const char *event);
 static int sensory_id(const char *v){
  size_t n=strlen(v);return n>0&&n<=64&&strspn(v,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")==n;
 }
@@ -159,6 +160,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||
      !TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
   sqlite3_finalize(q);q=NULL;
+  if(!tsp_ingress_allowed(db,id,type,event))goto done;
   source=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",id,type,event);
   kind=actor?"social":"virtual_world_observation";
  }else source=sensory_source(id,type,event);
