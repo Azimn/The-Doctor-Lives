@@ -555,6 +555,8 @@ class PretoriusBrain:
             raise ValueError("experience text is required")
         subject=None
         subject_digest=None
+        prior_social_arousal = None
+        from .social_appraisal import enabled as social_appraisal_enabled, social_arousal
         if ownership_required(self) or exp.source.startswith("laboratory-home:"):
             # The source-verified Laboratory bridge shares the same owning
             # subject and pre-recurrent admission transaction as Small Tower.
@@ -570,6 +572,13 @@ class PretoriusBrain:
                 # The initializer refuses inhabited or modified legacy state.
                 subject.initialize_owned_state(conn)
                 subject.admit_pinned_preawakening(conn)
+                if exp.actor and ownership_required(self) and social_appraisal_enabled():
+                    subject.require_prior_state(conn, "relationships")
+                    peer = conn.execute("SELECT trust,irritation FROM relationships WHERE peer_id=?",
+                                        (self._slug_actor(exp.actor),)).fetchone()
+                    if peer is not None:
+                        prior_social_arousal = social_arousal(exp.arousal, float(peer["trust"]),
+                                                              float(peer["irritation"]))
             tick = self.store.advance_tick(conn)
             evidence_class = "external_statement" if exp.external else "lived_runtime_memory"
             event_id = self.store.event(
@@ -600,6 +609,8 @@ class PretoriusBrain:
             self._update_commitments_due(conn, tick)
 
         neural_scalars = exp.scalars()
+        if prior_social_arousal is not None:
+            neural_scalars["arousal"] = prior_social_arousal
         neural_scalars.update(self._neural_state_scalars())
         recurrent_tendencies = self.neural.step(
             exp.text, neural_scalars, reward=0.0, learn=True, confidence=exp.confidence
