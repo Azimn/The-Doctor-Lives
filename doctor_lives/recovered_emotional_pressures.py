@@ -223,6 +223,8 @@ def felt_line(system):
         return "I feel uneasy without quite knowing why."
     if name.startswith("partly understood "):
         return "I have a feeling of "+p.name+" that I do not entirely understand."
+    if name == "trust_wound":
+        return "I feel wounded in my trust."
     return "I feel "+name+"."
 
 
@@ -246,7 +248,7 @@ def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5):
         return
     line=felt_line(system)
     refs=([memory_id] if memory_id else [])+([previous["key"]] if previous else [])
-    content=[{"organ":"Affectus","text":line or "I feel no distinct emotional pressure.",
+    content=[{"organ":"Affectus","text":line or "I feel relatively settled.",
               "mode":"state_report","attribution":"self_observed","external":False,
               "source_refs":refs,"pressure_snapshot":[asdict(system.pressures[name])
                     for name in VESSELS if name in system.pressures]}]
