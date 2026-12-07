@@ -298,8 +298,10 @@ def verify_supply_provenance(db, policy, audit, candidate_ids, selected_ids, epo
     shelf = supply["source_memory_id"]
     completed = supply["completed_memory_ids"]
     garden = supply["last_garden_memory_id"]
-    assert supply["route_elapsed_lower_bound"] == 0
-    assert supply["route_cadence_implemented"] is False
+    elapsed = supply["route_elapsed_lower_bound"]
+    assert isinstance(elapsed, int) and elapsed >= 0
+    if not supply["route_cadence_implemented"]:
+        assert elapsed == 0
     if shelf is None:
         assert not completed and not applied
         return 0
@@ -328,9 +330,18 @@ def verify_supply_provenance(db, policy, audit, candidate_ids, selected_ids, epo
         garden_offers = set(ga["offer_appraisals"])
         mask = sum(1 << i for i, cue in enumerate(SUPPLY_CUES) if cue[1] in garden_offers)
         assert mask == supply["last_garden_offer_mask"]
+        current = supply.get("cadence_elapsed")
+        previous = ga["remembered_supply"].get("cadence_elapsed")
+        if current is not None and previous is not None:
+            assert supply["route_cadence_implemented"] is True
+            assert elapsed == current - previous
+        else:
+            assert supply["route_cadence_implemented"] is False and elapsed == 0
+    else:
+        assert supply["route_cadence_implemented"] is False and elapsed == 0
     expected = supply_appraisal(store["text"], texts, set(offers))
     expected.update(trade_appraisal(store["text"], set(offers)))
-    expected.update(supply_route(store["text"], texts, set(offers), garden_offers, 0))
+    expected.update(supply_route(store["text"], texts, set(offers), garden_offers, elapsed))
     assert refs <= candidate_ids, (policy["id"], refs, candidate_ids)
     for key, amount in expected.items():
         assert offers[key]["regulatory"] >= amount

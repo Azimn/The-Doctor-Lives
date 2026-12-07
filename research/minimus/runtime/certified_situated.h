@@ -55,14 +55,15 @@ static int co_tower_supply(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
  sqlite3_stmt *q=NULL;
  char *prefix=NULL,*store=NULL,*mid=NULL;
  const char *v;
- sqlite3_int64 observed=0;
+ sqlite3_int64 observed=0,elapsed=0;
+ TowerCadence cadence;
  unsigned completed=0,garden_mask=0;
  int garden_known=0;
  double supply[32],route_scores[32];
  size_t i;
  int rc,ok=0;
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);
- if(!prefix)goto done;
+ if(!prefix||!tc_load(db,epoch,&cadence))goto done;
  if(sqlite3_prepare_v2(db,
   "SELECT m.id,m.text,m.created_tick FROM main.memories m "
   "JOIN rt10_memory_owned o ON o.id=m.id "
@@ -93,6 +94,9 @@ static int co_tower_supply(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
   "AND substr(m.source,1,length(?1)+7)=?1||'action:' "
   "AND m.created_tick>?2 AND m.created_tick<=?3), "
   "garden AS (SELECT m.id,p.id pid,"
+  "json_extract(p.state_pressure_json,'$.remembered_supply.cadence_elapsed') prior_elapsed,"
+  "json_extract(p.state_pressure_json,'$.remembered_supply.cadence_count') prior_count,"
+  "json_extract(p.state_pressure_json,'$.remembered_supply.cadence_chain') prior_chain,"
   "(CASE WHEN json_type(p.state_pressure_json,'$.offer_appraisals.gather_fuel') IS NOT NULL THEN 1 ELSE 0 END)+"
   "(CASE WHEN json_type(p.state_pressure_json,'$.offer_appraisals.draw_water') IS NOT NULL THEN 2 ELSE 0 END)+"
   "(CASE WHEN json_type(p.state_pressure_json,'$.offer_appraisals.tend') IS NOT NULL THEN 4 ELSE 0 END) mask "
@@ -105,28 +109,40 @@ static int co_tower_supply(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
   "AND substr(m.source,1,length(?1)+12)=?1||'observation:' "
   "AND substr(m.text,1,23)='I am in my garden path.' "
   "AND json_type(p.state_pressure_json,'$.offer_appraisals')='object' "
-  "ORDER BY p.tick DESC,p.id DESC LIMIT 1) "
+  "ORDER BY p.tick DESC,p.id DESC LIMIT 1), "
+  "cadence_delta AS (SELECT ?6-prior_elapsed elapsed FROM garden "
+  "WHERE ?5>0 AND typeof(prior_count)='integer' AND typeof(prior_elapsed)='integer' "
+  "AND prior_count>0 AND prior_count<=?5 AND prior_elapsed>=prior_count AND prior_elapsed<=?6 "
+  "AND typeof(prior_chain)='text' AND length(prior_chain)=64 "
+  "AND ((prior_count=?5 AND prior_elapsed=?6 AND prior_chain=?7) "
+  "OR (prior_count<?5 AND ?6-prior_elapsed>=?5-prior_count "
+  "AND ((?6-prior_elapsed)-1)/1000<?5-prior_count))) "
   "SELECT coalesce((SELECT sum(DISTINCT bit) FROM eligible),0),"
-  "json_object('version','native-remembered-supply-route-lower-bound-v2','source_memory_id',?4,"
+  "json_object('version','native-remembered-supply-route-cadence-v3','source_memory_id',?4,"
   "'completed_memory_ids',json((SELECT json_group_array(id) FROM "
   "(SELECT id FROM eligible WHERE bit>0 ORDER BY id))),"
   "'last_garden_memory_id',(SELECT id FROM garden),"
   "'last_garden_policy_id',(SELECT pid FROM garden),"
   "'last_garden_offer_mask',(SELECT mask FROM garden),"
-  "'route_elapsed_lower_bound',0,"
-  "'route_cadence_implemented',json('false')),"
-  "EXISTS(SELECT 1 FROM garden),coalesce((SELECT mask FROM garden),0)",
+  "'cadence_count',CASE WHEN ?5>0 THEN ?5 ELSE NULL END,"
+  "'cadence_elapsed',CASE WHEN ?5>0 THEN ?6 ELSE NULL END,"
+  "'cadence_chain',CASE WHEN ?5>0 THEN ?7 ELSE NULL END,"
+  "'route_elapsed_lower_bound',coalesce((SELECT elapsed FROM cadence_delta),0),"
+  "'route_cadence_implemented',json(CASE WHEN EXISTS(SELECT 1 FROM cadence_delta) THEN 'true' ELSE 'false' END)),"
+  "EXISTS(SELECT 1 FROM garden),coalesce((SELECT mask FROM garden),0),"
+  "coalesce((SELECT elapsed FROM cadence_delta),0)",
   -1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,observed)||!INT(3,wake)||
   sqlite3_bind_text(q,4,mid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
+  !INT(5,cadence.count)||!INT(6,cadence.total)||!TEXT(7,cadence.chain)||
   sqlite3_step(q)!=SQLITE_ROW)goto done;
  completed=(unsigned)sqlite3_column_int(q,0);
  garden_known=sqlite3_column_int(q,2);
  garden_mask=(unsigned)sqlite3_column_int(q,3);
- if(!(v=col_text(q,1))||!(*audit=sqlite3_mprintf("%s",v))||
+ elapsed=sqlite3_column_int64(q,4);
+ if(elapsed<0||elapsed>TSP_MAX_SEQUENCE||!(v=col_text(q,1))||!(*audit=sqlite3_mprintf("%s",v))||
     sqlite3_step(q)!=SQLITE_DONE||minimus_tower_supply(store,completed,keys,n,supply)||
-    minimus_tower_supply_route(store,completed,garden_known,garden_mask,0,keys,n,route_scores))goto done;
- /* Until native physical duration custody is implemented, missing past
-  * garden offers remain deferred. Zero is a lower bound, not a new clock. */
+    minimus_tower_supply_route(store,completed,garden_known,garden_mask,elapsed,keys,n,route_scores))goto done;
+ /* Legacy garden choices without a sealed anchor retain zero lower bound. */
  for(i=0;i<n;i++){
   double before=scores[i];
   if(scores[i]<supply[i]&&supply[i]>0.)scores[i]=supply[i];
@@ -214,7 +230,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   if(winner<0||score>best||(score==best&&strcmp(offers[i].key,offers[winner].key)<0)){winner=i;best=score;}
  }
  if(winner<0||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
- if(sqlite3_prepare_v2(db,"WITH supply_refs(value) AS (SELECT json_extract(?7,'$.source_memory_id') WHERE json_type(?7,'$.source_memory_id')='text' UNION SELECT value FROM json_each(?7,'$.completed_memory_ids') WHERE type='text' UNION SELECT json_extract(?7,'$.last_garden_memory_id') WHERE json_type(?7,'$.source_memory_id')='text' AND json_type(?7,'$.last_garden_memory_id')='text') SELECT json_object('version','native-situated-source-v1','observation_memory_id',?1,'abstract_policy_id',json_extract(?2,'$.policy_id'),'abstract_action_scores',json_extract(?2,'$.action_scores'),'shared_direct_memory_scores',json(?3),'offer_appraisals',json((SELECT json_group_object(key,json_object('tendency',tendency,'text',text,'regulatory',regulatory,'base',base,'specific_pressure',specific,'final_score',score,'state_pressure',json(appraisal),'developmental_pressure',development,'procedural_pressure',procedure,'developmental_memory_ids',json(development_ids),'procedural_memory_ids',json(procedure_ids))) FROM (SELECT * FROM co_situated_offers ORDER BY key))),'source_packet_sha256',?4,'physical_authority','none','tower_appraisals',CASE WHEN ?6 IS NULL THEN 'not_implemented_in_laboratory_scope' ELSE 'native_regulation_supply_route_lower_bound_attested_consequence_procedure_cadence_prospective_pending' END,'developmental_history',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-consequence-v1','native_receipts_only',json('true')) END,'procedural_memory',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-procedure-v1','native_receipts_only',json('true')) END,'remembered_supply',json(CASE WHEN ?7 IS NULL THEN NULL ELSE json_set(?7,'$.applied_offer_keys',json((SELECT json_group_array(key) FROM (SELECT key FROM co_situated_offers WHERE supply_applied=1 ORDER BY key)))) END),'tower_revision',?6,'tower_dispatch_steps',CASE WHEN ?6 IS NULL THEN NULL ELSE 100 END),(SELECT json_group_object(key,base) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_object(key,score) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j UNION SELECT value FROM supply_refs)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j WHERE o.key=?5 UNION SELECT value FROM supply_refs WHERE EXISTS(SELECT 1 FROM co_situated_offers WHERE key=?5 AND supply_applied=1)))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,abstract)||!TEXT(3,direct)||!TEXT(4,hash)||!TEXT(5,offers[winner].key)||sqlite3_bind_text(q,6,tower?event:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,7,supply_audit,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_prepare_v2(db,"WITH supply_refs(value) AS (SELECT json_extract(?7,'$.source_memory_id') WHERE json_type(?7,'$.source_memory_id')='text' UNION SELECT value FROM json_each(?7,'$.completed_memory_ids') WHERE type='text' UNION SELECT json_extract(?7,'$.last_garden_memory_id') WHERE json_type(?7,'$.source_memory_id')='text' AND json_type(?7,'$.last_garden_memory_id')='text') SELECT json_object('version','native-situated-source-v1','observation_memory_id',?1,'abstract_policy_id',json_extract(?2,'$.policy_id'),'abstract_action_scores',json_extract(?2,'$.action_scores'),'shared_direct_memory_scores',json(?3),'offer_appraisals',json((SELECT json_group_object(key,json_object('tendency',tendency,'text',text,'regulatory',regulatory,'base',base,'specific_pressure',specific,'final_score',score,'state_pressure',json(appraisal),'developmental_pressure',development,'procedural_pressure',procedure,'developmental_memory_ids',json(development_ids),'procedural_memory_ids',json(procedure_ids))) FROM (SELECT * FROM co_situated_offers ORDER BY key))),'source_packet_sha256',?4,'physical_authority','none','tower_appraisals',CASE WHEN ?6 IS NULL THEN 'not_implemented_in_laboratory_scope' ELSE 'native_regulation_supply_route_cadence_attested_consequence_procedure_prospective_pending' END,'developmental_history',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-consequence-v1','native_receipts_only',json('true')) END,'procedural_memory',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-procedure-v1','native_receipts_only',json('true')) END,'remembered_supply',json(CASE WHEN ?7 IS NULL THEN NULL ELSE json_set(?7,'$.applied_offer_keys',json((SELECT json_group_array(key) FROM (SELECT key FROM co_situated_offers WHERE supply_applied=1 ORDER BY key)))) END),'tower_revision',?6,'tower_dispatch_steps',CASE WHEN ?6 IS NULL THEN NULL ELSE 100 END),(SELECT json_group_object(key,base) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_object(key,score) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j UNION SELECT value FROM supply_refs)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j WHERE o.key=?5 UNION SELECT value FROM supply_refs WHERE EXISTS(SELECT 1 FROM co_situated_offers WHERE key=?5 AND supply_applied=1)))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,abstract)||!TEXT(3,direct)||!TEXT(4,hash)||!TEXT(5,offers[winner].key)||sqlite3_bind_text(q,6,tower?event:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,7,supply_audit,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(!(v=col_text(q,0))||!(audit_json=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(bases=sqlite3_mprintf("%s",v))||!(v=col_text(q,2))||!(finals=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(candidate=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(selected=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  intention=sqlite3_mprintf("I intend to %s",offers[winner].text+8);history_key=sqlite3_mprintf(PREFIX "decision:%s",pid);

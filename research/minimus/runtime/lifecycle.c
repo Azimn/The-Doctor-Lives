@@ -166,9 +166,9 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "certified_sleep.h"
 #include "certified_reflection.h"
 #include "certified_event.h"
+#include "tower_source_progress.h"
 #include "certified_situated.h"
 #include "tower_host_status.h"
-#include "tower_source_progress.h"
 #include "certified_weather.h"
 /* Bounded native quiet waking loop. Each tick is its own durable transaction.
  * A retry of the identical prefix/start/count recovers earlier receipts.

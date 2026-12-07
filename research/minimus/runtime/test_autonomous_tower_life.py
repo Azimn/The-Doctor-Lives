@@ -61,14 +61,39 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
 const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
 const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
 const records=Object.values(s.doctorWorld.requests);
-console.log(JSON.stringify({count:records.length,elapsed:records.reduce((n,x)=>n+x.result.elapsed,0)}));"""
-        expected=json.loads(subprocess.check_output(["node","-e",ledger_js,str(a.tower),str(world)],text=True))
+console.log(JSON.stringify(records.map(x=>x.result)));"""
+        records=json.loads(subprocess.check_output(["node","-e",ledger_js,str(a.tower),str(world)],text=True))
+        expected={"count":len(records),"elapsed":sum(r["elapsed"] for r in records)}
         cadence=native("certified-tower-cadence",db,epoch)
         assert {k:cadence[k] for k in expected}==expected and expected["count"]>=a.cycles
         assert cadence["motor_authority"] is False
         assert len(cadence["chain"])==64
+        # Independently reconstruct the original ledger prefix before every dispatch.
+        prefixes={};elapsed=0
+        for i,r in enumerate(records):
+            if r["requestId"].startswith("native_"):
+                prefixes[r["requestId"][7:]]=(i,elapsed)
+            elapsed+=r["elapsed"]
+        policies=table(db,"SELECT id,state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice'")
+        route_checks=0;positive=0
+        for pid,raw in policies:
+            supply=json.loads(raw)["remembered_supply"]
+            count,total=prefixes[pid]
+            assert supply["cadence_count"]==(count or None)
+            assert supply["cadence_elapsed"]==(total if count else None)
+            if count:
+                assert len(supply["cadence_chain"])==64
+            garden=supply["last_garden_policy_id"]
+            if garden is not None and count and prefixes[garden][0]:
+                assert supply["route_cadence_implemented"] is True
+                assert supply["route_elapsed_lower_bound"]==total-prefixes[garden][1]
+                route_checks+=1;positive+=supply["route_elapsed_lower_bound"]>0
+            else:
+                assert supply["route_elapsed_lower_bound"]==0
+        assert route_checks>0 and positive>0
         print(json.dumps(dict(physical_receipt_count=cadence["count"],verified_elapsed_pulses=cadence["elapsed"],
-                              physical_duration_matches_original=True,physical_duration_used_for_policy=False)))
+                              physical_duration_matches_original=True,physical_duration_used_for_policy=True,
+                              actual_route_cadence_comparisons=route_checks,positive_route_elapsed=positive)))
         return
     first=host('reserve');p=first['pending']
     assert p['choice']=='sleep',p
