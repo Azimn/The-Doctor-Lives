@@ -326,6 +326,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"seal")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
  else if(!strcmp(cmd,"speech-status")&&argc==4){}
+ else if(!strcmp(cmd,"certified-speech-status")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"certified-social")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-appraise")&&argc==10){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
@@ -388,7 +389,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
  if(!strcmp(cmd,"fingerprint")||!strcmp(cmd,"certified-fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
- if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
+ if(!strcmp(cmd,"speech-status")||!strcmp(cmd,"certified-speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-tower-social")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[10],argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"certified-tower-outcome")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],argv[10],argv[11],co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}

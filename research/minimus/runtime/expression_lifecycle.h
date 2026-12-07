@@ -96,6 +96,23 @@ static int expression_status(sqlite3 *db,const Boundary *b,const Current *c,cons
    rc==3&&r.tick==wake&&r.neural_tick==c->tick?"true":"false");
  return 1;
 }
+
+/* Minimal native Expression participant: only a selected public conversation
+ * may prepare a greeting. Never render private Noesis text or fabricate ACK.
+ * The caller owns the canonical transaction and seals the same journal. */
+static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite3_int64 wake,sqlite3_int64 neural){
+ sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists;
+ const char *text="Good day.";
+ k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
+ if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
+ if((!exists&&!EXEC(expression_schema_sql))||!expression_schema(db))goto done;
+ hex_digest((const unsigned char*)text,strlen(text),hash);
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.emissions(delivery_key,content,content_sha256,state,before_tick,before_neural_tick) VALUES(?1,?2,?3,'prepared',?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||!INT(4,wake)||!INT(5,neural)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 static int fingerprint(sqlite3 *db,const Current *c){
  char hash[65];
  if(!minimus_state_digest(db,hash)||!EXEC("COMMIT"))return 0;

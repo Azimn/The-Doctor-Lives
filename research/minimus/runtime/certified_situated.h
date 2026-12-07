@@ -242,7 +242,9 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Noesis','source_refs',json_array(?1,?2),'text',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!TEXT(2,tid)||!TEXT(3,intention)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||(tower&&tt_reserve(db,pid,offers[winner].key,wake)!=1)||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5)goto done;
- sqlite3_finalize(q);q=NULL;rt_fault("situated-decision");
+ sqlite3_finalize(q);q=NULL;
+ if(tower&&!strcmp(offers[winner].key,"converse")&&!expression_prepare_conversation(db,pid,wake,c->tick))goto done;
+ rt_fault("situated-decision");
  if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5||after.count!=b->count+3||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET revision=?1,history_head=?2,generation=?3 WHERE id=1 AND generation=?4 AND neural_tick=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.rev)||!TEXT(2,after.head)||!INT(3,c->generation+1)||!INT(4,c->generation)||!INT(5,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;

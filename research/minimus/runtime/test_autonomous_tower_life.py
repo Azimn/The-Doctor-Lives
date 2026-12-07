@@ -38,6 +38,28 @@ def verify_dream_lineage(db):
         recalls += 1
     return recalls
 
+def verify_assembly(db,native):
+    """Count actual native participants, not claimed organ completion."""
+    with sqlite3.connect(db) as conn:
+        tables={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    reads=table(db,"SELECT json_extract(value,'$.memory_id') FROM meta "
+                   "WHERE key LIKE 'small-tower:native-verified-outcome:%' "
+                   "AND json_extract(value,'$.operation')='read' AND json_extract(value,'$.status')='kept'")
+    for (mid,) in reads:
+        context="reflection:"+mid
+        assert table(db,"SELECT count(*) FROM conclave_readings WHERE context_key=?",(context,))[0][0]>0
+        assert table(db,"SELECT count(*) FROM thoughts WHERE trigger=?",(context,))[0][0]==1
+    conversations=table(db,"SELECT id FROM policy_decisions WHERE trigger='native_situated_source_choice' AND selected_action='converse'")
+    for (pid,) in conversations:
+        key="tower-conversation:"+pid
+        assert "emissions" in tables
+        assert native("certified-speech-status",db,key)["state"]=="prepared"
+        assert table(db,"SELECT sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))==[(None,None)]
+    print(json.dumps(dict(assembly_conclave_read_completions=len(reads),
+                          assembly_expression_prepared=len(conversations),
+                          expression_acknowledged=False)),flush=True)
+    return len(reads),len(conversations)
+
 def main(a):
     sys.path.insert(0,str(a.root))
     from doctor_lives.small_tower import initialize_tower, SmallTowerSource
@@ -120,6 +142,7 @@ console.log(JSON.stringify(records.map(x=>x.result)));"""
             else:
                 assert supply["route_elapsed_lower_bound"]==0
         assert route_checks>0 and positive>0
+        verify_assembly(db,native)
         recalls=verify_dream_lineage(db)
         print(json.dumps(dict(verified_dream_lineage=recalls)))
         print(json.dumps(dict(physical_receipt_count=cadence["count"],verified_elapsed_pulses=cadence["elapsed"],
@@ -222,7 +245,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before
         print(json.dumps(dict(experiment="BQ-07-association",recall=mid,
                               cue_deltas={k:delta.get(k) for k in cues},
-                              ranking_changed=baseline["ranked_memory_ids"]!=intact["ranked_memory_ids"],
+                              ranking_changed=[x[0] for x in baseline["ranked_memory_scores"]]!=[x[0] for x in intact["ranked_memory_scores"]],
                               behavioral_qualification=False)),flush=True)
         with sqlite3.connect(db) as conn:
             conn.row_factory=sqlite3.Row
@@ -244,6 +267,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     assert_progress(native,db,provider,epoch)
     verify_lived_appraisals(db,provider,epoch)
     metrics=verify_life_outcomes(db,provider,epoch,choices)
+    verify_assembly(db,native)
     print(json.dumps(dict(verified_dream_lineage=verify_dream_lineage(db))))
     print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],first_sleep_recollection=recollected,initial_dispatch_replay_checked=True,initial_fatigue_fixture=True,**metrics)))
 if __name__=='__main__':

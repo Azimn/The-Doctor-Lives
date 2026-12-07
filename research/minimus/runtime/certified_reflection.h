@@ -160,3 +160,21 @@ static int co_reflect(sqlite3 *db,Current *c,const Boundary *b,const char *memor
  sqlite3_free(intent);sqlite3_free(source);sqlite3_free(event);sqlite3_free(stimulus);sqlite3_free(query);return ok;
 }
 #endif
+
+/* Native reading completion already authenticates and admits the source.
+ * Reuse the existing Conclave and owned Noesis writer before that same
+ * transaction publishes. No host-selected reflection or second clock. */
+static int co_tower_read_reflection(sqlite3 *db,Current *c,sqlite3_int64 tick,const char *event,const char *memory,const unsigned char *text,size_t n,const HearingTime *stamp,int *performed){
+ sqlite3_stmt *q=NULL;Boundary mid={0};char context[121],hash[65],*stimulus=NULL,*query=NULL;const char *v;
+ sqlite3_int64 rev;int count=0,ok=0,k;
+ *performed=0;
+ k=snprintf(context,sizeof context,"reflection:%s",memory);
+ if(k<0||(size_t)k>=sizeof context||n>2000||memchr(text,0,n)||!(stimulus=sqlite3_mprintf("%.*s",(int)n,text)))goto done;
+ if(!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&rev)||!co_conclave_readings(db,event,context,stimulus,stamp,&count))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT group_concat(line,' ') FROM (SELECT 'I consider this possible interpretation: '||proposition||' I ask myself: '||question line FROM conclave_readings WHERE context_key=?1 AND state NOT IN ('withdrawn','ignored') ORDER BY tradition_id,id)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(query=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_finalize(q);q=NULL;
+ hex_digest((const unsigned char*)context,strlen(context),hash);
+ if(!co_context_think(db,c,tick,rev,query,context,hash,stamp,NULL))goto done;
+ *performed=1;ok=1;
+ done:sqlite3_finalize(q);release_boundary(&mid);sqlite3_free(stimulus);sqlite3_free(query);return ok;
+}
