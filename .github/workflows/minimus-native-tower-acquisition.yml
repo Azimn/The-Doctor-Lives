@@ -43,6 +43,8 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Source progress and process custody controls
+        run: node --test research/minimus/runtime/tower_provider/test_tower_source_progress.js research/minimus/runtime/tower_provider/test_tower_host_guard.js
       - name: Build canonical native runtime
         run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
       - name: Authentic Tower acquisition, recurrent state and Affectus

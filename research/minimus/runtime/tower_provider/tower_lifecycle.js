@@ -6,6 +6,7 @@ const {spawnSync}=require('node:child_process');
 const {TowerReadProvider,source}=require('./tower_read_provider');
 const {signReceipt,signOffers,signOutcome,signSocial,signFailure}=require('./tower_sign_receipt');
 const {progress,afterCheckpoint,batch,tagOf,signProgress}=require('./tower_source_progress');
+const {acquireTowerGuard,childStdio}=require('./tower_host_guard');
 function run(program,args,options={}){
  const env={...process.env};delete env.NODE_OPTIONS;delete env.NODE_PATH;
  delete env.MINIMUS_RT_FAULT;delete env.MINIMUS_TEST_WEATHER_PAIR;
@@ -17,14 +18,13 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  db=fs.realpathSync(db);exe=fs.realpathSync(exe);
  if(!Buffer.isBuffer(key)||key.length!==32)throw Error('Explicit trusted source key required');
  const p=new TowerReadProvider(root,world,epoch);
- const lock=db+'.tower-host.lock';
- // A surviving lock after a host crash requires explicit operator recovery.
- // There is no unsafe automatic stale-lock deletion.
- const fd=fs.openSync(lock,'wx',0o600);
+ const guard=acquireTowerGuard(db,p.world);
  let scratch;
  try{
+ p.inheritHostGuards(guard.descriptors);
+ const stdio=childStdio(guard.descriptors);
  scratch=fs.mkdtempSync(path.join(os.tmpdir(),'minimus-tower-'));
- const native=(cmd,...args)=>run(exe,[cmd,db,...args.map(String)]);
+ const native=(cmd,...args)=>run(exe,[cmd,db,...args.map(String)],{stdio});
  const state=()=>[native('certified-quiet-inspect'),native('certified-fingerprint').state_sha256];
  const status=(tag='-')=>progress(native('certified-tower-progress',epoch,tag));
  const input=(name,value)=>{const f=path.join(scratch,name);fs.writeFileSync(f,value,{mode:0o600});return f;};
@@ -36,7 +36,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  const pulse=request=>{
   p.checkWorld();source(p.root);
   const r=run(process.execPath,[path.join(p.root,'src/doctor_world_cli.js'),p.world],
-    {cwd:p.root,input:JSON.stringify({op:'pulse',request})});
+    {cwd:p.root,input:JSON.stringify({op:'pulse',request}),stdio});
   if(r.requestId!==request.id||!Number.isSafeInteger(r.cursor)||r.cursor<0||
      !Number.isSafeInteger(r.elapsed)||r.elapsed<1||r.elapsed>request.steps||
      !/^[a-f0-9]{64}$/.test(r.revision)||typeof r.busy!=='boolean'||typeof r.deceased!=='boolean')throw Error('Invalid original pulse result');
@@ -103,8 +103,8 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  if(snap.busy||status().pending)throw Error('Bounded activity has not reached verified completion');
  return {policy:pending.policy,selected:pending.choice,admitted,...outcome(),revision:snap.revision};
  }finally{
- if(scratch)fs.rmSync(scratch,{recursive:true,force:true});
- fs.closeSync(fd);fs.unlinkSync(lock);
+ try{if(scratch)fs.rmSync(scratch,{recursive:true,force:true});}
+ finally{guard.release();}
  }
 }
 if(require.main===module){

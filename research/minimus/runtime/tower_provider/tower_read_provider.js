@@ -4,6 +4,7 @@
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const {isDeepStrictEqual}=require('node:util');
+const {childStdio}=require('./tower_host_guard');
 const PIN='2e2ffb0658dea77da4b6cece1b783ad236bf30ff';
 const MANIFEST='2c995769410fb0f84955e20066d7526d20ca4310';
 const EPOCH=/^[a-zA-Z0-9_-]{1,63}$/;
@@ -68,8 +69,14 @@ class TowerReadProvider {
   this.world=path.resolve(world);
   this.epoch=epoch;
   this.cursorFloor=0;
+  this.hostGuards=[];
   // Do not implicitly enroll, create or migrate a world.
   this.checkWorld();
+ }
+ inheritHostGuards(descriptors){
+  childStdio(descriptors);
+  if(this.hostGuards.length)fail('Host guard is already attached');
+  this.hostGuards=Object.freeze([...descriptors]);
  }
  checkWorld(){
   if(fs.realpathSync(this.world)!==this.world||!fs.lstatSync(this.world).isFile())fail('Dedicated regular world save required');
@@ -79,7 +86,7 @@ class TowerReadProvider {
   this.checkWorld();source(this.root);
   const env={...process.env};delete env.NODE_OPTIONS;delete env.NODE_PATH;
   const r=spawnSync(process.execPath,[path.join(this.root,'src/doctor_world_cli.js'),this.world],{
-   cwd:this.root,env,input:JSON.stringify({op:'observe',after}),encoding:'utf8',timeout:60000,maxBuffer:MAX
+   cwd:this.root,env,input:JSON.stringify({op:'observe',after}),encoding:'utf8',timeout:60000,maxBuffer:MAX,stdio:childStdio(this.hostGuards)
   });
   if(r.error||r.status!==0)fail('Original provider failed: '+String(r.error||r.stderr).slice(-400));
   const s=JSON.parse(r.stdout);
