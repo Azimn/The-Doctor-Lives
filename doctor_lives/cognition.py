@@ -712,9 +712,12 @@ class PretoriusBrain:
         charge_enabled = owned_ids is not None and enabled()
         significance_active = charge_enabled and significance_enabled()
         charge_audit = []
-        from .attention_habituation import enabled as habituation_enabled, habituation_penalty
+        from .attention_habituation import (enabled as habituation_enabled, habituation_penalty,
+                                           identity_balance_enabled, identity_attention_cost)
         habituation_active = owned_ids is not None and habituation_enabled()
         habituation_audit = []
+        identity_balance_active = owned_ids is not None and identity_balance_enabled()
+        identity_balance_audit = []
         charges = {}
         if charge_enabled:
             with closing(self.store.connect()) as conn:
@@ -748,6 +751,13 @@ class PretoriusBrain:
                                          "charge": charges[row["id"]],
                                          "concern_related": concern_related,
                                          "applied_bonus": bonus * accessibility})
+            if identity_balance_active:
+                cost = identity_attention_cost(pinned="pinned" in row.get("tags", []),
+                    query_present=bool(query_tokens),
+                    concern_related=bool(self._tokens(str(row["text"])) & open_terms))
+                if audit and cost:
+                    identity_balance_audit.append({"memory_id": row["id"], "penalty": cost * accessibility})
+                score -= cost
             if habituation_active:
                 penalty = habituation_penalty(
                     now, row.get("last_rehearsed_tick"), row.get("rehearsal_count", 0),
@@ -811,6 +821,8 @@ class PretoriusBrain:
                     "emotional_charge_contributions": charge_audit,
                     "experimental_attention_habituation": habituation_active,
                     "attention_habituation_contributions": habituation_audit,
+                    "experimental_identity_balance": identity_balance_active,
+                    "identity_balance_contributions": identity_balance_audit,
                     "canon_conflict_suppressed_memory_ids": sorted(suppressed_by_canon),
                     "memory_planes": ([{"memory_id": r["id"], "plane":
                                        "owned" if r["id"] in owned_ids else "evidence"}
