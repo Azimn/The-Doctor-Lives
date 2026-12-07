@@ -166,6 +166,22 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(prefix);for(i=0;i<count;i++)sqlite3_free(history[i]);return ok;
 }
+/* Minimal native Expression participant: only a selected public conversation
+ * may prepare a greeting. Never render private Noesis text or fabricate ACK.
+ * The caller owns the canonical transaction and seals the same journal. */
+static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite3_int64 wake,sqlite3_int64 neural){
+ sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists;
+ const char *text="Good day.";
+ k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
+ if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
+ if((!exists&&!EXEC(expression_schema_sql))||!expression_schema(db))goto done;
+ hex_digest((const unsigned char*)text,strlen(text),hash);
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.emissions(delivery_key,content,content_sha256,state,before_tick,before_neural_tick) VALUES(?1,?2,?3,'prepared',?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||!INT(4,wake)||!INT(5,neural)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
