@@ -26,14 +26,16 @@ def run(a):
     env.pop("PRETORIUS_EXPERIMENTAL_HABITUATION",None)
     env.pop("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE",None)
     env.pop("PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE",None)
+    env.pop("PRETORIUS_RECOVERED_AFFECT_CURVE",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False,balance=False,palette=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False,balance=False,palette=False,recovered=False):
         e=dict(env)
         if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
         if spontaneous:e["PRETORIUS_EXPERIMENTAL_SPONTANEOUS"]="1"
         if habituation:e["PRETORIUS_EXPERIMENTAL_HABITUATION"]="1"
         if balance:e["PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE"]="1"
         if palette:e["PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE"]="1"
+        if recovered:e["PRETORIUS_RECOVERED_AFFECT_CURVE"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -343,6 +345,26 @@ def run(a):
         check("EC-R07 raw event unchanged "+label,payloads[0]==payloads[1]==payloads[2])
         print(json.dumps(dict(experiment="EC-R07",emotion=label,need=need,
                               baseline=values[0],enabled=values[1])),flush=True)
+    # Recovered V4 hysteresis: real sequential authenticated acquisition.
+    curve_source=a.out/"recovered-curve-history.sqlite3";shutil.copyfile(initial,curve_source)
+    for i in range(4):
+        call(*packet(curve_source,"eye","visual","curve-fear-"+str(i),
+            "I see a change in the room.",appraisal={"valence":-.2,"threat":.5}),palette=True)
+    prior=table(curve_source,"SELECT actual FROM needs WHERE key='continuity'")[0][0]
+    check("recovered V4 established pressure",prior>.55)
+    curve_values=[];curve_payloads=[]
+    for mode in (False,True,True):
+        fork=a.out/("curve-recovery-"+str(len(curve_values))+".sqlite3")
+        shutil.copyfile(curve_source,fork)
+        rec=call(*packet(fork,"eye","visual","curve-relief","I see a change in the room.",
+                appraisal={"valence":.6,"control":.6}),palette=True,recovered=mode)
+        curve_values.append(table(fork,"SELECT actual FROM needs WHERE key='continuity'")[0][0])
+        curve_payloads.append(json.loads(table(fork,"SELECT payload_json FROM events WHERE id=?",
+                                   (rec["event_id"],))[0][0]))
+    check("recovered V4 reversal resistance",curve_values[0]<curve_values[1]<prior)
+    check("recovered V4 restoration",curve_values[1]==curve_values[2])
+    check("recovered V4 immutable input",curve_payloads[0]==curve_payloads[1]==curve_payloads[2])
+    print(json.dumps(dict(experiment="recovered-v4",prior=prior,actual=curve_values)),flush=True)
     # EC-R08: run the affect palette, charge, habituation, identity balance
     # and spontaneous Noesis on the same sealed individual, not separate demos.
     # The identical signed acquisition is replayed from the same founder in
