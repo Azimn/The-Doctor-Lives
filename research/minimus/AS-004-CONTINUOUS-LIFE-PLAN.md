@@ -45,3 +45,108 @@ Direct development effort to the existing canonical runtime: authentic original 
 ## Authentic native Tower acquisition, 2026-12-06
 
 [Observed actual-world qualification](runtime/NATIVE-TOWER-ACQUISITION-EVIDENCE.md): same native canonical runtime now admits original verified non-social Tower receipts, learns recurrently, admits owned perception and advances persistent reviewed Affectus on one transaction. GCC/Clang both passed three genuine acquisitions, three weather ticks, three crash controls and four host refusal controls. Previous common runtime regression passed. Next bind full situated Noesis and ordered provider cursor/physical reservation to native Telos. The test action was externally selected; no autonomous Tower motor authority or formal gate promotion. Conversational development remains frozen.
+
+## Owner-approved continuous mental activity extension (2026-12-07)
+
+Source: owner-supplied meditation_interference(3).md, 21 mental processes.
+Goal: a continuously living Pretorius, not a request/response program. Silence
+from visitors does not suspend internal life; silence from Pretorius is a
+legitimate expression outcome. An implementation can be a simple game
+mechanic rather than a biological model, provided its behavior is causally
+grounded, individualized, persistent and compatible with the functional floor.
+
+### Responsibility map and implementation contract
+
+Status here describes inspected native mechanisms at 8af3e4b, not formal
+organ completion. "Partial" includes mechanisms qualified separately but not
+yet demonstrated in uninterrupted ordinary Tower life. "Open" means the
+specific phenomenon is not demonstrated by inspected evidence.
+
+| Process | Present native basis | Minimal additive mechanic and owner |
+| --- | --- | --- |
+| Mind wandering | Partial: waking thought writer, contextual retrieval | Noesis: allow an unattended salient owned cue to win the existing thought opportunity when task focus is weak. |
+| Intrusive thoughts | Partial: event-triggered concern appraisal; no autonomous intrusion proven | Affectus/Mnemosyne: unresolved high-charge cue may interrupt focus, with a bounded refractory interval. No fabricated experiences. |
+| Internal dialogue | Partial: owned first-person thoughts, not spontaneous extended self-dialogue | Noesis: a short response to the previous owned thought, optionally a question, disagreement or correction; use existing thought writer, no forced Expression. |
+| Rumination | Partial: concern pressure and repeated retrieval | Affectus/Noesis: unresolved negative concern gives related cues a decaying recurrence bonus; habituate repetition, resolution lowers pressure. |
+| Future simulation | Partial: compact hypothetical events; prospective goals incomplete | Phantasmagorium/Telos: one feasible or hypothetical next step from a current concern, with uncertainty; prediction is not a promise or event. |
+| Autobiographical memories | Partial: owned recall and rehearsal, graph activation | Mnemosyne: a current sensation or prior thought may retrieve an autobiographical fragment without a user query, preserving attribution. |
+| Emotional residue | Present scoped: persistent weather and event-driven modulation | Affectus: reuse existing signed activity/social drivers, habituation and decay; no second mood system. Test carryover during absence. |
+| Unfinished tasks | Partial: immediate commitments, due/overdue triggers | Telos: deferred owned commitments retain importance and context; return when feasible, no invented completion. |
+| Threat monitoring | Partial: threat concern cues and physical source events | Sensus/Corpus/Affectus: perceived hazards get priority proportional to threat evidence; uncertainty remains uncertainty. No universal threat knowledge. |
+| Sensory distraction | Partial: authenticated percepts and event thoughts | Sensus: sufficiently salient genuine changes interrupt ordinary attention; habituate repeated harmless cues. No generated world events. |
+| Bodily awareness | Present scoped: genuine hunger/fatigue regulation and six felt needs | Corpus: reuse actual provider sensations and existing state-line admission; bounded salience for available bodily cues, not hidden simulator values. |
+| Daydreaming | Partial: compact read/rest hypotheticals, sleep dreams | Phantasmagorium: low-demand waking opportunity can compose one short imagined fragment from owned cues; no real-world effects. |
+| Self-evaluation | Partial: competence need and consequence appraisal | Noesis/Conclave: recent verified success, failure or discrepancy may prompt a first-person assessment; no automatic praise or blame. |
+| Cognitive associations | Partial: graph spread and contextual retrieval | Mnemosyne/Noesis: carry a small set of prior thought references into the next eligible retrieval; use existing graph, bounds and inhibition. |
+| Curiosity | Present scoped: felt curiosity and intellectual regulatory pressure | Affectus/Noesis: unresolved observed question increases existing curiosity pressure, investigation or learning lowers it. |
+| Desire and craving | Partial: existing needs and regulation; craving-specific persistence unproven | Corpus/Affectus/Telos: unmet need or learned positive outcome raises relevant urge; satiety and habituation reduce it. |
+| Boredom | Partial: intellectual demand and repetition suppression | Affectus/Noesis: low novelty among recent activities gradually increases exploration pressure; novel experience reduces it. Do not punish necessary repeated work. |
+| Fatigue | Present scoped: felt needs, authenticated physical fatigue, selected sleep | Corpus: existing fatigue reduces sustained focus and increases rest pressure, rather than stopping cognition. |
+| Restlessness | Open as a distinct tested behavior | Corpus/Affectus: prolonged inactivity with unmet needs or arousal increases urge to move; successful activity or rest may relieve it. |
+| Thought suppression | Open | Noesis/Mnemosyne: only an actually attempted suppression of an identified thought creates a small temporary rebound; no global negative-thought generator. |
+| Metacognitive interference | Open | Noesis/Conclave: occasional assessment of sustained attention itself becomes a candidate thought, especially during an explicit focus attempt. |
+
+### Smallest viable common attention mechanic
+
+No eleventh organ, shadow memory, second brain, second scheduler, wall-clock
+authority or separate emotional variables duplicating existing needs. The
+scheduler must use the existing canonical source and waking transition
+semantics. The current Tower host transports genuine source receipts and
+native actions; it must not choose cognitive content or manufacture elapsed
+physical duration. First complete receipt-backed cadence. Then extend the
+existing certified waking/ordinary situated lifecycle with bounded internal
+opportunities, including while no visitor is present and between motor
+transitions where physically and canonically legal. Sleeping must not run
+ordinary waking policy; use existing replay/dream lifecycle and donor state.
+
+At each eligible opportunity derive a small set of candidates from existing
+owned state (body, perception, current intention, concern, recent thought,
+retrievable memory, imagination). Use the existing policy as the motor
+selector. A proposed attention score, not yet calibrated, is:
+
+    score = salience + unresolved_pressure + novelty + association
+            - focus_inhibition - habituation
+
+Use bounded fixed-point or existing scalar arithmetic, normalized per
+candidate; retain only a bounded top set, deterministic stable ties or the
+existing persisted random state if variability is needed. No new learned
+model. Derive terms from existing owned projections; persist only minimal
+additional focus/refractory state when not derivable from the archive.
+Quiet ticks remain legal. An attention winner may trigger existing
+first-person thought/recollection/imagination paths, or update felt
+attention without language; it must not force speech or a motor action.
+Expression is independently optional, and heard speech is a distinct
+acknowledged event. Ordinary decisions remain subject to the original
+feasible offers and verified intention closure. An urgent genuine sensory
+or bodily cue must be able to interrupt a low-priority internal focus.
+
+Meditation is an optional held-out attention qualification, not a required
+new Tower motor affordance. If a legitimate practice opportunity exists,
+focus can decay from interruptions and slowly improve through actual
+practice, bounded by existing fatigue, arousal and attention pressures.
+Initial proficiency must be low and progress noninstantaneous; calibrate
+duration and learning empirically rather than guaranteeing literal human
+years. Successful attention does not erase ongoing nonconscious state.
+No meditation thought or practice receipt may be fabricated for a world
+that does not offer it.
+
+### Integration sequence and non-regression
+
+First, measure current life without conversational input using the existing
+unmodified-founder Tower test; count actual private thought records linked
+to each situated policy, independently of speech and verified action.
+Distinguish context-driven internal thought from unsolicited no-cue mind
+wandering. Second, finish authenticated duration and integrate no-input
+attention opportunities in the existing scheduler behind a reversible
+qualification boundary. Third, add candidate pressure families incrementally
+using existing organs and compare matched trajectories with and without
+each family; require restoration and useful behavioral variation. Fourth,
+measure rest/dream continuity, competing deferred intentions, memory
+intrusion/association, focus attempts and optional Expression in the same
+persistent individual. Preserve all prior tests and reference fixtures,
+source/epoch/provenance, learned recurrent bytes and historical lineage.
+Require exact retry/restart and no duplicate cognition, no future leakage,
+no forced speech, bounded working memory, actual source receipts, and
+existing release review. Do not claim complete implementation merely
+because all 21 rows have a design. No new dialogue-engine work, production
+merge or organ certification.

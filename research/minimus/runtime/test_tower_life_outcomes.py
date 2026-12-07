@@ -136,6 +136,65 @@ def verify_life_outcomes(db, provider, epoch, choices):
                 compact_candidate_only=True, verified_terminal_outcomes=len(actual))
 
 
+def verify_unprompted_private_activity(db, choices):
+    """Observe the existing no-conversation Tower path, not a new scheduler.
+
+    The harness supplies no conversational prompt or selected activity.
+    Situated-context thought is distinct from a motor intention. This
+    verifies real persisted private cognition, not free mind wandering.
+    """
+    decisions = rows(db, """
+        SELECT p.id,p.tick,p.state_pressure_json,t.id AS intention_id,
+               t.text AS intention_text
+        FROM policy_decisions p JOIN thoughts t
+          ON t.generated_by='native_situated_source_choice:'||p.id
+        WHERE p.trigger='native_situated_source_choice'
+          AND t.trigger=p.trigger AND t.tick=p.tick
+        ORDER BY p.tick,p.id
+    """)
+    assert len(decisions) == len(choices)
+    private_ids = set()
+    with_memory = 0
+    for decision in decisions:
+        audit = json.loads(decision["state_pressure_json"])
+        assert decision["intention_text"].startswith("I intend to ")
+        internal = rows(db, """
+            SELECT t.id,t.text,t.source_record_ids_json,t.tick
+            FROM thoughts t JOIN policy_decisions p
+              ON t.generated_by='neural_policy:'||p.id
+            WHERE p.id=? AND p.trigger='situated-context'
+              AND t.trigger=p.trigger AND t.tick=p.tick
+        """, (audit["abstract_policy_id"],))
+        assert len(internal) == 1, (decision["id"], internal)
+        thought = internal[0]
+        assert thought["id"] != decision["intention_id"]
+        assert thought["id"] not in private_ids
+        assert thought["tick"] == decision["tick"]
+        assert thought["text"].startswith("I ")
+        private_ids.add(thought["id"])
+        refs = json.loads(thought["source_record_ids_json"])
+        assert isinstance(refs, list)
+        with_memory += bool(refs)
+        # Check the exact existing protected private_thought entry, not
+        # merely a generated string or an intention mislabeled as thought.
+        history = rows(db, """
+            SELECT value FROM meta
+            WHERE key LIKE 'ipseity:%'
+              AND json_extract(value,'$.phase')='private_thought'
+              AND json_extract(value,'$.content[0].source_refs[0]')=?
+        """, (thought["id"],))
+        assert len(history) == 1, (thought["id"], history)
+        content = json.loads(history[0]["value"])["content"][0]
+        assert content["text"] == thought["text"]
+        assert content["mode"] == "internal_thought"
+        assert content["attribution"] == "self_observed"
+        assert content["external"] is False
+    return dict(no_conversational_prompt=True,
+                private_situated_thoughts=len(private_ids),
+                private_thoughts_with_source_records=with_memory,
+                spontaneous_no_cue_thoughts_measured=False)
+
+
 def run_natural_life(a, db, provider, epoch, native, host, assert_progress, verify_appraisals):
     """Unmodified original founder world; observe ordinary autonomous life."""
     initial = provider.observe().first_person
@@ -154,6 +213,7 @@ def run_natural_life(a, db, provider, epoch, native, host, assert_progress, veri
     assert_progress(native, db, provider, epoch)
     verify_appraisals(db, provider, epoch)
     metrics = verify_life_outcomes(db, provider, epoch, choices)
+    metrics.update(verify_unprompted_private_activity(db, choices))
     final = provider.observe().first_person
     print(json.dumps(dict(
         autonomous_completed_activities=kept, autonomous_failed_activities=broken,

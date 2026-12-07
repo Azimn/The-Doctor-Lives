@@ -47,3 +47,7 @@ Parent 3839586dc419c315c3d8d1ee07990123bb6ba624 passed all five push workflows, 
 ## Supply provenance regression correction
 
 Parent 75710689ad6f1ce74926de5b4db5c337117c8125: brain-tests and RT-N03 passed; authentic Tower acquisition run 47914037292 failed on both compilers at test_tower_experience.py:319 during natural life. The test compared the developmental donor's full room sentence to the prospective donor's normalized garden key. Use the actual prospective room parser for this assertion; retain all provenance and arithmetic checks. No production behavior or release gate changed. Exact-commit CI pending.
+
+## Continuous mental activity baseline (2026-12-07)
+
+Parent 8af3e4b640dab6c5b16c578670c4cf8b3cdcaf2a: brain-tests 47915020595, RT-N03 47915020597 and authentic Tower acquisition 47915020605 all completed successfully. Owner's 21-process meditation list is mapped into the existing AS-004 plan, with explicit scoped statuses, no added organ or clock, and a non-regression-first implementation sequence. The natural-founder regression now verifies that each endogenous situated decision has a distinct actual private thought with exact protected first-person history, and reports its source-record participation. This measures existing contextual thought in the absence of conversational input, not spontaneous no-cue cognition, meditation, or completion of the new mechanisms. No production runtime behavior changed. Exact new CI pending.
