@@ -25,13 +25,15 @@ def run(a):
     env.pop("PRETORIUS_EXPERIMENTAL_SPONTANEOUS",None)
     env.pop("PRETORIUS_EXPERIMENTAL_HABITUATION",None)
     env.pop("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE",None)
+    env.pop("PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False,balance=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False,balance=False,palette=False):
         e=dict(env)
         if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
         if spontaneous:e["PRETORIUS_EXPERIMENTAL_SPONTANEOUS"]="1"
         if habituation:e["PRETORIUS_EXPERIMENTAL_HABITUATION"]="1"
         if balance:e["PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE"]="1"
+        if palette:e["PRETORIUS_EXPERIMENTAL_EMOTION_PALETTE"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -321,6 +323,26 @@ def run(a):
     print(json.dumps(dict(experimental_spontaneous_ticks=len(idle_thoughts),quiet_control_ticks=span,
                           spontaneous_ticks=[r[1] for r in idle_thoughts],
                           no_conversational_prompt=True,physical_cadence_qualified=False)),flush=True)
+    # EC-R07: identical authenticated event, differentiated affect on/off.
+    for label,app,need,direction in (
+        ("pride",{"valence":.4,"achievement":.6},"competence",-1),
+        ("fear",{"valence":-.2,"threat":.5},"continuity",1),
+        ("fascination",{"valence":.2,"novelty":.6,"creation":.6},"curiosity",1),
+        ("loneliness",{"isolation":.6},"affiliation",1)):
+        values=[];payloads=[]
+        for mode in (False,True,True):
+            fork=a.out/("palette-"+label+"-"+str(len(values))+".sqlite3")
+            shutil.copyfile(initial,fork)
+            rec=call(*packet(fork,"eye","visual","palette-"+label,
+                "I see a change in the room.",appraisal=app),palette=mode)
+            values.append(table(fork,"SELECT actual FROM needs WHERE key=?",(need,))[0][0])
+            payloads.append(json.loads(table(fork,"SELECT payload_json FROM events WHERE id=?",
+                                    (rec["event_id"],))[0][0]))
+        check("EC-R07 distinct owned need response "+label,direction*(values[1]-values[0])>0)
+        check("EC-R07 restoration "+label,values[1]==values[2])
+        check("EC-R07 raw event unchanged "+label,payloads[0]==payloads[1]==payloads[2])
+        print(json.dumps(dict(experiment="EC-R07",emotion=label,need=need,
+                              baseline=values[0],enabled=values[1])),flush=True)
     # EC-R04: combine real native emotional retrieval and unprompted thought.
     # Do not select the target memory or require a particular mental outcome.
     charged_idle=a.out/"charged-idle-source.sqlite3";shutil.copyfile(initial,charged_idle)
