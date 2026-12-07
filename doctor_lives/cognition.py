@@ -583,6 +583,8 @@ class PretoriusBrain:
         subject=None
         subject_digest=None
         prior_social_arousal = None
+        personal_appraisal = None
+        from .recovered_subject_appraisal import appraise_relationship, relationship_appraisal_enabled
         from .social_appraisal import enabled as social_appraisal_enabled, social_arousal
         if ownership_required(self) or exp.source.startswith("laboratory-home:"):
             # The source-verified Laboratory bridge shares the same owning
@@ -599,13 +601,17 @@ class PretoriusBrain:
                 # The initializer refuses inhabited or modified legacy state.
                 subject.initialize_owned_state(conn)
                 subject.admit_pinned_preawakening(conn)
-                if exp.actor and ownership_required(self) and social_appraisal_enabled():
+                if exp.actor and subject._bound_in(conn) and (
+                        social_appraisal_enabled() or relationship_appraisal_enabled()):
                     subject.require_prior_state(conn, "relationships")
-                    peer = conn.execute("SELECT trust,irritation FROM relationships WHERE peer_id=?",
+                    peer = conn.execute("SELECT trust,irritation,affection FROM relationships WHERE peer_id=?",
                                         (self._slug_actor(exp.actor),)).fetchone()
                     if peer is not None:
-                        prior_social_arousal = social_arousal(exp.arousal, float(peer["trust"]),
-                                                              float(peer["irritation"]))
+                        if social_appraisal_enabled():
+                            prior_social_arousal = social_arousal(exp.arousal, float(peer["trust"]),
+                                                                  float(peer["irritation"]))
+                        if relationship_appraisal_enabled():
+                            personal_appraisal = dict(peer)
             tick = self.store.advance_tick(conn)
             evidence_class = "external_statement" if exp.external else "lived_runtime_memory"
             event_id = self.store.event(
@@ -619,6 +625,13 @@ class PretoriusBrain:
                 + .11 * max(exp.novelty, 0.0) + .14 * max(exp.threat, 0.0),
                 .25, .95,
             )
+            # The recovered Ensemble equation uses the verified prior peer
+            # state. Only relationship relevance is consumed here; unknown
+            # goals, identity stakes and cooperation are not guessed.
+            if personal_appraisal is not None:
+                relevance = appraise_relationship(event_id, exp.kind, exp.social,
+                                                   exp.intimacy, personal_appraisal)
+                base = clamp(base + .05 * relevance, .25, .95)
             classification = None if exp.external else self._runtime_classification(exp.kind, exp.source)
             memory_id = self.store.add_memory(
                 conn, tick, exp.text, exp.source, exp.kind, evidence_class,
