@@ -33,6 +33,15 @@ def charge_by_memory(connection, tick):
     return dict(connection.execute(CHARGE_SQL, (tick,)))
 
 
-def contextual_bonus(charge, *, query_present, related):
-    """Unrelated cues do not reactivate emotional material."""
-    return charge * (float(related) if query_present else 0.4)
+def significance_enabled():
+    return os.environ.get("PRETORIUS_EXPERIMENTAL_SIGNIFICANCE") == "1"
+
+
+def contextual_bonus(charge, *, query_present, related, concern_related=False):
+    """An existing owned concern can amplify, but never create, charge.
+
+    This is present concern resonance at retrieval, not historical appraisal.
+    The caller must derive concern_related from verified owned open terms.
+    """
+    multiplier = 1.5 if concern_related else 1.0
+    return min(0.45, charge * multiplier) * (float(related) if query_present else 0.4)
