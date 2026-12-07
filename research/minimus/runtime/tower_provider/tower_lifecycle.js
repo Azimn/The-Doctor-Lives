@@ -1,0 +1,97 @@
+'use strict';
+// One externally scheduled cycle at a time. The canonical brain chooses,
+// reserves and closes; this host transports its decisions without scoring.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
+const {spawnSync}=require('node:child_process');
+const {TowerReadProvider,source}=require('./tower_read_provider');
+const {signReceipt,signOffers,signOutcome}=require('./tower_sign_receipt');
+function run(program,args,options={}){
+ const env={...process.env};delete env.NODE_OPTIONS;delete env.NODE_PATH;
+ delete env.MINIMUS_RT_FAULT;delete env.MINIMUS_TEST_WEATHER_PAIR;
+ const p=spawnSync(program,args,{encoding:'utf8',timeout:120000,maxBuffer:16000000,env,...options});
+ if(p.error||p.status!==0)throw Error('Lifecycle command refused: '+args[0]+' '+String(p.error||p.stderr).slice(-500));
+ return JSON.parse(p.stdout);
+}
+function cycle({root,world,epoch,db,exe,key},options={}){
+ db=fs.realpathSync(db);exe=fs.realpathSync(exe);
+ if(!Buffer.isBuffer(key)||key.length!==32)throw Error('Explicit trusted source key required');
+ const p=new TowerReadProvider(root,world,epoch);
+ const lock=db+'.tower-host.lock';
+ // A surviving lock after a host crash requires explicit operator recovery.
+ // There is no unsafe automatic stale-lock deletion.
+ const fd=fs.openSync(lock,'wx',0o600);
+ let scratch;
+ try{
+ scratch=fs.mkdtempSync(path.join(os.tmpdir(),'minimus-tower-'));
+ const native=(cmd,...args)=>run(exe,[cmd,db,...args.map(String)]);
+ const state=()=>[native('certified-quiet-inspect'),native('certified-fingerprint').state_sha256];
+ const status=()=>native('certified-tower-status',epoch);
+ const input=(name,value)=>{const f=path.join(scratch,name);fs.writeFileSync(f,value,{mode:0o600});return f;};
+ const receipt=(r,event=null)=>{
+  const [s,d]=state(),v=event?signOutcome(p,event,s,d,key):signReceipt(p,r,s,d,key);
+  const args=[v.epoch,v.kind,v.event,v.tick,v.operation,input('text',v.text),input('token',v.token)];
+  return event?native('certified-tower-outcome',...args,v.policy,v.source_hash):native('certified-tower-sense',...args);
+ };
+ const pulse=request=>{
+  p.checkWorld();source(p.root);
+  const r=run(process.execPath,[path.join(p.root,'src/doctor_world_cli.js'),p.world],
+    {cwd:p.root,input:JSON.stringify({op:'pulse',request})});
+  if(r.requestId!==request.id||!Number.isSafeInteger(r.cursor)||r.cursor<0||
+     !Number.isSafeInteger(r.elapsed)||r.elapsed<1||r.elapsed>request.steps||
+     !/^[a-f0-9]{64}$/.test(r.revision)||typeof r.busy!=='boolean'||typeof r.deceased!=='boolean')throw Error('Invalid original pulse result');
+  return r;
+ };
+ const admitted=[];
+ function reconcile(){
+  const snap=p.snapshot(),prior=status(),seen=new Set(prior.seen);
+  for(const e of snap.events){
+   const r=e.receipt,tag=r.kind+':'+r.event_id;
+   if(seen.has(tag))continue;
+   if(r.actor!==null||e.epistemic!=='witnessed_experience'||e.kind==='action_failed')
+    throw Error('Unsupported source event requires reviewed ingress: '+e.kind);
+   if(e.kind==='completed'){
+    const pending=status().pending;
+    if(!pending||pending.policy!==e.policy_ref)throw Error('Completion has no matching pending native intention');
+    admitted.push(receipt(r,e));
+   }else admitted.push(receipt(r));
+   seen.add(tag);
+  }
+  return snap;
+ }
+ let snap=reconcile(),pending=status().pending;
+ if(!pending){
+  if(snap.busy||snap.deceased)throw Error('No available autonomous activity');
+  if(!status().seen.includes('observation:'+snap.observation.event_id))admitted.push(receipt(snap.observation));
+  const [s,d]=state(),o=signOffers(p,s,d,key);
+  native('certified-tower-situated',epoch,'observation',o.revision,input('offers',o.packet),input('offer-token',o.token));
+  pending=status().pending;
+  if(!pending)throw Error('Native choice did not reserve its intention');
+ }
+ if(options.reserveOnly)return {pending,admitted,reserved_only:true};
+ // Replay identical original dispatch after any clean process restart.
+ // Request ID, revision and action are derived solely from the committed brain.
+ const request={id:'native_'+pending.policy,steps:1000,revision:pending.revision,choice:pending.choice,policyRef:pending.policy};
+ pulse(request);
+ if(options.dispatchOnly)return {pending,admitted,dispatched_only:true};
+ snap=reconcile();
+ for(let n=0;snap.busy&&n<64;n++){
+  if(!status().pending)throw Error('Physical activity outlived its commitment');
+  const id='resume_'+crypto.createHash('sha256').update(pending.policy+'\n'+snap.revision).digest('hex');
+  pulse({id,steps:1000,revision:snap.revision,choice:null,policyRef:null});
+  snap=reconcile();
+ }
+ if(snap.busy||status().pending)throw Error('Bounded activity has not reached verified completion');
+ return {policy:pending.policy,selected:pending.choice,admitted,completed:true,revision:snap.revision};
+ }finally{
+ if(scratch)fs.rmSync(scratch,{recursive:true,force:true});
+ fs.closeSync(fd);fs.unlinkSync(lock);
+ }
+}
+if(require.main===module){
+ const [root,world,epoch,db,exe,keyFile,mode='cycle']=process.argv.slice(2);
+ if(!['cycle','reserve','dispatch'].includes(mode))throw Error('Unknown mode');
+ const raw=fs.readFileSync(keyFile,'utf8').trim();
+ if(!/^[a-f0-9]{64}$/.test(raw))throw Error('Invalid source key file');
+ console.log(JSON.stringify(cycle({root,world,epoch,db,exe,key:Buffer.from(raw,'hex')},{reserveOnly:mode==='reserve',dispatchOnly:mode==='dispatch'})));
+}
+module.exports={cycle};
