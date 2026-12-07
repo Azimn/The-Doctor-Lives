@@ -314,7 +314,7 @@ static int co_tower_source_advance(sqlite3 *db,const Current *c,const Boundary *
  sqlite3_finalize(q);q=NULL;
  rt_fault("tower-progress-written");
  /* A transport checkpoint must not change any cognitive clock or history. */
- if(!read_boundary(db,&after)||strcmp(after.wake,b->wake)||strcmp(after.rev,b->rev)||
+ if(!co_quiet_boundary(db,&after)||strcmp(after.wake,b->wake)||strcmp(after.rev,b->rev)||
     strcmp(after.head,b->head)||strcmp(after.world,b->world)||after.count!=b->count||
     !custody_write(db,0,NULL))goto done;
  rt_fault("tower-progress-before-commit");
