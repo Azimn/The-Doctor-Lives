@@ -135,11 +135,12 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
  puts(result);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(result);sqlite3_free(source);return ok;
 }
+static int co_phanta(sqlite3 *,sqlite3_int64,const char *,const char *,const char *,const char *,int *,int *);
 int tt_reconcile(sqlite3 *,const char *,const char *,const char *,const char *,const char *,const char *,const char *,sqlite3_int64);
 static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,const char *world_policy,const char *world_hash,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){
  sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL,*policy=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
- const unsigned char *text=content->bytes;const char *key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0,closed=0;Current next_c;
+ const unsigned char *text=content->bytes;const char *key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0,closed=0,phrev=0,phentries=0;Current next_c;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
  Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0};
  sqlite3_str *builder=NULL;
@@ -218,9 +219,11 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   sqlite3_finalize(q);q=NULL;
   if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
   sqlite3_finalize(q);q=NULL;closed=1;rt_fault("tower-outcome-closed");
+  if(!co_phanta(db,next,id,source,world_op,mem,&phrev,&phentries))goto done;
+  rt_fault("tower-imagination");
  }
- if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified+changed+3*thought+2*weather+closed||
-  after.count!=b->count+1+certified+changed+2*thought+weather||strcmp(after.world,b->world))goto done;
+ if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified+changed+3*thought+2*weather+closed+phrev||
+  after.count!=b->count+1+certified+changed +2*thought+weather+phentries||strcmp(after.world,b->world))goto done;
  rt_fault("sensory-policy-projected");
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4,waking_tick=?5,revision=?6,history_head=?7 WHERE id=1 AND generation=?8 AND neural_tick=?9",-1,&q,NULL)!=SQLITE_OK||
   !BLOB(1,image.bytes,image.n)||!TEXT(2,hash)||!INT(3,s.tick)||!INT(4,c->generation+1)||!TEXT(5,after.wake)||!TEXT(6,after.rev)||!TEXT(7,after.head)||

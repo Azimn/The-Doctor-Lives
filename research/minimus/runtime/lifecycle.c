@@ -161,6 +161,7 @@ static int subject_preflight(void *fp,const unsigned char *text,size_t n,int *fl
 #include "policy_bridge.h"
 #include "thought_lifecycle.h"
 #include "certified_waking.h"
+#include "tower_phanta_life.h"
 #include "certified_policy.h"
 #include "certified_sleep.h"
 #include "certified_reflection.h"
