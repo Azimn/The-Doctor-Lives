@@ -53,6 +53,20 @@ static void co_peer_slug(const char *actor,char out[81]){
  }
  out[k]=0;
 }
+#include "social_appraisal.h"
+static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arousal,double *out){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_SOCIAL_APPRAISAL");
+ sqlite3_stmt *q=NULL;char peer[81];int rc,ok=0;
+ *out=arousal;
+ if(!mode||strcmp(mode,"1"))return 1;
+ if(!co_prior_state(db,"relationships","peer_id"))goto done;
+ co_peer_slug(actor,peer);
+ if(sqlite3_prepare_v2(db,"SELECT trust,irritation FROM main.relationships WHERE peer_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,peer))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_DONE)ok=1;
+ else if(rc==SQLITE_ROW&&social_arousal(arousal,sqlite3_column_double(q,0),sqlite3_column_double(q,1),out)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 static double co_unit(double v){return fmax(0.,fmin(1.,v));}
 static int co_relationship_line(sqlite3 *db,const char *peer,sqlite3_int64 tick,const char *event){
  sqlite3_stmt *q=NULL;SDHash d;char rowhash[65],values[5][64],buf[64],key[sizeof PREFIX+44];
