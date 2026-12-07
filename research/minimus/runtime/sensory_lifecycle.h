@@ -97,21 +97,21 @@ static char *sensory_payload(sqlite3 *db,const unsigned char *text,size_t n,int 
  sqlite3_str_appendchar(s,1,'}');
  done:v=sqlite3_str_finish(s);if(!ok){sqlite3_free(v);return NULL;}return v;
 }
-static int sensory_rows(sqlite3 *db,const char *source,const unsigned char *text,size_t n,int withheld,sqlite3_int64 tick,const char *evt,const char *mem,const HearingTime *stamp,const double *appraisal,const char *actor){
+static int sensory_rows(sqlite3 *db,const char *source,const unsigned char *text,size_t n,int withheld,sqlite3_int64 tick,const char *evt,const char *mem,const HearingTime *stamp,const double *appraisal,const char *actor,const char *kind){
  sqlite3_stmt *q=NULL;char *payload=sensory_payload(db,text,n,withheld,appraisal,actor),*reason=hearing_reason(db,source);int ok=0;
  double base=appraisal?fmax(.25,fmin(.95,.40+.16*fabs(appraisal[0])+.12*fabs(appraisal[1])+.11*fmax(appraisal[5],0.)+.14*fmax(appraisal[8],0.))):.4;
  if(!payload||!reason)goto done;
  if(sqlite3_prepare_v2(db,"INSERT INTO events(id,tick,created_at,kind,source,payload_json,evidence_class,external,confidence,parent_id) VALUES(?1,?2,?3,?6,?4,?5,'lived_runtime_memory',0,1.0,NULL)",-1,&q,NULL)!=SQLITE_OK||
-  !TEXT(1,evt)||!INT(2,tick)||!TEXT(3,stamp->utc)||!TEXT(4,source)||!TEXT(5,payload)||!TEXT(6,actor?"social":"observation")||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  !TEXT(1,evt)||!INT(2,tick)||!TEXT(3,stamp->utc)||!TEXT(4,source)||!TEXT(5,payload)||!TEXT(6,kind)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json,source_event_id) VALUES(?1,?2,?2,?8,?3,?4,'lived_runtime_memory',0,1.0,0,?7,?5,?6)",-1,&q,NULL)!=SQLITE_OK||
-  !TEXT(1,mem)||!INT(2,tick)||!hearing_text(q,3,text,n)||!TEXT(4,source)||!TEXT(5,withheld?"[\"content_withheld\", \"ingress:world\"]":"[\"ingress:world\"]")||!TEXT(6,evt)||sqlite3_bind_double(q,7,base)!=SQLITE_OK||!TEXT(8,actor?"social":"observation")||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  !TEXT(1,mem)||!INT(2,tick)||!hearing_text(q,3,text,n)||!TEXT(4,source)||!TEXT(5,withheld?"[\"content_withheld\", \"ingress:world\"]":"[\"ingress:world\"]")||!TEXT(6,evt)||sqlite3_bind_double(q,7,base)!=SQLITE_OK||!TEXT(8,kind)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO memory_timecodes(memory_id,recorded_tick,recorded_utc,recorded_bmt_date,recorded_beat,recording_status,event_time_basis) VALUES(?1,?2,?3,?4,?5,'runtime_recorded','unknown')",-1,&q,NULL)!=SQLITE_OK||
   !TEXT(1,mem)||!INT(2,tick)||!TEXT(3,stamp->recorded)||!TEXT(4,stamp->date)||!TEXT(5,stamp->beat)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT OR REPLACE INTO memory_classifications(memory_id,autobiographical_class,event_subtype,canon_rank,continuity,material_category,wording,classification_reasoning_json,status,predecessor_memory_id,classifier,classified_at) VALUES(?1,'lived_runtime_memory',?4,NULL,'runtime','autobiography','quoted',?2,'active',NULL,'PretoriusBrain.ingest',?3)",-1,&q,NULL)!=SQLITE_OK||
-  !TEXT(1,mem)||!TEXT(2,reason)||!TEXT(3,stamp->utc)||!TEXT(4,actor?"social":"observation")||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  !TEXT(1,mem)||!TEXT(2,reason)||!TEXT(3,stamp->utc)||!TEXT(4,kind)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(payload);sqlite3_free(reason);return ok;
 }
@@ -135,23 +135,36 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
  puts(result);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(result);sqlite3_free(source);return ok;
 }
-static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*)){
+static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){
  sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL,*policy=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
- const unsigned char *text=content->bytes;const char *key;size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0;Current next_c;
+ const unsigned char *text=content->bytes;const char *key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0;Current next_c;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
  Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0};
  sqlite3_str *builder=NULL;
- if(!(source=sensory_source(id,type,event))||!sensory_request(source,request)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||!valid_int(tick,&next)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?10:2)||next!=wake+1||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||!sensory_normalized(text,n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
- if(get(db,"ipseity:laboratory-ownership-required:v1",&lab)||!lab)goto done;
+ if(world_op){
+  /* Only explicitly provisioned, non-social original Tower receipts.
+   * Physical authority stays in the independent pinned provider. */
+  if(!certified||actor||appraisal||!b->world||!*b->world||!sensory_id(id)||strlen(id)>63||
+     !sensory_id(event)||(strcmp(type,"observation")&&strcmp(type,"action"))||
+     (!strcmp(type,"observation")?*world_op!=0:!sensory_id(world_op)))goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||
+     !TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
+  sqlite3_finalize(q);q=NULL;
+  source=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",id,type,event);
+  kind="virtual_world_observation";
+ }else source=sensory_source(id,type,event);
+ if(!source||!sensory_request(source,request)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||!valid_int(tick,&next)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?10:2)||next!=wake+1||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||!sensory_normalized(text,n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+ if(get(db,"ipseity:laboratory-ownership-required:v1",&lab)||(world_op?lab!=NULL:!lab||!b->world||*b->world))goto done;
  /* This table is trusted provisioning data, copied at native init and
   * included in custody_digest. No input packet supplies the verifier key. */
- if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources WHERE source_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,type)||sqlite3_column_type(q,1)!=SQLITE_TEXT||!(key=col_text(q,1))||sqlite3_column_bytes(q,1)!=64||strlen(key)!=64||!(registry=sqlite3_mprintf("%s",key))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources WHERE source_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,world_op?"small-tower":id)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,world_op?"world":type)||sqlite3_column_type(q,1)!=SQLITE_TEXT||!(key=col_text(q,1))||sqlite3_column_bytes(q,1)!=64||strlen(key)!=64||!(registry=sqlite3_mprintf("%s",key))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(actor&&(!certified||!appraisal||!sensory_actor(actor)))goto done;
  if((appraisal&&(!certified||!sensory_appraisal(db,appraisal,scalars)))||!minimus_state_digest(db,prior_digest))goto done;
  builder=sqlite3_str_new(db);if(!builder)goto done;
- sqlite3_str_appendf(builder,"%s\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",actor?"MINIMUS:AS004:social:v1":appraisal?"MINIMUS:AS004:appraisal:v1":certified?"MINIMUS:AS004:sensory:v1":"MINIMUS:RT-N08:v1",id,type,event,tick,b->rev,c->hash,prior_digest);
+ sqlite3_str_appendf(builder,"%s\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",world_op?"MINIMUS:AS004:tower-receipt:v1":actor?"MINIMUS:AS004:social:v1":appraisal?"MINIMUS:AS004:appraisal:v1":certified?"MINIMUS:AS004:sensory:v1":"MINIMUS:RT-N08:v1",id,type,event,tick,b->rev,c->hash,prior_digest);
+ if(world_op){sqlite3_str_appendall(builder,world_op);sqlite3_str_appendchar(builder,1,'\n');}
  if(actor){sqlite3_str_appendall(builder,actor);sqlite3_str_appendchar(builder,1,'\n');}
  if(appraisal){sqlite3_str_append(builder,(const char*)appraisal->bytes,(int)appraisal->n);sqlite3_str_appendchar(builder,1,'\n');}
  sqlite3_str_append(builder,(const char*)text,(int)n);
@@ -171,7 +184,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  hearing_id("evt_",evt);hearing_id("mem_",mem);
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!sensory_rows(db,source,text,n,0,next,evt,mem,&stamp,appraisal?scalars:NULL,actor)||!append_history(db,b,text,n,next,evt,mem)||!update_needs(db,next,appraisal?scalars:NULL))goto done;
+ if(!sensory_rows(db,source,text,n,0,next,evt,mem,&stamp,appraisal?scalars:NULL,actor,kind)||!append_history(db,b,text,n,next,evt,mem)||!update_needs(db,next,appraisal?scalars:NULL))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,next)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("sensory-acquired");
  /* Legacy v0.4 has only the twelve Experience scalar inputs. The original
@@ -182,7 +195,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  hex_digest(image.bytes,image.n,hash);
  next_c=*c;next_c.tick=(sqlite3_int64)s.tick;memcpy(next_c.hash,hash,sizeof hash);
  if(finish_cognition&&!finish_cognition(db,&next_c,next,text,n,scalars,evt,source,actor,&stamp,&policy,&changed,&thought))goto done;
- if(weather_apply&&!weather_apply(db,next,mem,0,&weather))goto done;
+ if(weather_apply&&!weather_apply(db,next,mem,0,&weather,world_op))goto done;
  if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified+changed+3*thought+2*weather||
   after.count!=b->count+1+certified+changed+2*thought+weather||strcmp(after.world,b->world))goto done;
  rt_fault("sensory-policy-projected");
@@ -196,7 +209,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  rt_fault("sensory-receipt-written");
  if(!custody_write(db,0,NULL))goto done;
  rt_fault("sensory-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("sensory-after-commit");
- printf("{\"scope\":\"%s\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":%s,\"motor_authority\":false",actor?"certified_social_ingress":appraisal?"certified_appraised_sensory_ingress":certified?"certified_neutral_sensory_ingress":"authenticated_neutral_sensory_ingress",evt,mem,(long long)next,(long long)s.tick,hash,thought?"true":"false");if(policy)printf(",\"policy_projection\":%s",policy);puts("}");ok=1;
+ printf("{\"scope\":\"%s\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"deliberation_performed\":%s,\"motor_authority\":false",world_op?"certified_tower_receipt_ingress":actor?"certified_social_ingress":appraisal?"certified_appraised_sensory_ingress":certified?"certified_neutral_sensory_ingress":"authenticated_neutral_sensory_ingress",evt,mem,(long long)next,(long long)s.tick,hash,thought?"true":"false");if(policy)printf(",\"policy_projection\":%s",policy);puts("}");ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);minimus_grant_drop(grant);minimus_grants_free(grants);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
  if(registry){memset(registry,0,strlen(registry));sqlite3_free(registry);}
@@ -204,5 +217,5 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
 }
 static int sensory_legacy_needs(sqlite3 *db,sqlite3_int64 tick,const double *appraisal){return !appraisal&&native_update_needs(db,tick,1);}
-static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){return sensory_ingress_core(db,c,b,id,type,event,tick,content,NULL,NULL,token_path,0,boundary,sensory_history,sensory_legacy_needs,NULL,NULL);}
+static int sensory_ingress(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const char *token_path){return sensory_ingress_core(db,c,b,id,type,event,tick,content,NULL,NULL,token_path,0,NULL,boundary,sensory_history,sensory_legacy_needs,NULL,NULL);}
 #endif

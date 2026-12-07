@@ -317,6 +317,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"hear-ack")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"certified-social")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-appraise")&&argc==10){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
+ else if(!strcmp(cmd,"certified-tower-sense")&&argc==10){certified=1;mutating=1;if(!read_file(argv[8],&input,2000))goto done;}
  else if(!strcmp(cmd,"certified-sense")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
  else if(!strcmp(cmd,"certified-sense-inspect")&&argc==6){certified=1;}
  else if(!strcmp(cmd,"certified-fingerprint")&&argc==3){certified=1;}
@@ -339,7 +340,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-situated")){
+ if(!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-tower-sense")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-situated")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -370,7 +371,8 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
  if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
- if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
+ if(!strcmp(cmd,"certified-tower-sense")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
+ if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"sense")){ok=sensory_ingress(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,argv[8]);goto done;}
  if(!strcmp(cmd,"sense-inspect")||!strcmp(cmd,"certified-sense-inspect")){ok=sensory_inspect(db,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"advance")){ok=advance(db,&c,argv[3],expected,&input);goto done;}
@@ -383,6 +385,6 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  scores();printf("{\"scope\":\"native_recurrent_and_quiet_waking\",\"neurons\":4096,\"neural_tick\":%lld,\"waking_tick\":%s,\"state_revision\":%s,\"structural_history_entries\":%lld,\"requests\":%lld,\"checkpoint_sha256\":\"%s\",\"abstract_tendencies\":{",(long long)c.tick,b.wake,b.rev,(long long)b.count,(long long)c.generation,c.hash);
  for(i=0;i<A;i++)printf("%s\"%s\":%.17g",i?",":"",names[i],p[i]);
  printf("},\"motor_authority\":false,\"linguistic_validation\":false}\n");ok=1;goto done;
- usage:fprintf(stderr,"usage: minimus-lifecycle dialogue-moves UTF8_FILE | init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB [--certified-retrieval] | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT | certified-history-audit FROZEN_DB | certified-memory-fingerprint FROZEN_DB MEMORY_ID\n");
+ usage:fprintf(stderr,"usage: minimus-lifecycle dialogue-moves UTF8_FILE | certified-tower-sense DB EPOCH KIND EVENT TICK OP UTF8_FILE TOKEN_FILE | init NEW_DB FROZEN_DB MINP SHA256 | attach DB MINP SHA256 | advance DB REQUEST PRIOR_NEURAL_TICK MINT | heartbeat DB REQUEST PRIOR_WAKING_TICK | wake-run DB PREFIX PRIOR_WAKING_TICK COUNT | inspect DB | export DB | fingerprint DB | speech-source-digest FROZEN_JOURNAL | speech-import DB FROZEN_JOURNAL SHA256 | speech-status DB KEY | validate-subject DB UTF8_FILE | custody-preflight LEGACY_DB | seal LEGACY_DB EXPECTED_CUSTODY_SHA256 | hear-ack DB DELIVERY_KEY | sense DB SOURCE TYPE EVENT TICK UTF8_FILE TOKEN_FILE | sense-inspect DB SOURCE TYPE EVENT | policy-bridge DB [--certified-retrieval] | think-tick DB REQUEST PRIOR_WAKING_TICK | live-run DB PREFIX PRIOR_WAKING_TICK COUNT | certified-history-audit FROZEN_DB | certified-memory-fingerprint FROZEN_DB MEMORY_ID\n");
  done:if(db){if(!sqlite3_get_autocommit(db))sqlite3_exec(db,"ROLLBACK",NULL,NULL,NULL);sqlite3_close(db);}release_boundary(&b);release_bytes(&c.image);release_bytes(&input);release_bytes(&appraisal);if(!ok)fprintf(stderr,"native lifecycle rejected or commit uncertain; inspect/retry exact request\n");return ok?0:2;
 }
