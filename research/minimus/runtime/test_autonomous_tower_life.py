@@ -51,6 +51,30 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     # Fresh host process dispatches the exact same persisted reservation.
     second=host('dispatch');assert second['pending']==p
     assert native('certified-tower-status',db,epoch)['pending']==p
+    if a.fail_sleep:
+        # The original provider, not the test, emits a real policy-linked
+        # failure when a previously started sleep loses its physical bed.
+        assert provider.snapshot()['busy']
+        impairment="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store'));const H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(s.activity?.kind!=='sleep')throw Error('sleep not in progress');
+s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
+        subprocess.run(['node','-e',impairment,str(a.tower),str(world)],check=True)
+        done=host()
+        assert done['terminal'] and done['failed'] and not done['completed'] and done['policy']==p['policy']
+        assert native('certified-tower-status',db,epoch)['pending'] is None
+        assert table(db,"SELECT status FROM commitments WHERE id=?",(p['commitment_id'],))[0][0]=='broken'
+        actual=next(e for e in provider.snapshot()['events'] if e['kind']=='action_failed' and e['policyRef']==p['policy'])
+        r=provider.event_receipt(actual);assert provider.verify_receipt(r) and r.kind=='observation'
+        assert table(db,"SELECT count(*) FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")[0][0]==0
+        memory=table(db,"SELECT id FROM memories WHERE source=?",('virtual-world:small-tower:'+epoch+':observation:'+r.event_id,))[0][0]
+        drivers=json.loads(table(db,"SELECT driver_json FROM minimus_affectus_events WHERE memory_id=?",(memory,))[0][0])
+        assert [d['kind'] for d in drivers]==['goal_impediment']
+        # Replan from real post-failure conditions, not a retry of the old goal.
+        again=host('reserve');assert again['pending']['policy']!=p['policy']
+        print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
+        return
     # Third process resumes/reconciles the actual completion without policy input.
     done=host();assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
     assert native('certified-tower-status',db,epoch)['pending'] is None
@@ -81,10 +105,20 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     assert native('certified-tower-status',db,epoch)['pending'] is None
     assert table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='kept'")[0][0]==2
     assert table(db,"SELECT count(*) FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%' AND json_extract(value,'$.operation')='sleep'")[0][0]>=1
-    print(json.dumps(dict(autonomous_completed_activities=2,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
+    choices=[p['choice'],again['selected']];policies={p['policy'],again['policy']}
+    for _ in range(a.cycles-2):
+        step=host();assert step['terminal'] and step['policy'] not in policies
+        policies.add(step['policy']);choices.append(step['selected'])
+        assert native('certified-tower-status',db,epoch)['pending'] is None
+    kept=table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='kept'")[0][0]
+    broken=table(db,"SELECT count(*) FROM commitments WHERE source LIKE 'telos:native:tower:%' AND status='broken'")[0][0]
+    assert kept+broken==a.cycles
+    print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],verified_sleep=1,native_dreams=1,recollection=recollected,host_process_restarts=2,native_composition=True,initial_fatigue_fixture=True)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
+    p.add_argument('--fail-sleep',action='store_true')
+    p.add_argument('--cycles',type=int,default=2,choices=range(2,33))
     a=p.parse_args()
-    for k,v in vars(a).items():setattr(a,k,v.resolve())
+    for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     main(a)

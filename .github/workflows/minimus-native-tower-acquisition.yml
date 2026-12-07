@@ -56,4 +56,11 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
-        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-life
+        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-life --cycles 8
+
+      - name: Actual failed sleep and native replan
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-failure --fail-sleep

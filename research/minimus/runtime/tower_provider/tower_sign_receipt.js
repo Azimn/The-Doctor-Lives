@@ -73,4 +73,18 @@ function signSocial(provider,event,state,digest,key){
  return {epoch:r.world_epoch,kind:r.kind,event:r.event_id,tick,operation:'',actor:r.actor,vector,
   text:r.first_person,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
 }
-module.exports={signReceipt,signOffers,signOutcome,signSocial};
+// A failed activity is a witnessed observation, never completed experience.
+function signFailure(provider,event,state,digest,key){
+ const r=event&&event.receipt;
+ if(!r||event.kind!=='action_failed'||event.epistemic!=='witnessed_experience'||
+    !ID.test(event.policy_ref||'')||!ID.test(event.operation||'')||!HEX.test(event.sha256||'')||
+    r.kind!=='observation'||r.operation!==''||r.first_person!=='I could not complete my intended activity.'||
+    !provider.verifyEvent(event))throw Error('Unverified policy-linked failure');
+ const result=signReceipt(provider,r,state,digest,key);
+ const fields=['MINIMUS:AS004:tower-failure:v1','pretorius',result.epoch,result.kind,
+  result.event,String(result.tick),String(integer(state.state_revision)),state.checkpoint_sha256,
+  digest,event.policy_ref,event.sha256,event.operation,result.text];
+ return {...result,operation:event.operation,policy:event.policy_ref,source_hash:event.sha256,
+  token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
+}
+module.exports={signReceipt,signOffers,signOutcome,signSocial,signFailure};
