@@ -367,8 +367,19 @@ def run(a):
     check("EC-R06 explicit cue unchanged",cue_plain==cue_balanced)
     cq.write_text("",encoding="utf-8")
     balanced=dict(call("policy-bridge",charged_idle,"--certified-retrieval",cq,48,balance=True)["direct_memory_scores"])
-    check("EC-R06 idle pin priority reduced",any(.399999<plain[k]-balanced[k]<.400001
-          for k in plain.keys()&balanced.keys()))
+    # The certified founder's canonical reconstructions are authenticated
+    # without the legacy identity-root pin tag. Verify their actual IDs.
+    historical={r[0] for r in table(charged_idle,
+        "SELECT id FROM memories WHERE authored=1 AND external=0 "
+        "AND evidence_class='reconstructed_preawakening_memory'")}
+    deltas={k:plain[k]-balanced[k] for k in plain.keys()&balanced.keys()}
+    check("EC-R06 owned historical priority reduced",
+          any(k in historical and .399999<delta<.400001 for k,delta in deltas.items()))
+    check("EC-R06 every changed score is owned historical or legacy pin",
+          all(abs(delta)<1e-9 or k in historical or k in {r[0] for r in table(
+              charged_idle,"SELECT id FROM memories WHERE EXISTS "
+              "(SELECT 1 FROM json_each(tags_json) WHERE value='pinned')")}
+              for k,delta in deltas.items()))
     check("EC-R06 new experience not penalized",plain[target]==balanced[target])
     check("EC-R06 read-only controls preserve sealed bytes",sha(charged_idle)==before_charge)
     print(json.dumps(dict(experiment="EC-R06",source_memory_id=target,

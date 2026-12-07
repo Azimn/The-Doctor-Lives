@@ -10,7 +10,10 @@ static int identity_balance_apply(sqlite3 *db){
  return sqlite3_exec(db,
  "UPDATE temp.rt10_direct AS d SET score=score-.40*d.access "
  "WHERE d.concern_hit=0 AND NOT EXISTS(SELECT 1 FROM temp.rt10_query) "
- "AND EXISTS(SELECT 1 FROM json_each(d.tags_json) WHERE value='pinned') "
+ /* Canonically admitted reconstructions need not carry the legacy pin tag. */
+ "AND (EXISTS(SELECT 1 FROM json_each(d.tags_json) WHERE value='pinned') "
+ "OR EXISTS(SELECT 1 FROM main.memories m WHERE m.id=d.id AND m.authored=1 "
+ "AND m.external=0 AND m.evidence_class='reconstructed_preawakening_memory')) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_memory_owned o WHERE o.id=d.id)",
  NULL,NULL,NULL)==SQLITE_OK;
