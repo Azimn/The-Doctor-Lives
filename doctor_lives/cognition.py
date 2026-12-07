@@ -526,6 +526,7 @@ class PretoriusBrain:
         ticks = max(0, int(ticks))
         thoughts = []
         from .spontaneous_thought import enabled as spontaneous_enabled, due
+        from . import recovered_emotional_pressures as pressures
         for _ in range(ticks):
             spontaneous = False
             # Match the native certified laboratory scope. Tower physical
@@ -545,6 +546,7 @@ class PretoriusBrain:
                     spontaneous = due(next_tick, last, float(curiosity[0]))
                 tick = self.store.advance_tick(conn)
                 self._relax_needs(conn, tick)
+                pressures.advance(TowerIpseity(self), conn, tick)
                 self._update_commitments_due(conn, tick)
             overdue = any(c["status"] == "overdue" for c in self.store.open_commitments())
             if overdue or self._conscious_concerns():
@@ -584,6 +586,8 @@ class PretoriusBrain:
         subject_digest=None
         prior_social_arousal = None
         personal_appraisal = None
+        prior_pressure_trust = .5
+        from . import recovered_emotional_pressures as pressures
         from .recovered_subject_appraisal import appraise_relationship, relationship_appraisal_enabled
         from .social_appraisal import enabled as social_appraisal_enabled, social_arousal
         if ownership_required(self) or exp.source.startswith("laboratory-home:"):
@@ -602,11 +606,12 @@ class PretoriusBrain:
                 subject.initialize_owned_state(conn)
                 subject.admit_pinned_preawakening(conn)
                 if exp.actor and subject._bound_in(conn) and (
-                        social_appraisal_enabled() or relationship_appraisal_enabled()):
+                        social_appraisal_enabled() or relationship_appraisal_enabled() or pressures.enabled()):
                     subject.require_prior_state(conn, "relationships")
                     peer = conn.execute("SELECT trust,irritation,affection FROM relationships WHERE peer_id=?",
                                         (self._slug_actor(exp.actor),)).fetchone()
                     if peer is not None:
+                        prior_pressure_trust = float(peer["trust"])
                         if social_appraisal_enabled():
                             prior_social_arousal = social_arousal(exp.arousal, float(peer["trust"]),
                                                                   float(peer["irritation"]))
@@ -643,6 +648,8 @@ class PretoriusBrain:
                 subject.record_ingress(conn,source=exp.source,kind=exp.kind,text=exp.text,
                     memory_id=memory_id,event_id=event_id,external=exp.external,tick=tick,digest=subject_digest,
                     projected=projected_event)
+                pressures.advance(subject, conn, tick, exp=exp, memory_id=memory_id,
+                                  trust=prior_pressure_trust)
             self._update_needs(conn, tick, exp)
             self._update_relationship(conn, tick, exp, event_id)
             self._maybe_add_concern(conn, tick, exp)
@@ -1673,6 +1680,16 @@ class PretoriusBrain:
             projection_rule_version="subject-interface-a10",
         )
         events: list[PhenomenalEvent] = list(extra_events)
+        from .recovered_emotional_pressures import conscious_pressure
+        if ownership_required(self):
+            from .tower_ipseity import TowerIpseity
+            subject = TowerIpseity(self)
+            felt = conscious_pressure(subject)
+            if felt is not None:
+                line, ref = felt
+                events.append(subject.event("Affectus", line, PhenomenalMode.FEELING,
+                    (ref,), attribution=SubjectiveSourceKind.SELF_OBSERVED,
+                    digest=digest, tick=view.tick)[1])
 
         for item in view.experiences:
             events.append(
