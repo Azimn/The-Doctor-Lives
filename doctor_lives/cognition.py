@@ -516,14 +516,32 @@ class PretoriusBrain:
     def heartbeat(self, ticks: int = 1) -> dict[str, Any]:
         ticks = max(0, int(ticks))
         thoughts = []
+        from .spontaneous_thought import enabled as spontaneous_enabled, due
         for _ in range(ticks):
+            spontaneous = False
+            # Match the native certified laboratory scope. Tower physical
+            # time remains governed by its separate world scheduler.
+            eligible = (spontaneous_enabled()
+                        and self.store.meta(LABORATORY_OWNERSHIP) is not None
+                        and self.store.meta("small-tower:world-binding-v1") is None)
             with self.store.transaction() as conn:
+                if eligible:
+                    TowerIpseity(self).require_prior_state(conn, "needs")
+                    curiosity = conn.execute(
+                        "SELECT felt FROM needs WHERE key='curiosity'").fetchone()
+                    next_tick = self.store.tick + 1
+                    last = conn.execute(
+                        "SELECT coalesce(max(tick),0) FROM thoughts WHERE tick<?",
+                        (next_tick,)).fetchone()[0]
+                    spontaneous = due(next_tick, last, float(curiosity[0]))
                 tick = self.store.advance_tick(conn)
                 self._relax_needs(conn, tick)
                 self._update_commitments_due(conn, tick)
             overdue = any(c["status"] == "overdue" for c in self.store.open_commitments())
             if overdue or self._conscious_concerns():
                 thoughts.append(self.think("heartbeat"))
+            elif spontaneous:
+                thoughts.append(self.think("spontaneous"))
         self.neural.save(self.neural_path)
         return {
             "ticks": ticks,
