@@ -23,11 +23,13 @@ def run(a):
     env.pop("PRETORIUS_EXPERIMENTAL_CHARGE",None)
     env.pop("PRETORIUS_EXPERIMENTAL_SIGNIFICANCE",None)
     env.pop("PRETORIUS_EXPERIMENTAL_SPONTANEOUS",None)
+    env.pop("PRETORIUS_EXPERIMENTAL_HABITUATION",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False):
         e=dict(env)
         if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
         if spontaneous:e["PRETORIUS_EXPERIMENTAL_SPONTANEOUS"]="1"
+        if habituation:e["PRETORIUS_EXPERIMENTAL_HABITUATION"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -334,11 +336,14 @@ def run(a):
     check("EC-R04 actual no-cue retrieval contribution",0.<boosted[target]-plain[target]<=.12)
     check("EC-R04 evaluation is read-only",sha(charged_idle)==before_charge)
     idle_results={}
-    for label,charge,spont in (("quiet",False,False),("lesion",False,True),
-                                ("intact",True,True),("restored",True,True)):
+    for label,charge,spont,habituation in (
+            ("quiet",False,False,False),("lesion",False,True,False),
+            ("intact",True,True,False),("restored",True,True,False),
+            ("habituation_only",False,True,True),("combined",True,True,True),
+            ("combined_restore",True,True,True)):
         fork=a.out/("ec-r04-"+label+".sqlite3");shutil.copyfile(charged_idle,fork)
         receipt=call("certified-live-run",fork,"emotion-idle",start_charge,window,
-                     spontaneous=spont,charge=charge)
+                     spontaneous=spont,charge=charge,habituation=habituation)
         rows=table(fork,"SELECT tick,source_record_ids_json,text FROM thoughts WHERE trigger='spontaneous' ORDER BY tick")
         check("EC-R04 no fabricated event "+label,table(fork,"SELECT * FROM events ORDER BY id")==
               table(charged_idle,"SELECT * FROM events ORDER BY id"))
@@ -348,6 +353,14 @@ def run(a):
     check("EC-R04 quiet control",not idle_results["quiet"])
     check("EC-R04 spontaneous thought persists with charge lesioned",bool(idle_results["lesion"]))
     check("EC-R04 restoration",idle_results["intact"]==idle_results["restored"] and bool(idle_results["intact"]))
+    check("EC-R05 combined restoration",idle_results["combined"]==idle_results["combined_restore"]
+          and bool(idle_results["combined"]))
+    # Observe the actual committed thought, not just a rank score.
+    print(json.dumps(dict(experiment="EC-R05",source_memory_id=target,
+                          observed_thoughts=idle_results,
+                          habituation_changes_thought=idle_results["intact"]!=idle_results["combined"],
+                          combined_charge_changes_thought=idle_results["habituation_only"]!=idle_results["combined"],
+                          whole_life_causal_qualification=False)),flush=True)
     print(json.dumps(dict(experiment="EC-R04",source_memory_id=target,
                           no_query_charge_delta=boosted[target]-plain[target],
                           observed_thoughts=idle_results,
