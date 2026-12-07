@@ -30,4 +30,15 @@ function signReceipt(provider,receipt,state,digest,key){
  return {epoch:receipt.world_epoch,kind:receipt.kind,event:receipt.event_id,tick,operation:receipt.operation,
   text:receipt.first_person,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
 }
-module.exports={signReceipt};
+// Sign only an actual current full revision and its feasible offers.
+function signOffers(provider,state,digest,key){
+ if(!(provider instanceof TowerReadProvider)||!Buffer.isBuffer(key)||key.length!==32||
+    !state||!HEX.test(state.checkpoint_sha256)||!HEX.test(digest))throw Error('Invalid situated source context');
+ const s=provider.snapshot();
+ if(s.busy||s.deceased||!s.offers.length)throw Error('No feasible physical offers');
+ const packet=JSON.stringify(s.offers.map(o=>({...o,regulatory:0})));
+ const fields=['MINIMUS:AS004:tower-situated:v1','pretorius',s.epoch,'observation',s.revision,
+  String(integer(state.waking_tick)),String(integer(state.state_revision)),state.checkpoint_sha256,digest,packet];
+ return {epoch:s.epoch,revision:s.revision,packet,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
+}
+module.exports={signReceipt,signOffers};
