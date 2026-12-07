@@ -39,7 +39,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
     {cwd:p.root,input:JSON.stringify({op:'pulse',request}),stdio});
   if(r.requestId!==request.id||!Number.isSafeInteger(r.cursor)||r.cursor<0||
      !Number.isSafeInteger(r.elapsed)||r.elapsed<1||r.elapsed>request.steps||
-     !/^[a-f0-9]{64}$/.test(r.revision)||typeof r.busy!=='boolean'||typeof r.deceased!=='boolean')throw Error('Invalid original pulse result');
+     !/^[a-f0-9]{64}$/.test(r.revision)||typeof r.busy!=='boolean'||typeof r.deceased!=='boolean'||typeof r.replayed!=='boolean')throw Error('Invalid original pulse result');
   return r;
  };
  const admitted=[];
@@ -91,8 +91,9 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  // Request ID, revision and action are derived solely from the committed brain.
  if(![100,1000].includes(pending.dispatch_steps))throw Error('Invalid persisted dispatch budget');
  const request={id:'native_'+pending.policy,steps:pending.dispatch_steps,revision:pending.revision,choice:pending.choice,policyRef:pending.policy};
- pulse(request);
- if(options.dispatchOnly)return {pending,admitted,dispatched_only:true};
+ const pulse_receipt=pulse(request);
+ // Diagnostic transport receipt only. Not native authenticated cadence custody.
+ if(options.dispatchOnly)return {pending,admitted,dispatched_only:true,pulse_receipt};
  snap=reconcile();
  for(let n=0;snap.busy&&n<64;n++){
   if(!status().pending)throw Error('Physical activity outlived its commitment');

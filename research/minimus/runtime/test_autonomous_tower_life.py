@@ -63,7 +63,19 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     assert native('certified-tower-status',db,epoch)['pending']==p
     # Fresh host process dispatches the exact same persisted reservation.
     second=host('dispatch');assert second['pending']==p
+    assert second['pulse_receipt']['replayed'] is False
+    dispatched_world=provider.snapshot()
+    replay=host('dispatch');assert replay['pending']==p
+    replay_receipt=dict(replay['pulse_receipt'])
+    assert replay_receipt.pop('replayed') is True
+    first_receipt=dict(second['pulse_receipt']);first_receipt.pop('replayed')
+    assert replay_receipt==first_receipt,(first_receipt,replay_receipt)
+    replayed_world=provider.snapshot()
+    assert replayed_world['revision']==dispatched_world['revision']
+    assert replayed_world['cursor']==dispatched_world['cursor']
+    assert replayed_world['events']==dispatched_world['events']
     assert native('certified-tower-status',db,epoch)['pending']==p
+    print(json.dumps(dict(original_pulse_replay_exact=True,duplicate_physical_advance=False,elapsed=first_receipt['elapsed'])))
     if a.progress_controls:
         assert a.fault is not None and not a.fail_sleep
         run_progress_controls(a,native,host,db,provider,epoch,KEY,p)
@@ -94,7 +106,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         verify_lived_appraisals(db,provider,epoch)
         print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
         return
-    # Third process resumes/reconciles the actual completion without policy input.
+    # A fresh process resumes/reconciles the actual completion without policy input.
     done=host();assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
     assert native('certified-tower-status',db,epoch)['pending'] is None
     assert table(db,"SELECT status FROM commitments WHERE id=?",(p['commitment_id'],))[0][0]=='kept'
@@ -136,7 +148,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     assert_progress(native,db,provider,epoch)
     verify_lived_appraisals(db,provider,epoch)
     metrics=verify_life_outcomes(db,provider,epoch,choices)
-    print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],first_sleep_recollection=recollected,host_process_restarts=2,initial_fatigue_fixture=True,**metrics)))
+    print(json.dumps(dict(autonomous_completed_activities=kept,autonomous_failed_activities=broken,choices=choices,first_choice=p['choice'],second_choice=again['selected'],first_sleep_recollection=recollected,initial_dispatch_replay_checked=True,initial_fatigue_fixture=True,**metrics)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)

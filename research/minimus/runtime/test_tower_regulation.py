@@ -5,7 +5,7 @@ from collections import deque
 
 def oracle(root):
     ns={'deque':deque}
-    for path, names in [('tower_prospective.py',{'ROOMS','_room','_edges','first_step'}),('tower_regulation.py',{'appraisal','SUPPLY_CUES','supply_appraisal','trade_appraisal'})]:
+    for path, names in [('tower_prospective.py',{'ROOMS','_room','_edges','first_step'}),('tower_regulation.py',{'appraisal','SUPPLY_CUES','supply_appraisal','trade_appraisal','supply_route'})]:
         tree=ast.parse((root/'doctor_lives'/path).read_text(encoding='utf-8'))
         nodes=[n for n in tree.body if (isinstance(n,ast.FunctionDef) and n.name in names) or (isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in names for t in n.targets))]
         exec(compile(ast.Module(body=nodes,type_ignores=[]),path,'exec'),ns)
@@ -65,6 +65,34 @@ def supply_controls(lib, refs):
     assert f(None,0,arr,1,out)==0 and out[0]==0.
     print(f'{count} original direct supply/trade comparisons; invalid-mask refusal; no-shelf control')
 
+
+def route_controls(lib,refs):
+    f=lib.minimus_tower_supply_route
+    P=C.POINTER(C.c_char_p)
+    f.argtypes=[C.c_char_p,C.c_uint,C.c_int,C.c_uint,C.c_uint64,P,C.c_size_t,C.POINTER(C.c_double)]
+    f.restype=C.c_int
+    cues=refs['SUPPLY_CUES']
+    count=0
+    for shelf,shortages,completed in itertools.product((False,True),range(8),range(8)):
+        store=('I can see Stores shelf. ' if shelf else 'I am in my garden path. ')
+        store+=' '.join(c[0] for i,c in enumerate(cues) if shortages & (1<<i))
+        finished={c[2] for i,c in enumerate(cues) if completed & (1<<i)}
+        for known,mask,elapsed in [(0,0,0)]+list(itertools.product((1,),range(8),(0,1,99,100,101,1000))):
+            garden={c[1] for i,c in enumerate(cues) if mask & (1<<i)} if known else None
+            for offers in (['move_garden','eat'],['eat']):
+                expected=refs['supply_route'](store,finished,set(offers),garden,elapsed)
+                arr=(C.c_char_p*len(offers))(*(k.encode() for k in offers))
+                out=(C.c_double*len(offers))(*([99.]*len(offers)))
+                assert f(store.encode(),completed,known,mask,elapsed,arr,len(arr),out)==0
+                assert list(out)==[expected.get(k,0.) for k in offers],(store,finished,garden,elapsed,offers,expected,list(out))
+                count+=1
+    arr=(C.c_char_p*1)(b'move_garden')
+    out=(C.c_double*1)(99.)
+    for completed,known,mask,elapsed in ((8,1,0,0),(0,2,0,0),(0,1,8,0),(0,0,1,0),(0,0,0,1),(0,1,0,2**53)):
+        assert f(b'I can see Stores shelf.',completed,known,mask,elapsed,arr,1,out)==-1
+        assert out[0]==99.
+    print(f'{count} original supply-route comparisons; 6 refusal controls; no independent clock')
+
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--cc',default='gcc');p.add_argument('--lib',type=Path);a=p.parse_args()
     folder=Path(__file__).resolve().parent; lib=(a.lib or folder/('regulation-'+a.cc+'.so')).resolve()
@@ -73,3 +101,4 @@ if __name__=='__main__':
     native=C.CDLL(str(lib))
     run(native,refs)
     supply_controls(native,refs)
+    route_controls(native,refs)

@@ -37,8 +37,8 @@ int minimus_tower_regulation(const char *current,const char *const *offers,size_
  memcpy(out,scores,n*sizeof *out);return 0;
 }
 
-/* Original supply_appraisal and trade_appraisal. Route pressure requires
- * independently authenticated elapsed receipts and is intentionally deferred.
+/* Original supply_appraisal and trade_appraisal. Route pressure is evaluated
+ * separately, using the remembered garden offer and a proven elapsed bound.
  * Completed bits represent actual attempts since the shelf perception,
  * not proof of adequate hidden stock. */
 int minimus_tower_supply(const char *store,unsigned completed,
@@ -65,4 +65,38 @@ int minimus_tower_supply(const char *store,unsigned completed,
  }
  memcpy(out,scores,n*sizeof *out);
  return 0;
+}
+
+/* Original supply_route. The elapsed parameter is an independently established
+ * lower bound on physical receipt duration since the last garden choice.
+ * A caller without duration custody may pass zero, never a fabricated clock.
+ * If there is no prior garden choice, the donor does not defer the route.
+ */
+int minimus_tower_supply_route(const char *store,unsigned completed,
+                              int garden_known,unsigned garden_offers,
+                              uint64_t elapsed,const char *const *offers,
+                              size_t n,double *out){
+ static const char *const cues[]={"fuel is running low","water is running low",
+  "edible provisions are running low"};
+ static const double pressures[]={.16,.16,.18};
+ double scores[OFFERS]={0},pressure=0.;
+ size_t i,j;
+ if(!out||!offers||!n||n>OFFERS||(completed&~7u)||(garden_offers&~7u)||
+    (garden_known!=0&&garden_known!=1)||
+    (!garden_known&&(garden_offers||elapsed))||
+    elapsed>UINT64_C(9007199254740991)||(store&&!bounded(store,4096)))return -1;
+ for(i=0;i<n;i++){
+  if(!bounded(offers[i],64)||!*offers[i])return -1;
+  for(j=0;j<i;j++)if(!strcmp(offers[i],offers[j]))return -1;
+ }
+ if(store&&strstr(store,"I can see Stores shelf.")&&has(offers,n,"move_garden")){
+  for(i=0;i<3;i++){
+   unsigned bit=1u<<i;
+   if((completed&bit)||!strstr(store,cues[i]))continue;
+   if(garden_known&&!(garden_offers&bit)&&elapsed<100)continue;
+   if(pressure<pressures[i])pressure=pressures[i];
+  }
+  add(offers,n,scores,"move_garden",pressure);
+ }
+ memcpy(out,scores,n*sizeof *out);return 0;
 }
