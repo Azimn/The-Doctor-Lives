@@ -24,12 +24,14 @@ def run(a):
     env.pop("PRETORIUS_EXPERIMENTAL_SIGNIFICANCE",None)
     env.pop("PRETORIUS_EXPERIMENTAL_SPONTANEOUS",None)
     env.pop("PRETORIUS_EXPERIMENTAL_HABITUATION",None)
+    env.pop("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE",None)
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,resource=None,weather_pair=False,charge=False,spontaneous=False,habituation=False,balance=False):
         e=dict(env)
         if charge:e["PRETORIUS_EXPERIMENTAL_CHARGE"]="1"
         if spontaneous:e["PRETORIUS_EXPERIMENTAL_SPONTANEOUS"]="1"
         if habituation:e["PRETORIUS_EXPERIMENTAL_HABITUATION"]="1"
+        if balance:e["PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE"]="1"
         e.pop('MINIMUS_TEST_WEATHER_PAIR',None)
         if weather_pair:e['MINIMUS_TEST_WEATHER_PAIR']='1'
         if fault:e["MINIMUS_RT_FAULT"]=fault
@@ -336,14 +338,16 @@ def run(a):
     check("EC-R04 actual no-cue retrieval contribution",0.<boosted[target]-plain[target]<=.12)
     check("EC-R04 evaluation is read-only",sha(charged_idle)==before_charge)
     idle_results={}
-    for label,charge,spont,habituation in (
-            ("quiet",False,False,False),("lesion",False,True,False),
-            ("intact",True,True,False),("restored",True,True,False),
-            ("habituation_only",False,True,True),("combined",True,True,True),
-            ("combined_restore",True,True,True)):
+    for label,charge,spont,habituation,balance in (
+            ("quiet",False,False,False,False),("lesion",False,True,False,False),
+            ("intact",True,True,False,False),("restored",True,True,False,False),
+            ("habituation_only",False,True,True,False),("combined",True,True,True,False),
+            ("combined_restore",True,True,True,False),
+            ("balance_only",False,True,False,True),("balance_habituation",False,True,True,True),
+            ("all",True,True,True,True),("all_restore",True,True,True,True)):
         fork=a.out/("ec-r04-"+label+".sqlite3");shutil.copyfile(charged_idle,fork)
         receipt=call("certified-live-run",fork,"emotion-idle",start_charge,window,
-                     spontaneous=spont,charge=charge,habituation=habituation)
+                     spontaneous=spont,charge=charge,habituation=habituation,balance=balance)
         rows=table(fork,"SELECT tick,source_record_ids_json,text FROM thoughts WHERE trigger='spontaneous' ORDER BY tick")
         check("EC-R04 no fabricated event "+label,table(fork,"SELECT * FROM events ORDER BY id")==
               table(charged_idle,"SELECT * FROM events ORDER BY id"))
@@ -355,6 +359,23 @@ def run(a):
     check("EC-R04 restoration",idle_results["intact"]==idle_results["restored"] and bool(idle_results["intact"]))
     check("EC-R05 combined restoration",idle_results["combined"]==idle_results["combined_restore"]
           and bool(idle_results["combined"]))
+    check("EC-R06 combined restoration",idle_results["all"]==idle_results["all_restore"]
+          and bool(idle_results["all"]))
+    cq.write_text("homunculi",encoding="utf-8")
+    cue_plain=call("policy-bridge",charged_idle,"--certified-retrieval",cq,48)
+    cue_balanced=call("policy-bridge",charged_idle,"--certified-retrieval",cq,48,balance=True)
+    check("EC-R06 explicit cue unchanged",cue_plain==cue_balanced)
+    cq.write_text("",encoding="utf-8")
+    balanced=dict(call("policy-bridge",charged_idle,"--certified-retrieval",cq,48,balance=True)["direct_memory_scores"])
+    check("EC-R06 idle pin priority reduced",any(.399999<plain[k]-balanced[k]<.400001
+          for k in plain.keys()&balanced.keys()))
+    check("EC-R06 new experience not penalized",plain[target]==balanced[target])
+    check("EC-R06 read-only controls preserve sealed bytes",sha(charged_idle)==before_charge)
+    print(json.dumps(dict(experiment="EC-R06",source_memory_id=target,
+                          observed_thoughts={k:idle_results[k] for k in
+                              ("combined","balance_only","balance_habituation","all","all_restore")},
+                          charge_changes_thought=idle_results["balance_habituation"]!=idle_results["all"],
+                          whole_life_causal_qualification=False)),flush=True)
     # Observe the actual committed thought, not just a rank score.
     print(json.dumps(dict(experiment="EC-R05",source_memory_id=target,
                           observed_thoughts=idle_results,
