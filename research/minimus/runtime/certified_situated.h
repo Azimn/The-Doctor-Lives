@@ -4,6 +4,7 @@
 #include "certified_tower_experience.h"
 int tt_reserve(sqlite3 *,const char *,const char *,sqlite3_int64);
 int minimus_tower_regulation(const char *,const char *const *,size_t,const char *const *,size_t,double *);
+int minimus_tower_supply(const char *,unsigned,const char *const *,size_t,double *);
 typedef struct {char *key,*text;int tendency;double reg;} CoOffer;
 static void co_free_offers(CoOffer *a){int i;for(i=0;i<32;i++){sqlite3_free(a[i].key);sqlite3_free(a[i].text);}}
 static int co_offer_packet(sqlite3 *db,const Bytes *raw,CoOffer *offers,int *count,void *fp){
@@ -46,7 +47,65 @@ static int co_situated_inspect(sqlite3 *db,const char *id,const char *type,const
  if(source&&co_situated_identity(source,request,pid,tid)&&co_situated_result(db,request,pid,tid,&result)&&EXEC("COMMIT")){puts(result);ok=1;}
  sqlite3_free(source);sqlite3_free(result);return ok;
 }
-static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,CoOffer *offers,int n){
+/* Latest owned shelf observation and exact subsequent owned physical
+ * completion receipts. No hidden stock or elapsed-time approximation. */
+static int co_tower_supply(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
+ const char *const *keys,size_t n,double *scores,char **audit){
+ sqlite3_stmt *q=NULL;
+ char *prefix=NULL,*store=NULL,*mid=NULL;
+ const char *v;
+ sqlite3_int64 observed=0;
+ unsigned completed=0;
+ double supply[32];
+ size_t i;
+ int rc,ok=0;
+ prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);
+ if(!prefix)goto done;
+ if(sqlite3_prepare_v2(db,
+  "SELECT m.id,m.text,m.created_tick FROM main.memories m "
+  "JOIN rt10_memory_owned o ON o.id=m.id "
+  "WHERE m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' "
+  "AND substr(m.source,1,length(?1)+12)=?1||'observation:' "
+  "AND instr(m.text,'I can see Stores shelf.')>0 AND m.created_tick<=?2 "
+  "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||
+  !TEXT(1,prefix)||!INT(2,wake))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  if(!(v=col_text(q,0))||!(mid=sqlite3_mprintf("%s",v))||
+     !(v=col_text(q,1))||!(store=sqlite3_mprintf("%s",v)))goto done;
+  observed=sqlite3_column_int64(q,2);
+  if(observed<0||observed>wake||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ }else if(rc!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,
+  "WITH eligible AS (SELECT m.id,CASE m.text "
+  "WHEN 'I gathered fallen wood for the hearth.' THEN 1 "
+  "WHEN 'I drew a measured supply of water.' THEN 2 "
+  "WHEN 'I tended the patch beside the tower.' THEN 4 ELSE 0 END bit "
+  "FROM main.memories m JOIN rt10_memory_owned o ON o.id=m.id "
+  "JOIN main.events e ON e.id=m.source_event_id AND e.source=m.source "
+  "WHERE ?4 IS NOT NULL AND m.active=1 AND m.external=0 AND e.external=0 "
+  "AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
+  "AND e.kind=m.kind AND e.tick=m.created_tick "
+  "AND json_extract(e.payload_json,'$.text')=m.text "
+  "AND substr(m.source,1,length(?1)+7)=?1||'action:' "
+  "AND m.created_tick>?2 AND m.created_tick<=?3) "
+  "SELECT coalesce((SELECT sum(DISTINCT bit) FROM eligible),0),"
+  "json_object('version','native-remembered-supply-direct-v1','source_memory_id',?4,"
+  "'completed_memory_ids',json((SELECT json_group_array(id) FROM "
+  "(SELECT id FROM eligible WHERE bit>0 ORDER BY id))),"
+  "'route_cadence_implemented',json('false'))",
+  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,observed)||!INT(3,wake)||
+  sqlite3_bind_text(q,4,mid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
+  sqlite3_step(q)!=SQLITE_ROW)goto done;
+ completed=(unsigned)sqlite3_column_int(q,0);
+ if(!(v=col_text(q,1))||!(*audit=sqlite3_mprintf("%s",v))||
+    sqlite3_step(q)!=SQLITE_DONE||minimus_tower_supply(store,completed,keys,n,supply))goto done;
+ for(i=0;i<n;i++)if(scores[i]<supply[i]&&supply[i]>0.)scores[i]=supply[i];
+ ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(prefix);sqlite3_free(store);sqlite3_free(mid);return ok;
+}
+static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,CoOffer *offers,int n,char **supply_audit){
  sqlite3_stmt *q=NULL;char *prefix=NULL,*history[128]={0};const char *keys[32],*prior[128],*v;double scores[32];int i,count=0,rc,ok=0;
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch);
  if(!prefix)goto done;
@@ -54,6 +113,8 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
  if(sqlite3_prepare_v2(db,"SELECT m.text FROM main.memories m JOIN rt10_memory_owned o ON o.id=m.id WHERE m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND substr(m.source,1,length(?1))=?1 AND m.created_tick<=?2 ORDER BY m.created_tick DESC,m.id DESC LIMIT 128",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){if(count>=128||!(v=col_text(q,0))||!(history[count]=sqlite3_mprintf("%s",v)))goto done;prior[count]=history[count];count++;}
  if(rc!=SQLITE_DONE||minimus_tower_regulation(observation,keys,(size_t)n,prior,(size_t)count,scores)!=0)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(!co_tower_supply(db,epoch,wake,keys,(size_t)n,scores,supply_audit))goto done;
  for(i=0;i<n;i++)offers[i].reg=scores[i];
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(prefix);for(i=0;i<count;i++)sqlite3_free(history[i]);return ok;
@@ -61,7 +122,7 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
- char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL;
+ char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL;
  char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,best=0.;int n=0,i,winner=-1,ok=0;
  /* Do not silently substitute for the still-unported Tower capture and
@@ -89,7 +150,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  if(tower){
   if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM commitments WHERE status IN ('open','overdue') AND substr(source,1,length('telos:native:tower:'))='telos:native:tower:')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
   sqlite3_finalize(q);q=NULL;
-  if(!co_tower_regulate(db,id,wake,observation,offers,n))goto done;
+  if(!co_tower_regulate(db,id,wake,observation,offers,n,&supply_audit))goto done;
   for(i=0;i<n;i++)experience_keys[i]=offers[i].key;
   if(!co_tower_experience(db,id,wake,observation,experience_keys,(size_t)n,experiences))goto done;
  }
@@ -122,7 +183,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   if(winner<0||score>best||(score==best&&strcmp(offers[i].key,offers[winner].key)<0)){winner=i;best=score;}
  }
  if(winner<0||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
- if(sqlite3_prepare_v2(db,"SELECT json_object('version','native-situated-source-v1','observation_memory_id',?1,'abstract_policy_id',json_extract(?2,'$.policy_id'),'abstract_action_scores',json_extract(?2,'$.action_scores'),'shared_direct_memory_scores',json(?3),'offer_appraisals',json((SELECT json_group_object(key,json_object('tendency',tendency,'text',text,'regulatory',regulatory,'base',base,'specific_pressure',specific,'final_score',score,'state_pressure',json(appraisal),'developmental_pressure',development,'procedural_pressure',procedure,'developmental_memory_ids',json(development_ids),'procedural_memory_ids',json(procedure_ids))) FROM (SELECT * FROM co_situated_offers ORDER BY key))),'source_packet_sha256',?4,'physical_authority','none','tower_appraisals',CASE WHEN ?6 IS NULL THEN 'not_implemented_in_laboratory_scope' ELSE 'native_regulation_and_attested_consequence_procedure_supply_prospective_pending' END,'developmental_history',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-consequence-v1','native_receipts_only',json('true')) END,'procedural_memory',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-procedure-v1','native_receipts_only',json('true')) END,'tower_revision',?6,'tower_dispatch_steps',CASE WHEN ?6 IS NULL THEN NULL ELSE 100 END),(SELECT json_group_object(key,base) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_object(key,score) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j WHERE o.key=?5))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,abstract)||!TEXT(3,direct)||!TEXT(4,hash)||!TEXT(5,offers[winner].key)||sqlite3_bind_text(q,6,tower?event:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_object('version','native-situated-source-v1','observation_memory_id',?1,'abstract_policy_id',json_extract(?2,'$.policy_id'),'abstract_action_scores',json_extract(?2,'$.action_scores'),'shared_direct_memory_scores',json(?3),'offer_appraisals',json((SELECT json_group_object(key,json_object('tendency',tendency,'text',text,'regulatory',regulatory,'base',base,'specific_pressure',specific,'final_score',score,'state_pressure',json(appraisal),'developmental_pressure',development,'procedural_pressure',procedure,'developmental_memory_ids',json(development_ids),'procedural_memory_ids',json(procedure_ids))) FROM (SELECT * FROM co_situated_offers ORDER BY key))),'source_packet_sha256',?4,'physical_authority','none','tower_appraisals',CASE WHEN ?6 IS NULL THEN 'not_implemented_in_laboratory_scope' ELSE 'native_regulation_direct_supply_attested_consequence_procedure_route_prospective_pending' END,'developmental_history',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-consequence-v1','native_receipts_only',json('true')) END,'procedural_memory',CASE WHEN ?6 IS NULL THEN NULL ELSE json_object('version','tower-contextual-procedure-v1','native_receipts_only',json('true')) END,'remembered_supply',json(?7),'tower_revision',?6,'tower_dispatch_steps',CASE WHEN ?6 IS NULL THEN NULL ELSE 100 END),(SELECT json_group_object(key,base) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_object(key,score) FROM (SELECT * FROM co_situated_offers ORDER BY key)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j)),(SELECT json_group_array(value) FROM (SELECT ?1 value UNION SELECT j.value FROM co_situated_offers o,json_each(o.appraisal,'$.source_ids.history') j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.development_ids) j WHERE o.key=?5 UNION SELECT j.value FROM co_situated_offers o,json_each(o.procedure_ids) j WHERE o.key=?5))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,abstract)||!TEXT(3,direct)||!TEXT(4,hash)||!TEXT(5,offers[winner].key)||sqlite3_bind_text(q,6,tower?event:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,7,supply_audit,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(!(v=col_text(q,0))||!(audit_json=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(bases=sqlite3_mprintf("%s",v))||!(v=col_text(q,2))||!(finals=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(candidate=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(selected=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  intention=sqlite3_mprintf("I intend to %s",offers[winner].text+8);history_key=sqlite3_mprintf(PREFIX "decision:%s",pid);
@@ -145,6 +206,6 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  puts(result);ok=1;
  done:sqlite3_finalize(q);co_free_offers(offers);minimus_fp_free(fp);release_boundary(&mid);release_boundary(&after);release_bytes(&token);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
- sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);return ok;
+ sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);return ok;
 }
 #endif

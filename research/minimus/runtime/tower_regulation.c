@@ -36,3 +36,33 @@ int minimus_tower_regulation(const char *current,const char *const *offers,size_
  }
  memcpy(out,scores,n*sizeof *out);return 0;
 }
+
+/* Original supply_appraisal and trade_appraisal. Route pressure requires
+ * independently authenticated elapsed receipts and is intentionally deferred.
+ * Completed bits represent actual attempts since the shelf perception,
+ * not proof of adequate hidden stock. */
+int minimus_tower_supply(const char *store,unsigned completed,
+                         const char *const *offers,size_t n,double *out){
+ static const char *const cues[]={"fuel is running low","water is running low",
+  "edible provisions are running low"};
+ static const char *const actions[]={"gather_fuel","draw_water","tend"};
+ static const double pressure[]={.16,.16,.18};
+ double scores[OFFERS]={0};
+ size_t i,j;
+ if(!out||!offers||!n||n>OFFERS||(completed&~7u)||
+    (store&&!bounded(store,4096)))return -1;
+ for(i=0;i<n;i++){
+  if(!bounded(offers[i],64)||!*offers[i])return -1;
+  for(j=0;j<i;j++)if(!strcmp(offers[i],offers[j]))return -1;
+ }
+ if(store&&strstr(store,"I can see Stores shelf.")){
+  for(i=0;i<3;i++)
+   if(!(completed&(1u<<i))&&strstr(store,cues[i]))
+    add(offers,n,scores,actions[i],pressure[i]);
+  if(!strstr(store,cues[2])&&
+     (strstr(store,cues[0])||strstr(store,"tea is running low")))
+   add(offers,n,scores,"trade",.14);
+ }
+ memcpy(out,scores,n*sizeof *out);
+ return 0;
+}
