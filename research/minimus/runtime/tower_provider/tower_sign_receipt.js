@@ -1,0 +1,33 @@
+'use strict';
+// Trusted host handoff for the existing pinned Tower read provider.
+// No motor operation, enrollment, source key discovery or cognition.
+const crypto=require('node:crypto');
+const {TowerReadProvider}=require('./tower_read_provider');
+const HEX=/^[a-f0-9]{64}$/;
+const ID=/^[A-Za-z0-9_-]{1,64}$/;
+function integer(value){
+ if(typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value))value=Number(value);
+ if(!Number.isSafeInteger(value)||value<0)throw Error('Invalid native state counter');
+ return value;
+}
+function signReceipt(provider,receipt,state,digest,key){
+ if(!(provider instanceof TowerReadProvider)||!Buffer.isBuffer(key)||key.length!==32||
+    !receipt||receipt.world_id!=='small-tower'||receipt.world_epoch!==provider.epoch||
+    !ID.test(receipt.event_id)||!['observation','action'].includes(receipt.kind)||
+    receipt.successful!==true||receipt.actor!==null||receipt.social_valence!==0||receipt.social_kind!==null||
+    typeof receipt.first_person!=='string'||Array.from(receipt.first_person).length>500||
+    Buffer.byteLength(receipt.first_person,'utf8')>2000||
+    (receipt.kind==='observation'?receipt.operation!=='':!ID.test(receipt.operation)))
+  throw Error('Unsupported Tower receipt');
+ if(!state||!HEX.test(state.checkpoint_sha256)||!HEX.test(digest))throw Error('Invalid native state fingerprint');
+ const tick=integer(state.waking_tick)+1,revision=integer(state.state_revision);
+ if(!Number.isSafeInteger(tick))throw Error('Native waking tick overflow');
+ // Re-fetch the original source before signing. An observation is current
+ // only at its exact revision; historic event receipts are source verified.
+ if(!provider.verifyReceipt(receipt))throw Error('Unverified Tower receipt');
+ const fields=['MINIMUS:AS004:tower-receipt:v1','pretorius',receipt.world_epoch,receipt.kind,
+  receipt.event_id,String(tick),String(revision),state.checkpoint_sha256,digest,receipt.operation,receipt.first_person];
+ return {epoch:receipt.world_epoch,kind:receipt.kind,event:receipt.event_id,tick,operation:receipt.operation,
+  text:receipt.first_person,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
+}
+module.exports={signReceipt};

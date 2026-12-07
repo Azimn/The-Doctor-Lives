@@ -1,0 +1,49 @@
+name: MINIMUS authentic Tower acquisition
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/runtime/test_native_tower_acquisition.py'
+      - 'research/minimus/runtime/tower_provider/**'
+      - 'research/minimus/runtime/sensory_lifecycle.h'
+      - 'research/minimus/runtime/certified_weather.h'
+      - 'research/minimus/runtime/certified_waking.h'
+      - 'research/minimus/runtime/lifecycle.c'
+      - '.github/workflows/minimus-native-tower-acquisition.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0
+          path: certified-reference
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Septimus---Web-Sim
+          ref: 2e2ffb0658dea77da4b6cece1b783ad236bf30ff
+          path: original-tower
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Build canonical native runtime
+        run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
+      - name: Authentic Tower acquisition, recurrent state and Affectus
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python research/minimus/runtime/test_native_tower_acquisition.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --fault research/minimus/runtime/build/minimus-lifecycle-fault --out /tmp/tower-acquisition
