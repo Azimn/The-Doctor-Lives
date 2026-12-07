@@ -297,12 +297,17 @@ class PretoriusBrain:
             "continuity": max(exp.threat, 0.0) * 0.06 + max(-exp.control, 0.0) * 0.025,
         }
         from .emotion_palette import enabled as palette_enabled, need_deltas
-        if ownership_required(self) and palette_enabled():
-            for key, delta in need_deltas(exp.scalars()).items():
-                changes[key] = changes.get(key, 0.0) + delta
+        from .recovered_affect_curve import enabled as curve_enabled, recovered_affect_delta
+        affect = need_deltas(exp.scalars()) if ownership_required(self) and palette_enabled() else {}
+        recovered = bool(affect) and curve_enabled()
         for row in rows:
             key = str(row["key"])
-            actual = clamp(float(row["actual"]) + float(changes.get(key, 0.0)), 0.05, 0.95)
+            prior = float(row["actual"])
+            emotional = affect.get(key, 0.0)
+            if recovered:
+                target = 0.42 if key == "fatigue" else 0.56 if key == "curiosity" else 0.5
+                emotional = recovered_affect_delta(prior, target, emotional)
+            actual = clamp(prior + (float(changes.get(key, 0.0)) + emotional), 0.05, 0.95)
             felt = float(row["felt"])
             away = abs(actual - 0.5) > abs(felt - 0.5)
             rate = 0.35 if away else 0.12
