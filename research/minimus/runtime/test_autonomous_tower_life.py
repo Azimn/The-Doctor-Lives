@@ -86,23 +86,10 @@ const S=require(path.join(root,'src/store'));const H=require(path.join(root,'src
 const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
 if(s.activity||s.location!=='bedchamber')throw Error('unexpected founder');
 s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
-    if a.expression_assembly:
-        # A physical visitor opportunity, no cognitive mutation or forced policy.
-        # Bed maintenance removes sleep/rest for the brief starting interval;
-        # walking away remains available to the native selector.
-        js=js.replace("s.needs.energy=12;s.needs.hunger=18;",
-            "s.needs.energy=78;s.needs.hunger=18;s.needs.company=0;"
-            "const p=s.people.visitor_01;p.present=true;p.room=s.location;"
-            "p.arrivalTick=s.clock.centibeats;p.manuallyIntroduced=false;"
-            "p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;"
-            "s.worldLosses.bed=s.clock.centibeats+1200;")
     if not a.natural or a.expression_assembly:
         subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
     provider=SmallTowerSource(a.tower,world);snap=provider.snapshot()
-    if a.expression_assembly:
-        assert any(o['key']=='converse' for o in snap['offers']),snap
-        assert "I see Rosa Brandl here with me." in provider.observe().first_person
-    elif not a.natural:
+    if not a.natural or a.expression_assembly:
         assert any(o['key']=='sleep' for o in snap['offers']),snap
         assert 'I feel worn out' in provider.observe().first_person
     source=a.out/'source.sqlite3';frozen_copy(brain.store.path,source)
@@ -129,7 +116,42 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         assert not a.fail_sleep and not a.progress_controls
         conversation=None
         choices=[]
-        for _ in range(a.cycles):
+        # First let the verified fatigue fixture exercise sleep, recall and
+        # reading. This is the same cartridge and physical world throughout.
+        for _ in range(a.cycles//2):
+            step=host()
+            assert step["terminal"] and step["completed"]!=step["failed"]
+            choices.append(step["selected"])
+            if verify_assembly(db,native)[0] and verify_dream_lineage(db):
+                break
+        assert verify_assembly(db,native)[0] and verify_dream_lineage(db),("Missing initial sleep/read coverage",choices)
+        # Introduce a controlled physical encounter AFTER the first phase.
+        # This changes only world conditions, not the native brain, the
+        # clock, prior events, pulse ledger, or its choice of action.
+        # The original provider offers a co-present caller; all ordinary
+        # alternative actions remain available. No speech or event is seeded.
+        physical_before=provider.snapshot()
+        assert not physical_before["busy"] and not physical_before["deceased"]
+        fingerprint=native("certified-fingerprint",db)
+        cadence=native("certified-tower-cadence",db,epoch)
+        visitor_js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(s.activity||s.dead)throw Error('unexpected busy/deceased world');
+const p=s.people.visitor_01;
+p.present=true;p.room=s.location;p.arrivalTick=s.clock.centibeats;
+p.manuallyIntroduced=false;p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;
+s.needs.energy=78;s.needs.hunger=18;s.needs.company=0;
+S.save(file,s);"""
+        subprocess.run(['node','-e',visitor_js,str(a.tower),str(world)],check=True)
+        assert native("certified-fingerprint",db)==fingerprint
+        assert native("certified-tower-cadence",db,epoch)==cadence
+        assert provider.snapshot()["events"]==physical_before["events"]
+        assert any(o["key"]=="converse" for o in provider.snapshot()["offers"])
+        print(json.dumps(dict(assembly_fixture="staged_physical_visitor_after_native_sleep_and_read",
+                              prior_choices=choices,canonical_state_unchanged=True,
+                              physical_history_unchanged=True)),flush=True)
+        for _ in range(a.cycles-len(choices)):
             step=host()
             assert step["terminal"] and step["completed"]!=step["failed"]
             choices.append(step["selected"])
