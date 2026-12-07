@@ -305,7 +305,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"certified-weather-preview")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-weather-start")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"certified-situated")||!strcmp(cmd,"certified-tower-situated"))&&argc==8){certified=1;mutating=1;if(!read_file(argv[6],&input,32768))goto done;}
- else if(!strcmp(cmd,"certified-situated-inspect")&&argc==6){certified=1;}
+ else if((!strcmp(cmd,"certified-situated-inspect")||!strcmp(cmd,"certified-tower-situated-inspect"))&&argc==6){certified=1;}
  else if(!strcmp(cmd,"certified-reflect")&&argc==5){certified=1;mutating=1;if(!valid_int(argv[4],&expected))goto done;}
  else if(!strcmp(cmd,"certified-sleep")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"certified-live-run")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
@@ -362,7 +362,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"certified-weather-preview")){ok=co_weather_preview(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-weather-start")){ok=co_weather_start(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"certified-situated")||!strcmp(cmd,"certified-tower-situated")){ok=co_situated(db,&c,&b,argv[3],argv[4],argv[5],&input,argv[7],!strcmp(cmd,"certified-tower-situated"));goto done;}
- if(!strcmp(cmd,"certified-situated-inspect")){ok=co_situated_inspect(db,argv[3],argv[4],argv[5]);goto done;}
+ if(!strcmp(cmd,"certified-situated-inspect")||!strcmp(cmd,"certified-tower-situated-inspect")){ok=co_situated_inspect(db,argv[3],argv[4],argv[5],!strcmp(cmd,"certified-tower-situated-inspect"));goto done;}
  if(!strcmp(cmd,"certified-reflect")){ok=co_reflect(db,&c,&b,argv[3],expected);goto done;}
  if(!strcmp(cmd,"certified-sleep")){ok=co_sleep(db,&c,&b,argv[3],expected,count);goto done;}
  if(!strcmp(cmd,"certified-think-tick")){ok=rt11_tick_core(db,&c,&b,argv[3],expected,1,1,co_quiet_boundary,co_relax_needs,co_waking_policy,co_append_entry);goto done;}

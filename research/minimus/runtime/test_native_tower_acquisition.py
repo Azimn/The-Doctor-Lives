@@ -134,6 +134,69 @@ console.log(JSON.stringify(signReceipt(p,v.receipt,v.state,v.digest,Buffer.from(
     args_for(native,r,alter={'operation':'sleep'},refuse=True)
     args_for(native,first,refuse=True)
     consume(r);consume(provider.observe())
+    # Test actual owned choice on the same learned native cartridge.
+    from doctor_lives.tower_regulation import appraisal
+    import hmac
+    choice_script=node_script.replace('{signReceipt}','{signOffers}').replace('signReceipt(p,v.receipt,v.state,v.digest,','signOffers(p,v.state,v.digest,')
+    def choice_args(path,label,alter=None):
+        state=call('certified-quiet-inspect',path)
+        digest=call('certified-fingerprint',path)['state_sha256']
+        p=subprocess.run(['node','-e',choice_script,str(HERE/'tower_provider')],input=json.dumps(dict(root=str(a.tower),world=str(world),epoch=epoch,state=state,digest=digest,key=KEY)),text=True,capture_output=True,timeout=60)
+        assert p.returncode==0,p.stderr
+        out=json.loads(p.stdout)
+        if alter is not None:
+            values=json.loads(out['packet']);alter(values)
+            out['packet']=json.dumps(values,separators=(',',':'))
+            msg='\n'.join(['MINIMUS:AS004:tower-situated:v1','pretorius',epoch,'observation',out['revision'],str(state['waking_tick']),str(state['state_revision']),state['checkpoint_sha256'],digest,out['packet']])
+            out['token']=hmac.new(bytes.fromhex(KEY),msg.encode(),hashlib.sha256).hexdigest()
+        f=a.out/(label+'.offers.json');t=a.out/(label+'.offers.token')
+        f.write_text(out['packet'],encoding='utf-8');t.write_text(out['token'])
+        return ('certified-tower-situated',path,epoch,'observation',out['revision'],f,t)
+    start=a.out/'choice-start.sqlite3';shutil.copyfile(native,start)
+    args=choice_args(native,'native-choice')
+    before=call('certified-quiet-inspect',native);world_before=sha(world)
+    got=call(*args);post=call('certified-quiet-inspect',native)
+    assert not got['motor_authority'] and sha(world)==world_before
+    offers=json.loads(args[-2].read_text())
+    snapshot=provider.snapshot()
+    assert args[5]==snapshot['revision']
+    assert [(o['key'],o['text']) for o in offers]==[(o['key'],o['text']) for o in snapshot['offers']]
+    obs=provider.observe().first_person
+    prior=[r[0] for r in table(start,"SELECT text FROM memories WHERE active=1 AND external=0 AND evidence_class='lived_runtime_memory' AND substr(source,1,length(?))=? ORDER BY created_tick DESC,id DESC LIMIT 128",('virtual-world:small-tower:'+epoch+':observation:',)*2)]
+    expected=appraisal([obs],offers,prior)
+    audit=got['appraisal'];rows=audit['offer_appraisals'];direct=audit['shared_direct_memory_scores']
+    assert audit['tower_revision']==snapshot['revision']
+    assert set(rows)=={o['key'] for o in offers}
+    for key,row in rows.items():
+        assert row['regulatory']==expected.get(key,0.)
+        fam=row['state_pressure']['families'];t=row['tendency']
+        pressure=max(-.05,min(.05,max(fam['commitments'][t],fam['commitments']['persist'])+fam['history'][t]+fam['relationships'][t]+fam['concerns'][t]))
+        assert row['state_pressure']['history_retrieval_ids']==[mid for mid,_ in direct]
+        assert np.isclose(row['base'],.20*audit['abstract_action_scores'][t],atol=1e-12)
+        assert np.isclose(got['action_scores'][key],row['base']+row['regulatory']+pressure,atol=1e-12)
+    assert got['selected_action']==max(sorted(rows),key=got['action_scores'].get)
+    assert post['waking_tick']==before['waking_tick'] and post['neural_tick']==before['neural_tick'] and post['state_revision']==before['state_revision']+5
+    with contextlib.closing(sqlite3.connect(native)) as db:
+        db.row_factory=sqlite3.Row;h=verify_subject_history(db)[-1]
+    assert h['phase']=='decision' and h['content'][0]['text']=='I intend to '+rows[got['selected_action']]['text'][8:]
+    assert call('certified-tower-situated-inspect',native,epoch,'observation',args[5])==got
+    old=sha(native);call(*args,code=2);call(*choice_args(native,'duplicate-choice'),code=2);assert sha(native)==old
+    for label in ('situated-abstract','situated-decision','situated-after-commit'):
+        path=a.out/(label+'.sqlite3');shutil.copyfile(start,path);old=sha(path)
+        ar=choice_args(path,label)
+        call(*ar,exe=a.fault,fault=label,code=91)
+        call('certified-quiet-inspect',path)
+        if label!='situated-after-commit':
+            assert sha(path)==old
+            call(*ar)
+        else:call(*ar,code=2)
+        assert call('certified-tower-situated-inspect',path,epoch,'observation',ar[5])['selected_action']==got['selected_action']
+    path=a.out/'altered-choice.sqlite3';shutil.copyfile(start,path)
+    ar=choice_args(path,'nonzero-regulation',lambda values:values[0].update(regulatory=.19))
+    old=sha(path);call(*ar,code=2);assert sha(path)==old
+    ar=choice_args(path,'tamper');ar[-2].write_text(ar[-2].read_text()+' ')
+    call(*ar,code=2);assert sha(path)==old
+    print(json.dumps(dict(native_tower_choices=1,feasible_offers=len(offers),selected=got['selected_action'],regulation_comparisons=len(offers),choice_crash_controls=3,motor_authority=False)))
     print(json.dumps(dict(authentic_tower_acquisitions=transitions,neural_max_abs_error=max_error,weather_ticks=transitions,crash_controls=3,host_refusals=4,motor_authority=False)))
 if __name__=='__main__':
     p=argparse.ArgumentParser()

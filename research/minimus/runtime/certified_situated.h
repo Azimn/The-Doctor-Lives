@@ -35,14 +35,14 @@ static int co_situated_result(sqlite3 *db,const char *request,const char *pid,co
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
-static int co_situated_inspect(sqlite3 *db,const char *id,const char *type,const char *event){
- char *source=sensory_source(id,type,event),request[81],pid[40],tid[41],*result=NULL;int ok=0;
- if(source&&co_situated_identity(source,request,pid,tid)&&co_situated_result(db,request,pid,tid,&result)&&EXEC("COMMIT")){puts(result);ok=1;}
- sqlite3_free(source);sqlite3_free(result);return ok;
-}
 static char *co_tower_observation_source(const char *epoch,const char *revision){
  if(!sensory_id(epoch)||strlen(epoch)>63||strlen(revision)!=64||strspn(revision,"0123456789abcdef")!=64)return NULL;
  return sqlite3_mprintf("virtual-world:small-tower:%s:observation:%.48s",epoch,revision);
+}
+static int co_situated_inspect(sqlite3 *db,const char *id,const char *type,const char *event,int tower){
+ char *source=tower?co_tower_observation_source(id,event):sensory_source(id,type,event),request[81],pid[40],tid[41],*result=NULL;int ok=0;
+ if(source&&co_situated_identity(source,request,pid,tid)&&co_situated_result(db,request,pid,tid,&result)&&EXEC("COMMIT")){puts(result);ok=1;}
+ sqlite3_free(source);sqlite3_free(result);return ok;
 }
 static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,CoOffer *offers,int n){
  sqlite3_stmt *q=NULL;char *prefix=NULL,*history[128]={0};const char *keys[32],*prior[128],*v;double scores[32];int i,count=0,rc,ok=0;
