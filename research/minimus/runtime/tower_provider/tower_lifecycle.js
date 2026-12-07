@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const {TowerReadProvider,source}=require('./tower_read_provider');
-const {signReceipt,signOffers,signOutcome}=require('./tower_sign_receipt');
+const {signReceipt,signOffers,signOutcome,signSocial}=require('./tower_sign_receipt');
 function run(program,args,options={}){
  const env={...process.env};delete env.NODE_OPTIONS;delete env.NODE_PATH;
  delete env.MINIMUS_RT_FAULT;delete env.MINIMUS_TEST_WEATHER_PAIR;
@@ -28,9 +28,9 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  const status=()=>native('certified-tower-status',epoch);
  const input=(name,value)=>{const f=path.join(scratch,name);fs.writeFileSync(f,value,{mode:0o600});return f;};
  const receipt=(r,event=null)=>{
-  const [s,d]=state(),v=event?signOutcome(p,event,s,d,key):signReceipt(p,r,s,d,key);
+  const [s,d]=state(),social=r.actor!==null,v=social?signSocial(p,event,s,d,key):event?signOutcome(p,event,s,d,key):signReceipt(p,r,s,d,key);
   const args=[v.epoch,v.kind,v.event,v.tick,v.operation,input('text',v.text),input('token',v.token)];
-  return event?native('certified-tower-outcome',...args,v.policy,v.source_hash):native('certified-tower-sense',...args);
+  return social?native('certified-tower-social',...args,v.actor,input('vector',v.vector)):event?native('certified-tower-outcome',...args,v.policy,v.source_hash):native('certified-tower-sense',...args);
  };
  const pulse=request=>{
   p.checkWorld();source(p.root);
@@ -47,13 +47,13 @@ function cycle({root,world,epoch,db,exe,key},options={}){
   for(const e of snap.events){
    const r=e.receipt,tag=r.kind+':'+r.event_id;
    if(seen.has(tag))continue;
-   if(r.actor!==null||e.epistemic!=='witnessed_experience'||e.kind==='action_failed')
+   if(e.epistemic!=='witnessed_experience'||e.kind==='action_failed'||(r.actor!==null&&r.social_kind!=='social'))
     throw Error('Unsupported source event requires reviewed ingress: '+e.kind);
    if(e.kind==='completed'){
     const pending=status().pending;
     if(!pending||pending.policy!==e.policy_ref)throw Error('Completion has no matching pending native intention');
     admitted.push(receipt(r,e));
-   }else admitted.push(receipt(r));
+   }else admitted.push(receipt(r,r.actor!==null?e:null));
    seen.add(tag);
   }
   return snap;

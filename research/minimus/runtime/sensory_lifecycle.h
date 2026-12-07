@@ -153,14 +153,14 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  if(world_op){
   /* Only explicitly provisioned, non-social original Tower receipts.
    * Physical authority stays in the independent pinned provider. */
-  if(!certified||actor||appraisal||!b->world||!*b->world||!sensory_id(id)||strlen(id)>63||
+  if(!certified||(actor?(!appraisal||world_policy||strcmp(type,"observation")||*world_op):appraisal!=NULL)||!b->world||!*b->world||!sensory_id(id)||strlen(id)>63||
      !sensory_id(event)||(strcmp(type,"observation")&&strcmp(type,"action"))||
      (!strcmp(type,"observation")?*world_op!=0:!sensory_id(world_op)))goto done;
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||
      !TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
   sqlite3_finalize(q);q=NULL;
   source=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",id,type,event);
-  kind="virtual_world_observation";
+  kind=actor?"social":"virtual_world_observation";
  }else source=sensory_source(id,type,event);
  if(!source||!sensory_request(source,request)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||!valid_int(tick,&next)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?10:2)||next!=wake+1||c->tick>=LLONG_MAX-1||c->generation==LLONG_MAX||!sensory_normalized(text,n)||!read_file(token_path,&token,64)||token.n!=64)goto done;
  if(get(db,"ipseity:laboratory-ownership-required:v1",&lab)||(world_op?lab!=NULL:!lab||!b->world||*b->world))goto done;
@@ -170,8 +170,9 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  sqlite3_finalize(q);q=NULL;
  if(actor&&(!certified||!appraisal||!sensory_actor(actor)))goto done;
  if((appraisal&&(!certified||!sensory_appraisal(db,appraisal,scalars)))||!minimus_state_digest(db,prior_digest))goto done;
+ if(world_op&&actor){int si; if(scalars[2]!=.5)goto done;for(si=1;si<12;si++)if(si!=2&&scalars[si]!=0.)goto done;}
  builder=sqlite3_str_new(db);if(!builder)goto done;
- sqlite3_str_appendf(builder,"%s\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",world_policy?"MINIMUS:AS004:tower-outcome:v1":world_op?"MINIMUS:AS004:tower-receipt:v1":actor?"MINIMUS:AS004:social:v1":appraisal?"MINIMUS:AS004:appraisal:v1":certified?"MINIMUS:AS004:sensory:v1":"MINIMUS:RT-N08:v1",id,type,event,tick,b->rev,c->hash,prior_digest);
+ sqlite3_str_appendf(builder,"%s\npretorius\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n",world_policy?"MINIMUS:AS004:tower-outcome:v1":world_op&&actor?"MINIMUS:AS004:tower-social:v1":world_op?"MINIMUS:AS004:tower-receipt:v1":actor?"MINIMUS:AS004:social:v1":appraisal?"MINIMUS:AS004:appraisal:v1":certified?"MINIMUS:AS004:sensory:v1":"MINIMUS:RT-N08:v1",id,type,event,tick,b->rev,c->hash,prior_digest);
  if(world_policy){sqlite3_str_appendf(builder,"%s\n%s\n",world_policy,world_hash);}
  if(world_op){sqlite3_str_appendall(builder,world_op);sqlite3_str_appendchar(builder,1,'\n');}
  if(actor){sqlite3_str_appendall(builder,actor);sqlite3_str_appendchar(builder,1,'\n');}

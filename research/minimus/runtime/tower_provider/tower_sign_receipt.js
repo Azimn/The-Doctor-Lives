@@ -55,4 +55,22 @@ function signOutcome(provider,event,state,digest,key){
  return {...result,policy:event.policy_ref,source_hash:event.sha256,
   token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
 }
-module.exports={signReceipt,signOffers,signOutcome};
+// Original witnessed social projection. Source supplies actor and valence.
+function signSocial(provider,event,state,digest,key){
+ const r=event&&event.receipt;
+ if(!(provider instanceof TowerReadProvider)||!Buffer.isBuffer(key)||key.length!==32||
+    !state||!HEX.test(state.checkpoint_sha256)||!HEX.test(digest)||!r||
+    event.epistemic!=='witnessed_experience'||r.kind!=='observation'||r.operation!==''||
+    r.social_kind!=='social'||typeof r.actor!=='string'||!/^[A-Za-z0-9][A-Za-z0-9 .,'_-]{0,79}$/.test(r.actor)||
+    !Number.isFinite(r.social_valence)||Math.abs(r.social_valence)>1||
+    r.world_epoch!==provider.epoch||!ID.test(r.event_id)||!r.successful||
+    typeof r.first_person!=='string'||Buffer.byteLength(r.first_person,'utf8')>2000||!provider.verifyEvent(event))
+  throw Error('Unverified witnessed social receipt');
+ const tick=integer(state.waking_tick)+1,revision=integer(state.state_revision);
+ const vector=JSON.stringify([r.social_valence,0,.5,0,0,0,0,0,0,0,0,0]);
+ const fields=['MINIMUS:AS004:tower-social:v1','pretorius',r.world_epoch,r.kind,r.event_id,
+  String(tick),String(revision),state.checkpoint_sha256,digest,'',r.actor,vector,r.first_person];
+ return {epoch:r.world_epoch,kind:r.kind,event:r.event_id,tick,operation:'',actor:r.actor,vector,
+  text:r.first_person,token:crypto.createHmac('sha256',key).update(fields.join('\n'),'utf8').digest('hex')};
+}
+module.exports={signReceipt,signOffers,signOutcome,signSocial};
