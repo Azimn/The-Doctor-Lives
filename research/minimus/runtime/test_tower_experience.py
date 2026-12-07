@@ -266,6 +266,82 @@ def room(text):
     return _room(text)
 
 
+
+def verify_supply_provenance(db, policy, audit, candidate_ids, selected_ids, epoch):
+    """Compare applied remembered-supply pressure to the pinned donor.
+
+    Context IDs must reach the owning policy and selected thought.  A supply
+    pressure only counts as applied when it strictly raises regulation.
+    """
+    from doctor_lives.tower_regulation import (
+        SUPPLY_CUES, supply_appraisal, supply_route, trade_appraisal,
+    )
+    supply = audit["remembered_supply"]
+    offers = audit["offer_appraisals"]
+    applied = supply["applied_offer_keys"]
+    assert applied == sorted(set(applied)) and set(applied) <= set(offers)
+    prefix = "virtual-world:small-tower:" + epoch + ":"
+    def memory(mid, kind):
+        records = rows(db, """
+            SELECT m.text,m.source,m.created_tick,m.external,m.evidence_class,
+                   e.source AS event_source,e.tick AS event_tick
+            FROM memories m JOIN events e ON e.id=m.source_event_id
+            WHERE m.id=?
+        """, (mid,))
+        assert len(records) == 1, (policy["id"], mid)
+        record = records[0]
+        assert record["source"].startswith(prefix + kind + ":")
+        assert record["source"] == record["event_source"]
+        assert record["created_tick"] == record["event_tick"] <= policy["tick"]
+        assert record["external"] == 0 and record["evidence_class"] == "lived_runtime_memory"
+        return record
+    shelf = supply["source_memory_id"]
+    completed = supply["completed_memory_ids"]
+    garden = supply["last_garden_memory_id"]
+    assert supply["route_elapsed_lower_bound"] == 0
+    assert supply["route_cadence_implemented"] is False
+    if shelf is None:
+        assert not completed and not applied
+        return 0
+    store = memory(shelf, "observation")
+    assert "I can see Stores shelf." in store["text"]
+    texts = set()
+    for mid in completed:
+        item = memory(mid, "action")
+        assert item["created_tick"] > store["created_tick"]
+        assert item["text"] in {cue[2] for cue in SUPPLY_CUES}
+        texts.add(item["text"])
+    refs = {shelf, *completed}
+    garden_offers = None
+    if garden is not None:
+        refs.add(garden)
+        record = memory(garden, "observation")
+        assert room(record["text"]) == "garden"
+        gp = rows(db, "SELECT tick,state_pressure_json FROM policy_decisions WHERE id=?",
+                  (supply["last_garden_policy_id"],))
+        assert len(gp) == 1 and gp[0]["tick"] == record["created_tick"]
+        ga = json.loads(gp[0]["state_pressure_json"])
+        assert ga["observation_memory_id"] == garden
+        garden_offers = set(ga["offer_appraisals"])
+        mask = sum(1 << i for i, cue in enumerate(SUPPLY_CUES) if cue[1] in garden_offers)
+        assert mask == supply["last_garden_offer_mask"]
+    expected = supply_appraisal(store["text"], texts, set(offers))
+    expected.update(trade_appraisal(store["text"], set(offers)))
+    expected.update(supply_route(store["text"], texts, set(offers), garden_offers, 0))
+    assert refs <= candidate_ids, (policy["id"], refs, candidate_ids)
+    for key, amount in expected.items():
+        assert offers[key]["regulatory"] >= amount
+    for key in applied:
+        assert key in expected and abs(offers[key]["regulatory"] - expected[key]) < 1e-13
+    if policy["selected_action"] in applied:
+        assert refs <= selected_ids, (policy["id"], refs, selected_ids)
+        thought = rows(db, """
+            SELECT source_record_ids_json FROM thoughts
+            WHERE generated_by='native_situated_source_choice:'||?
+        """, (policy["id"],))
+        assert len(thought) == 1 and refs <= set(json.loads(thought[0]["source_record_ids_json"]))
+    return len(applied)
+
 def verify_lived_appraisals(db, provider, epoch):
     """Independent actual-receipt comparison at each committed choice.
 
@@ -321,7 +397,7 @@ def verify_lived_appraisals(db, provider, epoch):
         authentic.append((event, r, success))
     assert len(authentic) == len(by_id)
     dev_nonzero = proc_nonzero = 0
-    comparisons = 0
+    comparisons = supply_applied = 0
     for policy in policies:
         audit = json.loads(policy["state_pressure_json"])
         offers = audit["offer_appraisals"]
@@ -351,6 +427,7 @@ def verify_lived_appraisals(db, provider, epoch):
         totals = json.loads(policy["action_scores_json"])
         candidate_ids = set(json.loads(policy["candidate_record_ids_json"]))
         selected_ids = set(json.loads(policy["selected_record_ids_json"]))
+        supply_applied += verify_supply_provenance(db, policy, audit, candidate_ids, selected_ids, epoch)
         for key, item in offers.items():
             assert abs(item["developmental_pressure"]-dev[key]) < 1e-13, (policy["id"], key, item, dev)
             assert abs(item["procedural_pressure"]-proc[key]) < 1e-13, (policy["id"], key, item, proc)
@@ -372,6 +449,7 @@ def verify_lived_appraisals(db, provider, epoch):
         genuine_terminal_outcomes=len(authentic),
         nonzero_developmental_contributions=dev_nonzero,
         nonzero_procedural_contributions=proc_nonzero,
+        applied_supply_contributions=supply_applied,
         motor_authority=False,
     )))
 
