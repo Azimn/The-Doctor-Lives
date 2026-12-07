@@ -296,6 +296,10 @@ class PretoriusBrain:
             "curiosity": max(exp.novelty, 0.0) * 0.06 - max(-exp.novelty, 0.0) * 0.02,
             "continuity": max(exp.threat, 0.0) * 0.06 + max(-exp.control, 0.0) * 0.025,
         }
+        from .emotion_palette import enabled as palette_enabled, need_deltas
+        if ownership_required(self) and palette_enabled():
+            for key, delta in need_deltas(exp.scalars()).items():
+                changes[key] = changes.get(key, 0.0) + delta
         for row in rows:
             key = str(row["key"])
             actual = clamp(float(row["actual"]) + float(changes.get(key, 0.0)), 0.05, 0.95)
