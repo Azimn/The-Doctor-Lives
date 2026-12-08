@@ -84,6 +84,10 @@ jobs:
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-conclave-parity --conclave-parity --cycles 4
 
       - name: Compact waking fancy continuity
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-waking-fancy --waking-fancy --cycles 18
 
       - name: Sustained autonomous life from unmodified original founder

@@ -162,7 +162,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             audit=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(step["policy"],))[0][0])
             mid=audit["observation_memory_id"]
             tick=table(db,"SELECT created_tick FROM memories WHERE id=?",(mid,))[0][0]
-            candidates=table(db,"SELECT json_extract(j.value,'$.report') FROM meta j JOIN memories m ON m.id=json_extract(j.value,'$.source_memory_id') WHERE j.key LIKE 'phantasmagorium:minimus-event:%' AND json_extract(j.value,'$.operation') IN ('read','rest') AND m.created_tick<? ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
+            candidates=table(db,"SELECT json_extract(j.value,'$.report') FROM (SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%' AND json_valid(value) LIMIT -1) j JOIN memories m ON m.id=json_extract(j.value,'$.source_memory_id') WHERE json_extract(j.value,'$.operation') IN ('read','rest') AND m.created_tick<? ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
             state=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(audit["abstract_policy_id"],))[0][0])
             entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
             query=entry["content"][0]["text"]

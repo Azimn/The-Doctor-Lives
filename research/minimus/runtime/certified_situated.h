@@ -287,10 +287,12 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "SELECT json_extract(j.value,'$.report') FROM main.meta j "
+ "WITH j AS MATERIALIZED (SELECT key,value FROM main.meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:'), "
+ "h AS MATERIALIZED (SELECT key,value FROM main.meta WHERE substr(key,1,length('" PREFIX "imagination:'))='" PREFIX "imagination:') "
+ "SELECT json_extract(j.value,'$.report') FROM j "
  "JOIN main.memories m ON m.id=json_extract(j.value,'$.source_memory_id') "
  "JOIN temp.rt10_memory_owned o ON o.id=m.id "
- "JOIN main.meta h ON h.key='" PREFIX "imagination:'||json_extract(j.value,'$.source_sha256') "
+ "JOIN h ON h.key='" PREFIX "imagination:'||json_extract(j.value,'$.source_sha256') "
  "WHERE j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
  "AND json_extract(j.value,'$.version')='minimus-compact-native-v1' "
  "AND json_extract(j.value,'$.operation') IN ('read','rest') "
@@ -313,7 +315,7 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  if(rc!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)>1000||strncmp(v,"I imagine ",10))goto done;
  sqlite3_str_appendf(builder," %s",v);
  ok=sqlite3_step(q)==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
- done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
+ done:if(!ok)fprintf(stderr,"waking fancy context rejected: sqlite code %d\n",sqlite3_errcode(db));sqlite3_finalize(q);sqlite3_free(prefix);return ok;
 }
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
