@@ -78,7 +78,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
   if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
   while((rc=sqlite3_step(q))==SQLITE_ROW){
    if(nn>=90||!(v=col_text(q,2))||!(journal[nn]=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(journal_key[nn]=sqlite3_mprintf("%s",v)))goto done;
-   days[nn]=sqlite3_column_int64(q,0);strength[nn]=sqlite3_column_double(q,1)*pow(.93,(double)(night-days[nn]));mask[nn]=1;nn++;
+   days[nn]=sqlite3_column_int64(q,0);strength[nn]=sqlite3_column_double(q,1)*pow(.93,(double)(night-days[nn]));if(days[nn]<1||days[nn]>night||!isfinite(strength[nn])||strength[nn]<0.||strength[nn]>1.)goto done;mask[nn]=1;nn++;
   }
   if(rc!=SQLITE_DONE||!nn||ph_rng_seed(&rng,seed)||ph_rng_random(&rng,&draw))goto done;
   sqlite3_finalize(q);q=NULL;
