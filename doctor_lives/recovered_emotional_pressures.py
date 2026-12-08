@@ -207,8 +207,8 @@ def appraise_experience(system, exp, trust, *, trusted_semantics=False, received
     if received_speech and not any(values.values()) and exp.actor:
         prefix = f'I read a message from {exp.actor}: “'
         if exp.text.startswith(prefix) and exp.text.endswith('”'):
-            from .recovered_speech_appraisal import appraise_event
-            appraisal = appraise_event(exp.text[len(prefix):-1])
+            from .recovered_speech_appraisal import appraise_received_speech
+            appraisal = appraise_received_speech(exp.text[len(prefix):-1])
     system.apply_appraisal(appraisal, _number(trust))
     if "bereavement" in typed and valence < 0:
         system._bump("grief",-valence)
