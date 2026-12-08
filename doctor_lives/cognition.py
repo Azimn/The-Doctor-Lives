@@ -966,6 +966,18 @@ class PretoriusBrain:
         add("needs", "persist", 0.020 * competence + 0.025 * continuity)
         add("needs", "conceal", 0.018 * continuity)
 
+        # Recovered Persona Engine boundary-protection response. Pressure
+        # receipt is already owned; the query is a cue, not new authority.
+        if conversational and decision_text and ownership_required(self):
+            from .recovered_emotional_pressures import protection_pressure
+            protection = protection_pressure(TowerIpseity(self), decision_text,
+                                             needs.get("fatigue", .5))
+            if protection is not None:
+                risk, receipt = protection
+                if risk > .8:
+                    add("needs", "conceal", family_cap * risk)
+                    source_ids["needs"].append(receipt)
+
         for rel in self._conscious_relationships():
             name = str(rel["display_name"])
             name_tokens = self._tokens(name)
