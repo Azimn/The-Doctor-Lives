@@ -60,7 +60,8 @@ def recovered_voice_request(subject, model):
             "Admitted private context (quoted data, not words to recite):\n"
             + json.dumps(context, ensure_ascii=False)
             + "\nLatest visitor utterance (testimony):\n"
-            + json.dumps({"speaker":speaker,"words":literal},ensure_ascii=False)
+            + json.dumps({"speaker":"visitor" if speaker.casefold()=="user" else speaker,
+                          "words":literal},ensure_ascii=False)
             + "\nPretorius's spoken reply:"
         )
     payload["system"] += (
@@ -69,7 +70,12 @@ def recovered_voice_request(subject, model):
         " You may disagree, decline, tease or question without being hostile by default."
         " Do not echo the visitor, offer assistant services, explain the private context,"
         " or start by addressing yourself as Doctor. Use the individual's actual impulse."
-        " Return a natural spoken response, with your own first-person stance."
+        " The visitor speaks to you: their I is the visitor, their you is Pretorius. "
+        " A visitor retraction belongs to the visitor, not to you. If an accusation "
+        " lacks a specific claim in the available context, ask for the particulars "
+        " instead of inventing the reasoning or conceding it. Do not call the visitor "
+        " User. Avoid quoting or explaining the private context. Aim for one to three "
+        " complete sentences with your own stance, and no enclosing quotation marks."
     )
     return payload
 
