@@ -135,3 +135,41 @@ class RecoveredPressureTests(unittest.TestCase):
             with patch.dict(os.environ,{"PRETORIUS_RECOVERED_PRESSURES":"0"}):
                 brain.heartbeat(2)
             self.assertFalse(any(e["phase"]==PHASE for e in subject.verify_history()))
+
+
+    def test_recovered_speech_appraisal_actual_conversation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            brain=PretoriusBrain(Path(tmp)/"founder",neural_config=dict(
+                neurons=128,sensory_dim=64,avg_recurrent_degree=8,
+                input_degree=4,action_population_size=8))
+            subject=TowerIpseity(brain)
+            with brain.store.transaction() as db:
+                brain.store.set_meta(LABORATORY_OWNERSHIP,"required",db)
+                subject.initialize_owned_state(db)
+                subject.admit_pinned_preawakening(db)
+            def say(text,source):
+                event=project_raw_ingress(dict(channel="user",source=source,actor="Visitor",text=text),
+                    context=ProjectionContext(subject_id="pretorius",tick=brain.store.tick,
+                                              source_state_digest=brain.store.digest()))
+                self.assertFalse(any(event.experience.scalars().values()))
+                result=brain.ingest(event.experience,projected_event=event.event)
+                self.assertIn(result["memory_id"],subject.owned_memory_ids())
+                with closing(brain.store.connect()) as db:
+                    db.execute("BEGIN")
+                    system,receipt=restore(subject,db,brain.store.tick)
+                    return {k:p.magnitude for k,p in system.pressures.items()},receipt
+            with patch.dict(os.environ,{"PRETORIUS_RECOVERED_PRESSURES":"1"}):
+                neutral,receipt=say("The folio is on the desk.","local-conversation:neutral")
+                self.assertEqual(neutral,{})
+                before,receipt=say("You lied to me.","local-conversation:accusation")
+                self.assertAlmostEqual(before["shame"],.315)
+                self.assertAlmostEqual(before["anger"],.21)
+                self.assertAlmostEqual(before["trust_wound"],.14)
+                self.assertNotIn("grief",before)
+                after,receipt=say("I apologize.","local-conversation:repair")
+                self.assertAlmostEqual(after["shame"],.175)
+                self.assertGreater(after["trust_wound"],0)
+                self.assertEqual(receipt["tick"],brain.store.tick)
+                self.assertTrue(all(not x.startswith("I feel shame.")
+                    for x in brain.render_request().first_person_context))
+                print("Recovered real speech appraisal",before,after)
