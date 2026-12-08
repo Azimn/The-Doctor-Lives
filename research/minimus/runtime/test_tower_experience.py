@@ -451,7 +451,7 @@ def verify_lived_appraisals(db, provider, epoch):
             assert used <= candidate_ids
             if key == policy["selected_action"]:
                 assert used <= selected_ids
-            expected_score = item["base"]+item["regulatory"]+item["specific_pressure"]+dev[key]+proc[key]
+            expected_score = item["base"]+item["regulatory"]+item["specific_pressure"]+dev[key]+proc[key]+audit.get("prospective_goals", {}).get("scores", {}).get(key,0.0)
             assert abs(totals[key]-expected_score) < 1e-13
             dev_nonzero += dev[key] != 0.
             proc_nonzero += proc[key] != 0.

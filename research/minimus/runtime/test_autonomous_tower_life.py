@@ -127,6 +127,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
         assert_progress(native,db,provider,epoch)
         verify_life_outcomes(db,provider,epoch,choices)
+        verify_lived_appraisals(db,provider,epoch)
         with sqlite3.connect(db) as conn:
             conn.row_factory=sqlite3.Row
             history=verify_subject_history(conn)
@@ -148,16 +149,37 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                 closed+=1
             else:
                 assert status=="open"
-        linked=deferred=0
-        for (raw,) in table(db,"SELECT state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice'"):
-            p=json.loads(raw)["prospective_goals"]
-            assert all(0<=x<=.065 for x in p["scores"].values())
-            assert all(not(set(ids)&set(p["deferred_owned_goals"])) for ids in p["links"].values())
-            linked+=sum(bool(ids) for ids in p["links"].values())
+        # Reconstruct commitment lifetime independently from persisted rows.
+        # Each host() invocation is a fresh process against the same cartridge.
+        goal_by_id={rid:json.loads(raw) for rid,_,_,raw in goals}
+        lifetime={rid:(created,updated,status) for rid,created,updated,status in table(db,
+            "SELECT id,created_tick,updated_tick,status FROM commitments WHERE source LIKE 'telos:native:tower-prospective:%'")}
+        linked=deferred=persisted=0
+        for pid,tick,choice,raw in table(db,"SELECT id,tick,selected_action,state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice' ORDER BY tick,id"):
+            audit=json.loads(raw)
+            p=audit["prospective_goals"]
+            expected_active={rid for rid,(created,updated,status) in lifetime.items()
+                             if created<tick and (status=="open" or updated>=tick)}
+            assert set(p["active_ids"])==expected_active,(pid,p,expected_active)
+            assert len(expected_active)<=3
+            persisted+=bool(expected_active)
+            assert set(p["deferred_owned_goals"])<=expected_active
+            assert set(p["scores"])==set(p["links"])==set(audit["offer_appraisals"])
+            for key,ids in p["links"].items():
+                assert len(ids)==len(set(ids))
+                assert set(ids)<=expected_active-set(p["deferred_owned_goals"])
+                assert abs(p["scores"][key]-min(.065,sum(.065*goal_by_id[rid]["importance"] for rid in ids)))<1e-13
+                if ids:
+                    linked+=1
+                if key==choice and not ids and key in p["candidates"]:
+                    assert "telos_prospective_"+pid in goal_by_id
+                # Deferred commitments cannot leak into the local commitment family.
+                local=audit["offer_appraisals"][key]["state_pressure"]
+                assert not (set(local.get("source_ids",{}).get("commitments",[])) & set(p["deferred_owned_goals"]))
             deferred+=len(p["deferred_owned_goals"])
-        assert linked>0,("No owned goal affected later appraisal",choices,goals)
+        assert persisted>0 and linked>0,("No owned goal affected later appraisal",choices,goals)
         assert closed>0,("No verified prospective completion",choices,goals)
-        print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,choices=choices,history_entries=len(history))))
+        print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history))))
         return
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
