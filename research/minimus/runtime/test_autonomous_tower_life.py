@@ -519,7 +519,7 @@ if __name__=='__main__':
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
-    p.add_argument('--cycles',type=int,default=2,choices=range(2,33))
+    p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()
