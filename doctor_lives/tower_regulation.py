@@ -188,7 +188,8 @@ def recent_discretionary_hits(brain, provider, observation):
 
     An intervening walk does not restore the novelty of the same visitor;
     nor does conversation restore the novelty of walking. A journey resets
-    the local exposure window. No hunger, rest, work, or commitment is penalized.
+    the local exposure window. Hunger and rest remain exempt; active
+    regulatory demands and the original commitment pressure remain intact.
     """
     from .small_tower import SmallTowerSource
     from .tower_ipseity import TowerIpseity
@@ -204,7 +205,8 @@ def recent_discretionary_hits(brain, provider, observation):
             or observation["text"] != current.first_person):
         raise PermissionError("Habituation requires current admitted perception")
     owned = TowerIpseity(brain).owned_memory_ids()
-    hits = {"converse": 0, "walk": 0}
+    hits = dict.fromkeys(("converse", "walk", "draw_water", "gather_fuel", "tend",
+                         "tea", "prepare", "read", "study", "inspect", "work", "diary"), 0)
     inspected = 0
     for row in reversed(snapshot["events"]):
         if row["kind"] not in ("completed", "action_failed"):
@@ -245,11 +247,15 @@ def discretionary_cue_adjustment(pressure, offers, hits):
     """
     from .recovered_affect_curve import affect_habituate
     result = dict(pressure)
-    for action in ("converse", "walk"):
+    for action in hits:
         if action not in offers or not hits.get(action, 0):
             continue
         count = min(8, hits[action])
         value = result.get(action, 0.)
+        # Preserve positive body, supply, or intellectual demand. Social
+        # presence alone is not such a demand.
+        if value > 0. and action != "converse":
+            continue
         if value > 0.:
             value = affect_habituate(round(value*1000), count, 0)/1000.
         novelty_cost = .05 * (1. - affect_habituate(100, count, 0)/100.)
