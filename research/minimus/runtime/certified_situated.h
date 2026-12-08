@@ -276,6 +276,45 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
  ok=rc==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
  done:sqlite3_finalize(q);sqlite3_free(event);return ok;
 }
+
+/* Compact waking fancy continuity, not full donor fidelity. The canonical
+ * history has already passed custody verification at the request boundary.
+ * Only the latest same-epoch, earlier, owned action may supply a cue. */
+static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_WAKING_FANCY"),*v;
+ sqlite3_stmt *q=NULL;char *prefix=NULL;int ok=0,rc;
+ if(!mode||strcmp(mode,"1"))return 1;
+ prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
+ if(!prefix)goto done;
+ if(sqlite3_prepare_v2(db,
+ "SELECT json_extract(j.value,'$.report') FROM main.meta j "
+ "JOIN main.memories m ON m.id=json_extract(j.value,'$.source_memory_id') "
+ "JOIN temp.rt10_memory_owned o ON o.id=m.id "
+ "JOIN main.meta h ON h.key='" PREFIX "imagination:'||json_extract(j.value,'$.source_sha256') "
+ "WHERE j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
+ "AND json_extract(j.value,'$.version')='minimus-compact-native-v1' "
+ "AND json_extract(j.value,'$.operation') IN ('read','rest') "
+ "AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' "
+ "AND substr(m.source,1,length(?1))=?1 AND m.created_tick<?2 "
+ "AND json_extract(j.value,'$.epistemic_status')='hypothetical_only' "
+ "AND json_type(j.value,'$.factual_memory_eligible')='false' "
+ "AND json_type(j.value,'$.world_authority')='false' AND json_type(j.value,'$.motor_authority')='false' "
+ "AND json_extract(h.value,'$.phase')='imagination' "
+ "AND json_array_length(h.value,'$.content')=1 "
+ "AND json_extract(h.value,'$.content[0].organ')='Phantasmagorium' "
+ "AND json_extract(h.value,'$.content[0].attribution')='imagined' "
+ "AND json_extract(h.value,'$.content[0].mode')='internal_thought' "
+ "AND json_type(h.value,'$.content[0].external')='true' "
+ "AND json_extract(h.value,'$.content[0].source_refs[0]')=m.id "
+ "AND json_extract(h.value,'$.content[0].text')=json_extract(j.value,'$.report') "
+ "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_DONE){ok=1;goto done;}
+ if(rc!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)>1000||strncmp(v,"I imagine ",10))goto done;
+ sqlite3_str_appendf(builder," %s",v);
+ ok=sqlite3_step(q)==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
+ done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
+}
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
@@ -315,6 +354,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  sqlite3_str_appendall(builder,observation);
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
  if(tower&&!co_situated_conclave(db,mem,observation,builder,&stamp))goto done;
+ if(tower&&!co_situated_fancy(db,id,wake,builder))goto done;
  if(sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
  query=sqlite3_str_finish(builder);builder=NULL;
  if(!query)goto done;

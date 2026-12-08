@@ -153,6 +153,29 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                               exact_cue_order=True,actual_owned_decision_query=True,
                               improved_behavior_not_yet_established=True)),flush=True)
         return
+    if a.waking_fancy:
+        os.environ["PRETORIUS_EXPERIMENTAL_WAKING_FANCY"]="1"
+        used=0
+        for _ in range(a.cycles):
+            step=host()
+            assert step["terminal"]
+            audit=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(step["policy"],))[0][0])
+            mid=audit["observation_memory_id"]
+            tick=table(db,"SELECT created_tick FROM memories WHERE id=?",(mid,))[0][0]
+            candidates=table(db,"SELECT json_extract(j.value,'$.report') FROM meta j JOIN memories m ON m.id=json_extract(j.value,'$.source_memory_id') WHERE j.key LIKE 'phantasmagorium:minimus-event:%' AND json_extract(j.value,'$.operation') IN ('read','rest') AND m.created_tick<? ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
+            state=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(audit["abstract_policy_id"],))[0][0])
+            entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
+            query=entry["content"][0]["text"]
+            if candidates:
+                assert query.endswith(" "+candidates[0][0]),(query,candidates)
+                used+=1
+            else:
+                assert "I imagine those impressions" not in query
+            assert hashlib.sha256(query.encode()).hexdigest()==state["raw_decision_text_sha256"]
+        assert used>0,"No waking fancy reached a subsequent decision"
+        assert_progress(native,db,provider,epoch)
+        print(json.dumps(dict(waking_fancy_owned_contexts=used,compact_only=True,behavioral_superiority=False)))
+        return
     if a.expression_assembly:
         assert not a.fail_sleep and not a.progress_controls
         conversation=None
@@ -422,6 +445,7 @@ if __name__=='__main__':
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
+    p.add_argument('--waking-fancy',action='store_true')
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
