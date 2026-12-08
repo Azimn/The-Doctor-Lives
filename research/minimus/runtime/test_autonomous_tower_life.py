@@ -542,7 +542,15 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         restored=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
         assert intact==restored
         assert baseline==native("policy-bridge",db,"--certified-retrieval",q,48)
-        a0=dict(baseline["direct_memory_scores"]);a1=dict(intact["direct_memory_scores"])
+        import math
+        for control in (baseline, intact, restored):
+            rows = control["direct_memory_scores"]
+            ids = [row[0] for row in rows]
+            assert len(ids) == len(set(ids)), ("Duplicate direct memory candidates", ids)
+            assert all(math.isfinite(row[1]) for row in rows), rows
+            assert all(math.isfinite(row[1]) for row in control["ranked_memory_scores"])
+        a0 = dict(baseline["direct_memory_scores"])
+        a1 = dict(intact["direct_memory_scores"])
         cues=set(report["recalled_cue_ids"])
         delta={k:a1[k]-a0[k] for k in a0.keys()&a1.keys()}
         assert any(0<delta.get(k,0)<=.100000001 for k in cues),delta
