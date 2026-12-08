@@ -35,7 +35,7 @@ class RecoveredIntegrationTests(unittest.TestCase):
         self.assertEqual(packet["prompt"].count("I apologize."),1)
         self.assertIn(prior,packet["prompt"])
         self.assertIn(feeling,packet["prompt"])
-        self.assertIn(json.dumps({"speaker":"User","words":"I apologize."},ensure_ascii=False),
+        self.assertIn(json.dumps({"speaker":"visitor","words":"I apologize."},ensure_ascii=False),
                       packet["prompt"])
         self.assertLess(packet["prompt"].index(prior),packet["prompt"].index("Latest visitor utterance"))
         with patch.dict(os.environ,{"PRETORIUS_ANIMUS_VOICEBOX":"0"}):
