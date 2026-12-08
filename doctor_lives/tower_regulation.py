@@ -181,3 +181,55 @@ def remembered_supply(store, observation, offers):
             "completed_memory_ids":[row["id"] for row in outcomes
                                     if row["text"] in {item[2] for item in SUPPLY_CUES}],
             "last_garden":garden, "scores":scores}
+
+
+def habituated_conversation_cue(brain, provider, observation, actor, amount):
+    """Reuse V4 habituation for consecutive verified same-visitor encounters.
+
+    This changes only an existing bounded sensory cue, not action authority.
+    A different completed activity resets the donor's consecutive-hit count.
+    """
+    from .recovered_affect_curve import enabled, affect_habituate
+    if not enabled():
+        return amount
+    from .small_tower import SmallTowerSource
+    from .tower_ipseity import TowerIpseity
+    import json
+    if type(provider) is not SmallTowerSource:
+        raise PermissionError("Original Tower source required")
+    snapshot = provider.snapshot()
+    current = provider._observation(snapshot)
+    prefix = "virtual-world:small-tower:" + current.world_epoch + ":"
+    if (not observation["active"] or observation["external"]
+            or observation["evidence_class"] != "lived_runtime_memory"
+            or observation["source"] != prefix + "observation:" + current.event_id
+            or observation["text"] != current.first_person):
+        raise PermissionError("Conversation cue requires current admitted perception")
+    owned = TowerIpseity(brain).owned_memory_ids()
+    hits = 0
+    for row in reversed(snapshot["events"]):
+        if row["kind"] not in ("completed", "action_failed"):
+            continue
+        if (row["kind"] != "completed" or row["operation"] != "converse"
+                or row["text"] != f"I exchanged a few words with {actor}."
+                or not row.get("policyRef")):
+            break
+        raw = brain.store.meta("telos:tower-outcome:" + row["policyRef"])
+        if raw is None:
+            break
+        report = json.loads(raw)
+        mid = report["source_memory_id"]
+        memory = brain.store.get_memory(mid)
+        receipt = provider.event_receipt(row)
+        if (mid not in owned or not memory or not memory["active"]
+                or memory["external"] or memory["evidence_class"] != "lived_runtime_memory"
+                or memory["text"] != receipt.first_person
+                or memory["source"] != prefix + receipt.kind + ":" + receipt.event_id
+                or report["origin_policy_id"] != row["policyRef"]
+                or report["source_event_id"] != memory["source_event_id"]
+                or report["status"] != "kept"):
+            break
+        hits += 1
+        if hits >= 8:
+            break
+    return affect_habituate(round(amount * 1000), hits, 0) / 1000.0
