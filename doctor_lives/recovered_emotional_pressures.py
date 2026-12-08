@@ -270,3 +270,39 @@ def conscious_pressure(subject):
         system, previous=restore(subject,db,tick)
         line=felt_line(system)
         return (line,previous["key"]) if line and previous else None
+
+
+def recovered_leak_risk(system, incoming_event, energy, restlessness):
+    """Original Persona Engine compute_leak_risk, using supplied existing state."""
+    top = system.top()
+    if top is None:
+        return 0.0
+    inhibition_weakness = 1.0 - top.inhibition_strength
+    depletion_multiplier = 1.0 + ((1.0 - energy) * 0.75)
+    restlessness_multiplier = 1.0 + (restlessness * 0.5)
+    trigger_match = system.trigger_match(incoming_event)
+    raw = top.magnitude * inhibition_weakness * depletion_multiplier * restlessness_multiplier * trigger_match
+    return max(0.0, min(1.0, raw))
+
+
+def protection_pressure(subject, incoming_event, fatigue):
+    """Recover the donor's >.8 protect-boundary decision seam.
+
+    The current ANIMUS fatigue is a bounded inverse-energy proxy. There
+    is no equivalent independently established restlessness value, so its
+    multiplier stays neutral. No fabricated motive, new action or forced
+    disclosure. The existing policy retains authority and its usual caps.
+    """
+    from contextlib import closing
+    if not enabled() or not incoming_event:
+        return None
+    with closing(subject.store.connect()) as db:
+        db.execute("BEGIN")
+        if not subject._bound_in(db):
+            return None
+        tick=int(db.execute("SELECT value FROM meta WHERE key='tick'").fetchone()[0])
+        system, previous=restore(subject,db,tick)
+        if previous is None:
+            return None
+        risk=recovered_leak_risk(system,incoming_event,1.-_number(fatigue),0.)
+        return risk, previous["key"]
