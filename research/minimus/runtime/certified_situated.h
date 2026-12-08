@@ -287,12 +287,16 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "WITH j AS MATERIALIZED (SELECT key,value FROM main.meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:'), "
- "h AS MATERIALIZED (SELECT key,value FROM main.meta WHERE substr(key,1,length('" PREFIX "imagination:'))='" PREFIX "imagination:') "
- "SELECT json_extract(j.value,'$.report') FROM j "
+ /* Meta also holds non-JSON tick/history/identity values. Materialization
+  * is required here, not just a WHERE filter on a reordered join. */
+ "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta "
+ "WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;'), "
+ "admissions AS MATERIALIZED (SELECT key,value FROM main.meta "
+ "WHERE key>='" PREFIX "imagination:' AND key<'" PREFIX "imagination;') "
+ "SELECT json_extract(j.value,'$.report'),m.source,json_extract(j.value,'$.source_sha256') FROM journals j "
  "JOIN main.memories m ON m.id=json_extract(j.value,'$.source_memory_id') "
  "JOIN temp.rt10_memory_owned o ON o.id=m.id "
- "JOIN h ON h.key='" PREFIX "imagination:'||json_extract(j.value,'$.source_sha256') "
+ "JOIN admissions h ON h.key='" PREFIX "imagination:'||json_extract(j.value,'$.source_sha256') "
  "WHERE j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
  "AND json_extract(j.value,'$.version')='minimus-compact-native-v1' "
  "AND json_extract(j.value,'$.operation') IN ('read','rest') "
@@ -307,12 +311,18 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  "AND json_extract(h.value,'$.content[0].attribution')='imagined' "
  "AND json_extract(h.value,'$.content[0].mode')='internal_thought' "
  "AND json_type(h.value,'$.content[0].external')='true' "
+ "AND json_array_length(h.value,'$.content[0].source_refs')=1 "
  "AND json_extract(h.value,'$.content[0].source_refs[0]')=m.id "
  "AND json_extract(h.value,'$.content[0].text')=json_extract(j.value,'$.report') "
  "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_DONE){ok=1;goto done;}
  if(rc!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)>1000||strncmp(v,"I imagine ",10))goto done;
+ {const char *source=col_text(q,1),*sealed=col_text(q,2);char digest[65];
+  if(!source||!sealed||strlen(sealed)!=64)goto done;
+  hex_digest((const unsigned char*)source,strlen(source),digest);
+  if(strcmp(digest,sealed))goto done;
+ }
  sqlite3_str_appendf(builder," %s",v);
  ok=sqlite3_step(q)==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
  done:if(!ok)fprintf(stderr,"waking fancy context rejected: sqlite code %d\n",sqlite3_errcode(db));sqlite3_finalize(q);sqlite3_free(prefix);return ok;

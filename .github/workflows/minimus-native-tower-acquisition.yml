@@ -83,6 +83,9 @@ jobs:
           PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-conclave-parity --conclave-parity --cycles 4
 
+      - name: Waking fancy mixed metadata provenance regression
+        run: python research/minimus/runtime/test_waking_fancy_query.py
+
       - name: Compact waking fancy continuity
         env:
           OPENBLAS_NUM_THREADS: '1'
