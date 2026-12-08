@@ -39,6 +39,7 @@ def local_turn(
     now_ms: int | None = None,
     governed: bool | None = None,
     behavioral_realism: bool = False,
+    animus_profile: bool = False,
 ) -> str:
     """Take exactly one renderer delivery from a persistent real Doctor.
 
@@ -47,6 +48,8 @@ def local_turn(
     duplicate ingestion. Renderer text is never saved as experience or
     authorized as an action merely because it was generated.
     """
+    if type(animus_profile) is not bool or (animus_profile and not behavioral_realism):
+        raise TypeError("ANIMUS profile requires behavioral realism")
     if type(behavioral_realism) is not bool:
         raise TypeError("Research mode must be boolean")
     if type(resume) is not bool:
@@ -113,6 +116,8 @@ def local_turn(
         ) as session:
             active_session = session
             active_speech = speech
+            from .animus_local import prepare_profile
+            prepare_profile(session._doctor.brain, requested=animus_profile, resume=resume)
             pending = session.pending_count()
             record = journal.open_turn()
             if resume:
@@ -330,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state", type=Path, default=Path("pretorius-state"))
     parser.add_argument("--model", default="qwen3:1.5b")
     parser.add_argument("--behavioral-realism", action="store_true", help="Enable the isolated ANIMUS-BR conversational research path")
+    parser.add_argument("--animus-profile", action="store_true", help=argparse.SUPPRESS)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--say", help="Incoming human message, recorded as perception")
     mode.add_argument("--resume", action="store_true", help="Retry pending subject frame")
@@ -341,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
         model=opts.model,
         emit=_stdout_sink,
         behavioral_realism=opts.behavioral_realism,
+        animus_profile=opts.animus_profile,
     )
     return 0
 
