@@ -547,7 +547,16 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         delta={k:a1[k]-a0[k] for k in a0.keys()&a1.keys()}
         assert any(0<delta.get(k,0)<=.100000001 for k in cues),delta
         assert all(abs(v)<1e-9 or (k in cues and 0<v<=.100000001) for k,v in delta.items())
-        assert abs(delta.get(mid,0))<1e-9
+        # A lesion must not silently remove candidates from the comparison.
+        assert a0.keys() == a1.keys(), (a0.keys()-a1.keys(), a1.keys()-a0.keys())
+        assert mid in a0 and cues <= a0.keys(), (mid, cues, a0.keys())
+        assert abs(delta[mid])<1e-9
+        # Ranking must reflect the same scored population, without duplicates.
+        for preview in (baseline, intact, restored):
+            ranked = preview["ranked_memory_scores"]
+            ids = [row[0] for row in ranked]
+            assert len(ids) == len(set(ids)), ids
+            assert set(ids) <= dict(preview["direct_memory_scores"]).keys(), ids
         q.write_text("zzqxnoassociation",encoding="utf-8")
         assert native("policy-bridge",db,"--certified-retrieval",q,48)==native(
             "policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
