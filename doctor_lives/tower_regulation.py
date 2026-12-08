@@ -183,15 +183,13 @@ def remembered_supply(store, observation, offers):
             "last_garden":garden, "scores":scores}
 
 
-def habituated_conversation_cue(brain, provider, observation, actor, amount):
-    """Reuse V4 habituation for consecutive verified same-visitor encounters.
+def recent_discretionary_hits(brain, provider, observation):
+    """Bounded recent same-place success evidence for discretionary activities.
 
-    This changes only an existing bounded sensory cue, not action authority.
-    A different completed activity resets the donor's consecutive-hit count.
+    An intervening walk does not restore the novelty of the same visitor;
+    nor does conversation restore the novelty of walking. A journey resets
+    the local exposure window. No hunger, rest, work, or commitment is penalized.
     """
-    from .recovered_affect_curve import enabled, affect_habituate
-    if not enabled():
-        return amount
     from .small_tower import SmallTowerSource
     from .tower_ipseity import TowerIpseity
     import json
@@ -204,19 +202,24 @@ def habituated_conversation_cue(brain, provider, observation, actor, amount):
             or observation["evidence_class"] != "lived_runtime_memory"
             or observation["source"] != prefix + "observation:" + current.event_id
             or observation["text"] != current.first_person):
-        raise PermissionError("Conversation cue requires current admitted perception")
+        raise PermissionError("Habituation requires current admitted perception")
     owned = TowerIpseity(brain).owned_memory_ids()
-    hits = 0
+    hits = {"converse": 0, "walk": 0}
+    inspected = 0
     for row in reversed(snapshot["events"]):
         if row["kind"] not in ("completed", "action_failed"):
             continue
-        if (row["kind"] != "completed" or row["operation"] != "converse"
-                or row["text"] != f"I exchanged a few words with {actor}."
-                or not row.get("policyRef")):
+        if row["operation"] == "doctor_move" or inspected >= 8:
             break
+        inspected += 1
+        action = row["operation"]
+        if row["kind"] != "completed" or action not in hits or not row.get("policyRef"):
+            continue
+        if action == "converse" and row["text"] != "I exchanged a few words with Rosa Brandl.":
+            continue
         raw = brain.store.meta("telos:tower-outcome:" + row["policyRef"])
         if raw is None:
-            break
+            continue
         report = json.loads(raw)
         mid = report["source_memory_id"]
         memory = brain.store.get_memory(mid)
@@ -228,8 +231,35 @@ def habituated_conversation_cue(brain, provider, observation, actor, amount):
                 or report["origin_policy_id"] != row["policyRef"]
                 or report["source_event_id"] != memory["source_event_id"]
                 or report["status"] != "kept"):
-            break
-        hits += 1
-        if hits >= 8:
-            break
-    return affect_habituate(round(amount * 1000), hits, 0) / 1000.0
+            continue
+        hits[action] += 1
+    return hits
+
+
+def discretionary_cue_adjustment(pressure, offers, hits):
+    """Use the existing V4 response curve, not a replacement action selector.
+
+    The .05 maximum novelty cost matches the existing state-policy family
+    bound. Only discretionary actions pay it; the social stimulus itself
+    also habituates. Every legal offer remains available to Noesis.
+    """
+    from .recovered_affect_curve import affect_habituate
+    result = dict(pressure)
+    for action in ("converse", "walk"):
+        if action not in offers or not hits.get(action, 0):
+            continue
+        count = min(8, hits[action])
+        value = result.get(action, 0.)
+        if value > 0.:
+            value = affect_habituate(round(value*1000), count, 0)/1000.
+        novelty_cost = .05 * (1. - affect_habituate(100, count, 0)/100.)
+        result[action] = max(-.20, value - novelty_cost)
+    return result
+
+
+def habituated_discretionary_cues(brain, provider, observation, offers, pressure):
+    from .recovered_affect_curve import enabled
+    if not enabled():
+        return pressure
+    return discretionary_cue_adjustment(pressure, {o["key"] for o in offers},
+                                       recent_discretionary_hits(brain, provider, observation))
