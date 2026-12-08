@@ -239,7 +239,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history),
                               cold_reservation_replays=len(choices),unrelated_or_interrupted_outcomes=interruptions,
                               deferred_goal_count=len(deferred_seen),resumed_after_deferral=len(resumed_after_deferral),
-                              full_deferral_resumption_qualified=bool(resumed_after_deferral)),flush=True))
+                              full_deferral_resumption_qualified=bool(resumed_after_deferral))),flush=True)
         return
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
