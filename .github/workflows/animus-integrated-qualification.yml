@@ -8,6 +8,9 @@ on:
       - 'doctor_lives/recovered_emotional_pressures.py'
       - 'tests/test_recovered_emotional_pressures.py'
       - 'doctor_lives/animus_local.py'
+      - 'doctor_lives/conversation_renderer.py'
+      - 'doctor_lives/voicebox.py'
+      - 'tests/test_animus_voice_integration.py'
       - 'doctor_lives/ipseity_local.py'
       - 'research/animus_br/qualify_integrated.py'
   workflow_dispatch:
