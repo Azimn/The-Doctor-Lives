@@ -1,0 +1,78 @@
+name: ANIMUS integrated qualification
+on:
+  push:
+    branches: [research/animus-situated-individual]
+    paths:
+      - '.github/workflows/animus-integrated-qualification.yml'
+      - 'doctor_lives/animus_local.py'
+      - 'doctor_lives/ipseity_local.py'
+      - 'research/animus_br/qualify_integrated.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - qwen2.5:1.5b-instruct
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install certified donor and research implementation
+        run: |
+          git clone --quiet https://github.com/Azimn/synthetic-ipseity.git "$RUNNER_TEMP/synthetic-ipseity"
+          git -C "$RUNNER_TEMP/synthetic-ipseity" checkout --detach e2d1dc3978c952e59d270a29e84704c8a1fe264a
+          python -m pip install -e "$RUNNER_TEMP/synthetic-ipseity" -e .
+          python -m unittest discover -s tests -p 'test_animus_integrated_profile.py' -v
+          python -m unittest discover -s tests -p 'test_recovered_emotional_pressures.py' -v
+          python -m unittest discover -s tests -p 'test_ipseity_local.py' -v
+      - name: Install digest-verified Ollama runtime
+        run: |
+          if ! command -v zstd >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y -qq zstd; fi
+          curl -fsSL --retry 3 --max-time 480 https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
+          echo "ce6f8b671a699bf1ebafb28d60dbbabf4f37b30b499145fa308a8ba72de021d6  $RUNNER_TEMP/ollama.tar.zst" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ollama-dist"
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama-dist"
+          echo "$RUNNER_TEMP/ollama-dist/bin" >> "$GITHUB_PATH"
+      - name: Start local model and record resolved model identity
+        run: |
+          mkdir -p results/animus_br
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --noproxy '*' -fsS http://127.0.0.1:11434/api/version > results/animus_br/OLLAMA_VERSION.json; then break; fi
+            sleep 2
+          done
+          curl --noproxy '*' -fsS http://127.0.0.1:11434/api/version
+          timeout 500 ollama pull "$MODEL"
+          curl --noproxy '*' -fsS http://127.0.0.1:11434/api/tags > results/animus_br/MODEL_TAGS.json
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          records=json.loads(Path("results/animus_br/MODEL_TAGS.json").read_text())["models"]
+          matches=[r for r in records if r["name"]==os.environ["MODEL"]]
+          assert len(matches)==1 and len(matches[0]["digest"])>=32
+          print("RESOLVED_MODEL_DIGEST",matches[0]["digest"])
+          PY
+      - name: Execute integrated owned ANIMUS dialogue and pressure lesion
+        run: python -m research.animus_br.qualify_integrated --model "$MODEL" --out results/animus_br/LIVE_DIALOGUE.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: animus-integrated-live-${{ strategy.job-index }}-${{ github.sha }}
+          path: results/animus_br/
+          if-no-files-found: warn
+          retention-days: 90
