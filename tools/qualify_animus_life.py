@@ -164,7 +164,7 @@ def main(argv=None):
                 return SpeechSinkAck(key,"longitudinal-local-file",digest(text))
             try:
                 local_turn(state,user_text="What is on your mind at present?",
-                           model=a.model,governed=True,emit=sink)
+                           model=a.model,governed=True,emit=sink,behavioral_realism=True)
                 expression_error=None
             except Exception as exc:
                 expression_error=type(exc).__name__
