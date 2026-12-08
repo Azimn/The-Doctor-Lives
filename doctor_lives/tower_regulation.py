@@ -187,8 +187,9 @@ def recent_discretionary_hits(brain, provider, observation):
     """Bounded recent same-place success evidence for discretionary activities.
 
     An intervening walk does not restore the novelty of the same visitor;
-    nor does conversation restore the novelty of walking. A journey resets
-    the local exposure window. Hunger and rest remain exempt; active
+    nor does conversation restore the novelty of walking. Recent returns
+    to the same place retain exposure within a finite outcome window.
+    Hunger and rest remain exempt; active
     regulatory demands and the original commitment pressure remain intact.
     """
     from .small_tower import SmallTowerSource
@@ -206,16 +207,32 @@ def recent_discretionary_hits(brain, provider, observation):
         raise PermissionError("Habituation requires current admitted perception")
     owned = TowerIpseity(brain).owned_memory_ids()
     hits = dict.fromkeys(("converse", "walk", "draw_water", "gather_fuel", "tend",
-                         "tea", "prepare", "read", "study", "inspect", "work", "diary"), 0)
+                         "tea", "prepare", "read", "study", "inspect", "work", "diary",
+                         "move_kitchen", "move_garden", "move_library",
+                         "move_laboratory", "move_bedchamber"), 0)
     inspected = 0
+    room = _room(observation["text"])
     for row in reversed(snapshot["events"]):
         if row["kind"] not in ("completed", "action_failed"):
             continue
-        if row["operation"] == "doctor_move" or inspected >= 8:
+        if inspected >= 12:
             break
         inspected += 1
-        action = row["operation"]
-        if row["kind"] != "completed" or action not in hits or not row.get("policyRef"):
+        if row["kind"] != "completed" or not row.get("policyRef"):
+            continue
+        with closing(brain.store.connect()) as db:
+            policy = db.execute("SELECT selected_action,state_pressure_json FROM policy_decisions WHERE id=? AND trigger='noesis_world_affordance'", (row["policyRef"],)).fetchone()
+        if policy is None:
+            continue
+        action = policy["selected_action"]
+        if action not in hits or row["operation"] != ("doctor_move" if action.startswith("move_") else action):
+            continue
+        origin_id = json.loads(policy["state_pressure_json"])["observation_memory_id"]
+        origin = brain.store.get_memory(origin_id)
+        if (origin_id not in owned or not origin or not origin["active"] or origin["external"]
+                or origin["evidence_class"] != "lived_runtime_memory"
+                or not origin["source"].startswith(prefix + "observation:")
+                or not room or _room(origin["text"]) != room):
             continue
         if action == "converse" and row["text"] != "I exchanged a few words with Rosa Brandl.":
             continue
