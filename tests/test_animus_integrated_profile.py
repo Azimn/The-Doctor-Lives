@@ -22,7 +22,7 @@ class IntegratedAnimusProfile(unittest.TestCase):
         def existing(argv):
             self.assertTrue(all(os.environ.get(name)=="1" for name in FLAGS))
             self.assertEqual(argv,["--state","research-state","--model","qwen3:1.5b",
-                                    "--behavioral-realism","--say","Hello Doctor."])
+                                    "--behavioral-realism","--animus-profile","--say","Hello Doctor."])
             return 0
         # The core suite intentionally does not install the optional pinned
         # Synthetic Ipseity donor. Stub only the launcher delegation here;
