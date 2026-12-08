@@ -4,6 +4,9 @@ on:
     branches: [research/animus-situated-individual]
     paths:
       - '.github/workflows/animus-integrated-qualification.yml'
+      - 'doctor_lives/recovered_speech_appraisal.py'
+      - 'doctor_lives/recovered_emotional_pressures.py'
+      - 'tests/test_recovered_emotional_pressures.py'
       - 'doctor_lives/animus_local.py'
       - 'doctor_lives/ipseity_local.py'
       - 'research/animus_br/qualify_integrated.py'
