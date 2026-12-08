@@ -7,7 +7,7 @@ import sys
 from types import ModuleType
 import unittest
 from unittest.mock import patch
-from doctor_lives.animus_local import FLAGS, research_profile
+from doctor_lives.animus_local import FLAGS, research_profile, prepare_profile, PROFILE_MARKER
 from doctor_lives.cognition import PretoriusBrain
 from doctor_lives.ingress import project_raw_ingress
 from doctor_lives.projection import ProjectionContext
@@ -38,11 +38,10 @@ class IntegratedAnimusProfile(unittest.TestCase):
             path=Path(tmp)/"brain"
             brain=PretoriusBrain(path,neural_config=dict(neurons=128,sensory_dim=64,
                 avg_recurrent_degree=8,input_degree=4,action_population_size=8))
-            owner=TowerIpseity(brain)
-            with brain.store.transaction() as db:
-                brain.store.set_meta(LABORATORY_OWNERSHIP,"required",db)
-                owner.initialize_owned_state(db)
-                owner.admit_pinned_preawakening(db)
+            prepare_profile(brain,requested=True)
+            self.assertEqual(brain.store.meta(PROFILE_MARKER),"1")
+            with self.assertRaises(PermissionError):
+                prepare_profile(brain,requested=False)
             def say(text,label):
                 projected=project_raw_ingress(dict(channel="user",actor="User",text=text,
                     source="local-conversation:"+label),context=ProjectionContext(
@@ -67,6 +66,7 @@ class IntegratedAnimusProfile(unittest.TestCase):
             prior_tick=brain.store.tick
             brain.save()
             brain=PretoriusBrain(path)
+            prepare_profile(brain,requested=True)
             self.assertEqual(pressures(brain),before)
             waking=brain.heartbeat(6)
             self.assertEqual(brain.store.tick,prior_tick+6)
