@@ -182,11 +182,11 @@ def restore(subject, db, tick):
     return system, previous
 
 
-def appraise_experience(system, exp, trust, *, trusted_semantics=False):
-    """Adapt existing typed scalars. No keyword guessing from raw speech.
+def appraise_experience(system, exp, trust, *, trusted_semantics=False, received_speech=False):
+    """Adapt existing typed scalars or recovered appraisal of admitted speech.
 
-    Accusation, repair and bereavement require explicit source-backed event
-    tags; ordinary user claims cannot assign those labels. Original donor
+    Semantic world tags require explicit source-backed events; ordinary
+    user claims cannot assign those labels. Original donor
     social appraisal rules are unchanged. Bereavement and startle are
     conservative adapters for vessels defined but not activated by the donor.
     """
@@ -201,6 +201,14 @@ def appraise_experience(system, exp, trust, *, trusted_semantics=False):
         kindness=min(max(0.,valence),max(0.,values["social"])),
         intimacy_bid=max(0.,values["intimacy"]),
         boundary_violation=min(1.,max(0.,values["authority"]-values["autonomy"])))
+    # Local conversation normally arrives with neutral scalars. Reuse the
+    # original donor's lexical appraisal only for an admitted received quote.
+    # Explicit host appraisals take precedence, avoiding double counting.
+    if received_speech and not any(values.values()) and exp.actor:
+        prefix = f'I read a message from {exp.actor}: “'
+        if exp.text.startswith(prefix) and exp.text.endswith('”'):
+            from .recovered_speech_appraisal import appraise_event
+            appraisal = appraise_event(exp.text[len(prefix):-1])
     system.apply_appraisal(appraisal, _number(trust))
     if "bereavement" in typed and valence < 0:
         system._bump("grief",-valence)
@@ -230,7 +238,7 @@ def felt_line(system):
     return "I feel "+name+"."
 
 
-def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5, trusted_semantics=False):
+def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5, trusted_semantics=False, received_speech=False):
     """Persist one owned transition in the existing ingress/heartbeat transaction."""
     if not enabled() or not subject._bound_in(db):
         return
@@ -242,7 +250,8 @@ def advance(subject, db, tick, *, exp=None, memory_id=None, trust=.5, trusted_se
     if exp is not None:
         if not memory_id:
             raise PermissionError("Emotional appraisal requires admitted memory")
-        appraise_experience(system,exp,trust,trusted_semantics=trusted_semantics)
+        appraise_experience(system,exp,trust,trusted_semantics=trusted_semantics,
+                            received_speech=received_speech)
     if previous is None and not system.pressures:
         return
     if exp is None and previous is not None and not any(
