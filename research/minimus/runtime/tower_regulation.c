@@ -100,3 +100,80 @@ int minimus_tower_supply_route(const char *store,unsigned completed,
  }
  memcpy(out,scores,n*sizeof *out);return 0;
 }
+
+/* Certified V1.0 tower_prospective deferred_need + unavailable_activity.
+ * This is a pure appraisal, not a commitment mutation or a motor grant.
+ * Caller must establish ownership, exact current offers, prior observation,
+ * actual replenishment outcomes and source-ledger elapsed intervals.
+ * A missing prior observation is represented by known=0, not a fake zero
+ * elapsed interval. Result codes correspond to the original reason strings. */
+static int prospective_room(const char *key){
+ int i;if(!key)return -1;for(i=0;i<ROOMS;i++)if(!strcmp(key,room_keys[i]))return i;return -1;
+}
+static int prospective_action(const char *key){
+ static const char *const actions[]={"read","work","study","inspect","diary","tea",
+ "cook","eat","rest","sleep","tend","prepare","gather_fuel","draw_water","preserve"};
+ size_t i;if(!key)return 0;for(i=0;i<sizeof actions/sizeof actions[0];i++)if(!strcmp(key,actions[i]))return 1;return 0;
+}
+/* Return -1 invalid, 0 no deferral, 1 appetite_satisfied,
+ * 2 last_observed_supply_not_low, 3 recently_observed_unavailable,
+ * 4 currently_unavailable, 5 awaiting_observed_replenishment. */
+int minimus_tower_prospective_defer(const char *action,const char *destination,
+ const char *current,const char *store,int feasible,int garden_known,int garden_offered,
+ uint64_t garden_elapsed,int known,int offered,uint64_t elapsed,
+ const char *observed,int rechecked){
+ const char *cue=NULL;int r,target,blocked;
+ if(!prospective_action(action)||(target=prospective_room(destination))<0||
+    !bounded(current,4096)||(r=room(current))<0||
+    (store&&!bounded(store,4096))||(observed&&!bounded(observed,4096))||
+    (feasible!=0&&feasible!=1)||(garden_known!=0&&garden_known!=1)||
+    (garden_offered!=0&&garden_offered!=1)||(known!=0&&known!=1)||
+    (offered!=0&&offered!=1)||(rechecked!=0&&rechecked!=1)||
+    (!garden_known&&(garden_offered||garden_elapsed))||
+    (!known&&(offered||elapsed||observed||rechecked))||
+    garden_elapsed>UINT64_C(9007199254740991)||elapsed>UINT64_C(9007199254740991))return -1;
+ if((!strcmp(action,"eat")||!strcmp(action,"cook"))&&
+    !strstr(current,"I am painfully hungry.")&&!strstr(current,"I could do with something to eat."))return 1;
+ if(!strcmp(action,"gather_fuel"))cue="fuel is running low";
+ else if(!strcmp(action,"draw_water"))cue="water is running low";
+ else if(!strcmp(action,"tend"))cue="edible provisions are running low";
+ if(cue){
+  if(store&&*store&&!strstr(store,cue))return 2;
+  if(r!=1&&garden_known&&!garden_offered&&garden_elapsed<100)return 3;
+ }
+ if(target==r)return feasible?0:4;
+ if(known&&!offered&&observed&&strstr(observed,"I can see Stores shelf.")){
+  blocked=(!strcmp(action,"tea")&&strstr(observed,"I can see Kettle.")&&
+       strstr(observed,"I can see that my tea is running low."))||
+      (!strcmp(action,"preserve")&&strstr(observed,"I can see Stove."));
+  if(blocked&&!rechecked)return 5;
+ }
+ if(known&&!offered&&elapsed<100)return 3;
+ return 0;
+}
+/* Exact V1.0 remembered task routing. Only the current authenticated
+ * move offers authorize the first hop. Sorted room traversal matches the
+ * donor's BFS. Return a feasible offer index, -1 no route, -2 invalid. */
+int minimus_tower_prospective_step(const char *current,const char *destination,
+ const char *action,const char *const *offers,size_t n,
+ const char *const *remembered,size_t nh){
+ unsigned graph[ROOMS]={0};int r,target,k,step;size_t i,j;
+ if(!bounded(current,4096)||(r=room(current))<0||
+    (target=prospective_room(destination))<0||!prospective_action(action)||
+    !offers||!n||n>OFFERS||nh>HISTORY||(nh&&!remembered))return -2;
+ for(i=0;i<n;i++){
+  if(!bounded(offers[i],64)||!*offers[i])return -2;
+  for(j=0;j<i;j++)if(!strcmp(offers[i],offers[j]))return -2;
+ }
+ for(i=0;i<nh;i++){
+  if(!bounded(remembered[i],4096))return -2;
+  k=room(remembered[i]);
+  if(k>=0)for(j=0;j<ROOMS;j++)if(strstr(remembered[i],edge_text[j]))graph[k]|=1u<<j;
+ }
+ if(r==target){for(i=0;i<n;i++)if(!strcmp(offers[i],action))return (int)i;return -1;}
+ graph[r]=0;
+ for(i=0;i<n;i++){k=move(offers[i]);if(k>=0)graph[r]|=1u<<k;}
+ step=first(graph,r,target);
+ if(step>=0)for(i=0;i<n;i++)if(move(offers[i])==step)return (int)i;
+ return -1;
+}
