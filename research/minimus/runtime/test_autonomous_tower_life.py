@@ -28,7 +28,18 @@ def verify_dream_lineage(db):
                 "recalled_night", "recalled_event_key", "recalled_source_memory_id",
                 "recalled_cue_ids")), key
             continue
+        # Recall must not reference a future acquisition or an unowned source.
+        # Compare persisted memory ticks rather than journal key ordering.
         prior = journals[entry["recalled_event_key"]]
+        source_tick = table(db, "SELECT created_tick FROM memories WHERE id=?",
+                            (prior["source_memory_id"],))[0][0]
+        current_tick = table(db, "SELECT created_tick FROM memories WHERE id=?",
+                             (entry["source_memory_id"],))[0][0]
+        recall_tick = table(db, "SELECT created_tick FROM memories WHERE id=?",
+                            (mid,))[0][0]
+        assert source_tick <= current_tick <= recall_tick, (key, source_tick, current_tick, recall_tick)
+        assert table(db, "SELECT evidence_class,external FROM memories WHERE id=?",
+                     (prior["source_memory_id"],)) == [("lived_runtime_memory", 0)], key
         assert prior["operation"] == "sleep"
         assert prior["night"] == entry["recalled_night"] <= entry["night"]
         assert entry["recalled_source_memory_id"] == prior["source_memory_id"]
