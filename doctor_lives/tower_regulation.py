@@ -181,3 +181,108 @@ def remembered_supply(store, observation, offers):
             "completed_memory_ids":[row["id"] for row in outcomes
                                     if row["text"] in {item[2] for item in SUPPLY_CUES}],
             "last_garden":garden, "scores":scores}
+
+
+def recent_discretionary_hits(brain, provider, observation):
+    """Bounded recent same-place success evidence for discretionary activities.
+
+    An intervening walk does not restore the novelty of the same visitor;
+    nor does conversation restore the novelty of walking. Recent returns
+    to the same place retain exposure within a finite outcome window.
+    Hunger and rest remain exempt; active
+    regulatory demands and the original commitment pressure remain intact.
+    """
+    from .small_tower import SmallTowerSource
+    from .tower_ipseity import TowerIpseity
+    import json
+    if type(provider) is not SmallTowerSource:
+        raise PermissionError("Original Tower source required")
+    snapshot = provider.snapshot()
+    current = provider._observation(snapshot)
+    prefix = "virtual-world:small-tower:" + current.world_epoch + ":"
+    if (not observation["active"] or observation["external"]
+            or observation["evidence_class"] != "lived_runtime_memory"
+            or observation["source"] != prefix + "observation:" + current.event_id
+            or observation["text"] != current.first_person):
+        raise PermissionError("Habituation requires current admitted perception")
+    owned = TowerIpseity(brain).owned_memory_ids()
+    hits = dict.fromkeys(("converse", "walk", "draw_water", "gather_fuel", "tend",
+                         "tea", "prepare", "read", "study", "inspect", "work", "diary",
+                         "move_kitchen", "move_garden", "move_library",
+                         "move_laboratory", "move_bedchamber"), 0)
+    inspected = 0
+    room = _room(observation["text"])
+    for row in reversed(snapshot["events"]):
+        if row["kind"] not in ("completed", "action_failed"):
+            continue
+        if inspected >= 12:
+            break
+        inspected += 1
+        if row["kind"] != "completed" or not row.get("policyRef"):
+            continue
+        with closing(brain.store.connect()) as db:
+            policy = db.execute("SELECT selected_action,state_pressure_json FROM policy_decisions WHERE id=? AND trigger='noesis_world_affordance'", (row["policyRef"],)).fetchone()
+        if policy is None:
+            continue
+        action = policy["selected_action"]
+        if action not in hits or row["operation"] != ("doctor_move" if action.startswith("move_") else action):
+            continue
+        origin_id = json.loads(policy["state_pressure_json"])["observation_memory_id"]
+        origin = brain.store.get_memory(origin_id)
+        if (origin_id not in owned or not origin or not origin["active"] or origin["external"]
+                or origin["evidence_class"] != "lived_runtime_memory"
+                or not origin["source"].startswith(prefix + "observation:")
+                or not room or _room(origin["text"]) != room):
+            continue
+        if action == "converse" and row["text"] != "I exchanged a few words with Rosa Brandl.":
+            continue
+        raw = brain.store.meta("telos:tower-outcome:" + row["policyRef"])
+        if raw is None:
+            continue
+        report = json.loads(raw)
+        mid = report["source_memory_id"]
+        memory = brain.store.get_memory(mid)
+        receipt = provider.event_receipt(row)
+        if (mid not in owned or not memory or not memory["active"]
+                or memory["external"] or memory["evidence_class"] != "lived_runtime_memory"
+                or memory["text"] != receipt.first_person
+                or memory["source"] != prefix + receipt.kind + ":" + receipt.event_id
+                or report["origin_policy_id"] != row["policyRef"]
+                or report["source_event_id"] != memory["source_event_id"]
+                or report["status"] != "kept"):
+            continue
+        hits[action] += 1
+    return hits
+
+
+def discretionary_cue_adjustment(pressure, offers, hits):
+    """Use the existing V4 response curve, not a replacement action selector.
+
+    The .05 maximum novelty cost matches the existing state-policy family
+    bound. Only discretionary actions pay it; the social stimulus itself
+    also habituates. Every legal offer remains available to Noesis.
+    """
+    from .recovered_affect_curve import affect_habituate
+    result = dict(pressure)
+    for action in hits:
+        if action not in offers or not hits.get(action, 0):
+            continue
+        count = min(8, hits[action])
+        value = result.get(action, 0.)
+        # Preserve positive body, supply, or intellectual demand. Social
+        # presence alone is not such a demand.
+        if value > 0. and action != "converse":
+            continue
+        if value > 0.:
+            value = affect_habituate(round(value*1000), count, 0)/1000.
+        novelty_cost = .05 * (1. - affect_habituate(100, count, 0)/100.)
+        result[action] = max(-.20, value - novelty_cost)
+    return result
+
+
+def habituated_discretionary_cues(brain, provider, observation, offers, pressure):
+    from .recovered_affect_curve import enabled
+    if not enabled():
+        return pressure
+    return discretionary_cue_adjustment(pressure, {o["key"] for o in offers},
+                                       recent_discretionary_hits(brain, provider, observation))

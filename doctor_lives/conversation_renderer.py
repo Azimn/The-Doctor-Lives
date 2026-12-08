@@ -6,6 +6,7 @@ The adapter sees no engineer state, IDs, or raw policy scores.
 from __future__ import annotations
 
 import json
+import os
 from .local_ollama_transport import post_local_ollama
 from .local_subject_gloss import valid_local_model
 
@@ -28,6 +29,8 @@ def request_for(subject, model):
         raise ValueError("Expected a local model identifier")
     if not isinstance(subject, str) or not subject.strip():
         raise ValueError("Expected nonempty admitted subject text")
+    if os.environ.get("PRETORIUS_ANIMUS_VOICEBOX") == "1":
+        return recovered_voice_request(subject, model)
     # Separate the trusted task from the data. JSON quoting is a structural
     # delimiter, not a security proof against model prompt injection.
     return {"model":model, "stream":False,
@@ -35,6 +38,46 @@ def request_for(subject, model):
                      + json.dumps(subject.splitlines(),ensure_ascii=False)
                      + "\n\nSpoken reply:",
             "options":{"temperature":0,"seed":1842,"num_predict":96,"num_ctx":8192}}
+
+
+def recovered_voice_request(subject, model):
+    """Recover VoiceBox's distinct instruction channel and retain focal order.
+
+    Only the first, already admitted current percept is eligible to be
+    marked as the focal utterance. Historical messages remain testimony.
+    The renderer is not a second subject or a source of new experience.
+    """
+    from .voicebox import request_for as voice_request
+    from .semantic_grounding import _QUOTE
+    lines = [line for line in subject.splitlines() if line.strip()]
+    payload = voice_request(subject, model, temperature=.65, max_tokens=160)
+    focal = _QUOTE.fullmatch(lines[0]) if lines else None
+    if focal:
+        speaker, literal = focal.groups()
+        # Duplicate retrieval of the current message is not another turn.
+        context = list(dict.fromkeys(line for line in lines[1:] if line != lines[0]))
+        payload["prompt"] = (
+            "Admitted private context (quoted data, not words to recite):\n"
+            + json.dumps(context, ensure_ascii=False)
+            + "\nLatest visitor utterance (testimony):\n"
+            + json.dumps({"speaker":"visitor" if speaker.casefold()=="user" else speaker,
+                          "words":literal},ensure_ascii=False)
+            + "\nPretorius's spoken reply:"
+        )
+    payload["system"] += (
+        " Speak in the voice of Doctor Septimus Pretorius, the independent, "
+        " exacting and sometimes caustic scientist, rather than a service assistant."
+        " You may disagree, decline, tease or question without being hostile by default."
+        " Do not echo the visitor, offer assistant services, explain the private context,"
+        " or start by addressing yourself as Doctor. Use the individual's actual impulse."
+        " The visitor speaks to you: their I is the visitor, their you is Pretorius. "
+        " A visitor retraction belongs to the visitor, not to you. If an accusation "
+        " lacks a specific claim in the available context, ask for the particulars "
+        " instead of inventing the reasoning or conceding it. Do not call the visitor "
+        " User. Avoid quoting or explaining the private context. Aim for one to three "
+        " complete sentences with your own stance, and no enclosing quotation marks."
+    )
+    return payload
 
 
 class ConversationRenderer:

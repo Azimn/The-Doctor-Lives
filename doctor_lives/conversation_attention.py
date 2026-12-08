@@ -9,7 +9,7 @@ from dataclasses import replace
 import re
 
 _STOP = frozenset("the and that this with from into have for are was were not but you your our their they its can may will would should about than then read message user told recall remember thought account without claiming witnessed doctor believe original".split())
-_PRIVATE = frozenset({"protected", "private_only", "do_not_disclose", "confidential"})
+_PRIVATE = frozenset({"protected", "private_only", "do_not_disclose", "confidential", "content_withheld"})
 
 
 def terms(text: str) -> frozenset[str]:
@@ -119,3 +119,66 @@ def spoken_purpose(action: str) -> str:
         "conceal": "keep my private concerns to myself",
         "comply": "respond to what was asked",
     }.get(action, "consider what has been said")
+
+
+def grounded_spoken_purpose(action: str, query: str, peer_id: str | None,
+                          experiences) -> tuple[str, tuple[str, ...]]:
+    """Bind the winning policy tendency to eligible, already attended evidence.
+
+    The returned record IDs are audit references, not renderer instructions.
+    A contrast is about what was said, never which proposition is true.
+    This is a projection of an impulse, not a new decision or a memory write.
+    """
+    from .semantic_discourse import resolve_discourse
+    from .semantic_grounding import compare, from_view_item
+
+    fallback = spoken_purpose(action), ()
+    # Withdrawal and concealment must not be turned into disclosure or repair.
+    if action not in ("explore", "challenge", "approach", "cooperate",
+                      "dominate", "comply"):
+        return fallback
+    candidates = tuple(item for item in experiences if _eligible(item)
+                       and "content_withheld" not in item.tags)
+    discourse = resolve_discourse(query, peer_id, candidates)
+    focal = discourse.interpretation
+    if focal is None:
+        return fallback
+
+    # Prior acknowledged words are evidence of expression, not of truth.
+    if refers_to_previous_speech(focal.literal):
+        receipts = tuple(item.record_id for item in candidates
+                         if acknowledged_utterance(item))
+        if receipts:
+            phrase = {
+                "explore": "understand what about my earlier words needs clarification",
+                "challenge": "examine what is being attributed to my earlier words",
+                "approach": "return to what I actually said",
+                "cooperate": "clarify what I meant by my earlier words",
+                "dominate": "make my earlier meaning clear",
+                "comply": "address the question about my earlier words",
+            }[action]
+            return phrase, receipts
+
+    if (focal.proposition is None or focal.unresolved
+            or discourse.resolution != "explicit"):
+        return fallback
+    contrasts = []
+    for item in candidates:
+        prior = from_view_item(item)
+        if (prior is None or prior.evidence_kind != "testimony"
+                or prior.speaker.casefold() != focal.speaker.casefold()
+                or prior.literal == focal.literal
+                or compare(focal, prior) != "conflict"):
+            continue
+        contrasts.append(item.record_id)
+    if contrasts:
+        phrase = {
+            "explore": "ask whether their view has changed since what they told me before",
+            "challenge": "question the apparent difference between their two statements",
+            "approach": "bring our earlier exchange into this conversation",
+            "cooperate": "understand how their present statement fits what they told me before",
+            "dominate": "point out the apparent difference between their statements",
+            "comply": "respond in light of what they told me before",
+        }[action]
+        return phrase, tuple(dict.fromkeys(contrasts))
+    return fallback

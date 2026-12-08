@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from .conversation_attention import spoken_purpose
+from .conversation_attention import grounded_spoken_purpose, spoken_purpose
 from .evidence_authority import CanonicalEvidenceAuthority
 from .ingress import project_raw_ingress
 from .history import (
@@ -296,9 +296,18 @@ class PretoriusBrain:
             "curiosity": max(exp.novelty, 0.0) * 0.06 - max(-exp.novelty, 0.0) * 0.02,
             "continuity": max(exp.threat, 0.0) * 0.06 + max(-exp.control, 0.0) * 0.025,
         }
+        from .emotion_palette import enabled as palette_enabled, need_deltas
+        from .recovered_affect_curve import enabled as curve_enabled, recovered_affect_delta
+        affect = need_deltas(exp.scalars()) if ownership_required(self) and palette_enabled() else {}
+        recovered = bool(affect) and curve_enabled()
         for row in rows:
             key = str(row["key"])
-            actual = clamp(float(row["actual"]) + float(changes.get(key, 0.0)), 0.05, 0.95)
+            prior = float(row["actual"])
+            emotional = affect.get(key, 0.0)
+            if recovered:
+                target = 0.42 if key == "fatigue" else 0.56 if key == "curiosity" else 0.5
+                emotional = recovered_affect_delta(prior, target, emotional)
+            actual = clamp(prior + (float(changes.get(key, 0.0)) + emotional), 0.05, 0.95)
             felt = float(row["felt"])
             away = abs(actual - 0.5) > abs(felt - 0.5)
             rate = 0.35 if away else 0.12
@@ -516,14 +525,34 @@ class PretoriusBrain:
     def heartbeat(self, ticks: int = 1) -> dict[str, Any]:
         ticks = max(0, int(ticks))
         thoughts = []
+        from .spontaneous_thought import enabled as spontaneous_enabled, due
+        from . import recovered_emotional_pressures as pressures
         for _ in range(ticks):
+            spontaneous = False
+            # Match the native certified laboratory scope. Tower physical
+            # time remains governed by its separate world scheduler.
+            eligible = (spontaneous_enabled()
+                        and self.store.meta(LABORATORY_OWNERSHIP) is not None
+                        and self.store.meta("small-tower:world-binding-v1") is None)
             with self.store.transaction() as conn:
+                if eligible:
+                    TowerIpseity(self).require_prior_state(conn, "needs")
+                    curiosity = conn.execute(
+                        "SELECT felt FROM needs WHERE key='curiosity'").fetchone()
+                    next_tick = self.store.tick + 1
+                    last = conn.execute(
+                        "SELECT coalesce(max(tick),0) FROM thoughts WHERE tick<?",
+                        (next_tick,)).fetchone()[0]
+                    spontaneous = due(next_tick, last, float(curiosity[0]))
                 tick = self.store.advance_tick(conn)
                 self._relax_needs(conn, tick)
+                pressures.advance(TowerIpseity(self), conn, tick)
                 self._update_commitments_due(conn, tick)
             overdue = any(c["status"] == "overdue" for c in self.store.open_commitments())
             if overdue or self._conscious_concerns():
                 thoughts.append(self.think("heartbeat"))
+            elif spontaneous:
+                thoughts.append(self.think("spontaneous"))
         self.neural.save(self.neural_path)
         return {
             "ticks": ticks,
@@ -555,6 +584,12 @@ class PretoriusBrain:
             raise ValueError("experience text is required")
         subject=None
         subject_digest=None
+        prior_social_arousal = None
+        personal_appraisal = None
+        prior_pressure_trust = .5
+        from . import recovered_emotional_pressures as pressures
+        from .recovered_subject_appraisal import appraise_relationship, relationship_appraisal_enabled
+        from .social_appraisal import enabled as social_appraisal_enabled, social_arousal
         if ownership_required(self) or exp.source.startswith("laboratory-home:"):
             # The source-verified Laboratory bridge shares the same owning
             # subject and pre-recurrent admission transaction as Small Tower.
@@ -570,6 +605,18 @@ class PretoriusBrain:
                 # The initializer refuses inhabited or modified legacy state.
                 subject.initialize_owned_state(conn)
                 subject.admit_pinned_preawakening(conn)
+                if exp.actor and subject._bound_in(conn) and (
+                        social_appraisal_enabled() or relationship_appraisal_enabled() or pressures.enabled()):
+                    subject.require_prior_state(conn, "relationships")
+                    peer = conn.execute("SELECT trust,irritation,affection FROM relationships WHERE peer_id=?",
+                                        (self._slug_actor(exp.actor),)).fetchone()
+                    if peer is not None:
+                        prior_pressure_trust = float(peer["trust"])
+                        if social_appraisal_enabled():
+                            prior_social_arousal = social_arousal(exp.arousal, float(peer["trust"]),
+                                                                  float(peer["irritation"]))
+                        if relationship_appraisal_enabled():
+                            personal_appraisal = dict(peer)
             tick = self.store.advance_tick(conn)
             evidence_class = "external_statement" if exp.external else "lived_runtime_memory"
             event_id = self.store.event(
@@ -583,6 +630,13 @@ class PretoriusBrain:
                 + .11 * max(exp.novelty, 0.0) + .14 * max(exp.threat, 0.0),
                 .25, .95,
             )
+            # The recovered Ensemble equation uses the verified prior peer
+            # state. Only relationship relevance is consumed here; unknown
+            # goals, identity stakes and cooperation are not guessed.
+            if personal_appraisal is not None:
+                relevance = appraise_relationship(event_id, exp.kind, exp.social,
+                                                   exp.intimacy, personal_appraisal)
+                base = clamp(base + .05 * relevance, .25, .95)
             classification = None if exp.external else self._runtime_classification(exp.kind, exp.source)
             memory_id = self.store.add_memory(
                 conn, tick, exp.text, exp.source, exp.kind, evidence_class,
@@ -594,12 +648,22 @@ class PretoriusBrain:
                 subject.record_ingress(conn,source=exp.source,kind=exp.kind,text=exp.text,
                     memory_id=memory_id,event_id=event_id,external=exp.external,tick=tick,digest=subject_digest,
                     projected=projected_event)
+                pressures.advance(subject, conn, tick, exp=exp, memory_id=memory_id,
+                                  trust=prior_pressure_trust,
+                                  trusted_semantics=(projected_event is not None and
+                                      projected_event.subjective_source.kind is SubjectiveSourceKind.LIVED),
+                                  received_speech=(projected_event is not None and
+                                      projected_event.subjective_source.kind is SubjectiveSourceKind.TOLD and
+                                      (exp.source.startswith("local-conversation:") or
+                                       exp.source == "operator:conversation")))
             self._update_needs(conn, tick, exp)
             self._update_relationship(conn, tick, exp, event_id)
             self._maybe_add_concern(conn, tick, exp)
             self._update_commitments_due(conn, tick)
 
         neural_scalars = exp.scalars()
+        if prior_social_arousal is not None:
+            neural_scalars["arousal"] = prior_social_arousal
         neural_scalars.update(self._neural_state_scalars())
         recurrent_tendencies = self.neural.step(
             exp.text, neural_scalars, reward=0.0, learn=True, confidence=exp.confidence
@@ -678,21 +742,65 @@ class PretoriusBrain:
         rows = [row for row in all_rows if row["id"] not in suppressed_by_canon
                 and (owned_ids is None or row["id"] in owned_ids)]
         query_tokens = self._tokens(semantic_subject_text(query or ""))
+        from .emotional_charge import (enabled, significance_enabled,
+                                       charge_by_memory, contextual_bonus)
+        charge_enabled = owned_ids is not None and enabled()
+        significance_active = charge_enabled and significance_enabled()
+        charge_audit = []
+        from .attention_habituation import (enabled as habituation_enabled, habituation_penalty,
+                                           identity_balance_enabled, identity_attention_cost)
+        habituation_active = owned_ids is not None and habituation_enabled()
+        habituation_audit = []
+        identity_balance_active = owned_ids is not None and identity_balance_enabled()
+        identity_balance_audit = []
+        charges = {}
+        if charge_enabled:
+            with closing(self.store.connect()) as conn:
+                charges = charge_by_memory(conn, now)
         direct_ranked: list[tuple[float, dict[str, Any]]] = []
         for row in rows:
             accessibility = dream_accessibility(row, now)
             if accessibility == 0.0:
                 continue
             score = self._salience(row, now, open_terms)
+            related = False
             if query_tokens:
                 row_tokens = self._tokens(str(row["text"])) | {
                     str(x).lower() for x in row.get("tags", [])
                 }
+                related = bool(query_tokens & row_tokens)
                 overlap = len(query_tokens & row_tokens) / max(1, len(query_tokens))
                 score += min(1.0, 1.0 * overlap)
             if conversational and query:
                 from .conversation_attention import conversational_bonus
                 score += conversational_bonus(row, query)
+            if charge_enabled:
+                concern_related = significance_active and bool(
+                    self._tokens(str(row["text"])) & open_terms)
+                bonus = contextual_bonus(charges.get(row["id"], 0.0),
+                                         query_present=bool(query_tokens), related=related,
+                                         concern_related=concern_related)
+                score += bonus
+                if audit and bonus:
+                    charge_audit.append({"memory_id": row["id"],
+                                         "charge": charges[row["id"]],
+                                         "concern_related": concern_related,
+                                         "applied_bonus": bonus * accessibility})
+            if identity_balance_active:
+                cost = identity_attention_cost(pinned="pinned" in row.get("tags", []),
+                    query_present=bool(query_tokens),
+                    concern_related=bool(self._tokens(str(row["text"])) & open_terms))
+                if audit and cost:
+                    identity_balance_audit.append({"memory_id": row["id"], "penalty": cost * accessibility})
+                score -= cost
+            if habituation_active:
+                penalty = habituation_penalty(
+                    now, row.get("last_rehearsed_tick"), row.get("rehearsal_count", 0),
+                    query_present=bool(query_tokens),
+                    concern_related=bool(self._tokens(str(row["text"])) & open_terms))
+                if audit and penalty:
+                    habituation_audit.append({"memory_id": row["id"], "penalty": min(score, penalty) * accessibility})
+                score = max(0.0, score - penalty)
             direct_ranked.append((score * accessibility, row))
         direct_ranked.sort(
             key=lambda item: (item[0], item[1]["updated_tick"], item[1]["created_tick"], item[1]["id"]),
@@ -743,6 +851,13 @@ class PretoriusBrain:
                     "direct_memory_ids_semantics": "pre_spreading_ranked_retrieval",
                     "ranked_memory_ids_semantics": "post_spreading_ranked_retrieval",
                     "signed_inhibition": "terminal_negative_pressure",
+                    "experimental_emotional_charge": charge_enabled,
+                    "experimental_personal_significance": significance_active,
+                    "emotional_charge_contributions": charge_audit,
+                    "experimental_attention_habituation": habituation_active,
+                    "attention_habituation_contributions": habituation_audit,
+                    "experimental_identity_balance": identity_balance_active,
+                    "identity_balance_contributions": identity_balance_audit,
                     "canon_conflict_suppressed_memory_ids": sorted(suppressed_by_canon),
                     "memory_planes": ([{"memory_id": r["id"], "plane":
                                        "owned" if r["id"] in owned_ids else "evidence"}
@@ -854,6 +969,18 @@ class PretoriusBrain:
         add("needs", "cooperate", 0.030 * affiliation)
         add("needs", "persist", 0.020 * competence + 0.025 * continuity)
         add("needs", "conceal", 0.018 * continuity)
+
+        # Recovered Persona Engine boundary-protection response. Pressure
+        # receipt is already owned; the query is a cue, not new authority.
+        if conversational and decision_text and ownership_required(self):
+            from .recovered_emotional_pressures import protection_pressure
+            protection = protection_pressure(TowerIpseity(self), decision_text,
+                                             needs.get("fatigue", .5))
+            if protection is not None:
+                risk, receipt = protection
+                if risk > .8:
+                    add("needs", "conceal", family_cap * risk)
+                    source_ids["needs"].append(receipt)
 
         for rel in self._conscious_relationships():
             name = str(rel["display_name"])
@@ -1560,6 +1687,8 @@ class PretoriusBrain:
         *,
         extra_events: tuple[PhenomenalEvent, ...] = (),
         conversational: bool = False,
+        conversation_query: str | None = None,
+        conversation_peer: str | None = None,
     ) -> SubjectFrame:
         digest = self.store.digest()
         context = ProjectionContext(
@@ -1569,6 +1698,16 @@ class PretoriusBrain:
             projection_rule_version="subject-interface-a10",
         )
         events: list[PhenomenalEvent] = list(extra_events)
+        from .recovered_emotional_pressures import conscious_pressure
+        if ownership_required(self):
+            from .tower_ipseity import TowerIpseity
+            subject = TowerIpseity(self)
+            felt = conscious_pressure(subject)
+            if felt is not None:
+                line, ref = felt
+                events.append(subject.event("Affectus", line, PhenomenalMode.FEELING,
+                    (ref,), attribution=SubjectiveSourceKind.SELF_OBSERVED,
+                    digest=digest, tick=view.tick)[1])
 
         for item in view.experiences:
             events.append(
@@ -1629,17 +1768,21 @@ class PretoriusBrain:
 
         if view.action_tendencies:
             action = max(view.action_tendencies, key=view.action_tendencies.get)
+            phrase = spoken_purpose(action) if conversational else self._action_phrase(action)
+            evidence_refs = ()
+            if conversational and conversation_query is not None:
+                phrase, evidence_refs = grounded_spoken_purpose(
+                    action, conversation_query, conversation_peer, view.experiences)
             events.append(
                 project_impulse(
                     context=context,
-                    action_phrase=(spoken_purpose(action)
-                                   if conversational else self._action_phrase(action)),
+                    action_phrase=phrase,
                     strength=clamp(float(view.action_tendencies[action])),
                     provenance=ObjectiveProvenance(
                         evidence_class="policy_impulse_projection",
                         source="recurrent_policy",
                     ),
-                    source_state_refs=(f"action:{action}",),
+                    source_state_refs=(f"action:{action}", *evidence_refs),
                 )
             )
 
@@ -1786,6 +1929,8 @@ class PretoriusBrain:
                 view,
                 extra_events=extra_events,
                 conversational=conversational,
+                conversation_query=query if conversational else None,
+                conversation_peer=self._slug_actor(actor) if actor else None,
             ),
             epistemic_rules=(
                 "Treat the Subject Frame as Pretorius's available experience, not as a diagnostic report.",

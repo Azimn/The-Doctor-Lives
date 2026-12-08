@@ -20,9 +20,20 @@ cognition._conscious_relationships dd8d003d340de1ee1c3733c80c9ac1a76420d251d9eb6
 cognition._conscious_concerns 92af13bf2c04061a1f0777d0c3ee2af8023ed8cb0a64fc3796a965997e26d538 owned state-line rows; SQL only unbound control
 cognition._owned_commitment_texts 7cd5e8365d56d7417a6c1421caea4e2470b5ea4320030b9359591690b4fc5efa owned verified commitment events and cache
 cognition._open_terms a1c5b9cdf700c6acdd38dc86cfbba18dd58ef902784d78bc14968d3518b11c1e owned concern and commitment terms; evidence commitment membership
-cognition._ranked_memory_sets d9c80012c1ae1be8ecd93ed641532ef1e52a0699525900e552f6dcd4d9339f0b owned filtered candidates and activation; pure conversational relevance on already owned candidates; evidence conflicts, clock, digests, excluded rows
+cognition._ranked_memory_sets 3a49c10bbbc189c358f44633102deb4906a9b80db58054bdbf602eb20ddd3a4e owned filtered candidates and activation; bounded latent rehearsal habituation, identity pin priority reduction and event appraisal on eligible candidates; owned open terms; experimental switches; evidence conflicts, clock, digests, excluded rows
 cognition._bridge_history_candidates 24dafc1a12ebedab9f1d174b6c276b7e76a3b1eaf48ac5eb77674341bec353b3 owned direct candidates from policy caller
-cognition._state_policy_scores 6efd04984d15b0e5c2369bcb859edecbe665fc9395b2cb4c64aa4d017665c32d owned state and history; authenticated ingress actor matching on owned relationship/eligible commitment rows; latent recurrent scores; evidence state version
+cognition._state_policy_scores b3e8e88f50d5a5412b9548db354c56f295bb290c9403b2e609d6318295ad3c27 owned state and history; owned pressure receipt; authenticated ingress actor matching; latent recurrent scores; evidence state version
+recovered_emotional_pressures.protection_pressure 16482edddb12e261bec0a0a2b29d578562a1bec24d505442ec2b4a5f819ac694 owned verified pressure receipt and latent cue/fatigue calculation; clock and host flag
+recovered_emotional_pressures.recovered_leak_risk 9168fbeb690e6ea14bea5a08ddf5936d1df6536d28fbd3482a526c77c8a6b534 latent pure donor computation on owned pressure and cue
+recovered_emotional_pressures.restore 5e40e15f05e03f737688b9eba61f7fda1379e19736d8edd01119e96ec19342b4 owned checked history snapshot; deterministic decay; no extra authority
+attention_habituation.identity_balance_enabled dff8bf982d9d8368cbc969cf539db217de071b621640e2c551e77d9432f6748c latent host experiment switch
+attention_habituation.identity_attention_cost dafef61d13c5ed37c7075fffaa8ffa114b2a20351ff38d3779a321f6eabfad64 latent pure weighting of owned pin tags; explicit cues and concerns bypass
+attention_habituation.enabled db69517f83d0afccc41ed754c40a36a956c9a85161b8a2ed96bbc38597f6ebe0 latent host experiment switch
+attention_habituation.habituation_penalty 85ed9c031bd2248bbfb603fdc629b3c57a213574852115da9f25c99c9ebc6b5a latent pure recoverable weighting using existing rehearsal fields of owned candidates; explicit cues and concerns bypass
+emotional_charge.enabled 88c5e8352890fd66871f77de85e70f88229bf665aa5f2f1d43b3a392892871de latent host experimental switch; not subject experience
+emotional_charge.significance_enabled d5d464cf43369441e83cf7505305c453ad4a094a792b782be30117f1b28cd415 latent host experimental switch; not subject experience
+emotional_charge.charge_by_memory 6f53c365e4d225a4c373bc3e4225143d94e3864d34de66eaf3f868e384b52514 evidence joined event and memory fields until caller ownership intersection; scalar payload is latent appraisal, not authenticated first-person fact
+emotional_charge.contextual_bonus e89978dbc9571851bf4e875af55db2ded3b6d147c9c4028fb27a1ee5d502ae30 latent pure bounded weighting on supplied charge and verified open-term overlap
 conversation_attention.terms b2d7389cb9ba1353792abc6b82b2caeea39b2599b2c9e07f341b177fc02b13c0 latent pure lexical computation on admitted text and owned candidate rows
 conversation_attention.conversational_bonus a2d4232c96227190c237cc5e5458683482cbdf7a7faaae9d3926bdcae3157208 latent pure lexical computation on admitted text and owned candidate rows
 episodic_pressure.words f7e52d4298a87ba8daf639a06d0b221447273a10ae6341cc9df03824ba2ac020 latent pure computation on ownership-filtered retrieved memory fields; no data access
@@ -85,6 +96,11 @@ class OwnedReadRegistry(unittest.TestCase):
             module, name = qualified.split(".")
             with self.subTest(path=qualified):
                 check_span((ROOT / (module + ".py")).read_text(encoding="utf-8"), name, digest)
+
+    def test_charge_query_requires_classification(self):
+        from doctor_lives.emotional_charge import CHARGE_SQL
+        self.assertEqual(hashlib.sha256(CHARGE_SQL.encode()).hexdigest(),
+                         "1589ce5a0d998bed3d1e59bc7863d4e46ca16d5f0581e8e8b530f9a8c7356758")
 
     def test_new_store_read_requires_classification(self):
         source = (ROOT / "cognition.py").read_text(encoding="utf-8")

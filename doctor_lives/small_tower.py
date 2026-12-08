@@ -229,6 +229,8 @@ def _choose(runtime, provider, snapshot, observation_id, weather, scene, body):
     if "I see Mr. McFeely" in text:
         pressure["meet_carrier"]=.12
         pressure["check_mail"]=.08
+    from .tower_regulation import habituated_discretionary_cues
+    pressure = habituated_discretionary_cues(brain, provider, current_memory, offers, pressure)
     from .noesis_situated_choice import select_world_affordance
     observation_source = ("virtual-world:small-tower:" + snapshot["epoch"]
                           + ":observation:" + snapshot["revision"][:48])
