@@ -224,13 +224,13 @@ def _choose(runtime, provider, snapshot, observation_id, weather, scene, body):
     for key, amount in supply["scores"].items():
         pressure[key] = max(amount, pressure.get(key, 0.0))
     if "I see Rosa Brandl here" in text:
-        from .tower_regulation import habituated_conversation_cue
-        pressure["converse"]=habituated_conversation_cue(
-            brain, provider, current_memory, "Rosa Brandl", .10)
+        pressure["converse"]=.10
         pressure["settle_account"]=.12
     if "I see Mr. McFeely" in text:
         pressure["meet_carrier"]=.12
         pressure["check_mail"]=.08
+    from .tower_regulation import habituated_discretionary_cues
+    pressure = habituated_discretionary_cues(brain, provider, current_memory, offers, pressure)
     from .noesis_situated_choice import select_world_affordance
     observation_source = ("virtual-world:small-tower:" + snapshot["epoch"]
                           + ":observation:" + snapshot["revision"][:48])
