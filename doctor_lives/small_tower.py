@@ -224,7 +224,9 @@ def _choose(runtime, provider, snapshot, observation_id, weather, scene, body):
     for key, amount in supply["scores"].items():
         pressure[key] = max(amount, pressure.get(key, 0.0))
     if "I see Rosa Brandl here" in text:
-        pressure["converse"]=.10
+        from .tower_regulation import habituated_conversation_cue
+        pressure["converse"]=habituated_conversation_cue(
+            brain, provider, current_memory, "Rosa Brandl", .10)
         pressure["settle_account"]=.12
     if "I see Mr. McFeely" in text:
         pressure["meet_carrier"]=.12
