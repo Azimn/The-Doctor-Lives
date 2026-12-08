@@ -68,3 +68,36 @@ def appraise_event(text: str) -> AppraisalResult:
         novelty=0.3,
     )
 
+
+
+# Narrow scope adapter: an explicit first-person retraction of one's own
+# accusation is not a second accusation against the addressee. Preserve
+# the donor's other cues, and preserve new accusations in separate clauses.
+# Ambiguous, quoted, conditional and mixed constructions remain unresolved
+# rather than being globally neutralized by the presence of an apology.
+_SELF_RETRACTION = re.compile(
+    r"^(?:i was wrong to|i should not have|i shouldn't have|"
+    r"i am sorry for|i'm sorry for|i apologize for) "
+    r"(?:accuse|accused|accusing|blame|blamed|blaming) "
+    r"you(?: of [a-z][a-z '-]{0,60})?$", re.I)
+_COMPOUND = re.compile(r"\b(?:but|however|although|yet|unless|if|and|or|because|while)\b", re.I)
+
+
+def appraise_received_speech(text: str) -> AppraisalResult:
+    """Retain original appraisal, correcting only explicit self-retraction scope."""
+    original = appraise_event(text)
+    if original.repair_attempt <= .5 or original.accusation <= .5:
+        return original
+    if any(mark in text for mark in ('"', '“', '”')):
+        return original
+    clauses = [part.strip() for part in re.split(r"[.!?;]+", text) if part.strip()]
+    remaining = []
+    removed = False
+    for clause in clauses:
+        if not _COMPOUND.search(clause) and _SELF_RETRACTION.fullmatch(clause):
+            removed = True
+        else:
+            remaining.append(clause)
+    if removed:
+        original.accusation = appraise_event(". ".join(remaining)).accusation
+    return original
