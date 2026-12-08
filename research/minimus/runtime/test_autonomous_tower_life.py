@@ -45,6 +45,13 @@ def verify_dream_lineage(db):
         assert entry["recalled_source_memory_id"] == prior["source_memory_id"]
         assert entry["recalled_cue_ids"] == prior["cue_ids"]
         assert entry["recalled_impact"] == prior["impact"], key
+        # Impact is unsigned intensity, not a signed appraisal. The compact
+        # donor arithmetic does not supply emotional polarity.
+        assert type(entry["recalled_impact"]) in (int, float), key
+        assert 0.0 <= entry["recalled_impact"] <= 1.0, key
+        assert entry["factual_memory_eligible"] is False, key
+        assert entry["world_authority"] is False, key
+        assert entry["motor_authority"] is False, key
         assert len(prior["cue_ids"]) == 2
         for cue in set(prior["cue_ids"]):
             assert table(db, "SELECT evidence_class,external FROM memories WHERE id=?", (cue,)) == [
