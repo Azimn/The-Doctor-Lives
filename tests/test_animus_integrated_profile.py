@@ -3,6 +3,8 @@ from contextlib import closing
 import os
 from pathlib import Path
 import tempfile
+import sys
+from types import ModuleType
 import unittest
 from unittest.mock import patch
 from doctor_lives.animus_local import FLAGS, research_profile
@@ -22,7 +24,12 @@ class IntegratedAnimusProfile(unittest.TestCase):
             self.assertEqual(argv,["--state","research-state","--model","qwen3:1.5b",
                                     "--behavioral-realism","--say","Hello Doctor."])
             return 0
-        with patch("doctor_lives.ipseity_local.main",side_effect=existing):
+        # The core suite intentionally does not install the optional pinned
+        # Synthetic Ipseity donor. Stub only the launcher delegation here;
+        # the donor-installed qualification workflow exercises the real path.
+        stub=ModuleType("doctor_lives.ipseity_local")
+        stub.main=existing
+        with patch.dict(sys.modules,{"doctor_lives.ipseity_local":stub}):
             self.assertEqual(main(["--state","research-state","--say","Hello Doctor."]),0)
         self.assertEqual(prior,{name:os.environ.get(name) for name in FLAGS})
 
