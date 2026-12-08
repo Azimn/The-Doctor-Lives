@@ -117,6 +117,48 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
         return json.loads(p.stdout)
+    if a.prospective_life:
+        os.environ["PRETORIUS_EXPERIMENTAL_PROSPECTIVE"]="1"
+        choices=[]
+        for _ in range(a.cycles):
+            step=host()
+            assert step["terminal"] and step["completed"]!=step["failed"]
+            choices.append(step["selected"])
+        os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
+        assert_progress(native,db,provider,epoch)
+        verify_life_outcomes(db,provider,epoch,choices)
+        with sqlite3.connect(db) as conn:
+            conn.row_factory=sqlite3.Row
+            history=verify_subject_history(conn)
+        goals=table(db,"SELECT c.id,c.status,c.description,g.value FROM commitments c JOIN meta g ON g.key='telos:tower-prospective:'||c.id WHERE c.source LIKE 'telos:native:tower-prospective:%'")
+        assert goals,("No native prospective intention originated",choices)
+        events={e["policyRef"]:e for e in provider.snapshot()["events"] if e["kind"]=="completed" and e["policyRef"]}
+        closed=0
+        for rid,status,description,raw in goals:
+            goal=json.loads(raw)
+            assert goal["prior_policy_id"] in events and events[goal["prior_policy_id"]]["operation"]==goal["target"]
+            assert goal["origin_policy_id"] in events and events[goal["origin_policy_id"]]["operation"]=="doctor_move"
+            entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:prospective:"+rid,))[0][0])
+            assert entry["content"][0]["text"]=="I intend to "+description+"."
+            assert entry["content"][0]["organ"]=="Telos"
+            if status=="kept":
+                completion=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("telos:tower-prospective-completion:"+rid,))[0][0])
+                assert completion["origin_policy_id"] in events
+                assert events[completion["origin_policy_id"]]["operation"]==goal["target"]
+                closed+=1
+            else:
+                assert status=="open"
+        linked=deferred=0
+        for (raw,) in table(db,"SELECT state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice'"):
+            p=json.loads(raw)["prospective_goals"]
+            assert all(0<=x<=.065 for x in p["scores"].values())
+            assert all(not(set(ids)&set(p["deferred_owned_goals"])) for ids in p["links"].values())
+            linked+=sum(bool(ids) for ids in p["links"].values())
+            deferred+=len(p["deferred_owned_goals"])
+        assert linked>0,("No owned goal affected later appraisal",choices,goals)
+        assert closed>0,("No verified prospective completion",choices,goals)
+        print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,choices=choices,history_entries=len(history))))
+        return
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
         os.environ["PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"]="1"
@@ -450,6 +492,7 @@ if __name__=='__main__':
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
+    p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--waking-fancy',action='store_true')
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
