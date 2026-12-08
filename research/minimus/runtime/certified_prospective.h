@@ -66,7 +66,7 @@ static int cp_destination(const char *s){int i;if(!s)return -1;for(i=0;i<5;i++)i
  * before action-specific appraisal. Candidate formation does not change a
  * journey's score; only already-owned, non-deferred intentions add pressure. */
 static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,const char *abstract,const char *supply,const CoOffer *offers,int n,double scores[32],char **audit){
- const char *flag=getenv("PRETORIUS_EXPERIMENTAL_PROSPECTIVE"),*v,*rid,*target,*dest_name,*pid,*memory,*prior,*tendency,*label,*keys[32],*prior_text[128];
+ const char *flag=getenv("PRETORIUS_EXPERIMENTAL_PROSPECTIVE"),*v,*rid,*target,*pid,*memory,*prior,*tendency,*label,*keys[32],*prior_text[128];
  const char *reasons[]={NULL,"appetite_satisfied","last_observed_supply_not_low","recently_observed_unavailable","currently_unavailable","awaiting_observed_replenishment"};
  sqlite3_stmt *q=NULL,*ins=NULL;char *prefix=NULL,*store=NULL,*history[128]={0};int count=0,active=0,rc,ok=0,i,dest,reason,step,current=cp_room(observation);double importance,strength;
  if(!flag||strcmp(flag,"1"))return 1;
