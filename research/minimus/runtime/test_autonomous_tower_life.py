@@ -120,10 +120,53 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     if a.prospective_life:
         os.environ["PRETORIUS_EXPERIMENTAL_PROSPECTIVE"]="1"
         choices=[]
+        # Split reservation and physical dispatch across actual process
+        # restarts; replay the reservation and prove no second intention.
+        seen=set()
+        interruptions=0
+        resumed_after_deferral=set()
+        deferred_seen=set()
+        def open_goals():
+            return {r[0] for r in table(db,"SELECT id FROM commitments WHERE source LIKE 'telos:native:tower-prospective:%' AND status='open'")}
         for _ in range(a.cycles):
+            prior=open_goals()
+            reserved=host("reserve")
+            pending=reserved["pending"]
+            pid=pending["policy"]
+            assert pid not in seen
+            seen.add(pid)
+            (raw,)=table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(pid,))[0]
+            p=json.loads(raw)["prospective_goals"]
+            assert set(p["active_ids"])==prior
+            choice=pending["choice"]
+            new_id="telos_prospective_"+pid
+            new_expected={new_id} if choice in p["candidates"] and not p["links"][choice] else set()
+            after_reserve=open_goals()
+            assert after_reserve==prior|new_expected
+            replay_before=hashlib.sha256(db.read_bytes()).hexdigest()
+            replay=host("reserve")
+            assert replay["pending"]==pending
+            assert hashlib.sha256(db.read_bytes()).hexdigest()==replay_before
+            assert open_goals()==after_reserve
+            # Observe actual deferred and resumed goals rather than assuming
+            # a new process or a nonzero appraisal establishes resumption.
+            deferred_seen.update(p["deferred_owned_goals"])
+            resumed_after_deferral.update(set(p["links"][choice]) & deferred_seen)
             step=host()
             assert step["terminal"] and step["completed"]!=step["failed"]
-            choices.append(step["selected"])
+            assert step["policy"]==pid and step["selected"]==choice
+            expected_closed=set()
+            if step["completed"] and not choice.startswith("move_"):
+                for rid in p["links"][choice]:
+                    goal=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("telos:tower-prospective:"+rid,))[0][0])
+                    if (goal["room"],goal["target"])==(p["room"],choice):
+                        expected_closed.add(rid)
+            assert open_goals()==after_reserve-expected_closed,(pid,choice,after_reserve,expected_closed,open_goals())
+            interruptions+=bool(prior-expected_closed)
+            choices.append(choice)
+            print(json.dumps(dict(prospective_cycle=len(choices),policy=pid,choice=choice,
+                                  opened=sorted(new_expected),closed=sorted(expected_closed),
+                                  deferred=p["deferred_owned_goals"],remaining=sorted(open_goals()))),flush=True)
         os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
         assert_progress(native,db,provider,epoch)
         verify_life_outcomes(db,provider,epoch,choices)
@@ -139,6 +182,15 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             goal=json.loads(raw)
             assert goal["prior_policy_id"] in events and events[goal["prior_policy_id"]]["operation"]==goal["target"]
             assert goal["origin_policy_id"] in events and events[goal["origin_policy_id"]]["operation"]=="doctor_move"
+            receipt=provider.event_receipt(events[goal["prior_policy_id"]])
+            assert provider.verify_receipt(receipt)
+            mid=goal["prior_memory_id"]
+            evidence=table(db,"SELECT source,text,external,evidence_class FROM memories WHERE id=?",(mid,))[0]
+            assert evidence==("virtual-world:small-tower:"+epoch+":action:"+receipt.event_id,receipt.first_person,0,"lived_runtime_memory")
+            origin_choice,origin_audit=table(db,"SELECT selected_action,state_pressure_json FROM policy_decisions WHERE id=?",(goal["origin_policy_id"],))[0]
+            assert origin_choice=="move_"+goal["room"]
+            sealed=json.loads(origin_audit)["prospective_goals"]["candidates"][origin_choice]
+            assert all(goal[k]==sealed[k] for k in ("epoch","room","target","prior_policy_id","prior_memory_id","importance","appraisal"))
             entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:prospective:"+rid,))[0][0])
             assert entry["content"][0]["text"]=="I intend to "+description+"."
             assert entry["content"][0]["organ"]=="Telos"
@@ -146,6 +198,11 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                 completion=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("telos:tower-prospective-completion:"+rid,))[0][0])
                 assert completion["origin_policy_id"] in events
                 assert events[completion["origin_policy_id"]]["operation"]==goal["target"]
+                receipt=provider.event_receipt(events[completion["origin_policy_id"]])
+                assert provider.verify_receipt(receipt)
+                outcome=table(db,"SELECT outcome FROM commitments WHERE id=?",(rid,))[0][0]
+                assert outcome==receipt.first_person
+                assert table(db,"SELECT source_event_id,text FROM memories WHERE id=?",(completion["source_memory_id"],))[0]==(completion["source_event_id"],receipt.first_person)
                 closed+=1
             else:
                 assert status=="open"
@@ -179,7 +236,10 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             deferred+=len(p["deferred_owned_goals"])
         assert persisted>0 and linked>0,("No owned goal affected later appraisal",choices,goals)
         assert closed>0,("No verified prospective completion",choices,goals)
-        print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history))))
+        print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history),
+                              cold_reservation_replays=len(choices),unrelated_or_interrupted_outcomes=interruptions,
+                              deferred_goal_count=len(deferred_seen),resumed_after_deferral=len(resumed_after_deferral),
+                              full_deferral_resumption_qualified=bool(resumed_after_deferral)),flush=True))
         return
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
