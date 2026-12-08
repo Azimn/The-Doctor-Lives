@@ -92,6 +92,36 @@ class RecoveredPressureTests(unittest.TestCase):
                     self.assertIsNone(conscious_pressure(subject))
                 print("Recovered pressure lifetime",initial,after)
 
+                # Establish a strong grief pressure through another admitted
+                # event. A cue can now reactivate protective behavior without
+                # revealing what the person cannot consciously identify.
+                from doctor_lives.recovered_emotional_pressures import protection_pressure
+                admit(brain,"second-loss",{"valence":-.8},("bereavement",))
+                query="I remember what was lost."
+                needs={row["key"]:row["felt"] for row in subject.owned_state_rows("needs")}
+                risk,ref=protection_pressure(subject,query,needs["fatigue"])
+                self.assertGreater(risk,.8)
+                baseline_digest=brain.store.digest()
+                def policy(enabled,conversational=True,bridge=True):
+                    with patch.dict(os.environ,{"PRETORIUS_RECOVERED_PRESSURES":enabled}):
+                        return brain._state_policy_scores([],decision_text=query,
+                            direct_history_ranked=[],conversational=conversational,
+                            bridge_enabled=bridge)
+                base,control,lesion=policy("0")
+                base2,intact,audit=policy("1")
+                self.assertEqual(base,base2)
+                self.assertGreater(audit["unclipped_families"]["needs"]["conceal"],
+                                   lesion["unclipped_families"]["needs"]["conceal"])
+                self.assertGreater(intact["conceal"],control["conceal"])
+                self.assertIn(ref,audit["source_ids"]["needs"])
+                self.assertNotIn(ref,lesion["source_ids"]["needs"])
+                self.assertEqual(policy("1"),(base2,intact,audit))
+                self.assertEqual(policy("1",False),policy("0",False))
+                self.assertEqual(policy("1",bridge=False)[1],policy("0",bridge=False)[1])
+                self.assertEqual(brain.store.digest(),baseline_digest)
+                print("Recovered inhibition behavior",risk,control["conceal"],intact["conceal"],
+                      max(control,key=control.get),max(intact,key=intact.get))
+
     def test_disabled_does_not_create_pressure_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             brain=PretoriusBrain(Path(tmp)/"founder",neural_config=dict(
