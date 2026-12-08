@@ -26,7 +26,7 @@ def verify_dream_lineage(db):
         if mid is None:
             assert all(entry[name] is None for name in (
                 "recalled_night", "recalled_event_key", "recalled_source_memory_id",
-                "recalled_cue_ids")), key
+                "recalled_cue_ids", "recalled_impact")), key
             continue
         # Recall must not reference a future acquisition or an unowned source.
         # Compare persisted memory ticks rather than journal key ordering.
@@ -44,6 +44,7 @@ def verify_dream_lineage(db):
         assert prior["night"] == entry["recalled_night"] <= entry["night"]
         assert entry["recalled_source_memory_id"] == prior["source_memory_id"]
         assert entry["recalled_cue_ids"] == prior["cue_ids"]
+        assert entry["recalled_impact"] == prior["impact"], key
         assert len(prior["cue_ids"]) == 2
         for cue in set(prior["cue_ids"]):
             assert table(db, "SELECT evidence_class,external FROM memories WHERE id=?", (cue,)) == [
