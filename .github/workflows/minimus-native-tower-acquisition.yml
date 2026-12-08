@@ -39,6 +39,8 @@ jobs:
         run: node --test research/minimus/runtime/tower_provider/test_tower_source_progress.js research/minimus/runtime/tower_provider/test_tower_host_guard.js
       - name: Differential original Noesis consequence and procedure arithmetic
         run: python research/minimus/runtime/test_tower_experience.py --root certified-reference --cc ${{ matrix.cc }}
+      - name: Undertow v2 native recall and impact parity
+        run: python research/minimus/phantasmagorium/test_ph_night_stats.py --cc ${{ matrix.cc }}
       - name: Build canonical native runtime
         run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
       - name: Authentic Tower acquisition, recurrent state and Affectus

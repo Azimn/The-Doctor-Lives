@@ -2,7 +2,7 @@
 processes. A deliberately fatigued original-world fixture creates a sleep
 opportunity, not a selected policy or seeded goal. No action supplied to host.
 """
-import argparse, pathlib, hashlib, hmac, json, os, sqlite3, subprocess, sys
+import argparse, pathlib, hashlib, hmac, json, os, random, sqlite3, subprocess, sys
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
@@ -17,6 +17,11 @@ def verify_dream_lineage(db):
         db, "SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")}
     recalls = 0
     for key, entry in journals.items():
+        if entry["operation"] == "sleep":
+            assert entry["recall_model"] == "undertow-v2-beta-v05"
+            rng = random.Random(int(entry["source_sha256"][:15], 16) ^ 0xFEED)
+            assert entry["recall_strength"] == round(rng.betavariate(2.3, 2.8), 4)
+            assert entry["impact"] == round(min(1., .12 + .18 * (entry["rhythm"] == 2) + .7 * rng.random()), 4)
         mid = entry["recollection_memory_id"]
         if mid is None:
             assert all(entry[name] is None for name in (

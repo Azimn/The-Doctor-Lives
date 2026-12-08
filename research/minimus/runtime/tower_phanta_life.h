@@ -6,6 +6,7 @@
 #define MINIMUS_TOWER_PHANTA_LIFE_H
 #include "../phantasmagorium/ph_rng.h"
 int ph_rng_random(PhRng *,double *);
+int ph_night_stats(uint64_t,int,double *,double *);
 int ph_recall_index(const int64_t *,const double *,const int *,size_t,unsigned,double,double);
 int ph_recall_text(const char *,char *,size_t);
 static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char *source,const char *op,const char *mid,int *revisions,int *entries){
@@ -22,7 +23,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  "I opened the notebook and found the same room drawn on every page."};
  sqlite3_stmt *q=NULL;PhRng rng;void *fp=NULL;
  char digest[65],hash[65],rid[37],recall[2820];char *prefix=NULL,*key=NULL,*cue[5]={0},*ids[5]={0},*report=NULL,*entry=NULL,*binding=NULL,*recall_source=NULL,*raw=NULL,*journal[90]={0},*journal_key[90]={0};
- int64_t days[90];double strength[90];int mask[90];uint64_t seed=0;double draw,value;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
+ int64_t days[90];double strength[90];int mask[90];uint64_t seed=0;double draw,value,impact=0.;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
  const char *v;HearingTime stamp;
  *revisions=0;*entries=0;
  if(!sleep&&!read&&strcmp(op,"rest"))return 1;
@@ -69,8 +70,9 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
   mode==2?" ":"",mode==2?ruptures[(int)(draw*4)]:"");
  else report=sqlite3_mprintf("I imagine those impressions, \"%s\" and \"%s\", together in a scene that I did not witness. %s",cue[i],cue[chosen],transformations[(int)(draw*4)]);
  if(!report||ph_rng_seed(&rng,seed^0xFEEDu)||ph_rng_random(&rng,&draw))goto done;
- value=draw; /* bounded compact recall-strength alternative, not donor beta parity */
- if(sqlite3_prepare_v2(db,"INSERT INTO meta(key,value) VALUES(?1,json_object('version','minimus-compact-native-v1','source_memory_id',?2,'source_sha256',?3,'operation',?4,'night',?5,'rhythm',?6,'report',?7,'recall_strength',?8,'cue_ids',json_array(?9,?10),'epistemic_status',CASE WHEN ?4='sleep' THEN 'dreamed_not_lived' ELSE 'hypothetical_only' END,'factual_memory_eligible',json('false'),'world_authority',json('false'),'motor_authority',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,mid)||!TEXT(3,digest)||!TEXT(4,op)||!INT(5,night)||!INT(6,mode)||!TEXT(7,report)||sqlite3_bind_double(q,8,value)!=SQLITE_OK||!TEXT(9,ids[i])||!TEXT(10,ids[chosen])||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ value=draw; /* legacy waking fancy only */
+ if(sleep&&ph_night_stats(seed,mode==2,&value,&impact))goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO meta(key,value) VALUES(?1,json_object('version','minimus-compact-native-v1','source_memory_id',?2,'source_sha256',?3,'operation',?4,'night',?5,'rhythm',?6,'report',?7,'recall_strength',?8,'impact',CASE WHEN ?4='sleep' THEN ?11 ELSE NULL END,'recall_model',CASE WHEN ?4='sleep' THEN 'undertow-v2-beta-v05' ELSE 'compact-waking' END,'cue_ids',json_array(?9,?10),'epistemic_status',CASE WHEN ?4='sleep' THEN 'dreamed_not_lived' ELSE 'hypothetical_only' END,'factual_memory_eligible',json('false'),'world_authority',json('false'),'motor_authority',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,mid)||!TEXT(3,digest)||!TEXT(4,op)||!INT(5,night)||!INT(6,mode)||!TEXT(7,report)||sqlite3_bind_double(q,8,value)!=SQLITE_OK||!TEXT(9,ids[i])||!TEXT(10,ids[chosen])||sqlite3_bind_double(q,11,impact)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sleep){
   if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
