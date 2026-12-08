@@ -651,7 +651,11 @@ class PretoriusBrain:
                 pressures.advance(subject, conn, tick, exp=exp, memory_id=memory_id,
                                   trust=prior_pressure_trust,
                                   trusted_semantics=(projected_event is not None and
-                                      projected_event.subjective_source.kind is SubjectiveSourceKind.LIVED))
+                                      projected_event.subjective_source.kind is SubjectiveSourceKind.LIVED),
+                                  received_speech=(projected_event is not None and
+                                      projected_event.subjective_source.kind is SubjectiveSourceKind.TOLD and
+                                      (exp.source.startswith("local-conversation:") or
+                                       exp.source == "operator:conversation")))
             self._update_needs(conn, tick, exp)
             self._update_relationship(conn, tick, exp, event_id)
             self._maybe_add_concern(conn, tick, exp)
