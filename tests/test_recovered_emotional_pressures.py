@@ -179,7 +179,7 @@ class RecoveredPressureTests(unittest.TestCase):
         from doctor_lives.recovered_speech_appraisal import appraise_event, appraise_received_speech
         cases=(
             ("I apologize. I was wrong to accuse you.",0.0),
-            ("I should not have blamed you.",0.0),
+            ("I shouldn\'t have blamed you.",0.0),
             ("I am sorry for accusing you of dishonesty.",0.0),
             ("I apologize. You lied to me.",.7),
             ("I was wrong to accuse you. You lied again.",.7),
