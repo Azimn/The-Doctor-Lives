@@ -166,10 +166,31 @@ class RecoveredPressureTests(unittest.TestCase):
                 self.assertAlmostEqual(before["anger"],.21)
                 self.assertAlmostEqual(before["trust_wound"],.14)
                 self.assertNotIn("grief",before)
-                after,receipt=say("I apologize.","local-conversation:repair")
+                after,receipt=say("I apologize. I was wrong to accuse you.","local-conversation:repair")
                 self.assertAlmostEqual(after["shame"],.175)
                 self.assertGreater(after["trust_wound"],0)
                 self.assertEqual(receipt["tick"],brain.store.tick)
                 self.assertTrue(all(not x.startswith("I feel shame.")
                     for x in brain.render_request().first_person_context))
                 print("Recovered real speech appraisal",before,after)
+
+
+    def test_scoped_retraction_preserves_mixed_accusations(self):
+        from doctor_lives.recovered_speech_appraisal import appraise_event, appraise_received_speech
+        cases=(
+            ("I apologize. I was wrong to accuse you.",0.0),
+            ("I should not have blamed you.",0.0),
+            ("I am sorry for accusing you of dishonesty.",0.0),
+            ("I apologize. You lied to me.",.7),
+            ("I was wrong to accuse you. You lied again.",.7),
+            ("I was wrong to accuse you, but you lied.",.7),
+            ('I apologize. He said "I was wrong to accuse you."',.7),
+        )
+        for text,expected in cases:
+            with self.subTest(text=text):
+                original=appraise_event(text)
+                scoped=appraise_received_speech(text)
+                self.assertAlmostEqual(scoped.accusation,expected)
+                self.assertEqual(scoped.repair_attempt,original.repair_attempt)
+                self.assertEqual(scoped.threat,original.threat)
+                self.assertEqual(scoped.boundary_violation,original.boundary_violation)
