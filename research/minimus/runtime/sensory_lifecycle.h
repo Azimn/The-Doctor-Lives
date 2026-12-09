@@ -136,6 +136,10 @@ static int sensory_inspect(sqlite3 *db,const char *id,const char *type,const cha
  puts(result);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(result);sqlite3_free(source);return ok;
 }
+static int co_dream_affect_enabled(void){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_AFFECT");
+ return mode&&!strcmp(mode,"1");
+}
 static int co_phanta(sqlite3 *,sqlite3_int64,const char *,const char *,const char *,const char *,int *,int *);
 static int co_tower_read_reflection(sqlite3 *,Current *,sqlite3_int64,const char *,const char *,const unsigned char *,size_t,const HearingTime *,int *);
 int tt_reconcile(sqlite3 *,const char *,const char *,const char *,const char *,const char *,const char *,const char *,sqlite3_int64);
@@ -211,7 +215,10 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  hex_digest(image.bytes,image.n,hash);
  next_c=*c;next_c.tick=(sqlite3_int64)s.tick;memcpy(next_c.hash,hash,sizeof hash);
  if(finish_cognition&&!finish_cognition(db,&next_c,next,text,n,scalars,evt,source,actor,&stamp,&policy,&changed,&thought))goto done;
- if(weather_apply&&!weather_apply(db,next,mem,0,&weather,failed?"":world_op))goto done;
+ /* For experimental sleep only, defer the existing single weather step
+  * until the authentic recollection has been created. */
+ int defer_weather=world_policy&&!failed&&world_op&&!strcmp(world_op,"sleep")&&co_dream_affect_enabled();
+ if(weather_apply&&!defer_weather&&!weather_apply(db,next,mem,0,&weather,failed?"":world_op))goto done;
  if(world_policy){
   /* The host authenticated the full original event and its policy link.
    * Reuse the original immediate/longer-term completion participant before
@@ -228,6 +235,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   sqlite3_finalize(q);q=NULL;closed=1;rt_fault("tower-outcome-closed");
   if(!failed&&!co_phanta(db,next,id,source,world_op,mem,&phrev,&phentries))goto done;
   rt_fault("tower-imagination");
+  if(defer_weather&&weather_apply&&!weather_apply(db,next,mem,0,&weather,world_op))goto done;
   if(!failed&&!strcmp(world_op,"read")&&!co_tower_read_reflection(db,&next_c,next,evt,mem,text,n,&stamp,&reflection))goto done;
  }
  if(!read_boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2+certified+changed+3*thought+2*weather+closed+phrev+3*reflection||

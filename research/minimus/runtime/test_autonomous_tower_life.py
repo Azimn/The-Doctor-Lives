@@ -523,7 +523,16 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
         return
     # A fresh process resumes/reconciles the actual completion without policy input.
-    done=host();assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
+    previous_dream_affect=os.environ.get('PRETORIUS_EXPERIMENTAL_DREAM_AFFECT')
+    os.environ['PRETORIUS_EXPERIMENTAL_DREAM_AFFECT']='1'
+    try:
+        done=host()
+    finally:
+        if previous_dream_affect is None:
+            os.environ.pop('PRETORIUS_EXPERIMENTAL_DREAM_AFFECT',None)
+        else:
+            os.environ['PRETORIUS_EXPERIMENTAL_DREAM_AFFECT']=previous_dream_affect
+    assert done['completed'] and done['policy']==p['policy'] and done['selected']=='sleep'
     assert native('certified-tower-status',db,epoch)['pending'] is None
     assert table(db,"SELECT status FROM commitments WHERE id=?",(p['commitment_id'],))[0][0]=='kept'
     assert_progress(native,db,provider,epoch)
@@ -538,7 +547,16 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
     assert source_memory[0]=='virtual-world:small-tower:'+epoch+':action:'+receipt.event_id
     assert source_memory[1]=='lived_runtime_memory'
     recollected=bool(report['recollection_memory_id'])
+    drivers=json.loads(table(db,'SELECT driver_json FROM minimus_affectus_events WHERE memory_id=?', (report['source_memory_id'],))[0][0])
+    assert [d['kind'] for d in drivers]==(['rest_density','novelty'] if recollected else ['rest_density']),drivers
     if recollected:
+        novelty=drivers[-1]
+        assert novelty['dream_memory_id']==report['recollection_memory_id']
+        assert abs(novelty['magnitude']-report['recalled_impact'])<1e-9
+        before_affect=drivers[-2]['state_after'];after_affect=novelty['state_after']
+        assert all(before_affect[k]==after_affect[k] for k in (0,2,3))
+        assert after_affect[1]>before_affect[1]
+        print(json.dumps(dict(dream_affect_driver=novelty,rest_driver=drivers[-2],epistemic_status='dreamed_not_lived')),flush=True)
         mid=report['recollection_memory_id'];r=table(db,"SELECT kind,evidence_class,external,text FROM memories WHERE id=?",(mid,))[0]
         assert r[:3]==('dream_recollection','dreamed_not_lived',1) and r[3].startswith('I recall a dream: ')
         q=a.out/'dream-query.txt';q.write_text(r[3])
