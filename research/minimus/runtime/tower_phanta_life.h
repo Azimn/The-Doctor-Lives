@@ -120,7 +120,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  }else {chosen=-1;snprintf(recall,sizeof recall,"%s",report);if(minimus_fp_subject_v2(fp,(const unsigned char*)recall,strlen(recall),0)!=1)goto done;}
  /* No recall is a valid night. No artificial memory or feeling is invented. */
  if(!sleep||chosen>=0){
-  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution',?1,'external',json('true'),'mode',?2,'organ','Phantasmagorium','source_refs',CASE WHEN ?3 IS NULL THEN json_array(?4) ELSE json_array(?4,?3) END,'text',?5))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,sleep?"dreamed":"imagined")||!TEXT(2,sleep?"recollection":"internal_thought")||sqlite3_bind_text(q,3,sleep?rid:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!TEXT(4,mid)||!TEXT(5,recall)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(entry=sqlite3_mprintf("%s",v)))goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution',?1,'external',json('true'),'mode',?2,'organ','Phantasmagorium','source_refs',CASE WHEN ?3 IS NULL THEN json_array(?4) ELSE json_array(?4,?3) END,'text',?5))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,sleep?"dreamed":"imagined")||!TEXT(2,sleep?"recollection":"internal_thought")||sqlite3_bind_text(q,3,sleep?rid:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!TEXT(4,sleep?journal_key[chosen]:key)||!TEXT(5,recall)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(entry=sqlite3_mprintf("%s",v)))goto done;
   sqlite3_finalize(q);q=NULL;
   raw=sqlite3_mprintf(PREFIX "imagination:%s",digest);
   if(!raw||!co_append_entry(db,raw,"imagination",entry,binding,tick))goto done;
