@@ -331,7 +331,7 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
- char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL;
+ char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL;
  double prospective_scores[32]={0};int prospective_added=0;
  char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,best=0.;int n=0,i,winner=-1,ok=0;
@@ -367,11 +367,20 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  builder=sqlite3_str_new(db);if(!builder||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
  sqlite3_str_appendall(builder,observation);
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
- if(tower&&!co_situated_conclave(db,mem,observation,builder,&stamp))goto done;
+ if(tower){
+  sqlite3_str *interpretation=sqlite3_str_new(db);int admitted;
+  if(!interpretation)goto done;
+  admitted=co_situated_conclave(db,mem,observation,interpretation,&stamp);
+  if(sqlite3_str_errcode(interpretation)!=SQLITE_OK)admitted=0;
+  conclave_context=sqlite3_str_finish(interpretation);
+  if(!admitted)goto done;
+  if(conclave_context)sqlite3_str_appendall(builder,conclave_context);
+ }
  if(tower){
   sqlite3_str *fancy=sqlite3_str_new(db);int admitted;
   if(!fancy)goto done;
   admitted=co_situated_fancy(db,id,wake,fancy);
+  if(sqlite3_str_errcode(fancy)!=SQLITE_OK)admitted=0;
   fancy_context=sqlite3_str_finish(fancy);
   if(!admitted)goto done;
   /* Empty SQLite builders may finish with NULL; preserve an absent cue. */
@@ -394,8 +403,8 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   const char *t=names[offers[i].tendency];
   /* Reuse the authenticated hypothetical context for offer-specific Noesis,
    * not just the shared abstract tendency. Never change the signed offer. */
-  if(fancy_context){
-   char *offer_context=sqlite3_mprintf("%s%s",offers[i].text,fancy_context);int assessed;
+  if(fancy_context||conclave_context){
+   char *offer_context=sqlite3_mprintf("%s%s%s",offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
    if(!offer_context)goto done;
    assessed=co_policy_core(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2);
    sqlite3_free(offer_context);if(!assessed)goto done;
@@ -441,6 +450,6 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  puts(result);ok=1;
  done:sqlite3_finalize(q);co_free_offers(offers);minimus_fp_free(fp);release_boundary(&mid);release_boundary(&after);release_bytes(&token);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
- sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);return ok;
+ sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);sqlite3_free(conclave_context);return ok;
 }
 #endif
