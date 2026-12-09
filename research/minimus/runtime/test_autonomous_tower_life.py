@@ -559,7 +559,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         assert hashlib.sha256(db.read_bytes()).hexdigest()==impact_before
         print(json.dumps(dict(experiment='dream-impact-retrieval-lesion',recall=mid,
                               intact_score=score1[mid],lesion_score=score0[mid],
-                              ranked_changed=preview['ranked_memory_ids']!=lesion['ranked_memory_ids'],
+                              ranked_changed=[row[0] for row in preview['ranked_memory_scores']]!=[row[0] for row in lesion['ranked_memory_scores']],
                               behavioral_qualification=False)),flush=True)
         # Real recalled dream from the native completion, not a seeded answer.
         # Compare the exact same sealed cartridge, then restore the feature.
