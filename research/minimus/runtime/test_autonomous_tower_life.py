@@ -60,7 +60,8 @@ def verify_dream_lineage(db):
         assert record[:2] == ("dreamed_not_lived", 1)
         assert record[2] == "I recall a dream: " + prior["report"], key
         assert abs(record[3] - (0.35 + 0.30 * prior["impact"])) < 1e-9, key
-        assert entry["recalled_base_salience"] == record[3], key
+        # SQLite JSON serializes floating-point values at limited precision.
+        assert abs(entry["recalled_base_salience"] - record[3]) < 1e-12, key
         recalls += 1
     return recalls
 
