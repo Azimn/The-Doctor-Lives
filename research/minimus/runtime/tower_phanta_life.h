@@ -23,7 +23,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  "I opened the notebook and found the same room drawn on every page."};
  sqlite3_stmt *q=NULL;PhRng rng;void *fp=NULL;
  char digest[65],hash[65],rid[37],recall[2820];char *prefix=NULL,*key=NULL,*cue[5]={0},*ids[5]={0},*report=NULL,*entry=NULL,*binding=NULL,*recall_source=NULL,*raw=NULL,*journal[90]={0},*journal_key[90]={0};
- int64_t days[90];double strength[90];int mask[90];uint64_t seed=0;double draw,value,impact=0.;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
+ int64_t days[90];double strength[90],journal_impact[90];int mask[90];uint64_t seed=0;double draw,value,impact=0.;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
  const char *v;HearingTime stamp;
  *revisions=0;*entries=0;
  if(!sleep&&!read&&strcmp(op,"rest"))return 1;
@@ -75,13 +75,16 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  if(sqlite3_prepare_v2(db,"INSERT INTO meta(key,value) VALUES(?1,json_object('version','minimus-compact-native-v1','source_memory_id',?2,'source_sha256',?3,'operation',?4,'night',?5,'rhythm',?6,'report',?7,'recall_strength',?8,'impact',CASE WHEN ?4='sleep' THEN ?11 ELSE NULL END,'recall_model',CASE WHEN ?4='sleep' THEN 'undertow-v2-beta-v05' ELSE 'compact-waking' END,'cue_ids',json_array(?9,?10),'epistemic_status',CASE WHEN ?4='sleep' THEN 'dreamed_not_lived' ELSE 'hypothetical_only' END,'factual_memory_eligible',json('false'),'world_authority',json('false'),'motor_authority',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,mid)||!TEXT(3,digest)||!TEXT(4,op)||!INT(5,night)||!INT(6,mode)||!TEXT(7,report)||sqlite3_bind_double(q,8,value)!=SQLITE_OK||!TEXT(9,ids[i])||!TEXT(10,ids[chosen])||sqlite3_bind_double(q,11,impact)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sleep){
-  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key,json_extract(value,'$.impact') FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
   while((rc=sqlite3_step(q))==SQLITE_ROW){
    if(nn>=90||!(v=col_text(q,2))||!(journal[nn]=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(journal_key[nn]=sqlite3_mprintf("%s",v)))goto done;
    /* Validate raw journal values before coercion, subtraction or decay. */
    if(sqlite3_column_type(q,0)!=SQLITE_INTEGER||(sqlite3_column_type(q,1)!=SQLITE_FLOAT&&sqlite3_column_type(q,1)!=SQLITE_INTEGER))goto done;
    days[nn]=sqlite3_column_int64(q,0);value=sqlite3_column_double(q,1);
    if(days[nn]<1||days[nn]>night||!isfinite(value)||value<0.||value>1.)goto done;
+   if(sqlite3_column_type(q,4)!=SQLITE_FLOAT&&sqlite3_column_type(q,4)!=SQLITE_INTEGER)goto done;
+   journal_impact[nn]=sqlite3_column_double(q,4);
+   if(!isfinite(journal_impact[nn])||journal_impact[nn]<0.||journal_impact[nn]>1.)goto done;
    strength[nn]=value*pow(.93,(double)(night-days[nn]));mask[nn]=1;nn++;
   }
   if(rc!=SQLITE_DONE||!nn||ph_rng_seed(&rng,seed)||ph_rng_random(&rng,&draw))goto done;
@@ -91,7 +94,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
   if(chosen>=0){
    if(minimus_fp_subject_v2(fp,(const unsigned char*)recall,strlen(recall),0)!=1||!hearing_time(db,&stamp))goto done;
    hearing_id("mem_",rid);recall_source=sqlite3_mprintf("phantasmagorium:dream-recollection:%s",digest);
-   if(!recall_source||sqlite3_prepare_v2(db,"INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json,source_event_id) VALUES(?1,?2,?2,'dream_recollection',?3,?4,'dreamed_not_lived',1,1.0,0,.35,'[\"dream\", \"fictional\", \"nonfactual\"]',NULL)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!INT(2,tick)||!TEXT(3,recall)||!TEXT(4,recall_source)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+   if(!recall_source||sqlite3_prepare_v2(db,"INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json,source_event_id) VALUES(?1,?2,?2,'dream_recollection',?3,?4,'dreamed_not_lived',1,1.0,0,?5,'[\"dream\", \"fictional\", \"nonfactual\"]',NULL)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!INT(2,tick)||!TEXT(3,recall)||!TEXT(4,recall_source)||sqlite3_bind_double(q,5,.35+.30*journal_impact[chosen])!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
    sqlite3_finalize(q);q=NULL;
    if(sqlite3_prepare_v2(db,"INSERT INTO memory_timecodes(memory_id,recorded_tick,recorded_utc,recorded_bmt_date,recorded_beat,recording_status,event_time_basis) VALUES(?1,?2,?3,?4,?5,'runtime_recorded','unknown')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!INT(2,tick)||!TEXT(3,stamp.recorded)||!TEXT(4,stamp.date)||!TEXT(5,stamp.beat)||sqlite3_step(q)!=SQLITE_DONE)goto done;
    sqlite3_finalize(q);q=NULL;
