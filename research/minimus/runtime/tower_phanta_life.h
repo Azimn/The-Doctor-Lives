@@ -53,7 +53,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  if(rc!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(!n){
-  if(sqlite3_prepare_v2(db,"SELECT substr(text,1,150) FROM memories WHERE id=?1 AND source=?2 AND evidence_class='lived_runtime_memory' AND external=0",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid)||!TEXT(2,source)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(cue[0]=sqlite3_mprintf("%s",v))||!(ids[0]=sqlite3_mprintf("%s",mid)))goto done;
+  if(sqlite3_prepare_v2(db,"SELECT substr(text,1,150) FROM memories WHERE id=?1 AND source=?2 AND evidence_class='lived_runtime_memory' AND external=0 AND active=1 AND created_tick<=?3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid)||!TEXT(2,source)||!INT(3,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(cue[0]=sqlite3_mprintf("%s",v))||!(ids[0]=sqlite3_mprintf("%s",mid)))goto done;
   sqlite3_finalize(q);q=NULL;n=1;
  }
  if(ph_rng_seed(&rng,seed^0x77A5u)||ph_rng_random(&rng,&draw))goto done;
