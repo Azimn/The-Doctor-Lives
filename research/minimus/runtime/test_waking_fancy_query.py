@@ -45,7 +45,7 @@ with sqlite3.connect(":memory:") as db:
                        world_authority=False, motor_authority=False)
         entry = dict(phase="imagination", content=[dict(
             organ="Phantasmagorium", attribution="imagined", mode="internal_thought",
-            external=True, source_refs=[mid], text=report if match else "I imagine something else.")])
+            external=True, source_refs=["phantasmagorium:minimus-event:"+digest], text=report if match else "I imagine something else.")])
         db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?)",
                    (mid, src, 1, external, "lived_runtime_memory", tick))
         if owned:
@@ -62,6 +62,9 @@ with sqlite3.connect(":memory:") as db:
     add("fiction_promoted", 70, factual=True)
     add("sleep", 80, op="sleep")
     add("future", 100)
+    legacy = add("legacy_wrong_ref", 90)
+    db.execute("UPDATE meta SET value=json_set(value, '$.content[0].source_refs[0]', ?) WHERE key=?",
+               ("legacy_wrong_ref", PREFIX+"imagination:"+legacy[2]))
     assert selected() == [latest]
     assert selected(20) == [older]
     assert selected(10) == []

@@ -312,7 +312,7 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  "AND json_extract(h.value,'$.content[0].mode')='internal_thought' "
  "AND json_type(h.value,'$.content[0].external')='true' "
  "AND json_array_length(h.value,'$.content[0].source_refs')=1 "
- "AND json_extract(h.value,'$.content[0].source_refs[0]')=m.id "
+ "AND json_extract(h.value,'$.content[0].source_refs[0]')=j.key "
  "AND json_extract(h.value,'$.content[0].text')=json_extract(j.value,'$.report') "
  "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
  rc=sqlite3_step(q);
