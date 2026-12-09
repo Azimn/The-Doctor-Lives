@@ -26,7 +26,7 @@ def verify_dream_lineage(db):
         if mid is None:
             assert all(entry[name] is None for name in (
                 "recalled_night", "recalled_event_key", "recalled_source_memory_id",
-                "recalled_cue_ids", "recalled_impact")), key
+                "recalled_cue_ids", "recalled_impact", "recalled_base_salience")), key
             continue
         # Recall must not reference a future acquisition or an unowned source.
         # Compare persisted memory ticks rather than journal key ordering.
@@ -56,9 +56,11 @@ def verify_dream_lineage(db):
         for cue in set(prior["cue_ids"]):
             assert table(db, "SELECT evidence_class,external FROM memories WHERE id=?", (cue,)) == [
                 ("lived_runtime_memory", 0)]
-        record = table(db, "SELECT evidence_class,external,text FROM memories WHERE id=?", (mid,))[0]
+        record = table(db, "SELECT evidence_class,external,text,base_salience FROM memories WHERE id=?", (mid,))[0]
         assert record[:2] == ("dreamed_not_lived", 1)
         assert record[2] == "I recall a dream: " + prior["report"], key
+        assert abs(record[3] - (0.35 + 0.30 * prior["impact"])) < 1e-9, key
+        assert entry["recalled_base_salience"] == record[3], key
         recalls += 1
     return recalls
 
@@ -122,9 +124,10 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         db.execute("INSERT INTO minimus_native_sources VALUES('small-tower','world',?)",(KEY,))
     pack=a.out/'start.minp';pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     db=a.out/'native.sqlite3';key=a.out/'source.key';key.write_text(KEY);key.chmod(0o600)
-    def native(*args,dream_association=False):
+    def native(*args,dream_association=False,dream_impact_lesion=False):
         env=dict(os.environ)
         env["PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"]="1" if dream_association else "0"
+        env["PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION"]="1" if dream_impact_lesion else "0"
         p=subprocess.run([str(a.exe),*map(str,args)],env=env,capture_output=True,text=True,timeout=120)
         assert p.returncode==0,(args,p.stderr)
         return json.loads(p.stdout)
@@ -541,6 +544,23 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         q=a.out/'dream-query.txt';q.write_text(r[3])
         preview=native('policy-bridge',db,'--certified-retrieval',q,48)
         assert mid in preview['owned_memory_ids']
+        # Selective scratch-only lesion: preserve the same authenticated
+        # recollection and query, remove its impact-derived weight only.
+        impact_before=hashlib.sha256(db.read_bytes()).hexdigest()
+        lesion=native('policy-bridge',db,'--certified-retrieval',q,48,dream_impact_lesion=True)
+        sham=native('policy-bridge',db,'--certified-retrieval',q,48)
+        restored_impact=native('policy-bridge',db,'--certified-retrieval',q,48)
+        assert preview==sham==restored_impact
+        score0=dict(lesion['direct_memory_scores'])
+        score1=dict(preview['direct_memory_scores'])
+        assert mid in score0 and mid in score1
+        assert score1[mid]>score0[mid], (score1[mid],score0[mid])
+        assert all(abs(score1[k]-score0[k])<1e-9 for k in score1.keys() & score0.keys() if k!=mid)
+        assert hashlib.sha256(db.read_bytes()).hexdigest()==impact_before
+        print(json.dumps(dict(experiment='dream-impact-retrieval-lesion',recall=mid,
+                              intact_score=score1[mid],lesion_score=score0[mid],
+                              ranked_changed=preview['ranked_memory_ids']!=lesion['ranked_memory_ids'],
+                              behavioral_qualification=False)),flush=True)
         # Real recalled dream from the native completion, not a seeded answer.
         # Compare the exact same sealed cartridge, then restore the feature.
         before=hashlib.sha256(db.read_bytes()).hexdigest()
