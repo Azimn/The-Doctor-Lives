@@ -61,7 +61,14 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  else mode=1;
  if(ph_rng_seed(&rng,seed^0x72A81u)||ph_rng_random(&rng,&draw))goto done;
  i=(int)(draw*n);if(i<0||i>=n||ph_rng_random(&rng,&draw))goto done;
- chosen=(int)(draw*n);if(n>1&&chosen==i)chosen=(chosen+1)%n;
+ chosen=(int)(draw*n);if(n>1&&chosen==i){
+  /* Resample uniformly among the other impressions rather than biasing
+   * the adjacent memory in recency order. Preserve the existing RNG draw. */
+  double residual=draw*n-(double)chosen;
+  int other=(int)(residual*(n-1));
+  if(other<0||other>=n-1)goto done;
+  chosen=other>=i?other+1:other;
+ }
  if(ph_rng_random(&rng,&draw))goto done;
  /* Original transformation vocabulary, compact native recombination of
   * two actual remembered impressions, not a verbatim donor night port. */
