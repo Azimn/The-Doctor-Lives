@@ -130,10 +130,12 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
    tendency=col_text(q,4);label=col_text(q,5);if(!tendency||!label||strncmp(label,"I could ",8))goto done;
    if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?2),EXISTS(SELECT 1 FROM cp_active WHERE room=?3 AND target=?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,abstract,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,tendency,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_ROW)goto done;
    /* Missing Noesis appraisal is not a neutral or negative judgment. */
+   i=sqlite3_column_int(ins,1);
+   if(i){sqlite3_finalize(ins);ins=NULL;continue;}
    if(sqlite3_column_type(ins,0)!=SQLITE_INTEGER&&sqlite3_column_type(ins,0)!=SQLITE_FLOAT)goto done;
-   strength=sqlite3_column_double(ins,0);i=sqlite3_column_int(ins,1);sqlite3_finalize(ins);ins=NULL;
+   strength=sqlite3_column_double(ins,0);sqlite3_finalize(ins);ins=NULL;
    if(!isfinite(strength))goto done;
-   if(i||strength<=0)continue;
+   if(strength<=0)continue;
    if(sqlite3_prepare_v2(db,"INSERT INTO cp_candidates VALUES(?1,json_object('target',?2,'room',?3,'epoch',?4,'prior_policy_id',?5,'prior_memory_id',?6,'description',rtrim(substr(?7,9),'.'),'importance',?8,'appraisal',?9),?9) ON CONFLICT(key) DO UPDATE SET value=excluded.value,strength=excluded.strength WHERE excluded.strength>cp_candidates.strength",-1,&ins,NULL)!=SQLITE_OK||
     sqlite3_bind_text(ins,1,move_key,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,epoch,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,5,pid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,6,memory,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,7,label,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_double(ins,8,fmin(.85,.45+strength))!=SQLITE_OK||sqlite3_bind_double(ins,9,strength)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
    sqlite3_finalize(ins);ins=NULL;
