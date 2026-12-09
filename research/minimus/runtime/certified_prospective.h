@@ -90,7 +90,7 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
  if(sqlite3_prepare_v2(db,"SELECT c.id,json_extract(g.value,'$.target'),json_extract(g.value,'$.room'),c.importance FROM main.commitments c JOIN main.meta g ON g.key='telos:tower-prospective:'||c.id JOIN temp.rt10_owned o ON o.id=c.id JOIN main.meta h ON h.key='" PREFIX "prospective:'||c.id WHERE c.status='open' AND substr(c.source,1,length('telos:native:tower-prospective:'))='telos:native:tower-prospective:' AND json_extract(g.value,'$.epoch')=?1 AND json_extract(h.value,'$.phase')='intention' AND json_extract(h.value,'$.content[0].organ')='Telos' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=c.id AND json_extract(h.value,'$.content[0].attribution')='self_observed' AND json_type(h.value,'$.content[0].external')='false' AND json_extract(h.value,'$.content[0].source_refs[1]')=json_extract(g.value,'$.origin_policy_id') AND json_extract(h.value,'$.content[0].source_refs[3]')=json_extract(g.value,'$.prior_memory_id') AND json_extract(h.value,'$.content[0].text')='I intend to '||c.description||'.' ORDER BY c.created_tick,c.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,epoch))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   if(++active>3||!(rid=col_text(q,0))||!(target=col_text(q,1))||!cp_action(target)||(dest=cp_destination(col_text(q,2)))<0)goto done;
-  importance=sqlite3_column_double(q,3);if(!isfinite(importance)||importance<0||importance>1)goto done;
+  importance=sqlite3_column_double(q,3);if(sqlite3_column_type(q,3)==SQLITE_NULL||!isfinite(importance)||importance<0||importance>1)goto done;
   reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,target);if(reason<0||reason>5)goto done;
   if(sqlite3_prepare_v2(db,"INSERT INTO cp_active VALUES(?1,?2,?3,?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,reasons[reason],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
   sqlite3_finalize(ins);ins=NULL;
@@ -129,6 +129,8 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
    reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,target);if(reason<0)goto done;if(reason)continue;
    tendency=col_text(q,4);label=col_text(q,5);if(!tendency||!label||strncmp(label,"I could ",8))goto done;
    if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?2),EXISTS(SELECT 1 FROM cp_active WHERE room=?3 AND target=?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,abstract,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,tendency,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_ROW)goto done;
+   /* Missing Noesis appraisal is not a neutral or negative judgment. */
+   if(sqlite3_column_type(ins,0)==SQLITE_NULL)goto done;
    strength=sqlite3_column_double(ins,0);i=sqlite3_column_int(ins,1);sqlite3_finalize(ins);ins=NULL;
    if(!isfinite(strength))goto done;
    if(i||strength<=0)continue;
