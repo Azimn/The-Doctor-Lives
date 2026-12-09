@@ -65,6 +65,8 @@ with sqlite3.connect(":memory:") as db:
     legacy = add("legacy_wrong_ref", 90)
     db.execute("UPDATE meta SET value=json_set(value, '$.content[0].source_refs[0]', ?) WHERE key=?",
                ("legacy_wrong_ref", PREFIX+"imagination:"+legacy[2]))
+    assert selected() == [legacy]
+    db.execute("UPDATE memories SET active=0 WHERE id='legacy_wrong_ref'")
     assert selected() == [latest]
     assert selected(20) == [older]
     assert selected(10) == []
