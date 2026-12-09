@@ -574,7 +574,10 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         score1=dict(preview['direct_memory_scores'])
         assert mid in score0 and mid in score1
         assert score1[mid]>score0[mid], (score1[mid],score0[mid])
-        assert all(abs(score1[k]-score0[k])<1e-9 for k in score1.keys() & score0.keys() if k!=mid)
+        assert score1.keys() == score0.keys(), ("Impact lesion changed candidate membership", score1.keys()-score0.keys(), score0.keys()-score1.keys())
+        assert all(abs(score1[k]-score0[k])<1e-9 for k in score1 if k!=mid)
+        assert len(lesion["direct_memory_scores"]) == len(score0), "Duplicate lesion candidates"
+        assert len(preview["direct_memory_scores"]) == len(score1), "Duplicate intact candidates"
         assert hashlib.sha256(db.read_bytes()).hexdigest()==impact_before
         print(json.dumps(dict(experiment='dream-impact-retrieval-lesion',recall=mid,
                               intact_score=score1[mid],lesion_score=score0[mid],
