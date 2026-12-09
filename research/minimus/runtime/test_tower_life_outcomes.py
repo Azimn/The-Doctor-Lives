@@ -112,7 +112,17 @@ def verify_life_outcomes(db, provider, epoch, choices):
                 assert history["phase"] == "imagination"
                 assert history["memory_binding"]["id"] == recall
                 assert history["content"][0]["attribution"] == "dreamed"
-                assert history["content"][0]["source_refs"] == [mid, recall]
+                recalled_key = report["recalled_event_key"]
+                journal = rows(db, "SELECT value FROM meta WHERE key=?", (recalled_key,))
+                assert len(journal) == 1
+                recalled = json.loads(journal[0]["value"])
+                assert recalled["operation"] == "sleep"
+                assert recalled["night"] == report["recalled_night"]
+                assert recalled["source_memory_id"] == report["recalled_source_memory_id"]
+                assert recalled["epistemic_status"] == "dreamed_not_lived"
+                assert recalled["factual_memory_eligible"] is False
+                assert history["content"][0]["source_refs"] == [recalled_key, recall]
+                assert history["content"][0]["text"] == memory["text"]
                 assert history["content"][0]["external"] is True
             else:
                 assert report["recalled_night"] is None
@@ -127,7 +137,8 @@ def verify_life_outcomes(db, provider, epoch, choices):
             assert len(history) == 1
             content = json.loads(history[0]["value"])["content"][0]
             assert content["attribution"] == "imagined"
-            assert content["source_refs"] == [mid]
+            assert content["source_refs"] == [key]
+            assert content["text"] == report["report"]
             assert content["external"] is True
     assert actual_choices == choices, (actual_choices, choices)
     assert seen_reports == set(by_source), (seen_reports, set(by_source))
