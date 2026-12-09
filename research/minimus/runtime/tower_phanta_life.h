@@ -23,7 +23,7 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  "I opened the notebook and found the same room drawn on every page."};
  sqlite3_stmt *q=NULL;PhRng rng;void *fp=NULL;
  char digest[65],hash[65],rid[37],recall[2820];char *prefix=NULL,*key=NULL,*cue[5]={0},*ids[5]={0},*report=NULL,*entry=NULL,*binding=NULL,*recall_source=NULL,*raw=NULL,*journal[90]={0},*journal_key[90]={0};
- int64_t days[90];double strength[90],journal_impact[90];int mask[90];uint64_t seed=0;double draw,value,impact=0.;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
+ int64_t days[90];double strength[90],journal_impact[90];int mask[90];uint64_t seed=0;double draw,value,impact=0.;sqlite3_int64 night=0;int i,n=0,prior=0,mode=0,rc,ok=0,chosen=-1,nn=0,rupture_index=0,sleep=!strcmp(op,"sleep"),read=!strcmp(op,"read");
  const char *v;HearingTime stamp;
  *revisions=0;*entries=0;
  if(!sleep&&!read&&strcmp(op,"rest"))return 1;
@@ -72,9 +72,17 @@ static int co_phanta(sqlite3 *db,sqlite3_int64 tick,const char *epoch,const char
  if(ph_rng_random(&rng,&draw))goto done;
  /* Original transformation vocabulary, compact native recombination of
   * two actual remembered impressions, not a verbatim donor night port. */
+ /* A rupture is a separate imaginative transformation, not a fixed
+  * partner of the first transformation. Keep ordinary nights unchanged. */
+ if(sleep&&mode==2){
+  double rupture_draw;
+  if(ph_rng_random(&rng,&rupture_draw))goto done;
+  rupture_index=(int)(rupture_draw*4);
+  if(rupture_index<0||rupture_index>=4)goto done;
+ }
  if(sleep)report=sqlite3_mprintf("I was revisiting a familiar scene. I remembered \"%s\" and then \"%s\". %s%s%s",cue[i],cue[chosen],
   mode==0?"I carried on with my occupation and the room fell quiet.":transformations[(int)(draw*4)],
-  mode==2?" ":"",mode==2?ruptures[(int)(draw*4)]:"");
+  mode==2?" ":"",mode==2?ruptures[rupture_index]:"");
  else report=sqlite3_mprintf("I imagine those impressions, \"%s\" and \"%s\", together in a scene that I did not witness. %s",cue[i],cue[chosen],transformations[(int)(draw*4)]);
  if(!report||ph_rng_seed(&rng,seed^0xFEEDu)||ph_rng_random(&rng,&draw))goto done;
  value=draw; /* legacy waking fancy only */
