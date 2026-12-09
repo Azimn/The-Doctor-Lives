@@ -557,6 +557,11 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         before_affect=drivers[-2]['state_after'];after_affect=novelty['state_after']
         assert all(before_affect[k]==after_affect[k] for k in (0,2,3))
         assert after_affect[1]>before_affect[1]
+        # A recalled dream must not introduce a second affect update on replay.
+        affect_rows_before = table(db, 'SELECT * FROM minimus_affectus_events WHERE memory_id=?', (report['source_memory_id'],))
+        assert len(affect_rows_before) == 1, affect_rows_before
+        native('certified-tower-status', db, epoch)
+        assert table(db, 'SELECT * FROM minimus_affectus_events WHERE memory_id=?', (report['source_memory_id'],)) == affect_rows_before
         print(json.dumps(dict(dream_affect_driver=novelty,rest_driver=drivers[-2],epistemic_status='dreamed_not_lived')),flush=True)
         mid=report['recollection_memory_id'];r=table(db,"SELECT kind,evidence_class,external,text FROM memories WHERE id=?",(mid,))[0]
         assert r[:3]==('dream_recollection','dreamed_not_lived',1) and r[3].startswith('I recall a dream: ')
