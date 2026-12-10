@@ -53,6 +53,11 @@ class Revision(unittest.TestCase):
         self.add(2,20,"broken","I am in my kitchen.")
         self.add(3,30,"broken",owned=False)
         self.assertIn("p1",self.candidates())
+    def test_future_rows_do_not_exhaust_candidate_budget(self):
+        self.add(1,10,"kept")
+        for i in range(2,40):
+            self.add(i,100+i,"kept")
+        self.assertIn("p1",self.candidates(100))
     def test_missing_room_delimiter(self):
         self.add(1,10,"kept","Unknown room")
         self.add(2,20,"broken","Different unknown room")

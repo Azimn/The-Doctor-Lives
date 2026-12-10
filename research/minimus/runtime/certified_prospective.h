@@ -112,7 +112,7 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
    * ledger in this transaction. Reuse exact proof/memory/observation joins. */
   {
   char *candidate_sql=sqlite3_mprintf("%s%s",
-   "WITH past AS (SELECT p.id,p.selected_action,p.state_pressure_json,p.tick,c.updated_tick FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE c.status='kept' AND p.trigger='native_situated_source_choice' ORDER BY c.updated_tick DESC,c.id DESC LIMIT 32) "
+   "WITH past AS (SELECT p.id,p.selected_action,p.state_pressure_json,p.tick,c.updated_tick FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE c.status='kept' AND p.trigger='native_situated_source_choice' AND p.tick<?2 AND c.updated_tick<?2 AND c.updated_tick>=p.tick ORDER BY c.updated_tick DESC,c.id DESC LIMIT 32) "
    "SELECT p.id,p.selected_action,m.id,origin.text,json_extract(p.state_pressure_json,'$.offer_appraisals.'||p.selected_action||'.tendency'),json_extract(p.state_pressure_json,'$.offer_appraisals.'||p.selected_action||'.text') "
    "FROM past p JOIN main.meta out ON out.key='telos:tower-outcome:'||p.id JOIN main.meta proof ON proof.key='small-tower:native-verified-outcome:'||p.id "
    "JOIN main.memories m ON m.id=json_extract(out.value,'$.source_memory_id') JOIN temp.rt10_memory_owned mo ON mo.id=m.id "
