@@ -172,6 +172,15 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
 static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite3_int64 wake,sqlite3_int64 neural){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists;
  const char *text="Good day.";
+ /* Public self-history may inform a subsequent greeting. Do not infer
+  * that the current visitor is the same person, or expose private thought. */
+ if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
+ if(exists){
+  if(!expression_schema(db)||sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.emissions WHERE state='acknowledged' AND before_tick<?1 AND delivery_key LIKE 'tower-conversation:%')",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  if(sqlite3_column_int(q,0))text="Good day. I am glad to have another opportunity to talk.";
+  sqlite3_finalize(q);q=NULL;
+ }
  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
  if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;

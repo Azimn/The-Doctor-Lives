@@ -82,6 +82,8 @@ def verify_assembly(db,native):
         assert "emissions" in tables
         assert native("certified-speech-status",db,key)["state"]=="acknowledged"
         content,digest,sink,utc=table(db,"SELECT content,content_sha256,sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))[0]
+        prior=table(db,"SELECT EXISTS(SELECT 1 FROM emissions p JOIN emissions c ON c.delivery_key=? WHERE p.state='acknowledged' AND p.before_tick<c.before_tick AND p.delivery_key LIKE 'tower-conversation:%')",(key,))[0][0]
+        assert content==("Good day. I am glad to have another opportunity to talk." if prior else "Good day."),(key,content,prior)
         assert sink=="local-written-transcript" and utc
         transcript=pathlib.Path(str(db)+".written-transcript")/(pid+".txt")
         assert transcript.read_bytes()==content.encode("utf-8")
