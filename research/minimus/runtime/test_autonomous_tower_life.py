@@ -272,6 +272,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             assert step["terminal"]
         os.environ.pop("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE",None)
         count=0
+        interpreted=0
         for pid,raw in table(db,"SELECT id,state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice'"):
             audit=json.loads(raw)
             mid=audit["observation_memory_id"]
@@ -294,14 +295,27 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
             query=entry["content"][0]["text"]
             suffix="".join(" I associate this impression with "+cue.rstrip(".")+"." for cue in cues)
-            assert query.endswith(suffix),(context,query,cues)
+            interpretation=""
+            budget=1200
+            for r in sorted(expected,key=lambda r:(r[1],r[0]))[:5]:
+                pair=" I consider this possible interpretation: "+r[3]+" I ask myself: "+r[4]
+                size=len(pair.encode("utf-8"))
+                if size<=budget:
+                    interpretation+=pair
+                    budget-=size
+            assert query.endswith(interpretation+suffix),(context,query,interpretation,cues)
+            if interpretation:
+                interpreted+=1
+            else:
+                assert " I consider this possible interpretation: " not in query
             if not cues:
                 assert " I associate this impression with " not in query
             assert hashlib.sha256(query.encode()).hexdigest()==state["raw_decision_text_sha256"]
             count+=1
         assert count==a.cycles
+        assert interpreted>0,"No actual Conclave interpretation entered situated Noesis"
         assert_progress(native,db,provider,epoch)
-        print(json.dumps(dict(v1_situated_conclave_contexts=count,exact_donor_readings=True,
+        print(json.dumps(dict(v1_situated_conclave_contexts=count,interpreted_contexts=interpreted,exact_donor_readings=True,
                               exact_cue_order=True,actual_owned_decision_query=True,
                               improved_behavior_not_yet_established=True)),flush=True)
         return

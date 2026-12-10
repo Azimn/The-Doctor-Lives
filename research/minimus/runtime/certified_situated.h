@@ -265,6 +265,23 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
  hex_digest((const unsigned char*)event,strlen(event),digest);
  snprintf(context,sizeof context,"tower:%.32s",digest);
  if(strlen(observation)>2000||!co_conclave_readings(db,event,context,observation,stamp,&count,1))goto done;
+ /* Admit bounded possible interpretations and questions, not just keywords.
+  * Match the existing owned reflection phrasing; never promote a reading to
+  * factual evidence or let it supply an offer. Keep complete pairs only. */
+ if(sqlite3_prepare_v2(db,"SELECT proposition,question FROM main.conclave_readings WHERE context_key=?1 AND state NOT IN ('withdrawn','ignored') ORDER BY tradition_id,id LIMIT 5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context))goto done;
+ {size_t remaining=1200;
+  while((rc=sqlite3_step(q))==SQLITE_ROW){
+   const char *p=col_text(q,0),*question=col_text(q,1);
+   static const char lead[]=" I consider this possible interpretation: ", ask[]=" I ask myself: ";
+   size_t need;
+   if(!p||!*p||!question||!*question||strlen(p)>2239||strlen(question)>2239)goto done;
+   need=sizeof lead-1+strlen(p)+sizeof ask-1+strlen(question);
+   if(need>remaining)continue;
+   sqlite3_str_appendf(builder,"%s%s%s%s",lead,p,ask,question);remaining-=need;
+  }
+  if(rc!=SQLITE_DONE||sqlite3_str_errcode(builder)!=SQLITE_OK)goto done;
+ }
+ sqlite3_finalize(q);q=NULL;
  /* Python donor Conclave.cues: order by reading id, then array index,
   * stable deduplication, first 12, excluding withdrawn and ignored. */
  if(sqlite3_prepare_v2(db,"WITH ordered AS (SELECT j.value cue,row_number() OVER(ORDER BY r.id,CAST(j.key AS INTEGER)) ord FROM main.conclave_readings r,json_each(r.memory_cues_json) j WHERE r.context_key=?1 AND r.state NOT IN ('withdrawn','ignored') AND j.type='text') SELECT cue FROM ordered GROUP BY cue ORDER BY min(ord) LIMIT 12",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context))goto done;
