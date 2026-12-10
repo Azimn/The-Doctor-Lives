@@ -58,6 +58,12 @@ class Revision(unittest.TestCase):
         for i in range(2,40):
             self.add(i,100+i,"kept")
         self.assertIn("p1",self.candidates(100))
+    def test_failure_started_before_success_completed(self):
+        self.add(1,10,"kept")
+        self.add(2,20,"broken")
+        self.db.execute("UPDATE commitments SET updated_tick=25 WHERE id='p1'")
+        self.db.execute("UPDATE memories SET created_tick=25 WHERE id='m1'")
+        self.assertIn("p1",self.candidates())
     def test_missing_room_delimiter(self):
         self.add(1,10,"kept","Unknown room")
         self.add(2,20,"broken","Different unknown room")
