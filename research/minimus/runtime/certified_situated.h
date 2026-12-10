@@ -327,6 +327,53 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  ok=sqlite3_step(q)==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
  done:if(!ok)fprintf(stderr,"waking fancy context rejected: sqlite code %d\n",sqlite3_errcode(db));sqlite3_finalize(q);sqlite3_free(prefix);return ok;
 }
+/* Recall is an owned but nonfactual cue. Only a sealed same-epoch sleep
+ * completion and its actual recalled journal may enter waking appraisal.
+ * Keep the existing dream-association experiment switch and motor authority. */
+static int co_situated_dream(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"),*v;
+ sqlite3_stmt *q=NULL;char *prefix=NULL;int rc,ok=0;
+ if(!mode||strcmp(mode,"1"))return 1;
+ prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
+ if(!prefix)goto done;
+ if(sqlite3_prepare_v2(db,
+ "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;') "
+ "SELECT m.text,s.source,json_extract(j.value,'$.source_sha256'),p.source,json_extract(r.value,'$.source_sha256') FROM journals j "
+ "JOIN journals r ON r.key=json_extract(j.value,'$.recalled_event_key') "
+ "JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
+ "JOIN temp.rt10_memory_owned mo ON mo.id=m.id "
+ "JOIN main.memories s ON s.id=json_extract(j.value,'$.source_memory_id') JOIN temp.rt10_memory_owned so ON so.id=s.id "
+ "JOIN main.memories p ON p.id=json_extract(r.value,'$.source_memory_id') JOIN temp.rt10_memory_owned po ON po.id=p.id "
+ "WHERE j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
+ "AND r.key='phantasmagorium:minimus-event:'||json_extract(r.value,'$.source_sha256') "
+ "AND json_extract(j.value,'$.version')='minimus-compact-native-v1' AND json_extract(r.value,'$.version')='minimus-compact-native-v1' "
+ "AND json_extract(j.value,'$.operation')='sleep' AND json_extract(r.value,'$.operation')='sleep' "
+ "AND json_extract(j.value,'$.epistemic_status')='dreamed_not_lived' AND json_extract(r.value,'$.epistemic_status')='dreamed_not_lived' "
+ "AND json_type(j.value,'$.factual_memory_eligible')='false' AND json_type(r.value,'$.factual_memory_eligible')='false' "
+ "AND json_type(j.value,'$.world_authority')='false' AND json_type(j.value,'$.motor_authority')='false' "
+ "AND json_type(r.value,'$.world_authority')='false' AND json_type(r.value,'$.motor_authority')='false' "
+ "AND m.active=1 AND m.external=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' "
+ "AND m.source='phantasmagorium:dream-recollection:'||json_extract(j.value,'$.source_sha256') "
+ "AND m.text='I recall a dream: '||json_extract(r.value,'$.report') "
+ "AND json_extract(j.value,'$.recalled_source_memory_id')=p.id "
+ "AND s.active=1 AND p.active=1 AND s.external=0 AND p.external=0 "
+ "AND s.evidence_class='lived_runtime_memory' AND p.evidence_class='lived_runtime_memory' "
+ "AND substr(s.source,1,length(?1))=?1 AND substr(p.source,1,length(?1))=?1 "
+ "AND p.created_tick<=s.created_tick AND s.created_tick<=m.created_tick AND m.created_tick<?2 "
+ "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_DONE){ok=1;goto done;}
+ if(rc!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)>1000||strncmp(v,"I recall a dream: ",18))goto done;
+ {int i;for(i=1;i<=3;i+=2){
+  const char *source=col_text(q,i),*sealed=col_text(q,i+1);char digest[65];
+  if(!source||!sealed||strlen(sealed)!=64)goto done;
+  hex_digest((const unsigned char*)source,strlen(source),digest);
+  if(strcmp(digest,sealed))goto done;
+ }}
+ sqlite3_str_appendf(builder," %s",v);
+ ok=sqlite3_step(q)==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
+ done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
+}
 #include "certified_prospective.h"
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
@@ -380,6 +427,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   sqlite3_str *fancy=sqlite3_str_new(db);int admitted;
   if(!fancy)goto done;
   admitted=co_situated_fancy(db,id,wake,fancy);
+   if(admitted)admitted=co_situated_dream(db,id,wake,fancy);
   if(sqlite3_str_errcode(fancy)!=SQLITE_OK)admitted=0;
   fancy_context=sqlite3_str_finish(fancy);
   if(!admitted)goto done;
