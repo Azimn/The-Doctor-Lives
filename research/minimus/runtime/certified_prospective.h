@@ -106,6 +106,8 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
  if(sqlite3_prepare_v2(db,"SELECT count(*) FROM main.commitments WHERE status='open' AND substr(source,1,length('telos:native:tower-prospective:'))='telos:native:tower-prospective:'",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=active)goto done;
  sqlite3_finalize(q);q=NULL;
  if(active<3){
+  /* A previously kept activity is a candidate only while its latest
+   * observed outcome has not contradicted that expectation. */
   /* co_tower_experience has already validated the same sealed source
    * ledger in this transaction. Reuse exact proof/memory/observation joins. */
   if(sqlite3_prepare_v2(db,
@@ -117,6 +119,7 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
    "WHERE m.active=1 AND origin.active=1 AND m.external=0 AND origin.external=0 AND m.evidence_class='lived_runtime_memory' AND origin.evidence_class=m.evidence_class "
    "AND substr(m.source,1,length(?1)+7)=?1||'action:' AND substr(origin.source,1,length(?1)+12)=?1||'observation:' "
    "AND origin.created_tick=p.tick AND m.created_tick=p.updated_tick AND m.created_tick<?2 "
+   "AND NOT EXISTS (SELECT 1 FROM main.policy_decisions newer JOIN main.meta newer_out ON newer_out.key='telos:tower-outcome:'||newer.id JOIN main.meta newer_proof ON newer_proof.key='small-tower:native-verified-outcome:'||newer.id JOIN main.memories newer_origin ON newer_origin.id=json_extract(newer.state_pressure_json,'$.observation_memory_id') JOIN temp.rt10_memory_owned newer_owned ON newer_owned.id=newer_origin.id WHERE newer.trigger='native_situated_source_choice' AND newer.selected_action=p.selected_action AND newer.tick>p.tick AND newer.tick<?2 AND newer_origin.active=1 AND newer_origin.external=0 AND newer_origin.evidence_class='lived_runtime_memory' AND substr(newer_origin.source,1,length(?1)+12)=?1||'observation:' AND newer_origin.created_tick=newer.tick AND substr(newer_origin.text,1,instr(newer_origin.text,'.'))=substr(origin.text,1,instr(origin.text,'.')) AND json_extract(newer_out.value,'$.status')='broken' AND json_extract(newer_proof.value,'$.status')='broken') "
    "AND json_extract(out.value,'$.origin_policy_id')=p.id AND json_extract(out.value,'$.status')='kept' AND json_extract(out.value,'$.source_event_id')=m.source_event_id "
    "AND json_extract(proof.value,'$.status')='kept' AND json_extract(proof.value,'$.memory_id')=m.id AND json_extract(proof.value,'$.operation')=p.selected_action "
    "AND length(json_extract(proof.value,'$.source_sha256'))=64 AND substr(json_extract(proof.value,'$.source_sha256'),1,32)=substr(m.source,-32) "
