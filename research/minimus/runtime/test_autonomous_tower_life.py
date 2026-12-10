@@ -83,7 +83,9 @@ def verify_assembly(db,native):
         assert native("certified-speech-status",db,key)["state"]=="acknowledged"
         content,digest,sink,utc=table(db,"SELECT content,content_sha256,sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))[0]
         prior=table(db,"SELECT EXISTS(SELECT 1 FROM emissions p JOIN emissions c ON c.delivery_key=? WHERE p.state='acknowledged' AND p.before_tick<c.before_tick AND p.delivery_key LIKE 'tower-conversation:%')",(key,))[0][0]
-        assert content==("Good day. I am glad to have another opportunity to talk." if prior else "Good day."),(key,content,prior)
+        observation=table(db,"SELECT m.text FROM policy_decisions p JOIN memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') WHERE p.id=?",(pid,))[0][0]
+        expected="Good day. I am rather tired at present." if "I feel worn out" in observation else ("Good day. I am glad to have another opportunity to talk." if prior else "Good day.")
+        assert content==expected,(key,content,prior,observation)
         assert sink=="local-written-transcript" and utc
         transcript=pathlib.Path(str(db)+".written-transcript")/(pid+".txt")
         assert transcript.read_bytes()==content.encode("utf-8")

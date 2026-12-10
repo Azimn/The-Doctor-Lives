@@ -181,6 +181,12 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite
   if(sqlite3_column_int(q,0))text="Good day. I am glad to have another opportunity to talk.";
   sqlite3_finalize(q);q=NULL;
  }
+ /* A selected conversation can acknowledge the current authenticated
+  * physical condition without disclosing private thoughts. */
+ if(sqlite3_prepare_v2(db,"SELECT instr(m.text,'I feel worn out')>0 FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') WHERE p.id=?1 AND p.tick=?2 AND p.selected_action='converse' AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_column_int(q,0))text="Good day. I am rather tired at present.";
+ if(sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
  if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
