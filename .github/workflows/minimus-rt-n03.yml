@@ -57,6 +57,9 @@ jobs:
             git show 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0:doctor_lives/$file > "$RUNNER_TEMP/certified-form/doctor_lives/$file"
           done
           python test_certified_subject_form.py --root "$RUNNER_TEMP/certified-form" --lib build/first-person.so | tee build/certified-subject-form.json
+      - name: Verify situated dream recollection provenance
+        working-directory: research/minimus/runtime
+        run: python test_situated_dream.py
       - name: Run native cartridge controls
         working-directory: research/minimus/runtime
         run: |
