@@ -270,7 +270,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         return
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
-        os.environ["PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"]="1"
+        os.environ.pop("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE",None)
         for _ in range(a.cycles):
             step=host()
             assert step["terminal"]
@@ -324,6 +324,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                               improved_behavior_not_yet_established=True)),flush=True)
         return
     if a.waking_fancy:
+        os.environ["PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"]="0"
         os.environ["PRETORIUS_EXPERIMENTAL_WAKING_FANCY"]="1"
         used=0
         for _ in range(a.cycles):

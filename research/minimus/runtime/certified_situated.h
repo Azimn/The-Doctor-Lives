@@ -302,13 +302,13 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
 }
 
-/* V1.0 situated Conclave participant. Experimental during differential
+/* V1.0 situated Conclave participant. Enabled by default during differential
  * qualification: original bounded cue order, only actual owned observation,
  * no claim of factual truth, no additional clock or action authority. */
 static int co_situated_conclave(sqlite3 *db,const char *memory,const char *observation,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder,const HearingTime *stamp){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"),*v;
  sqlite3_stmt *q=NULL;char digest[65],context[40],*event=NULL;int count=0,rc,ok=0;size_t n;
- if(!mode||strcmp(mode,"1"))return 1;
+ if(mode&&strcmp(mode,"1"))return 1;
  if(sqlite3_prepare_v2(db,"SELECT e.id FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.id=?1 AND m.text=?2 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND e.source=m.source AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!TEXT(2,observation)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  hex_digest((const unsigned char*)event,strlen(event),digest);
