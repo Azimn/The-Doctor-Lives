@@ -271,6 +271,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     if a.conclave_parity:
         from doctor_lives.conclave import Stimulus, METHODS
         os.environ.pop("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE",None)
+        os.environ.pop("PRETORIUS_EXPERIMENTAL_WAKING_FANCY",None)
         for _ in range(a.cycles):
             step=host()
             assert step["terminal"]
@@ -307,7 +308,18 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                 if size<=budget:
                     interpretation+=pair
                     budget-=size
-            assert query.endswith(interpretation+suffix),(context,query,interpretation,cues)
+            # Both default organs contribute to the same owned query. Strip only
+            # the independently reconstructed, earlier waking-fancy report.
+            tick=table(db,"SELECT created_tick FROM memories WHERE id=?",(mid,))[0][0]
+            fancy=table(db,"SELECT json_extract(j.value,'$.report') FROM (SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%' AND json_valid(value) LIMIT -1) j JOIN memories m ON m.id=json_extract(j.value,'$.source_memory_id') WHERE json_extract(j.value,'$.operation') IN ('read','rest') AND m.created_tick<? ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
+            conclave_query=query
+            if fancy:
+                tail=" "+fancy[0][0]
+                assert query.endswith(tail),(context,query,tail)
+                conclave_query=query[:-len(tail)]
+            else:
+                assert "I imagine those impressions" not in query
+            assert conclave_query.endswith(interpretation+suffix),(context,query,interpretation,cues)
             if interpretation:
                 interpreted+=1
             else:
