@@ -18,14 +18,17 @@ static int rt10_graph_scope(sqlite3 *db){
 }
 #include "emotional_charge.h"
 #include "attention_habituation.h"
-/* Experimental: recall can cue actual lived memories, never create evidence. */
+/* Default certified recall cues actual lived memories, never creates evidence.
+ * Explicit disable remains available for matched lesion controls. */
 static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION");
  sqlite3_stmt *q=NULL;int ok=0;
- if(!mode||strcmp(mode,"1"))return 1;
+ if(mode&&strcmp(mode,"1"))return 1;
  const char *sql=
- "WITH recent AS (SELECT j.key,j.value,m.created_tick,d.access "
- "FROM main.meta j JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
+ "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta "
+ "WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;'), "
+ "recent AS (SELECT j.key,j.value,m.created_tick,d.access "
+ "FROM journals j JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
  "JOIN temp.rt10_direct d ON d.id=m.id JOIN temp.rt10_memory_owned o ON o.id=m.id "
  "WHERE substr(j.key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' "
  "AND m.source='phantasmagorium:dream-recollection:'||substr(j.key,length('phantasmagorium:minimus-event:')+1) "
@@ -35,7 +38,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
  "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), "
  "cues AS (SELECT c.value id,max(.10*r.access*(1.0-(?1-r.created_tick)/24.0)) bonus "
- "FROM recent r JOIN main.meta p ON p.key=json_extract(r.value,'$.recalled_event_key'), "
+ "FROM recent r JOIN journals p ON p.key=json_extract(r.value,'$.recalled_event_key'), "
  "json_each(r.value,'$.recalled_cue_ids') c "
  "WHERE substr(p.key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' "
  "AND json_extract(p.value,'$.operation')='sleep' AND json_extract(p.value,'$.night')=json_extract(r.value,'$.recalled_night') "

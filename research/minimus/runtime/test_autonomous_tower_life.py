@@ -153,9 +153,12 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         db.execute("INSERT INTO minimus_native_sources VALUES('small-tower','world',?)",(KEY,))
     pack=a.out/'start.minp';pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     db=a.out/'native.sqlite3';key=a.out/'source.key';key.write_text(KEY);key.chmod(0o600)
-    def native(*args,dream_association=False,dream_impact_lesion=False):
+    def native(*args,dream_association=None,dream_impact_lesion=False):
         env=dict(os.environ)
-        env["PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"]="1" if dream_association else "0"
+        if dream_association is None:
+            env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
+        else:
+            env["PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"]="1" if dream_association else "0"
         env["PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION"]="1" if dream_impact_lesion else "0"
         p=subprocess.run([str(a.exe),*map(str,args)],env=env,capture_output=True,text=True,timeout=120)
         assert p.returncode==0,(args,p.stderr)
@@ -622,14 +625,14 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         mid=report['recollection_memory_id'];r=table(db,"SELECT kind,evidence_class,external,text FROM memories WHERE id=?",(mid,))[0]
         assert r[:3]==('dream_recollection','dreamed_not_lived',1) and r[3].startswith('I recall a dream: ')
         q=a.out/'dream-query.txt';q.write_text(r[3])
-        preview=native('policy-bridge',db,'--certified-retrieval',q,48)
+        preview=native('policy-bridge',db,'--certified-retrieval',q,48,dream_association=False)
         assert mid in preview['owned_memory_ids']
         # Selective scratch-only lesion: preserve the same authenticated
         # recollection and query, remove its impact-derived weight only.
         impact_before=hashlib.sha256(db.read_bytes()).hexdigest()
-        lesion=native('policy-bridge',db,'--certified-retrieval',q,48,dream_impact_lesion=True)
-        sham=native('policy-bridge',db,'--certified-retrieval',q,48)
-        restored_impact=native('policy-bridge',db,'--certified-retrieval',q,48)
+        lesion=native('policy-bridge',db,'--certified-retrieval',q,48,dream_association=False,dream_impact_lesion=True)
+        sham=native('policy-bridge',db,'--certified-retrieval',q,48,dream_association=False)
+        restored_impact=native('policy-bridge',db,'--certified-retrieval',q,48,dream_association=False)
         assert preview==sham==restored_impact
         score0=dict(lesion['direct_memory_scores'])
         score1=dict(preview['direct_memory_scores'])
@@ -648,11 +651,11 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         # Compare the exact same sealed cartridge, then restore the feature.
         before=hashlib.sha256(db.read_bytes()).hexdigest()
         q.write_text("",encoding="utf-8")
-        baseline=native("policy-bridge",db,"--certified-retrieval",q,48)
-        intact=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
+        baseline=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=False)
+        intact=native("policy-bridge",db,"--certified-retrieval",q,48)
         restored=native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
         assert intact==restored
-        assert baseline==native("policy-bridge",db,"--certified-retrieval",q,48)
+        assert baseline==native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=False)
         import math
         for control in (baseline, intact, restored):
             rows = control["direct_memory_scores"]
@@ -677,7 +680,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             assert len(ids) == len(set(ids)), ids
             assert set(ids) <= dict(preview["direct_memory_scores"]).keys(), ids
         q.write_text("zzqxnoassociation",encoding="utf-8")
-        assert native("policy-bridge",db,"--certified-retrieval",q,48)==native(
+        assert native("policy-bridge",db,"--certified-retrieval",q,48,dream_association=False)==native(
             "policy-bridge",db,"--certified-retrieval",q,48,dream_association=True)
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before
         print(json.dumps(dict(experiment="BQ-07-association",recall=mid,
