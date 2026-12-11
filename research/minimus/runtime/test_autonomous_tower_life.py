@@ -65,6 +65,25 @@ def verify_dream_lineage(db):
         recalls += 1
     return recalls
 
+def strip_owned_dream_tail(db, query, tick):
+    """Independently reconstruct the latest eligible recalled dream."""
+    rows=table(db,"SELECT m.text FROM memories m JOIN meta j "
+               "ON j.key LIKE 'phantasmagorium:minimus-event:%' "
+               "AND json_extract(j.value,'$.recollection_memory_id')=m.id "
+               "JOIN meta r ON r.key=json_extract(j.value,'$.recalled_event_key') "
+               "WHERE m.active=1 AND m.external=1 AND m.kind='dream_recollection' "
+               "AND m.evidence_class='dreamed_not_lived' AND m.created_tick<? "
+               "AND json_extract(j.value,'$.operation')='sleep' "
+               "AND json_extract(r.value,'$.operation')='sleep' "
+               "AND m.text='I recall a dream: '||json_extract(r.value,'$.report') "
+               "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
+    if rows:
+        tail=" "+rows[0][0]
+        assert query.endswith(tail),(query,tail)
+        return query[:-len(tail)]
+    assert " I recall a dream: " not in query,query
+    return query
+
 def verify_assembly(db,native):
     """Count actual native participants, not claimed organ completion."""
     with sqlite3.connect(db) as conn:
@@ -312,11 +331,11 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             # the independently reconstructed, earlier waking-fancy report.
             tick=table(db,"SELECT created_tick FROM memories WHERE id=?",(mid,))[0][0]
             fancy=table(db,"SELECT json_extract(j.value,'$.report') FROM (SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%' AND json_valid(value) LIMIT -1) j JOIN memories m ON m.id=json_extract(j.value,'$.source_memory_id') WHERE json_extract(j.value,'$.operation') IN ('read','rest') AND m.created_tick<? ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
-            conclave_query=query
+            conclave_query=strip_owned_dream_tail(db,query,tick)
             if fancy:
                 tail=" "+fancy[0][0]
-                assert query.endswith(tail),(context,query,tail)
-                conclave_query=query[:-len(tail)]
+                assert conclave_query.endswith(tail),(context,query,tail)
+                conclave_query=conclave_query[:-len(tail)]
             else:
                 assert "I imagine those impressions" not in query
             assert conclave_query.endswith(interpretation+suffix),(context,query,interpretation,cues)
@@ -349,8 +368,9 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             state=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(audit["abstract_policy_id"],))[0][0])
             entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",(state["ipseity_context"]["key"],))[0][0])
             query=entry["content"][0]["text"]
+            fancy_query=strip_owned_dream_tail(db,query,tick)
             if candidates:
-                assert query.endswith(" "+candidates[0][0]),(query,candidates)
+                assert fancy_query.endswith(" "+candidates[0][0]),(query,candidates)
                 used+=1
             else:
                 assert "I imagine those impressions" not in query
