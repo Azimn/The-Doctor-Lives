@@ -67,16 +67,21 @@ def verify_dream_lineage(db):
 
 def strip_owned_dream_tail(db, query, tick):
     """Independently reconstruct the latest eligible recalled dream."""
-    rows=table(db,"SELECT m.text FROM memories m JOIN meta j "
-               "ON j.key LIKE 'phantasmagorium:minimus-event:%' "
-               "AND json_extract(j.value,'$.recollection_memory_id')=m.id "
-               "JOIN meta r ON r.key=json_extract(j.value,'$.recalled_event_key') "
-               "WHERE m.active=1 AND m.external=1 AND m.kind='dream_recollection' "
-               "AND m.evidence_class='dreamed_not_lived' AND m.created_tick<? "
-               "AND json_extract(j.value,'$.operation')='sleep' "
-               "AND json_extract(r.value,'$.operation')='sleep' "
-               "AND m.text='I recall a dream: '||json_extract(r.value,'$.report') "
-               "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",(tick,))
+    # SQLite may evaluate JOIN expressions before key predicates. Decode
+    # only the relevant journal namespace, never unrelated meta values.
+    journals={key:json.loads(raw) for key,raw in table(
+        db,"SELECT key,value FROM meta WHERE key LIKE 'phantasmagorium:minimus-event:%'")}
+    eligible=set()
+    for entry in journals.values():
+        if entry["operation"] != "sleep" or entry["recollection_memory_id"] is None:
+            continue
+        prior=journals[entry["recalled_event_key"]]
+        if prior["operation"] == "sleep":
+            eligible.add((entry["recollection_memory_id"],"I recall a dream: "+prior["report"]))
+    candidates=table(db,"SELECT id,text FROM memories WHERE active=1 AND external=1 "
+                     "AND kind='dream_recollection' AND evidence_class='dreamed_not_lived' "
+                     "AND created_tick<? ORDER BY created_tick DESC,id DESC",(tick,))
+    rows=[(body,) for mid,body in candidates if (mid,body) in eligible][:1]
     if rows:
         tail=" "+rows[0][0]
         assert query.endswith(tail),(query,tail)
