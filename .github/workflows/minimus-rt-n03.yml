@@ -60,6 +60,9 @@ jobs:
       - name: Verify situated dream recollection provenance
         working-directory: research/minimus/runtime
         run: python test_situated_dream.py
+      - name: Verify situated Conclave interpretation continuity
+        working-directory: research/minimus/runtime
+        run: python test_situated_conclave_prior.py
       - name: Run native cartridge controls
         working-directory: research/minimus/runtime
         run: |

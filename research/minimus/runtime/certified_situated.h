@@ -268,10 +268,44 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  done:sqlite3_finalize(q);if(secret){memset(secret,0,strlen(secret));sqlite3_free(secret);}sqlite3_free(message);sqlite3_free(source);sqlite3_free(text);sqlite3_free(projection);release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
 }
 
+/* Reconsider a related unresolved interpretation from an earlier owned
+ * observation. This is hypothesis continuity, not corroboration or belief.
+ * The current observation generates the matching key; no free-standing
+ * past reading, imagined memory, or foreign epoch can supply this cue. */
+static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
+ sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;
+ if(!prefix)goto done;
+ if(sqlite3_prepare_v2(db,
+ "SELECT old.proposition,old.question FROM main.conclave_readings old"
+ " JOIN main.events e ON e.id=old.source_event_id"
+ " JOIN main.memories m ON m.source_event_id=e.id"
+ " JOIN temp.rt10_memory_owned o ON o.id=m.id"
+ " WHERE old.context_key<>?1 AND substr(old.context_key,1,6)='tower:'"
+ " AND old.state='generated' AND old.source_kind='world_verified'"
+ " AND m.active=1 AND m.external=0 AND e.external=0"
+ " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
+ " AND m.kind='virtual_world_observation' AND e.kind=m.kind"
+ " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
+ " AND substr(m.source,1,length(?3))=?3 AND json_extract(e.payload_json,'$.text')=m.text"
+ " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
+ " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key)"
+ " ORDER BY m.created_tick DESC,old.id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  const char *p=col_text(q,0),*question=col_text(q,1);
+  if(!p||!*p||!question||!*question)goto done;
+  if(strlen(p)<=350&&strlen(question)<=350)
+   sqlite3_str_appendf(builder," I reconsider an earlier possible interpretation: %s I still ask myself: %s",p,question);
+  rc=sqlite3_step(q);
+ }
+ ok=rc==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
+ done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
+}
+
 /* V1.0 situated Conclave participant. Experimental during differential
  * qualification: original bounded cue order, only actual owned observation,
  * no claim of factual truth, no additional clock or action authority. */
-static int co_situated_conclave(sqlite3 *db,const char *memory,const char *observation,sqlite3_str *builder,const HearingTime *stamp){
+static int co_situated_conclave(sqlite3 *db,const char *memory,const char *observation,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder,const HearingTime *stamp){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"),*v;
  sqlite3_stmt *q=NULL;char digest[65],context[40],*event=NULL;int count=0,rc,ok=0;size_t n;
  if(!mode||strcmp(mode,"1"))return 1;
@@ -280,6 +314,7 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
  hex_digest((const unsigned char*)event,strlen(event),digest);
  snprintf(context,sizeof context,"tower:%.32s",digest);
  if(strlen(observation)>2000||!co_conclave_readings(db,event,context,observation,stamp,&count,1))goto done;
+ if(!co_situated_conclave_prior(db,context,epoch,wake,builder))goto done;
  /* Admit bounded possible interpretations and questions, not just keywords.
   * Match the existing owned reflection phrasing; never promote a reading to
   * factual evidence or let it supply an offer. Keep complete pairs only. */
@@ -449,7 +484,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  if(tower){
   sqlite3_str *interpretation=sqlite3_str_new(db);int admitted;
   if(!interpretation)goto done;
-  admitted=co_situated_conclave(db,mem,observation,interpretation,&stamp);
+  admitted=co_situated_conclave(db,mem,observation,id,wake,interpretation,&stamp);
   if(sqlite3_str_errcode(interpretation)!=SQLITE_OK)admitted=0;
   conclave_context=sqlite3_str_finish(interpretation);
   if(!admitted)goto done;
