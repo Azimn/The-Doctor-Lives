@@ -2,7 +2,7 @@
 processes. A deliberately fatigued original-world fixture creates a sleep
 opportunity, not a selected policy or seeded goal. No action supplied to host.
 """
-import argparse, pathlib, hashlib, hmac, json, os, random, sqlite3, subprocess, sys
+import argparse, pathlib, hashlib, hmac, json, os, random, sqlite3, subprocess, sys, shutil
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
@@ -691,6 +691,48 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             conn.row_factory=sqlite3.Row
             h=verify_subject_history(conn)
         assert any(e['phase']=='imagination' and e['content'][0]['attribution']=='dreamed' for e in h)
+        # Compare actual autonomous reservations on frozen matched brain/world
+        # pairs. Keep dream narrative and impact intact; lesion ONLY weighting.
+        # Do not require a different winner: a null behavioral result is valid.
+        before_db=hashlib.sha256(db.read_bytes()).hexdigest()
+        before_world=hashlib.sha256(world.read_bytes()).hexdigest()
+        decisions={}
+        for label in ("intact","lesion","sham","restored"):
+            branch=a.out/("dream-decision-"+label)
+            branch.mkdir()
+            copy_db=branch/"native.sqlite3"
+            copy_world=branch/"world.json"
+            frozen_copy(db,copy_db)
+            shutil.copyfile(world,copy_world)
+            env=dict(os.environ)
+            env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
+            env.pop("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION",None)
+            env["PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION"]="1" if label=="lesion" else "0"
+            proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                                 str(a.tower),str(copy_world),epoch,str(copy_db),
+                                 str(a.exe),str(key),"reserve"],env=env,
+                                capture_output=True,text=True,timeout=180)
+            assert proc.returncode==0,(label,proc.stderr)
+            pending=json.loads(proc.stdout)["pending"]
+            raw,=table(copy_db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",
+                       (pending["policy"],))[0]
+            audit=json.loads(raw)
+            decisions[label]=dict(choice=pending["choice"],
+                offers={k:v["final_score"] for k,v in audit["offer_appraisals"].items()},
+                shared={k:v for k,v in audit["shared_direct_memory_scores"] if k in cues})
+        assert hashlib.sha256(db.read_bytes()).hexdigest()==before_db
+        assert hashlib.sha256(world.read_bytes()).hexdigest()==before_world
+        for label in ("lesion","sham","restored"):
+            assert decisions[label]["offers"].keys()==decisions["intact"]["offers"].keys()
+        # IDs are freshly allocated at acquisition; compare stable offer keys
+        # and pre-existing cue IDs, not newly minted receipt identifiers.
+        print(json.dumps(dict(experiment="dream-weighting-autonomous-reservation",
+            matched_original_state=True,weighting_only_lesion=True,
+            decisions=decisions,
+            winner_changed=decisions["intact"]["choice"]!=decisions["lesion"]["choice"],
+            sham_winner_agrees=decisions["intact"]["choice"]==decisions["sham"]["choice"],
+            restored_winner_agrees=decisions["intact"]["choice"]==decisions["restored"]["choice"],
+            behavioral_qualification=False)),flush=True)
     # A further independently selected waking activity uses the same cartridge.
     again=host();assert again['completed'] and again['policy']!=p['policy']
     assert native('certified-tower-status',db,epoch)['pending'] is None

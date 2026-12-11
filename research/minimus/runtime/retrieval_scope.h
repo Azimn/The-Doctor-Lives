@@ -22,8 +22,10 @@ static int rt10_graph_scope(sqlite3 *db){
  * Explicit disable remains available for matched lesion controls. */
 static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION");
+ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION");
  sqlite3_stmt *q=NULL;int ok=0;
- if(mode&&strcmp(mode,"1"))return 1;
+ /* Isolate weighting without removing the dream from situated Noesis. */
+ if((mode&&strcmp(mode,"1"))||(lesion&&!strcmp(lesion,"1")))return 1;
  const char *sql=
  "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta "
  "WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;'), "
