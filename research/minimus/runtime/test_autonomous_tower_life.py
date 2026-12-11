@@ -325,7 +325,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         return
     if a.waking_fancy:
         os.environ["PRETORIUS_EXPERIMENTAL_SITUATED_CONCLAVE"]="0"
-        os.environ["PRETORIUS_EXPERIMENTAL_WAKING_FANCY"]="1"
+        os.environ.pop("PRETORIUS_EXPERIMENTAL_WAKING_FANCY",None)
         used=0
         for _ in range(a.cycles):
             step=host()

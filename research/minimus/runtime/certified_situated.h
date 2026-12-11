@@ -350,7 +350,7 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
 static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_WAKING_FANCY"),*v;
  sqlite3_stmt *q=NULL;char *prefix=NULL;int ok=0,rc;
- if(!mode||strcmp(mode,"1"))return 1;
+ if(mode&&strcmp(mode,"1"))return 1;
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
