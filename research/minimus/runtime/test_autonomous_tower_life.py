@@ -704,6 +704,12 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             copy_world=branch/"world.json"
             frozen_copy(db,copy_db)
             shutil.copyfile(world,copy_world)
+            # Original Tower v2 manifests reference sibling snapshot storage.
+            # Copy the entire snapshot lineage, not only the manifest, so each
+            # matched reservation can load and extend its own independent world.
+            snapshots=world.with_name(world.name+".snapshots")
+            if snapshots.is_dir():
+                shutil.copytree(snapshots,copy_world.with_name(copy_world.name+".snapshots"))
             env=dict(os.environ)
             env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
             env.pop("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION",None)
