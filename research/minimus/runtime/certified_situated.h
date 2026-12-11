@@ -396,11 +396,11 @@ static int co_situated_fancy(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
 }
 /* Recall is an owned but nonfactual cue. Only a sealed same-epoch sleep
  * completion and its actual recalled journal may enter waking appraisal.
- * Keep the existing dream-association experiment switch and motor authority. */
+ * Default to owned recall; retain explicit disabling and motor authority. */
 static int co_situated_dream(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION"),*v;
  sqlite3_stmt *q=NULL;char *prefix=NULL;int rc,ok=0;
- if(!mode||strcmp(mode,"1"))return 1;
+ if(mode&&strcmp(mode,"1"))return 1;
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
