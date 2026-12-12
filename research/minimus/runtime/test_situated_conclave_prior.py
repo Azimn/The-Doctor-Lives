@@ -26,7 +26,7 @@ with sqlite3.connect(":memory:") as db:
     """)
     def reading(mid, tick, key="shared", tradition="method", scope=prefix,
                 state="generated", own=True, evidence="lived_runtime_memory"):
-        src = scope + mid
+        src = scope + "observation:" + mid
         kind = "virtual_world_observation"
         db.execute("INSERT INTO events VALUES(?,?,0,?,?,?,?)",
                    (mid, src, evidence, kind, tick, json.dumps({"text": mid})))
@@ -59,6 +59,9 @@ with sqlite3.connect(":memory:") as db:
     reading("other_key", 15, key="different")
     reading("other_tradition", 15, tradition="different")
     reading("foreign", 15, scope="virtual-world:small-tower:foreign:")
+    reading("wrong_namespace", 19)
+    db.execute("UPDATE events SET source=? WHERE id='wrong_namespace'", (prefix + "action:wrong_namespace",))
+    db.execute("UPDATE memories SET source=? WHERE id='wrong_namespace'", (prefix + "action:wrong_namespace",))
     reading("withdrawn", 15, state="withdrawn")
     reading("unowned", 15, own=False)
     reading("dream", 15, evidence="dreamed_not_lived")
@@ -74,6 +77,12 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == []
     db.execute("UPDATE events SET tick=20 WHERE id='now'")
     db.execute("UPDATE memories SET created_tick=20 WHERE id='now'")
+    assert choose() == [("possible old", "question old")]
+    db.execute("UPDATE events SET source=? WHERE id='now'", (prefix + "action:now",))
+    db.execute("UPDATE memories SET source=? WHERE id='now'", (prefix + "action:now",))
+    assert choose() == []
+    db.execute("UPDATE events SET source=? WHERE id='now'", (prefix + "observation:now",))
+    db.execute("UPDATE memories SET source=? WHERE id='now'", (prefix + "observation:now",))
     assert choose() == [("possible old", "question old")]
     reading("newer", 18)
     assert choose() == [("possible newer", "question newer")]
