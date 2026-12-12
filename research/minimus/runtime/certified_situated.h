@@ -286,7 +286,7 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
  " AND m.kind='virtual_world_observation' AND e.kind=m.kind"
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
- " AND substr(m.source,1,length(?3))=?3 AND json_extract(e.payload_json,'$.text')=m.text"
+ " AND substr(m.source,1,length(?3)+12)=?3||'observation:' AND json_extract(e.payload_json,'$.text')=m.text"
  " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
  " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key"
  " AND fresh.state='generated' AND fresh.source_kind='world_verified'"
@@ -296,7 +296,7 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND fm.evidence_class='lived_runtime_memory' AND fe.evidence_class=fm.evidence_class"
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
  " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2 AND m.created_tick<fm.created_tick"
- " AND substr(fm.source,1,length(?3))=?3 AND json_extract(fe.payload_json,'$.text')=fm.text))"
+ " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text))"
  " ORDER BY m.created_tick DESC,old.id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_ROW){
