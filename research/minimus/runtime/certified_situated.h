@@ -533,12 +533,15 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   const char *t=names[offers[i].tendency];
   /* Reuse the authenticated hypothetical context for offer-specific Noesis,
    * not just the shared abstract tendency. Never change the signed offer. */
-  if(fancy_context||conclave_context){
-   char *offer_context=sqlite3_mprintf("%s%s%s",offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
+  {
+   /* Ground each candidate in the current observation as well as recalled
+    * context. The signed offer remains unchanged and other offers are not
+    * included in this candidate's appraisal. */
+   char *offer_context=sqlite3_mprintf("%s %s%s%s",observation,offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
    if(!offer_context)goto done;
    assessed=co_policy_core(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2);
    sqlite3_free(offer_context);if(!assessed)goto done;
-  }else if(!co_policy_core(db,&mid,(const unsigned char*)offers[i].text,strlen(offers[i].text),&appraisal,2))goto done;
+  }
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;
   base=.20*sqlite3_column_double(q,0);specific=fmax(-.05,fmin(.05,sqlite3_column_double(q,1)));score=base+offers[i].reg+specific+experiences[i].development+experiences[i].procedure+prospective_scores[i];
   if(!isfinite(base)||!isfinite(score))goto done;
