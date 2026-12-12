@@ -49,6 +49,13 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == []
     db.execute("UPDATE conclave_readings SET source_kind='world_verified' WHERE id='now'")
     assert choose() == [("possible old", "question old")]
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='now'")
+    assert choose() == []
+    db.execute("INSERT INTO rt10_memory_owned VALUES('now')")
+    db.execute("UPDATE events SET payload_json='{}' WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE events SET payload_json=? WHERE id='now'", (json.dumps({"text": "now"}),))
+    assert choose() == [("possible old", "question old")]
     reading("other_key", 15, key="different")
     reading("other_tradition", 15, tradition="different")
     reading("foreign", 15, scope="virtual-world:small-tower:foreign:")

@@ -289,7 +289,14 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND substr(m.source,1,length(?3))=?3 AND json_extract(e.payload_json,'$.text')=m.text"
  " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
  " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key"
- " AND fresh.state='generated' AND fresh.source_kind='world_verified')"
+ " AND fresh.state='generated' AND fresh.source_kind='world_verified'"
+ " AND EXISTS(SELECT 1 FROM main.events fe JOIN main.memories fm ON fm.source_event_id=fe.id"
+ " JOIN temp.rt10_memory_owned fo ON fo.id=fm.id"
+ " WHERE fe.id=fresh.source_event_id AND fm.active=1 AND fm.external=0 AND fe.external=0"
+ " AND fm.evidence_class='lived_runtime_memory' AND fe.evidence_class=fm.evidence_class"
+ " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
+ " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2"
+ " AND substr(fm.source,1,length(?3))=?3 AND json_extract(fe.payload_json,'$.text')=fm.text))"
  " ORDER BY m.created_tick DESC,old.id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_ROW){
