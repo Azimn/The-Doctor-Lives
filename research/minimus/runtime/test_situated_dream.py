@@ -26,7 +26,8 @@ with sqlite3.connect(":memory:") as db:
     """)
     def owned(mid):
         db.execute("INSERT INTO rt10_memory_owned VALUES(?)", (mid,))
-    def night(mid, tick, scope=prefix, prior=None):
+    def night(mid, tick, scope=prefix, prior=None, day=None):
+        day = tick if day is None else day
         src = scope + mid
         digest = hashlib.sha256(src.encode()).hexdigest()
         key = journal_prefix + digest
@@ -35,14 +36,15 @@ with sqlite3.connect(":memory:") as db:
         owned(mid)
         report = "A possible association " + mid
         data = dict(version="minimus-compact-native-v1", source_memory_id=mid,
-                    source_sha256=digest, operation="sleep", report=report,
+                    source_sha256=digest, operation="sleep", report=report, night=day,
                     epistemic_status="dreamed_not_lived", factual_memory_eligible=False,
                     world_authority=False, motor_authority=False)
         if prior is not None:
             prior_key, prior_id, prior_report = prior
+            prior_day = day if prior_key == key else json.loads(db.execute("SELECT value FROM meta WHERE key=?", (prior_key,)).fetchone()[0])["night"]
             recall = "recall_" + mid
             data.update(recollection_memory_id=recall, recalled_event_key=prior_key,
-                        recalled_source_memory_id=prior_id)
+                        recalled_source_memory_id=prior_id, recalled_night=prior_day)
             db.execute("INSERT INTO memories VALUES(?,?,?,1,1,'dream_recollection','dreamed_not_lived',?)",
                        (recall, "phantasmagorium:dream-recollection:" + digest,
                         "I recall a dream: " + prior_report, tick))
@@ -79,11 +81,17 @@ with sqlite3.connect(":memory:") as db:
     assert select() == []
     db.execute("UPDATE memories SET created_tick=10 WHERE id='prior'")
     assert select() == result
-    # A journal cannot recall itself, even with a matching report and owned memory.
-    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','current') WHERE key=?", (current[0], current[0]))
+    # The native donor can recall the just-completed night. It is a genuine
+    # nonfactual recollection, not a circular factual claim.
+    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','current','$.recalled_night',20) WHERE key=?", (current[0], current[0]))
     db.execute("UPDATE memories SET text=? WHERE id='recall_current'", ("I recall a dream: " + current[2],))
+    immediate = select()
+    assert len(immediate) == 1 and immediate[0][0] == "I recall a dream: " + current[2]
+    assert immediate[0][1] == immediate[0][3] == prefix + "current"
+    assert select(20) == []
+    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_night',10) WHERE key=?", (current[0],))
     assert select() == []
-    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','prior') WHERE key=?", (prior[0], current[0]))
+    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','prior','$.recalled_night',10) WHERE key=?", (prior[0], current[0]))
     db.execute("UPDATE memories SET text=? WHERE id='recall_current'", (result[0][0],))
     assert select() == result
-print("Situated dream SQL: empty history, actual recalled journal, time, epoch, ownership, factual promotion and report linkage passed")
+print("Situated dream SQL: empty history, immediate and earlier recall, chronology, epoch, ownership, factual promotion and report linkage passed")
