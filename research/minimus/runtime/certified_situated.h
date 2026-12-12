@@ -434,7 +434,7 @@ static int co_situated_dream(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  "AND s.active=1 AND p.active=1 AND s.external=0 AND p.external=0 "
  "AND s.evidence_class='lived_runtime_memory' AND p.evidence_class='lived_runtime_memory' "
  "AND substr(s.source,1,length(?1))=?1 AND substr(p.source,1,length(?1))=?1 "
- "AND p.created_tick<=s.created_tick AND s.created_tick<=m.created_tick AND m.created_tick<?2 "
+ "AND p.id<>s.id AND p.created_tick<s.created_tick AND s.created_tick<=m.created_tick AND m.created_tick<?2 "
  "ORDER BY m.created_tick DESC,m.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_DONE){ok=1;goto done;}

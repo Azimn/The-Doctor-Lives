@@ -75,4 +75,15 @@ with sqlite3.connect(":memory:") as db:
     assert select() == []
     db.execute("UPDATE memories SET created_tick=10 WHERE id='prior'")
     assert select() == result
+    db.execute("UPDATE memories SET created_tick=20 WHERE id='prior'")
+    assert select() == []
+    db.execute("UPDATE memories SET created_tick=10 WHERE id='prior'")
+    assert select() == result
+    # A journal cannot recall itself, even with a matching report and owned memory.
+    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','current') WHERE key=?", (current[0], current[0]))
+    db.execute("UPDATE memories SET text=? WHERE id='recall_current'", ("I recall a dream: " + current[2],))
+    assert select() == []
+    db.execute("UPDATE meta SET value=json_set(value,'$.recalled_event_key',?,'$.recalled_source_memory_id','prior') WHERE key=?", (prior[0], current[0]))
+    db.execute("UPDATE memories SET text=? WHERE id='recall_current'", (result[0][0],))
+    assert select() == result
 print("Situated dream SQL: empty history, actual recalled journal, time, epoch, ownership, factual promotion and report linkage passed")
