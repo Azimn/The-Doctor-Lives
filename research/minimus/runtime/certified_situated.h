@@ -412,14 +412,13 @@ static int co_situated_dream(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sq
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;') "
- "SELECT m.text,s.source,json_extract(j.value,'$.source_sha256'),p.source,json_extract(r.value,'$.source_sha256') FROM journals j "
- "JOIN journals r ON r.key=json_extract(j.value,'$.recalled_event_key') "
+ "SELECT m.text,s.source,json_extract(j.value,'$.source_sha256'),p.source,json_extract(r.value,'$.source_sha256') FROM main.meta j "
+ "JOIN main.meta r ON r.key=json_extract(j.value,'$.recalled_event_key') "
  "JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
  "JOIN temp.rt10_memory_owned mo ON mo.id=m.id "
  "JOIN main.memories s ON s.id=json_extract(j.value,'$.source_memory_id') JOIN temp.rt10_memory_owned so ON so.id=s.id "
  "JOIN main.memories p ON p.id=json_extract(r.value,'$.source_memory_id') JOIN temp.rt10_memory_owned po ON po.id=p.id "
- "WHERE j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
+ "WHERE j.key>='phantasmagorium:minimus-event:' AND j.key<'phantasmagorium:minimus-event;' AND r.key>='phantasmagorium:minimus-event:' AND r.key<'phantasmagorium:minimus-event;' AND j.key='phantasmagorium:minimus-event:'||json_extract(j.value,'$.source_sha256') "
  "AND r.key='phantasmagorium:minimus-event:'||json_extract(r.value,'$.source_sha256') "
  "AND json_extract(j.value,'$.version')='minimus-compact-native-v1' AND json_extract(r.value,'$.version')='minimus-compact-native-v1' "
  "AND json_extract(j.value,'$.operation')='sleep' AND json_extract(r.value,'$.operation')='sleep' "
