@@ -29,7 +29,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  const char *sql=
  "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta "
  "WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;'), "
- "recent AS (SELECT j.key,j.value,m.created_tick,d.access,m.text recall_text "
+ "recent AS (SELECT j.key,j.value,m.created_tick,d.access,m.text recall_text,s.id sleep_id,s.created_tick sleep_tick "
  "FROM journals j JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
  "JOIN temp.rt10_direct d ON d.id=m.id JOIN temp.rt10_memory_owned o ON o.id=m.id "
  "JOIN main.memories s ON s.id=json_extract(j.value,'$.source_memory_id') "
@@ -58,6 +58,11 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND json_type(p.value,'$.factual_memory_eligible')='false' "
  "AND json_type(p.value,'$.world_authority')='false' AND json_type(p.value,'$.motor_authority')='false' "
  "AND pm.active=1 AND pm.external=0 AND pm.evidence_class='lived_runtime_memory' AND pm.created_tick<=r.created_tick "
+ "AND json_type(r.value,'$.night')='integer' AND json_type(p.value,'$.night')='integer' "
+ "AND json_type(r.value,'$.recalled_night')='integer' "
+ "AND ((p.key=r.key AND pm.id=r.sleep_id) OR (p.key<>r.key AND pm.id<>r.sleep_id "
+ "AND pm.created_tick<r.sleep_tick AND json_extract(p.value,'$.night')<json_extract(r.value,'$.night'))) "
+
  "AND r.recall_text='I recall a dream: '||json_extract(p.value,'$.report') "
  "AND json_extract(p.value,'$.operation')='sleep' AND json_extract(p.value,'$.night')=json_extract(r.value,'$.recalled_night') "
  "AND json_extract(p.value,'$.source_memory_id')=json_extract(r.value,'$.recalled_source_memory_id') "
