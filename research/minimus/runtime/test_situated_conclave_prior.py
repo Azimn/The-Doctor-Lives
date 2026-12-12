@@ -65,6 +65,16 @@ with sqlite3.connect(":memory:") as db:
     reading("future", 21)
     reading("same_tick", 20)
     assert choose() == [("possible old", "question old")]
+    # A reading newer than the triggering observation is not its prior.
+    db.execute("UPDATE events SET tick=4 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=4 WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE events SET tick=5 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=5 WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE events SET tick=20 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=20 WHERE id='now'")
+    assert choose() == [("possible old", "question old")]
     reading("newer", 18)
     assert choose() == [("possible newer", "question newer")]
     db.execute("UPDATE events SET payload_json='{}' WHERE id='newer'")
