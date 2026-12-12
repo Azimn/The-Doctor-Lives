@@ -539,7 +539,10 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
     * included in this candidate's appraisal. */
    char *offer_context=sqlite3_mprintf("%s%s%s%s%s",tower?observation:"",tower?" ":"",offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
    if(!offer_context)goto done;
-   assessed=co_policy_core(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2);
+   /* State, fixed cue dictionary and shared direct ranking are identical
+     * for every offer in this transaction; keep only those three tables.
+     * The digest check below still guards the complete persistent state. */
+    assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,i>0);
    sqlite3_free(offer_context);if(!assessed)goto done;
   }
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;

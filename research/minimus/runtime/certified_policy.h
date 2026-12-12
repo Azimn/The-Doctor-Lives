@@ -25,21 +25,24 @@ static int co_clear_scratch(sqlite3 *db){
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active);
 /* Reappraise the current shared retrieval; never retrieve independently
  * for an offered action. The original query's direct scores stay fixed. */
-static int co_offer_scratch(sqlite3 *db,const unsigned char *text,size_t length){
- return EXEC("DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_direct;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_cue")&&rt10_query_terms(db,text,length);
+static int co_offer_scratch(sqlite3 *db,const unsigned char *text,size_t length,int reuse_shared){
+ /* Only the situated offer loop may reuse its immutable policy snapshot.
+  * Query-dependent tables are always rebuilt, including on repeated text. */
+ if(!reuse_shared&&!EXEC("DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_direct"))return 0;
+ return EXEC("DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_cue")&&rt10_query_terms(db,text,length);
 }
-static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled){
+static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled,int reuse_shared){
  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL;
  sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.,mod[4]={1.,0.,0.,1.},delta=0.,norm;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
  char config_sha[65],decision_sha[65];int i,rc,ok=0,winner=0,weather=0;
  /* Scratch tables belong to the current tick only, including repeated
   * deliberations inside a single native process. */
- if(deliberate<0||deliberate>2||sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||(weather_enabled&&!co_weather_modulation(db,mod,&weather)))goto done;
+ if(deliberate<0||deliberate>2||(reuse_shared&&deliberate!=2)||sqlite3_get_autocommit(db)||!valid_int(b->wake,&tick)||!valid_int(b->rev,&rev)||(weather_enabled&&!co_weather_modulation(db,mod,&weather)))goto done;
  if(deliberate==2){
-  if(!co_offer_scratch(db,text,length))goto done;
+  if(!co_offer_scratch(db,text,length,reuse_shared))goto done;
  }else if(!co_clear_scratch(db)||!(fp=minimus_fp_new())||!rt10_certified_retrieve_mod(db,fp,tick,text,length,deliberate?48:14,mod[3]))goto done;
- if(!co_policy_state(db)||!co_policy_cues(db))goto done;
+ if(!reuse_shared&&(!co_policy_state(db)||!co_policy_cues(db)))goto done;
  /* The source-bound neutral acquisition gate excludes open concerns.
   * Do not silently score a circumstance that requires an unported thought. */
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM co_policy_state WHERE family='concerns' AND json_extract(val,'$.status')='open'),(SELECT required FROM rt10_scope)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||(!deliberate&&sqlite3_column_int(q,0))||sqlite3_column_int(q,1)!=1)goto done;
@@ -76,7 +79,7 @@ static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char
  sqlite3_finalize(q);q=NULL;
  /* Direct retrieval only: no associative bonus in policy history pressure.
   * The first fourteen original direct results are the sole eligible set. */
- if(!EXEC(deliberate?"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48":"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 14")||!EXEC(deliberate==2?"CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND EXISTS(SELECT 1 FROM rt10_query t WHERE rt10_token_hit(d.text,t.word) OR EXISTS(SELECT 1 FROM json_each(d.tags_json) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),t.word))) ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8":"CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND d.query_hits>0 ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8"))goto done;
+ if((!reuse_shared&&!EXEC(deliberate?"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48":"CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 14"))||!EXEC(deliberate==2?"CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND EXISTS(SELECT 1 FROM rt10_query t WHERE rt10_token_hit(d.text,t.word) OR EXISTS(SELECT 1 FROM json_each(d.tags_json) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),t.word))) ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8":"CREATE TEMP TABLE co_policy_history AS SELECT d.* FROM co_policy_direct d JOIN main.memory_classifications c ON c.memory_id=d.id WHERE c.autobiographical_class IS NOT NULL AND d.external=0 AND d.query_hits>0 ORDER BY d.score DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 8"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT score,text,tags_json FROM co_policy_history ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT action,count(*) FROM co_policy_cues c WHERE rt10_token_hit(?1,c.word) OR EXISTS(SELECT 1 FROM json_each(?2) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),c.word)) GROUP BY action ORDER BY action",-1,&v,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   double score=sqlite3_column_double(q,0),weight;const unsigned char *line=sqlite3_column_text(q,1);const char *tags=col_text(q,2);int rr;
@@ -131,6 +134,8 @@ static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char
  *result=json;json=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_finalize(v);minimus_fp_free(fp);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(json);return ok;
 }
+/* Other callers always construct a fresh snapshot. No cross-tick cache. */
+static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled){return co_policy_core_snapshot(db,b,text,length,result,deliberate,weather_enabled,0);}
 static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){return co_policy_core_mode(db,b,text,length,result,deliberate,1);}
 static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result){return co_policy_core(db,b,text,length,result,0);}
 static int co_waking_policy(sqlite3 *db,const Boundary *b,char **result){return co_policy_core(db,b,(const unsigned char*)"",0,result,1);}
