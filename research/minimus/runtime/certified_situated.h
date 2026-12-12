@@ -288,7 +288,8 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
  " AND substr(m.source,1,length(?3))=?3 AND json_extract(e.payload_json,'$.text')=m.text"
  " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
- " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key)"
+ " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key"
+ " AND fresh.state='generated' AND fresh.source_kind='world_verified')"
  " ORDER BY m.created_tick DESC,old.id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_ROW){

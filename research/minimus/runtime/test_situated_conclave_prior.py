@@ -43,6 +43,12 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == []
     reading("old", 5)
     assert choose() == [("possible old", "question old")]
+    db.execute("UPDATE conclave_readings SET state='withdrawn' WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE conclave_readings SET state='generated', source_kind='dreamed' WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE conclave_readings SET source_kind='world_verified' WHERE id='now'")
+    assert choose() == [("possible old", "question old")]
     reading("other_key", 15, key="different")
     reading("other_tradition", 15, tradition="different")
     reading("foreign", 15, scope="virtual-world:small-tower:foreign:")
