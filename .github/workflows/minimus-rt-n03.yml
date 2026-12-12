@@ -59,7 +59,9 @@ jobs:
           python test_certified_subject_form.py --root "$RUNNER_TEMP/certified-form" --lib build/first-person.so | tee build/certified-subject-form.json
       - name: Verify situated dream recollection provenance
         working-directory: research/minimus/runtime
-        run: python test_situated_dream.py
+        run: |
+          python test_situated_dream.py
+          python test_dream_association_chronology.py
       - name: Verify situated Conclave interpretation continuity
         working-directory: research/minimus/runtime
         run: python test_situated_conclave_prior.py

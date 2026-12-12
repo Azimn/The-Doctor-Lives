@@ -25,10 +25,11 @@ with sqlite3.connect(":memory:") as db:
         db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?)",(mid,"phantasmagorium:dream-recollection:abc" if recall else mid,"I recall a dream: association" if recall else mid,1,int(recall),"dream_recollection" if recall else "action","dreamed_not_lived" if recall else "lived_runtime_memory",tick,"[]"))
         db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
         db.execute("INSERT INTO rt10_direct VALUES(?,1,0,1)",(mid,))
-    def scores():
+    def scores(tick=12):
         db.execute("UPDATE rt10_direct SET score=0")
-        db.execute(sql,(12,))
+        db.execute(sql,(tick,))
         return dict(db.execute("SELECT id,score FROM rt10_direct"))
+    assert all(v == 0 for v in scores(10).values()), "same-tick recollection cannot influence its own deliberation"
     result=scores()
     assert result["old"]>0 and result["future"]==0, result
     db.execute("UPDATE memories SET created_tick=9 WHERE id='future'")
