@@ -43,7 +43,8 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND s.created_tick<=m.created_tick "
  "AND m.source='phantasmagorium:dream-recollection:'||substr(j.key,length('phantasmagorium:minimus-event:')+1) "
  "AND m.active=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' AND m.external=1 "
- "AND m.created_tick<?1 AND m.created_tick>?1-24 AND d.access>0 "
+ /* Retrieval previews run at the current sealed tick, after recall is committed. */
+ "AND m.created_tick<=?1 AND m.created_tick>?1-24 AND d.access>0 "
  "AND (d.query_hits>0 OR NOT EXISTS(SELECT 1 FROM temp.rt10_query)) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
  "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), "

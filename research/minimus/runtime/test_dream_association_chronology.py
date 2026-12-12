@@ -29,7 +29,8 @@ with sqlite3.connect(":memory:") as db:
         db.execute("UPDATE rt10_direct SET score=0")
         db.execute(sql,(tick,))
         return dict(db.execute("SELECT id,score FROM rt10_direct"))
-    assert all(v == 0 for v in scores(10).values()), "same-tick recollection cannot influence its own deliberation"
+    assert all(v == 0 for v in scores(9).values()), "future recollection cannot influence retrieval"
+    assert scores(10)["old"] > 0, "sealed same-tick recall must be accessible to retrieval previews"
     result=scores()
     assert result["old"]>0 and result["future"]==0, result
     db.execute("UPDATE memories SET created_tick=9 WHERE id='future'")
