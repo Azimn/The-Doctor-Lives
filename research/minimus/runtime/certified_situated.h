@@ -537,7 +537,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
    /* Ground each candidate in the current observation as well as recalled
     * context. The signed offer remains unchanged and other offers are not
     * included in this candidate's appraisal. */
-   char *offer_context=sqlite3_mprintf("%s %s%s%s",observation,offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
+   char *offer_context=sqlite3_mprintf("%s%s%s%s%s",tower?observation:"",tower?" ":"",offers[i].text,conclave_context?conclave_context:"",fancy_context?fancy_context:"");int assessed;
    if(!offer_context)goto done;
    assessed=co_policy_core(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2);
    sqlite3_free(offer_context);if(!assessed)goto done;
