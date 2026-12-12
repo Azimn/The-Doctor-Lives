@@ -1,0 +1,38 @@
+"""Exercise actual default dream association SQL against temporal cue leakage."""
+import json
+import pathlib
+import re
+import sqlite3
+
+source = pathlib.Path(__file__).with_name("retrieval_scope.h").read_text()
+literal = source.split("static int dream_association_apply(", 1)[1].split("const char *sql=", 1)[1].split(";\n if(sqlite3_prepare", 1)[0]
+sql = "".join(json.loads(x) for x in re.findall(r'"(?:\\.|[^"\\])*"', literal))
+with sqlite3.connect(":memory:") as db:
+    db.executescript("""
+    CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);
+    CREATE TABLE memories(id TEXT PRIMARY KEY,source TEXT,text TEXT,active INTEGER,external INTEGER,kind TEXT,evidence_class TEXT,created_tick INTEGER,tags_json TEXT);
+    CREATE TEMP TABLE rt10_direct(id TEXT PRIMARY KEY,access REAL,score REAL,query_hits INTEGER);
+    CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
+    CREATE TEMP TABLE rt10_query(word TEXT);
+    CREATE TEMP TABLE rt10_scope(required INTEGER);
+    INSERT INTO rt10_scope VALUES(1);
+    """)
+    key = "phantasmagorium:minimus-event:abc"
+    journal = dict(version="minimus-compact-native-v1",operation="sleep",source_sha256="abc",source_memory_id="sleep",night=1,report="association",epistemic_status="dreamed_not_lived",factual_memory_eligible=False,world_authority=False,motor_authority=False,recollection_memory_id="recall",recalled_event_key=key,recalled_source_memory_id="sleep",recalled_night=1,cue_ids=["old","future"],recalled_cue_ids=["old","future"])
+    db.execute("INSERT INTO meta VALUES(?,?)",(key,json.dumps(journal)))
+    for mid,tick in (("sleep",10),("old",9),("future",11),("recall",10)):
+        recall = mid == "recall"
+        db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?)",(mid,"phantasmagorium:dream-recollection:abc" if recall else mid,"I recall a dream: association" if recall else mid,1,int(recall),"dream_recollection" if recall else "action","dreamed_not_lived" if recall else "lived_runtime_memory",tick,"[]"))
+        db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
+        db.execute("INSERT INTO rt10_direct VALUES(?,1,0,1)",(mid,))
+    def scores():
+        db.execute("UPDATE rt10_direct SET score=0")
+        db.execute(sql,(12,))
+        return dict(db.execute("SELECT id,score FROM rt10_direct"))
+    result=scores()
+    assert result["old"]>0 and result["future"]==0, result
+    db.execute("UPDATE memories SET created_tick=9 WHERE id='future'")
+    assert scores()["future"]>0
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='future'")
+    assert scores()["future"]==0
+print("Default dream association: temporal cue exclusion and restoration passed")

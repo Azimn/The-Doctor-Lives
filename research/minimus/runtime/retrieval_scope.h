@@ -68,7 +68,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND json_extract(p.value,'$.source_memory_id')=json_extract(r.value,'$.recalled_source_memory_id') "
  "AND json_type(p.value,'$.cue_ids')='array' AND json_array_length(p.value,'$.cue_ids')=2 "
  "AND json_extract(p.value,'$.cue_ids')=json_extract(r.value,'$.recalled_cue_ids') "
- "AND c.type='text' GROUP BY c.value) "
+ "AND c.type='text' AND EXISTS(SELECT 1 FROM main.memories cm WHERE cm.id=c.value AND cm.created_tick<=pm.created_tick) GROUP BY c.value) "
  "UPDATE temp.rt10_direct AS d SET score=score+c.bonus*d.access FROM cues c "
  "JOIN main.memories m ON m.id=c.id JOIN temp.rt10_memory_owned o ON o.id=c.id "
  "WHERE d.id=c.id AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.created_tick<=?1 "
