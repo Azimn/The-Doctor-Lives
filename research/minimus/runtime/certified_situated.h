@@ -285,7 +285,20 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "SELECT old.proposition,old.question FROM main.conclave_readings old"
+ "SELECT old.proposition,old.question,"
+ /* Only source-bound, later owned observations can affect the recalled
+  * interpretation's status. Preserve both directions independently. */
+ " coalesce((SELECT max(CASE cs.direction WHEN 'for' THEN 1 ELSE 0 END)+"
+ " max(CASE cs.direction WHEN 'against' THEN 2 ELSE 0 END)"
+ " FROM main.conclave_support cs JOIN main.events se ON se.id=cs.evidence_ref"
+ " JOIN main.memories sm ON sm.source_event_id=se.id JOIN temp.rt10_memory_owned so ON so.id=sm.id"
+ " WHERE cs.reading_id=old.id AND cs.source_kind='world_verified'"
+ " AND cs.direction IN ('for','against') AND sm.active=1 AND sm.external=0 AND se.external=0"
+ " AND sm.evidence_class='lived_runtime_memory' AND se.evidence_class=sm.evidence_class"
+ " AND sm.kind='virtual_world_observation' AND se.kind=sm.kind AND se.source=sm.source"
+ " AND se.tick=sm.created_tick AND sm.created_tick>m.created_tick AND sm.created_tick<=?2"
+ " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(se.payload_json,'$.text')=sm.text),0)"
+ " FROM main.conclave_readings old"
  " JOIN main.events e ON e.id=old.source_event_id"
  " JOIN main.memories m ON m.source_event_id=e.id"
  " JOIN temp.rt10_memory_owned o ON o.id=m.id"
@@ -310,9 +323,14 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  rc=sqlite3_step(q);
  if(rc==SQLITE_ROW){
   const char *p=col_text(q,0),*question=col_text(q,1);
-  if(!p||!*p||!question||!*question)goto done;
-  if(strlen(p)<=350&&strlen(question)<=350)
+  int support=sqlite3_column_int(q,2);
+  if(!p||!*p||!question||!*question||support<0||support>3)goto done;
+  if(strlen(p)<=350&&strlen(question)<=350){
    sqlite3_str_appendf(builder," I reconsider an earlier possible interpretation: %s I still ask myself: %s",p,question);
+   if(support==1)sqlite3_str_appendall(builder," I have later evidence in its favor, but it remains an interpretation.");
+   else if(support==2)sqlite3_str_appendall(builder," I have later evidence against it; I should reconsider it.");
+   else if(support==3)sqlite3_str_appendall(builder," I have later evidence both for and against it; the conflict remains unresolved.");
+  }
   rc=sqlite3_step(q);
  }
  ok=rc==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;

@@ -18,6 +18,7 @@ with sqlite3.connect(":memory:") as db:
         CREATE TABLE conclave_readings(id TEXT, context_key TEXT, proposition_key TEXT,
             tradition_id TEXT, proposition TEXT, question TEXT, state TEXT,
             source_kind TEXT, source_event_id TEXT);
+        CREATE TABLE conclave_support(reading_id TEXT,evidence_ref TEXT,direction TEXT,source_kind TEXT,note TEXT,utc_time TEXT);
         CREATE TABLE events(id TEXT, source TEXT, external INTEGER, evidence_class TEXT,
             kind TEXT, tick INTEGER, payload_json TEXT);
         CREATE TABLE memories(id TEXT, source_event_id TEXT, source TEXT, active INTEGER,
@@ -42,20 +43,20 @@ with sqlite3.connect(":memory:") as db:
     reading("now", 20)
     assert choose() == []
     reading("old", 5)
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     db.execute("UPDATE conclave_readings SET state='withdrawn' WHERE id='now'")
     assert choose() == []
     db.execute("UPDATE conclave_readings SET state='generated', source_kind='dreamed' WHERE id='now'")
     assert choose() == []
     db.execute("UPDATE conclave_readings SET source_kind='world_verified' WHERE id='now'")
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     db.execute("DELETE FROM rt10_memory_owned WHERE id='now'")
     assert choose() == []
     db.execute("INSERT INTO rt10_memory_owned VALUES('now')")
     db.execute("UPDATE events SET payload_json='{}' WHERE id='now'")
     assert choose() == []
     db.execute("UPDATE events SET payload_json=? WHERE id='now'", (json.dumps({"text": "now"}),))
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     reading("other_key", 15, key="different")
     reading("other_tradition", 15, tradition="different")
     reading("foreign", 15, scope="virtual-world:small-tower:foreign:")
@@ -67,7 +68,7 @@ with sqlite3.connect(":memory:") as db:
     reading("dream", 15, evidence="dreamed_not_lived")
     reading("future", 21)
     reading("same_tick", 20)
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     # A reading newer than the triggering observation is not its prior.
     db.execute("UPDATE events SET tick=4 WHERE id='now'")
     db.execute("UPDATE memories SET created_tick=4 WHERE id='now'")
@@ -77,17 +78,32 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == []
     db.execute("UPDATE events SET tick=20 WHERE id='now'")
     db.execute("UPDATE memories SET created_tick=20 WHERE id='now'")
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     db.execute("UPDATE events SET source=? WHERE id='now'", (prefix + "action:now",))
     db.execute("UPDATE memories SET source=? WHERE id='now'", (prefix + "action:now",))
     assert choose() == []
     db.execute("UPDATE events SET source=? WHERE id='now'", (prefix + "observation:now",))
     db.execute("UPDATE memories SET source=? WHERE id='now'", (prefix + "observation:now",))
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
     reading("newer", 18)
-    assert choose() == [("possible newer", "question newer")]
+    assert choose() == [("possible newer", "question newer", 0)]
     db.execute("UPDATE events SET payload_json='{}' WHERE id='newer'")
-    assert choose() == [("possible old", "question old")]
+    assert choose() == [("possible old", "question old", 0)]
+    # Actual evidence links, not lexical similarity, establish support.
+    reading("support", 12, key="unrelated")
+    reading("oppose", 13, key="unrelated")
+    db.execute("INSERT INTO conclave_support VALUES('old','support','for','world_verified','','')")
+    assert choose() == [("possible old", "question old", 1)]
+    db.execute("INSERT INTO conclave_support VALUES('old','oppose','against','world_verified','','')")
+    assert choose() == [("possible old", "question old", 3)]
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='support'")
+    assert choose() == [("possible old", "question old", 2)]
+    db.execute("UPDATE conclave_support SET source_kind='dreamed' WHERE evidence_ref='oppose'")
+    assert choose() == [("possible old", "question old", 0)]
+    db.execute("UPDATE conclave_support SET source_kind='world_verified' WHERE evidence_ref='oppose'")
+    db.execute("UPDATE events SET tick=21 WHERE id='oppose'")
+    db.execute("UPDATE memories SET created_tick=21 WHERE id='oppose'")
+    assert choose() == [("possible old", "question old", 0)]
     db.execute("UPDATE memories SET active=0 WHERE id='old'")
     assert choose() == []
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
