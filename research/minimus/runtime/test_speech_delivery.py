@@ -46,6 +46,21 @@ def run(exe):
         assert call('deliver',db,'begin-retick',root/'begin-retick','normal')==['1']
         assert (root/'begin-retick').read_bytes()==b'I consider.'
         checks+=1
+        # A post-update trigger must not commit a corrupted acknowledgement.
+        assert call('prepare',db,'ack-retick','I recall.')==['0']
+        with sqlite3.connect(db) as conn:
+            conn.execute("""CREATE TRIGGER retick_ack AFTER UPDATE OF state ON emissions
+                WHEN NEW.delivery_key='ack-retick' AND NEW.state='acknowledged'
+                BEGIN UPDATE emissions SET before_neural_tick=before_neural_tick+1
+                WHERE delivery_key=NEW.delivery_key; END""")
+        assert call('deliver',db,'ack-retick',root/'ack-retick','normal')==['-2']
+        assert (root/'ack-retick').read_bytes()==b'I recall.'
+        assert call('inspect',db,'ack-retick')==['2']
+        with sqlite3.connect(db) as conn:
+            assert conn.execute("SELECT before_neural_tick FROM emissions WHERE delivery_key='ack-retick'").fetchone()==(11,)
+            conn.execute('DROP TRIGGER retick_ack')
+        assert call('deliver',db,'ack-retick',root/'ack-retick','normal')==['-2']
+        checks+=1
         # A changed intent during sink execution must not become acknowledged.
         assert call('prepare',db,'retick','I remember.')==['0']
         assert call('deliver',db,'retick',root/'retick','retick')==['-2']
