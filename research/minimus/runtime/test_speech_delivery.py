@@ -30,6 +30,22 @@ def run(exe):
                 row=conn.execute('SELECT content,content_sha256,state,before_tick,before_neural_tick FROM emissions WHERE delivery_key=?',(key,)).fetchone()
                 assert row==(text,hashlib.sha256(text.encode()).hexdigest(),'acknowledged' if mode=='normal' else 'emitting',7,11)
             checks+=1
+        # A mutation during the begin transition must roll back before output.
+        assert call('prepare',db,'begin-retick','I consider.')==['0']
+        with sqlite3.connect(db) as conn:
+            conn.execute("""CREATE TRIGGER retick_begin AFTER UPDATE OF state ON emissions
+                WHEN NEW.delivery_key='begin-retick' AND NEW.state='emitting'
+                BEGIN UPDATE emissions SET before_neural_tick=before_neural_tick+1
+                WHERE delivery_key=NEW.delivery_key; END""")
+        assert call('deliver',db,'begin-retick',root/'begin-retick','normal')==['-2']
+        assert not (root/'begin-retick').exists()
+        assert call('inspect',db,'begin-retick')==['1']
+        with sqlite3.connect(db) as conn:
+            assert conn.execute("SELECT before_neural_tick FROM emissions WHERE delivery_key='begin-retick'").fetchone()==(11,)
+            conn.execute('DROP TRIGGER retick_begin')
+        assert call('deliver',db,'begin-retick',root/'begin-retick','normal')==['1']
+        assert (root/'begin-retick').read_bytes()==b'I consider.'
+        checks+=1
         # A changed intent during sink execution must not become acknowledged.
         assert call('prepare',db,'retick','I remember.')==['0']
         assert call('deliver',db,'retick',root/'retick','retick')==['-2']

@@ -72,13 +72,18 @@ int min_speech_prepare(const char *path,bytes key,bytes text,int64_t tick,int64_
     if(sqlite3_prepare_v2(db,"INSERT INTO emissions(delivery_key,content,content_sha256,state,sink_id,before_tick,before_neural_tick) VALUES(?,?,?,'prepared',NULL,?,?)",-1,&s,0)==SQLITE_OK&&bind(s,1,key)&&bind(s,2,text)&&bind(s,3,(bytes){hash,64})&&sqlite3_bind_int64(s,4,tick)==SQLITE_OK&&sqlite3_bind_int64(s,5,neural)==SQLITE_OK&&sqlite3_step(s)==SQLITE_DONE)rc=0;
     return finish(db,s,rc);
 }
-int min_speech_begin(const char *path,bytes key,speech *out){
+static int speech_begin_guarded(const char *path,bytes key,speech *out,int guard,int64_t tick,int64_t neural){
     sqlite3 *db;sqlite3_stmt *s=NULL;speech old;int rc;
     if(!path||!valid(key,INT_MAX,0)||!out)return INVALID;
     if(!start(path,&db))return DBFAIL;
     rc=row(db,key,&old);if(rc==1){rc=UNCERTAIN;if(sqlite3_prepare_v2(db,"UPDATE emissions SET state='emitting' WHERE delivery_key=? AND state='prepared' AND content_sha256=?",-1,&s,0)==SQLITE_OK&&bind(s,1,key)&&bind(s,2,(bytes){old.digest,64})&&sqlite3_step(s)==SQLITE_DONE&&sqlite3_changes(db)==1)rc=1;}else if(rc>=0&&rc!=3)rc=UNCERTAIN;
+    if(guard&&(rc==1||rc==3)){
+        sqlite3_finalize(s);s=NULL;
+        if(sqlite3_prepare_v2(db,"SELECT 1 FROM emissions WHERE delivery_key=? AND typeof(before_tick)='integer' AND typeof(before_neural_tick)='integer' AND before_tick=? AND before_neural_tick=?",-1,&s,0)!=SQLITE_OK||!bind(s,1,key)||sqlite3_bind_int64(s,2,tick)!=SQLITE_OK||sqlite3_bind_int64(s,3,neural)!=SQLITE_OK||sqlite3_step(s)!=SQLITE_ROW)rc=UNCERTAIN;
+    }
     rc=finish(db,s,rc);if(rc==1||rc==3)*out=old;return rc;
 }
+int min_speech_begin(const char *path,bytes key,speech *out){return speech_begin_guarded(path,key,out,0,0,0);}
 /* ACK is accepted only from the trusted sink boundary, after actual output. */
 static int speech_ack_guarded(const char *path,bytes key,bytes ack_key,bytes hash,bytes sink,bytes utc,bytes bmt,bytes beat,int guard,int64_t tick,int64_t neural){
     sqlite3 *db;sqlite3_stmt *s=NULL;speech old;int rc=UNCERTAIN;
