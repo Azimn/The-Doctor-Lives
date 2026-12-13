@@ -442,8 +442,9 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:action:",epoch);
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "SELECT m.text,s.source,json_extract(j.value,'$.source_sha256'),p.source,json_extract(r.value,'$.source_sha256'),m.id FROM main.meta j "
- "JOIN main.meta r ON r.key=json_extract(j.value,'$.recalled_event_key') "
+ "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;') "
+ "SELECT m.text,s.source,json_extract(j.value,'$.source_sha256'),p.source,json_extract(r.value,'$.source_sha256'),m.id FROM journals j "
+ "JOIN journals r ON r.key=json_extract(j.value,'$.recalled_event_key') "
  "JOIN main.memories m ON m.id=json_extract(j.value,'$.recollection_memory_id') "
  "JOIN temp.rt10_memory_owned mo ON mo.id=m.id "
  "JOIN main.memories s ON s.id=json_extract(j.value,'$.source_memory_id') JOIN temp.rt10_memory_owned so ON so.id=s.id "
