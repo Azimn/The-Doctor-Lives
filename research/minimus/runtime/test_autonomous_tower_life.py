@@ -745,10 +745,14 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                     for k,v in audit["offer_appraisals"].items()})
             # Every admitted history weight must come from the frozen shared
             # retrieval, not an independently reconstructed or stale ranking.
-            shared_scores=audit["shared_direct_memory_scores"]
+            shared_rows=audit["shared_direct_memory_scores"]
+            shared_scores=dict(shared_rows)
+            assert len(shared_scores)==len(shared_rows), shared_rows
             for offer in audit["offer_appraisals"].values():
                 state=offer["state_pressure"]
-                inputs=state["history_input_scores"]
+                input_rows=state["history_input_scores"]
+                inputs=dict(input_rows)
+                assert len(inputs)==len(input_rows), input_rows
                 assert set(inputs)==set(state["source_ids"]["history"])
                 assert all(abs(score-shared_scores[mid])<1e-12
                            for mid,score in inputs.items()), (label,inputs,shared_scores)
