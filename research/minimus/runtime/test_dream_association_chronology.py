@@ -17,6 +17,14 @@ with sqlite3.connect(":memory:") as db:
     CREATE TEMP TABLE rt10_scope(required INTEGER);
     INSERT INTO rt10_scope VALUES(1);
     """)
+    # The ordinary metadata store includes non-JSON identity and custody values.
+    # Exercise the production journal isolation with the same retrieval query.
+    db.executemany("INSERT INTO meta VALUES(?,?)", [
+        ("identity", "Doctor Pretorius"),
+        ("history_head", "unquoted-digest"),
+        ("phantasmagorium:minimus-event", "not a journal"),
+        ("phantasmagorium:minimus-event;outside", "not JSON"),
+    ])
     key = "phantasmagorium:minimus-event:abc"
     journal = dict(version="minimus-compact-native-v1",operation="sleep",source_sha256="abc",source_memory_id="sleep",night=1,report="association",epistemic_status="dreamed_not_lived",factual_memory_eligible=False,world_authority=False,motor_authority=False,recollection_memory_id="recall",recalled_event_key=key,recalled_source_memory_id="sleep",recalled_night=1,cue_ids=["old","future"],recalled_cue_ids=["old","future"])
     db.execute("INSERT INTO meta VALUES(?,?)",(key,json.dumps(journal)))
@@ -31,6 +39,17 @@ with sqlite3.connect(":memory:") as db:
         return dict(db.execute("SELECT id,score FROM rt10_direct"))
     assert all(v == 0 for v in scores(9).values()), "future recollection cannot influence retrieval"
     assert scores(10)["old"] > 0, "sealed same-tick recall must be accessible to retrieval previews"
+    # A malformed in-scope journal must fail closed, unlike unrelated metadata.
+    db.execute("INSERT INTO meta VALUES(?,?)", ("phantasmagorium:minimus-event:bad", "not JSON"))
+    try:
+        scores()
+    except sqlite3.OperationalError as err:
+        assert "malformed JSON" in str(err)
+    else:
+        raise AssertionError("malformed dream journal was silently accepted")
+    db.execute("DELETE FROM meta WHERE key='phantasmagorium:minimus-event:bad'")
+    assert scores()["old"] > 0
+
     result=scores()
     assert result["old"]>0 and result["future"]==0, result
     db.execute("UPDATE memories SET created_tick=9 WHERE id='future'")
