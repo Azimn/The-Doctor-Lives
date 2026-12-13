@@ -69,3 +69,35 @@ with sqlite3.connect(":memory:") as db:
     db.execute("DELETE FROM rt10_memory_owned WHERE id='future'")
     assert scores()["future"]==0
 print("Default dream association: temporal cue exclusion and restoration passed")
+
+# Exercise the actual waking policy admission query with the same retrieval
+# output. This is a SQL seam regression, not an autonomous decision test.
+policy = pathlib.Path(__file__).with_name("certified_policy.h").read_text()
+queries = [json.loads(x) for x in re.findall(r'"(?:\\.|[^"\\])*"', policy)
+           if x.startswith('"CREATE TEMP TABLE co_policy_history AS')]
+assert len(queries) == 3
+situated, waking, neutral = queries
+with sqlite3.connect(":memory:") as db:
+    db.executescript("""
+        CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY, autobiographical_class TEXT);
+        CREATE TEMP TABLE co_policy_direct(id TEXT PRIMARY KEY, external INTEGER,
+            query_hits INTEGER, dream_bonus REAL, score REAL, updated_tick INTEGER, created_tick INTEGER);
+        INSERT INTO co_policy_direct VALUES
+            ('direct',0,1,0,1,1,1),('associated',0,0,.1,2,1,1),
+            ('dream',1,0,.2,3,1,1),('unclassified',0,0,.2,4,1,1),
+            ('unrelated',0,0,0,5,1,1);
+        INSERT INTO memory_classifications VALUES
+            ('direct','lived'),('associated','lived'),('dream','lived'),('unrelated','lived');
+    """)
+    def admitted(query):
+        db.execute(query)
+        result = [r[0] for r in db.execute("SELECT id FROM co_policy_history ORDER BY score DESC")]
+        db.execute("DROP TABLE co_policy_history")
+        return result
+    assert admitted(neutral) == ["direct"]
+    assert admitted(waking) == ["associated", "direct"]
+    db.execute("UPDATE co_policy_direct SET dream_bonus=0 WHERE id='associated'")
+    assert admitted(waking) == ["direct"]
+    db.execute("UPDATE co_policy_direct SET dream_bonus=.1 WHERE id='associated'")
+    assert admitted(waking) == ["associated", "direct"]
+print("Waking policy: neutral isolation, associative admission, lesion and restoration passed")
