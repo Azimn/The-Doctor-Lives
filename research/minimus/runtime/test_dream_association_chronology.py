@@ -100,8 +100,8 @@ with sqlite3.connect(":memory:") as db:
     db.executescript("""
         CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY, autobiographical_class TEXT);
         CREATE TEMP TABLE co_policy_direct(id TEXT PRIMARY KEY, external INTEGER,
-            query_hits INTEGER, dream_bonus REAL, score REAL, updated_tick INTEGER, created_tick INTEGER);
-        INSERT INTO co_policy_direct VALUES
+            query_hits INTEGER, dream_bonus REAL, score REAL, updated_tick INTEGER, created_tick INTEGER, access REAL DEFAULT 1);
+        INSERT INTO co_policy_direct(id,external,query_hits,dream_bonus,score,updated_tick,created_tick) VALUES
             ('direct',0,1,0,1,1,1),('associated',0,0,.1,2,1,1),
             ('dream',1,0,.2,3,1,1),('unclassified',0,0,.2,4,1,1),
             ('unrelated',0,0,0,5,1,1);
@@ -118,5 +118,9 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE co_policy_direct SET dream_bonus=0 WHERE id='associated'")
     assert admitted(waking) == ["direct"]
     db.execute("UPDATE co_policy_direct SET dream_bonus=.1 WHERE id='associated'")
+    assert admitted(waking) == ["associated", "direct"]
+    db.execute("UPDATE co_policy_direct SET access=0 WHERE id='associated'")
+    assert admitted(waking) == ["direct"]
+    db.execute("UPDATE co_policy_direct SET access=1 WHERE id='associated'")
     assert admitted(waking) == ["associated", "direct"]
 print("Waking policy: neutral isolation, associative admission, lesion and restoration passed")
