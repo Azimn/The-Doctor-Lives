@@ -35,6 +35,18 @@ with sqlite3.connect(":memory:") as db:
     assert result["old"]>0 and result["future"]==0, result
     db.execute("UPDATE memories SET created_tick=9 WHERE id='future'")
     assert scores()["future"]>0
+    # A query-relevant lived cue can activate a lexically unrelated dream.
+    db.execute("INSERT INTO rt10_query VALUES('old')")
+    db.execute("UPDATE rt10_direct SET query_hits=0")
+    db.execute("UPDATE rt10_direct SET query_hits=1 WHERE id='old'")
+    assert scores()["old"]>0
+    db.execute("UPDATE rt10_direct SET query_hits=0")
+    assert scores()["old"]==0
+    db.execute("UPDATE rt10_direct SET query_hits=1 WHERE id='old'")
+    db.execute("UPDATE memories SET tags_json='[\"private_only\"]' WHERE id='old'")
+    assert scores()["future"]==0
+    db.execute("UPDATE memories SET tags_json='[]' WHERE id='old'")
+    db.execute("DELETE FROM rt10_query")
     db.execute("DELETE FROM rt10_memory_owned WHERE id='future'")
     assert scores()["future"]==0
 print("Default dream association: temporal cue exclusion and restoration passed")

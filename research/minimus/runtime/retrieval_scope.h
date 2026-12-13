@@ -45,7 +45,15 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND m.active=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' AND m.external=1 "
  /* Retrieval previews run at the current sealed tick, after recall is committed. */
  "AND m.created_tick<=?1 AND m.created_tick>?1-24 AND d.access>0 "
- "AND (d.query_hits>0 OR NOT EXISTS(SELECT 1 FROM temp.rt10_query)) "
+ /* A relevant lived cue can retrieve its associated dream even when the
+  * dream narrative itself does not repeat the current query vocabulary. */
+ "AND (d.query_hits>0 OR NOT EXISTS(SELECT 1 FROM temp.rt10_query) "
+ "OR EXISTS(SELECT 1 FROM json_each(j.value,'$.recalled_cue_ids') jc "
+ "JOIN temp.rt10_direct cd ON cd.id=jc.value JOIN temp.rt10_memory_owned co ON co.id=cd.id "
+ "JOIN main.memories cm ON cm.id=cd.id WHERE jc.type='text' AND cd.query_hits>0 "
+ "AND cm.active=1 AND cm.external=0 AND cm.evidence_class='lived_runtime_memory' "
+ "AND cm.created_tick<=s.created_tick AND NOT EXISTS(SELECT 1 FROM json_each(cm.tags_json) "
+ "WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')))) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
  "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), "
  "cues AS (SELECT c.value id,max(.10*r.access*(1.0-(?1-r.created_tick)/24.0)) bonus "
