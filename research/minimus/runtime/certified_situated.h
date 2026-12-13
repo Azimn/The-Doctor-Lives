@@ -282,10 +282,10 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  * The current observation generates the matching key; no free-standing
  * past reading, imagined memory, or foreign epoch can supply this cue. */
 static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
- sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;
+ sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;size_t remaining=1200;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "SELECT old.proposition,old.question,"
+ "WITH eligible AS (SELECT old.proposition,old.question,"
  /* Only source-bound, later owned observations can affect the recalled
   * interpretation's status. Preserve both directions independently. */
  " coalesce((SELECT max(CASE cs.direction WHEN 'for' THEN 1 ELSE 0 END)+"
@@ -297,7 +297,9 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND sm.evidence_class='lived_runtime_memory' AND se.evidence_class=sm.evidence_class"
  " AND sm.kind='virtual_world_observation' AND se.kind=sm.kind AND se.source=sm.source"
  " AND se.tick=sm.created_tick AND sm.created_tick>m.created_tick AND sm.created_tick<=?2"
- " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(se.payload_json,'$.text')=sm.text),0)"
+ " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(se.payload_json,'$.text')=sm.text),0) support,"
+ " m.created_tick,old.id,row_number() OVER(PARTITION BY old.tradition_id,old.proposition_key"
+ " ORDER BY m.created_tick DESC,old.id) rn"
  " FROM main.conclave_readings old"
  " JOIN main.events e ON e.id=old.source_event_id"
  " JOIN main.memories m ON m.source_event_id=e.id"
@@ -319,19 +321,20 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
  " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2 AND m.created_tick<fm.created_tick"
  " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text))"
- " ORDER BY m.created_tick DESC,old.id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
- rc=sqlite3_step(q);
- if(rc==SQLITE_ROW){
+ ") SELECT proposition,question,support FROM eligible WHERE rn=1 ORDER BY created_tick DESC,id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
+ /* Reconsider several distinct unresolved readings, not repeated copies
+  * of the same tradition/proposition. The first remains most recent. */
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *p=col_text(q,0),*question=col_text(q,1);
   int support=sqlite3_column_int(q,2);
   if(!p||!*p||!question||!*question||support<0||support>3)goto done;
   if(strlen(p)<=350&&strlen(question)<=350){
-   sqlite3_str_appendf(builder," I reconsider an earlier possible interpretation: %s I still ask myself: %s",p,question);
-   if(support==1)sqlite3_str_appendall(builder," I have later evidence in its favor, but it remains an interpretation.");
-   else if(support==2)sqlite3_str_appendall(builder," I have later evidence against it; I should reconsider it.");
-   else if(support==3)sqlite3_str_appendall(builder," I have later evidence both for and against it; the conflict remains unresolved.");
+   static const char lead[]=" I reconsider an earlier possible interpretation: ",ask[]=" I still ask myself: ";
+   const char *status=support==1?" I have later evidence in its favor, but it remains an interpretation.":support==2?" I have later evidence against it; I should reconsider it.":support==3?" I have later evidence both for and against it; the conflict remains unresolved.":"";
+   size_t need=sizeof lead-1+strlen(p)+sizeof ask-1+strlen(question)+strlen(status);
+   if(need>remaining)continue;
+   sqlite3_str_appendf(builder,"%s%s%s%s%s",lead,p,ask,question,status);remaining-=need;
   }
-  rc=sqlite3_step(q);
  }
  ok=rc==SQLITE_DONE&&sqlite3_str_errcode(builder)==SQLITE_OK;
  done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;

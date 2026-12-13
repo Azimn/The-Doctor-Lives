@@ -104,6 +104,15 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE events SET tick=21 WHERE id='oppose'")
     db.execute("UPDATE memories SET created_tick=21 WHERE id='oppose'")
     assert choose() == [("possible old", "question old", 0)]
+    # Retain the latest distinct prior for each currently relevant tradition.
+    reading("rival_old", 8, key="rival", tradition="second")
+    reading("rival_new", 14, key="rival", tradition="second")
+    reading("rival_now", 20, key="rival", tradition="second")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='rival_now'")
+    assert choose() == [("possible rival_new", "question rival_new", 0), ("possible old", "question old", 0)]
+    db.execute("UPDATE memories SET active=0 WHERE id='rival_new'")
+    assert choose() == [("possible rival_old", "question rival_old", 0), ("possible old", "question old", 0)]
+    db.execute("UPDATE memories SET active=0 WHERE id='rival_now'")
     db.execute("UPDATE memories SET active=0 WHERE id='old'")
     assert choose() == []
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
