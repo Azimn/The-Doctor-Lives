@@ -80,11 +80,15 @@ int min_speech_begin(const char *path,bytes key,speech *out){
     rc=finish(db,s,rc);if(rc==1||rc==3)*out=old;return rc;
 }
 /* ACK is accepted only from the trusted sink boundary, after actual output. */
-int min_speech_ack(const char *path,bytes key,bytes ack_key,bytes hash,bytes sink,bytes utc,bytes bmt,bytes beat){
+static int speech_ack_guarded(const char *path,bytes key,bytes ack_key,bytes hash,bytes sink,bytes utc,bytes bmt,bytes beat,int guard,int64_t tick,int64_t neural){
     sqlite3 *db;sqlite3_stmt *s=NULL;speech old;int rc=UNCERTAIN;
     if(!path||!valid(key,INT_MAX,0)||!equal(key,ack_key)||hash.n!=64||!hash.p||!valid(sink,80,1)||!valid(utc,80,1)||!valid(bmt,80,1)||!valid(beat,80,1))return INVALID;
     if(!start(path,&db))return DBFAIL;
     if(row(db,key,&old)!=2||!equal(hash,(bytes){old.digest,64}))return finish(db,s,rc);
-    if(sqlite3_prepare_v2(db,"UPDATE emissions SET state='acknowledged',sink_id=?,emitted_utc=?,emitted_bmt_date=?,emitted_beat=? WHERE delivery_key=? AND state='emitting' AND content_sha256=?",-1,&s,0)==SQLITE_OK&&bind(s,1,sink)&&bind(s,2,utc)&&bind(s,3,bmt)&&bind(s,4,beat)&&bind(s,5,key)&&bind(s,6,hash)&&sqlite3_step(s)==SQLITE_DONE&&sqlite3_changes(db)==1)rc=0;
+    if(sqlite3_prepare_v2(db,"UPDATE emissions SET state='acknowledged',sink_id=?,emitted_utc=?,emitted_bmt_date=?,emitted_beat=? WHERE delivery_key=? AND state='emitting' AND content_sha256=? AND (?=0 OR (typeof(before_tick)='integer' AND typeof(before_neural_tick)='integer' AND before_tick=? AND before_neural_tick=?))",-1,&s,0)==SQLITE_OK&&bind(s,1,sink)&&bind(s,2,utc)&&bind(s,3,bmt)&&bind(s,4,beat)&&bind(s,5,key)&&bind(s,6,hash)&&sqlite3_bind_int(s,7,guard)==SQLITE_OK&&sqlite3_bind_int64(s,8,tick)==SQLITE_OK&&sqlite3_bind_int64(s,9,neural)==SQLITE_OK&&sqlite3_step(s)==SQLITE_DONE&&sqlite3_changes(db)==1)rc=0;
     return finish(db,s,rc);
+}
+
+int min_speech_ack(const char *path,bytes key,bytes ack_key,bytes hash,bytes sink,bytes utc,bytes bmt,bytes beat){
+    return speech_ack_guarded(path,key,ack_key,hash,sink,utc,bmt,beat,0,0,0);
 }

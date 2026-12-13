@@ -55,7 +55,7 @@ int min_speech_deliver(const char *path,min_span key,min_sink_fn sink,void *cont
     if(begun.n!=before.text_n||memcmp(begun.text,before.text,(size_t)begun.n)||strcmp(begun.digest,before.digest))return UNCERTAIN;
     memset(&ack,0,sizeof ack);
     if(sink(context,key,(min_span){begun.text,begun.n},(min_span){begun.digest,64},&ack)!=0)return UNCERTAIN;
-    rc=min_speech_ack(path,span(key),span(ack.key),span(ack.digest),span(ack.sink),span(ack.utc),span(ack.bmt),span(ack.beat));
+    rc=speech_ack_guarded(path,span(key),span(ack.key),span(ack.digest),span(ack.sink),span(ack.utc),span(ack.bmt),span(ack.beat),1,before.tick,before.neural_tick);
     if(rc!=0)return UNCERTAIN;
     rc=min_speech_inspect(path,key,&after);
     if(rc!=3||after.tick!=before.tick||after.neural_tick!=before.neural_tick||after.text_n!=begun.n||memcmp(after.text,begun.text,(size_t)begun.n)||strcmp(after.digest,begun.digest))return UNCERTAIN;

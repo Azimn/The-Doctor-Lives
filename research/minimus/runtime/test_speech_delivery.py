@@ -30,6 +30,13 @@ def run(exe):
                 row=conn.execute('SELECT content,content_sha256,state,before_tick,before_neural_tick FROM emissions WHERE delivery_key=?',(key,)).fetchone()
                 assert row==(text,hashlib.sha256(text.encode()).hexdigest(),'acknowledged' if mode=='normal' else 'emitting',7,11)
             checks+=1
+        # A changed intent during sink execution must not become acknowledged.
+        assert call('prepare',db,'retick','I remember.')==['0']
+        assert call('deliver',db,'retick',root/'retick','retick')==['-2']
+        assert call('inspect',db,'retick')==['2']
+        assert call('deliver',db,'retick',root/'retick','normal')==['-2']
+        assert (root/'retick').read_bytes()==b'I remember.'
+        checks+=1
         with sqlite3.connect(db) as conn:
             text='Previously acknowledged'; digest=hashlib.sha256(text.encode()).hexdigest()
             conn.execute('INSERT INTO emissions VALUES(?,?,?,?,?,?,?,?,?,?)',('legacy',text,digest,'acknowledged','legacy-sink',1,2,None,None,None))
