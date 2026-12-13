@@ -735,7 +735,20 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             audit=json.loads(raw)
             decisions[label]=dict(choice=pending["choice"],
                 offers={k:v["final_score"] for k,v in audit["offer_appraisals"].items()},
-                shared={k:v for k,v in audit["shared_direct_memory_scores"] if k in cues})
+                shared={k:v for k,v in audit["shared_direct_memory_scores"] if k in cues},
+                history={k:dict(
+                    admitted=sorted(set(v["state_pressure"]["source_ids"]["history"]) & cues),
+                    pressure=v["state_pressure"]["families"]["history"][v["tendency"]],
+                    raw_pressure=v["state_pressure"]["unclipped_families"]["history"][v["tendency"]],
+                    specific=v["specific_pressure"],
+                    tendency=v["tendency"])
+                    for k,v in audit["offer_appraisals"].items()})
+            # The reserved action must be the actual deterministic score winner.
+            # This is not a requirement that a lesion change the winner.
+            assert pending["choice"] == min(decisions[label]["offers"],
+                key=lambda k: (-decisions[label]["offers"][k], k)), decisions[label]
+            assert all(math.isfinite(v["pressure"]) and math.isfinite(v["raw_pressure"])
+                       for v in decisions[label]["history"].values()), decisions[label]
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before_db
         assert hashlib.sha256(world.read_bytes()).hexdigest()==before_world
         for label in ("lesion","sham","restored"):
@@ -745,6 +758,10 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         print(json.dumps(dict(experiment="dream-weighting-autonomous-reservation",
             matched_original_state=True,weighting_only_lesion=True,
             decisions=decisions,
+            history_admission_changed=any(decisions["intact"]["history"][k]["admitted"] !=
+                decisions["lesion"]["history"][k]["admitted"] for k in decisions["intact"]["offers"]),
+            history_pressure_changed=any(abs(decisions["intact"]["history"][k]["pressure"] -
+                decisions["lesion"]["history"][k]["pressure"])>1e-9 for k in decisions["intact"]["offers"]),
             winner_changed=decisions["intact"]["choice"]!=decisions["lesion"]["choice"],
             sham_winner_agrees=decisions["intact"]["choice"]==decisions["sham"]["choice"],
             restored_winner_agrees=decisions["intact"]["choice"]==decisions["restored"]["choice"],
