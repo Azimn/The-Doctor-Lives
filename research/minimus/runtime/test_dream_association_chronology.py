@@ -5,7 +5,7 @@ import re
 import sqlite3
 
 source = pathlib.Path(__file__).with_name("retrieval_scope.h").read_text()
-literal = source.split("static int dream_association_apply(", 1)[1].split("const char *sql=", 1)[1].split(";\n if(sqlite3_prepare", 1)[0]
+literal = source.split("static int dream_association_apply(", 1)[1].split("const char *sql_parts[]={", 1)[1].split("\n };", 1)[0]
 sql = "".join(json.loads(x) for x in re.findall(r'"(?:\\.|[^"\\])*"', literal))
 with sqlite3.connect(":memory:") as db:
     db.executescript("""

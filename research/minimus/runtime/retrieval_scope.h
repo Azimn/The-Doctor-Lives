@@ -26,7 +26,8 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  sqlite3_stmt *q=NULL;int ok=0;
  /* Isolate weighting without removing the dream from situated Noesis. */
  if((mode&&strcmp(mode,"1"))||(lesion&&!strcmp(lesion,"1")))return 1;
- const char *sql=
+ /* Keep each translation-time literal within the ISO C99 limit. */
+ const char *sql_parts[]={
  "WITH journals AS MATERIALIZED (SELECT key,value FROM main.meta "
  "WHERE key>='phantasmagorium:minimus-event:' AND key<'phantasmagorium:minimus-event;'), "
  "recent AS (SELECT j.key,j.value,m.created_tick,d.access,m.text recall_text,s.id sleep_id,s.created_tick sleep_tick "
@@ -55,7 +56,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND cm.created_tick<=s.created_tick AND NOT EXISTS(SELECT 1 FROM json_each(cm.tags_json) "
  "WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')))) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
- "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), "
+ "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), ",
  "cues AS (SELECT c.value id,max(.10*r.access*(1.0-(?1-r.created_tick)/24.0)) bonus "
  "FROM recent r JOIN journals p ON p.key=json_extract(r.value,'$.recalled_event_key') "
  "JOIN main.memories pm ON pm.id=json_extract(p.value,'$.source_memory_id') "
@@ -82,9 +83,12 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "JOIN main.memories m ON m.id=c.id JOIN temp.rt10_memory_owned o ON o.id=c.id "
  "WHERE d.id=c.id AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.created_tick<=?1 "
  "AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN "
- "('protected','private_only','do_not_disclose','confidential','content_withheld'))";
+ "('protected','private_only','do_not_disclose','confidential','content_withheld'))"
+ };
+ char *sql=sqlite3_mprintf("%s%s",sql_parts[0],sql_parts[1]);
+ if(!sql)return 0;
  if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)==SQLITE_OK&&sqlite3_bind_int64(q,1,tick)==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
- sqlite3_finalize(q);return ok;
+ sqlite3_finalize(q);sqlite3_free(sql);return ok;
 }
 /* Experimental lesion removes only compact dream-impact weighting from
  * the ordinary scratch ranking and accessibility calculation. No archive,
