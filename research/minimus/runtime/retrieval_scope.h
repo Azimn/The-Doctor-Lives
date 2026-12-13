@@ -78,6 +78,17 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND json_extract(p.value,'$.source_memory_id')=json_extract(r.value,'$.recalled_source_memory_id') "
  "AND json_type(p.value,'$.cue_ids')='array' AND json_array_length(p.value,'$.cue_ids')=2 "
  "AND json_extract(p.value,'$.cue_ids')=json_extract(r.value,'$.recalled_cue_ids') "
+ ,
+ /* A recalled older night must not be activated by a cue acquired
+  * after that original night, even if it predates the current recall. */
+ "AND (NOT EXISTS(SELECT 1 FROM temp.rt10_query) OR EXISTS(SELECT 1 FROM temp.rt10_direct rd "
+ "WHERE rd.id=json_extract(r.value,'$.recollection_memory_id') AND rd.query_hits>0) "
+ "OR EXISTS(SELECT 1 FROM json_each(p.value,'$.cue_ids') jc "
+ "JOIN temp.rt10_direct cd ON cd.id=jc.value JOIN temp.rt10_memory_owned co ON co.id=cd.id "
+ "JOIN main.memories cm ON cm.id=cd.id WHERE jc.type='text' AND cd.query_hits>0 AND cd.access>0 "
+ "AND cm.active=1 AND cm.external=0 AND cm.evidence_class='lived_runtime_memory' AND cm.created_tick<=pm.created_tick "
+ "AND NOT EXISTS(SELECT 1 FROM json_each(cm.tags_json) WHERE lower(value) IN "
+ "('protected','private_only','do_not_disclose','confidential','content_withheld')))) "
  "AND c.type='text' AND EXISTS(SELECT 1 FROM main.memories cm WHERE cm.id=c.value AND cm.created_tick<=pm.created_tick) GROUP BY c.value) "
  "UPDATE temp.rt10_direct AS d SET score=score+c.bonus*d.access FROM cues c "
  "JOIN main.memories m ON m.id=c.id JOIN temp.rt10_memory_owned o ON o.id=c.id "
@@ -85,7 +96,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN "
  "('protected','private_only','do_not_disclose','confidential','content_withheld'))"
  };
- char *sql=sqlite3_mprintf("%s%s",sql_parts[0],sql_parts[1]);
+ char *sql=sqlite3_mprintf("%s%s%s",sql_parts[0],sql_parts[1],sql_parts[2]);
  if(!sql)return 0;
  if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)==SQLITE_OK&&sqlite3_bind_int64(q,1,tick)==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
  sqlite3_finalize(q);sqlite3_free(sql);return ok;

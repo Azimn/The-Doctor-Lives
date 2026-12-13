@@ -51,6 +51,19 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE memories SET tags_json='[\"private_only\"]' WHERE id='old'")
     assert scores()["future"]==0
     db.execute("UPDATE memories SET tags_json='[]' WHERE id='old'")
+    # A later recollection of an older dream cannot use a post-night cue
+    # to activate its otherwise eligible partner.
+    prior_key = "phantasmagorium:minimus-event:prior"
+    prior = dict(journal, source_sha256="prior", source_memory_id="prior_sleep", night=0)
+    db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?)",("prior_sleep","prior_sleep","prior sleep",1,0,"action","lived_runtime_memory",8,"[]"))
+    db.execute("INSERT INTO rt10_memory_owned VALUES('prior_sleep')")
+    db.execute("INSERT INTO meta VALUES(?,?)",(prior_key,json.dumps(prior)))
+    journal.update(recalled_event_key=prior_key,recalled_source_memory_id="prior_sleep",recalled_night=0)
+    db.execute("UPDATE meta SET value=? WHERE key=?",(json.dumps(journal),key))
+    db.execute("UPDATE memories SET created_tick=7 WHERE id='future'")
+    assert scores()["future"]==0, "post-night trigger must not activate an older dream"
+    db.execute("UPDATE memories SET created_tick=7 WHERE id='old'")
+    assert scores()["future"]>0
     db.execute("DELETE FROM rt10_query")
     db.execute("DELETE FROM rt10_memory_owned WHERE id='future'")
     assert scores()["future"]==0
