@@ -743,6 +743,15 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                     specific=v["specific_pressure"],
                     tendency=v["tendency"])
                     for k,v in audit["offer_appraisals"].items()})
+            # Every admitted history weight must come from the frozen shared
+            # retrieval, not an independently reconstructed or stale ranking.
+            shared_scores=audit["shared_direct_memory_scores"]
+            for offer in audit["offer_appraisals"].values():
+                state=offer["state_pressure"]
+                inputs=state["history_input_scores"]
+                assert set(inputs)==set(state["source_ids"]["history"])
+                assert all(abs(score-shared_scores[mid])<1e-12
+                           for mid,score in inputs.items()), (label,inputs,shared_scores)
             # The reserved action must be the actual deterministic score winner.
             # This is not a requirement that a lesion change the winner.
             assert pending["choice"] == min(decisions[label]["offers"],

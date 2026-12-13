@@ -556,8 +556,11 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  {double mod[4]={1.,0.,0.,1.};int weather=0;
   if(!co_clear_scratch(db)||!co_weather_modulation(db,mod,&weather)||!rt10_certified_retrieve_mod(db,fp,wake,(const unsigned char*)query,strlen(query),48,mod[3]))goto done;
  }
+ /* Freeze the actual policy input before any other candidate appraisal.
+  * The audit and every offer must consume this identical scored population. */
+ if(!co_policy_state(db)||!co_policy_cues(db)||!EXEC("CREATE TEMP TABLE co_policy_direct AS SELECT * FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
  if(tower&&!cp_assess(db,id,wake,observation,abstract,supply_audit,offers,n,prospective_scores,&prospective_audit))goto done;
- builder=sqlite3_str_new(db);if(!builder||!rt_scores_json(db,builder,"SELECT id,score FROM rt10_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC LIMIT 48"))goto done;
+ builder=sqlite3_str_new(db);if(!builder||!rt_scores_json(db,builder,"SELECT id,score FROM co_policy_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC"))goto done;
  direct=sqlite3_str_finish(builder);builder=NULL;if(!direct)goto done;
  if(!EXEC("CREATE TEMP TABLE co_situated_offers(key TEXT PRIMARY KEY,tendency TEXT,text TEXT,regulatory REAL,base REAL,specific REAL,score REAL,appraisal TEXT,development REAL,procedure REAL,development_ids TEXT,procedure_ids TEXT,supply_applied INTEGER NOT NULL)"))goto done;
  for(i=0;i<n;i++){
@@ -573,7 +576,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
    /* State, fixed cue dictionary and shared direct ranking are identical
      * for every offer in this transaction; keep only those three tables.
      * The digest check below still guards the complete persistent state. */
-    assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,i>0);
+    assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,1);
    sqlite3_free(offer_context);if(!assessed)goto done;
   }
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;

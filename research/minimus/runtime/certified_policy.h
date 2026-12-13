@@ -121,6 +121,10 @@ static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned 
  sqlite3_str_appendall(out,",\"history\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_history ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
  sqlite3_str_appendall(out,",\"concerns\":");if(!rt10_ids(db,out,"SELECT entry FROM co_policy_concerns ORDER BY importance DESC,updated_tick DESC,k",0))goto done;
  sqlite3_str_appendall(out,"},\"history_retrieval_ids\":");if(!rt10_ids(db,out,"SELECT id FROM co_policy_direct ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC",0))goto done;
+ if(deliberate==2){
+  sqlite3_str_appendall(out,",\"history_input_scores\":");
+  if(!rt_scores_json(db,out,"SELECT id,score FROM co_policy_history ORDER BY score DESC,updated_tick DESC,created_tick DESC,id DESC"))goto done;
+ }
  sqlite3_str_appendall(out,",\"unclipped_families\":");bridge_matrix(out,raw);sqlite3_str_appendall(out,",\"families\":");bridge_matrix(out,clip);sqlite3_str_appendall(out,",\"combined\":");bridge_vector(out,combined);
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);
  sqlite3_str_appendf(out,",\"denominator\":%!.17g}",sum);
