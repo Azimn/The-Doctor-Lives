@@ -10,7 +10,7 @@ import re
 import sqlite3
 
 source = pathlib.Path(__file__).with_name("certified_situated.h").read_text()
-body = source.split("static int co_situated_dream(", 1)[1].split('#include "certified_prospective.h"', 1)[0]
+body = source.split("static int co_situated_dream_owned(", 1)[1].split('#include "certified_prospective.h"', 1)[0]
 literal = body.split("if(sqlite3_prepare_v2(db,", 1)[1].split(",-1,&q,NULL)", 1)[0]
 sql = "".join(json.loads(t) for t in re.findall(r'"(?:\\.|[^"\\])*"', literal))
 prefix = "virtual-world:small-tower:test:action:"
@@ -60,6 +60,7 @@ with sqlite3.connect(":memory:") as db:
     result = select()
     assert len(result) == 1 and result[0][0] == "I recall a dream: " + prior[2]
     assert result[0][1] == prefix + "current" and result[0][3] == prefix + "prior"
+    assert result[0][5] == "recall_current"
     assert select(20) == []
     night("foreign", 30, scope="virtual-world:small-tower:foreign:action:", prior=prior)
     assert select() == result
@@ -88,6 +89,7 @@ with sqlite3.connect(":memory:") as db:
     immediate = select()
     assert len(immediate) == 1 and immediate[0][0] == "I recall a dream: " + current[2]
     assert immediate[0][1] == immediate[0][3] == prefix + "current"
+    assert immediate[0][5] == "recall_current"
     assert select(20) == []
     db.execute("UPDATE meta SET value=json_set(value,'$.recalled_night',10) WHERE key=?", (current[0],))
     assert select() == []
