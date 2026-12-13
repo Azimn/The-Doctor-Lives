@@ -40,6 +40,11 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE rt10_direct SET query_hits=0")
     db.execute("UPDATE rt10_direct SET query_hits=1 WHERE id='old'")
     assert scores()["old"]>0
+    # A fully inaccessible cue must not activate its accessible partner.
+    db.execute("UPDATE rt10_direct SET access=0 WHERE id='old'")
+    assert scores()["future"]==0
+    db.execute("UPDATE rt10_direct SET access=1 WHERE id='old'")
+    assert scores()["future"]>0
     db.execute("UPDATE rt10_direct SET query_hits=0")
     assert scores()["old"]==0
     db.execute("UPDATE rt10_direct SET query_hits=1 WHERE id='old'")

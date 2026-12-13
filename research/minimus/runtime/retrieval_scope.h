@@ -53,7 +53,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "JOIN temp.rt10_direct cd ON cd.id=jc.value JOIN temp.rt10_memory_owned co ON co.id=cd.id "
  "JOIN main.memories cm ON cm.id=cd.id WHERE jc.type='text' AND cd.query_hits>0 "
  "AND cm.active=1 AND cm.external=0 AND cm.evidence_class='lived_runtime_memory' "
- "AND cm.created_tick<=s.created_tick AND NOT EXISTS(SELECT 1 FROM json_each(cm.tags_json) "
+ "AND cm.created_tick<=s.created_tick AND cd.access>0 AND NOT EXISTS(SELECT 1 FROM json_each(cm.tags_json) "
  "WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')))) "
  "AND EXISTS(SELECT 1 FROM temp.rt10_scope WHERE required=1) "
  "ORDER BY m.created_tick DESC,j.key DESC LIMIT 8), ",
