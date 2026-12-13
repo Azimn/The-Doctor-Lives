@@ -91,6 +91,16 @@ static int speech_ack_guarded(const char *path,bytes key,bytes ack_key,bytes has
     if(!start(path,&db))return DBFAIL;
     if(row(db,key,&old)!=2||!equal(hash,(bytes){old.digest,64}))return finish(db,s,rc);
     if(sqlite3_prepare_v2(db,"UPDATE emissions SET state='acknowledged',sink_id=?,emitted_utc=?,emitted_bmt_date=?,emitted_beat=? WHERE delivery_key=? AND state='emitting' AND content_sha256=? AND (?=0 OR (typeof(before_tick)='integer' AND typeof(before_neural_tick)='integer' AND before_tick=? AND before_neural_tick=?))",-1,&s,0)==SQLITE_OK&&bind(s,1,sink)&&bind(s,2,utc)&&bind(s,3,bmt)&&bind(s,4,beat)&&bind(s,5,key)&&bind(s,6,hash)&&sqlite3_bind_int(s,7,guard)==SQLITE_OK&&sqlite3_bind_int64(s,8,tick)==SQLITE_OK&&sqlite3_bind_int64(s,9,neural)==SQLITE_OK&&sqlite3_step(s)==SQLITE_DONE&&sqlite3_changes(db)==1)rc=0;
+    /* AFTER UPDATE triggers can change the row after the guarded WHERE matched.
+     * Validate the committed intent and receipt inside the same transaction. */
+    if(guard&&rc==0){
+        sqlite3_finalize(s);s=NULL;
+        rc=UNCERTAIN;
+        if(row(db,key,&old)==3&&equal(hash,(bytes){old.digest,64})&&
+           sqlite3_prepare_v2(db,"SELECT 1 FROM emissions WHERE delivery_key=? AND typeof(before_tick)='integer' AND typeof(before_neural_tick)='integer' AND before_tick=? AND before_neural_tick=? AND sink_id=? AND emitted_utc=? AND emitted_bmt_date=? AND emitted_beat=?",-1,&s,0)==SQLITE_OK&&
+           bind(s,1,key)&&sqlite3_bind_int64(s,2,tick)==SQLITE_OK&&sqlite3_bind_int64(s,3,neural)==SQLITE_OK&&
+           bind(s,4,sink)&&bind(s,5,utc)&&bind(s,6,bmt)&&bind(s,7,beat)&&sqlite3_step(s)==SQLITE_ROW)rc=0;
+    }
     return finish(db,s,rc);
 }
 
