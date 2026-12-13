@@ -11,7 +11,7 @@ with sqlite3.connect(":memory:") as db:
     db.executescript("""
     CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);
     CREATE TABLE memories(id TEXT PRIMARY KEY,source TEXT,text TEXT,active INTEGER,external INTEGER,kind TEXT,evidence_class TEXT,created_tick INTEGER,tags_json TEXT);
-    CREATE TEMP TABLE rt10_direct(id TEXT PRIMARY KEY,access REAL,score REAL,query_hits INTEGER);
+    CREATE TEMP TABLE rt10_direct(id TEXT PRIMARY KEY,access REAL,score REAL,query_hits INTEGER,dream_bonus REAL DEFAULT 0);
     CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
     CREATE TEMP TABLE rt10_query(word TEXT);
     CREATE TEMP TABLE rt10_scope(required INTEGER);
@@ -24,9 +24,9 @@ with sqlite3.connect(":memory:") as db:
         recall = mid == "recall"
         db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?)",(mid,"phantasmagorium:dream-recollection:abc" if recall else mid,"I recall a dream: association" if recall else mid,1,int(recall),"dream_recollection" if recall else "action","dreamed_not_lived" if recall else "lived_runtime_memory",tick,"[]"))
         db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
-        db.execute("INSERT INTO rt10_direct VALUES(?,1,0,1)",(mid,))
+        db.execute("INSERT INTO rt10_direct(id,access,score,query_hits) VALUES(?,1,0,1)",(mid,))
     def scores(tick=12):
-        db.execute("UPDATE rt10_direct SET score=0")
+        db.execute("UPDATE rt10_direct SET score=0,dream_bonus=0")
         db.execute(sql,(tick,))
         return dict(db.execute("SELECT id,score FROM rt10_direct"))
     assert all(v == 0 for v in scores(9).values()), "future recollection cannot influence retrieval"
@@ -45,6 +45,7 @@ with sqlite3.connect(":memory:") as db:
     assert scores()["future"]==0
     db.execute("UPDATE rt10_direct SET access=1 WHERE id='old'")
     assert scores()["future"]>0
+    assert db.execute("SELECT dream_bonus FROM rt10_direct WHERE id='future'").fetchone()[0]>0
     db.execute("UPDATE rt10_direct SET query_hits=0")
     assert scores()["old"]==0
     db.execute("UPDATE rt10_direct SET query_hits=1 WHERE id='old'")
