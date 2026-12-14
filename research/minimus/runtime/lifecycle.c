@@ -397,7 +397,11 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"certified-tower-expression-preview")){ok=co_expression_preview(db,&b,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"certified-tower-expression-ack")){ok=co_expression_ack(db,&c,&b,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"speech-status")||!strcmp(cmd,"certified-speech-status")){ok=expression_status(db,&b,&c,argv[3]);goto done;}
- if(!strcmp(cmd,"hear-ack")||!strcmp(cmd,"certified-hear-ack")){ok=hear_ack(db,&c,&b,argv[3],certified);goto done;}
+ if(!strcmp(cmd,"hear-ack")){ok=hear_ack(db,&c,&b,argv[3]);goto done;}
+ if(!strcmp(cmd,"certified-hear-ack")){
+  const HearingCertifiedOps ops={co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition};
+  ok=hear_ack_core(db,&c,&b,argv[3],&ops);goto done;
+ }
  if(!strcmp(cmd,"certified-tower-social")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[10],argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"certified-tower-outcome")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],argv[10],argv[11],co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"certified-tower-sense")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
