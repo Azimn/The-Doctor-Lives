@@ -451,8 +451,29 @@ def verify_lived_appraisals(db, provider, epoch):
             assert used <= candidate_ids
             if key == policy["selected_action"]:
                 assert used <= selected_ids
-            expected_score = item["base"]+item["regulatory"]+item["specific_pressure"]+dev[key]+proc[key]+audit.get("prospective_goals", {}).get("scores", {}).get(key,0.0)
-            assert abs(totals[key]-expected_score) < 1e-13
+            # Dream attention is a distinct bounded associative contribution.
+            # Preserve every previous numerical and receipt check, including
+            # the deterministic winner and the actual selected record set.
+            attention = item["dream_attention_pressure"]
+            attention_id = item["dream_attention_memory_id"]
+            assert 0 <= attention <= .010000001, (policy["id"], key, attention)
+            assert (attention_id is None) == (attention == 0)
+            if attention_id is not None:
+                assert attention_id in candidate_ids
+                assert attention_id in item["state_pressure"]["source_ids"]["history"]
+                if key == policy["selected_action"]:
+                    assert attention_id in selected_ids
+                cue, = rows(db, "SELECT text,external,evidence_class,created_tick FROM memories WHERE id=?", (attention_id,))
+                assert cue["external"] == 0 and cue["evidence_class"] == "lived_runtime_memory"
+                assert cue["created_tick"] <= policy["tick"]
+                import re
+                stop = set("the and that this with from into have has for are was were not but you your our their they its can may will would should about than then".split())
+                def terms(text):
+                    return set(re.findall(r"[a-z0-9']{3,}", text.lower())) - stop
+                assert terms(cue["text"]) & terms(item["text"][8:]), (key, cue["text"], item["text"])
+            expected_score = item["base"]+item["regulatory"]+item["specific_pressure"]+dev[key]+proc[key]+audit.get("prospective_goals", {}).get("scores", {}).get(key,0.0)+attention
+            assert abs(totals[key]-expected_score) < 1e-13, (policy["id"], key, totals[key], expected_score)
+            assert abs(item["final_score"]-expected_score) < 1e-13
             dev_nonzero += dev[key] != 0.
             proc_nonzero += proc[key] != 0.
             comparisons += 1
