@@ -114,21 +114,28 @@ static int hearing_find(sqlite3 *db,const char *source,sqlite3_int64 tick,char e
  memcpy(evt,e,37);memcpy(mem,m,37);if(sqlite3_step(q)==SQLITE_DONE)result=1;
  done:sqlite3_finalize(q);return result;
 }
-static void hearing_result(const char *evt,const char *mem,sqlite3_int64 tick,sqlite3_int64 neural,const char *hash,int replay){
- printf("{\"scope\":\"acknowledged_self_perception_acquisition\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"motor_authority\":false,\"deliberation_performed\":false}\n",evt,mem,(long long)tick,(long long)neural,hash,replay?"true":"false");
+/* Certified functions are defined later in lifecycle.c; legacy callers keep
+ * their original acquisition, revision and rejection behavior. */
+static int co_quiet_boundary(sqlite3*,Boundary*);
+static int co_sensory_history(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*);
+static int co_ingress_needs(sqlite3*,sqlite3_int64,const double*);
+static int co_event_cognition(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*);
+static void hearing_result(const char *evt,const char *mem,sqlite3_int64 tick,sqlite3_int64 neural,const char *hash,int replay,int thought){
+ printf("{\"scope\":\"acknowledged_self_perception_acquisition\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"motor_authority\":false,\"deliberation_performed\":%s}\n",evt,mem,(long long)tick,(long long)neural,hash,replay?"true":"false",thought?"true":"false");
 }
-static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key){
- sqlite3_stmt *q=NULL;min_receipt receipt;void *fp=NULL;unsigned char *text=NULL;char *source=NULL,*lab=NULL;
+static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key,int certified){
+ sqlite3_stmt *q=NULL;min_receipt receipt;void *fp=NULL;unsigned char *text=NULL;char *source=NULL,*lab=NULL,*projection=NULL;
  char evt[37],mem[37],request[70],keyhash[65],intent[65],hash[65],prior_digest[65];
- size_t len=strlen(key),n=0;int rc,withheld=0,flags,ok=0;sqlite3_int64 wake,rev,next,afterwake,afterrev;
- Boundary after={0};Bytes image={0};HearingTime stamp;SDHash h;double scalars[12]={0};
- if(!len||len>1024||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-2||
+ size_t len=strlen(key),n=0;int rc,withheld=0,flags,ok=0,changed=0,thought=0;sqlite3_int64 wake,rev,next,afterwake,afterrev;
+ Boundary after={0};Bytes image={0};HearingTime stamp;SDHash h;double scalars[12]={0};Current next_c;
+ if(!len||len>1024||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||wake>=LLONG_MAX-1||rev>=LLONG_MAX-(certified?8:2)||
+  (certified&&(!b->world||*b->world||!strncmp(key,"tower-conversation:",19)))||
   get(db,"ipseity:laboratory-ownership-required:v1",&lab)||!lab||!expression_schema(db)||
   min_speech_inspect_snapshot(db,(min_span){key,(int)len},&receipt)!=3||
   receipt.tick>=LLONG_MAX-1||receipt.neural_tick>=LLONG_MAX-1)goto done;
  next=receipt.tick+1;source=sqlite3_mprintf("local-emission:%s",key);if(!source)goto done;
  hex_digest((const unsigned char*)key,len,keyhash);if(snprintf(request,sizeof request,"hear:%s",keyhash)!=69)goto done;
- sd_init(&h);sd_str(&h,"MINIMUS:RT-N06:acknowledged-self-hearing:v1\n");custody_u64(&h,len);sd_add(&h,key,len);sd_str(&h,receipt.digest);custody_u64(&h,(uint64_t)receipt.tick);custody_u64(&h,(uint64_t)receipt.neural_tick);sd_final(&h,intent);
+ sd_init(&h);sd_str(&h,certified?"MINIMUS:AS004:certified-self-hearing:v1\n":"MINIMUS:RT-N06:acknowledged-self-hearing:v1\n");custody_u64(&h,len);sd_add(&h,key,len);sd_str(&h,receipt.digest);custody_u64(&h,(uint64_t)receipt.tick);custody_u64(&h,(uint64_t)receipt.neural_tick);sd_final(&h,intent);
  /* Exact replay of an already admitted native source returns the original
   * IDs and checkpoint receipt; never repeat even after subsequent cognition. */
  if(sqlite3_prepare_v2(db,"SELECT input_sha,prior_tick,final_tick,checkpoint_sha FROM minimus_native_requests WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request))goto done;
@@ -138,17 +145,23 @@ static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key){
   if(!eq(q,0,intent)||sqlite3_column_int64(q,1)!=receipt.neural_tick||sqlite3_column_int64(q,2)!=receipt.neural_tick+1||!saved||strlen(saved)!=64||
    hearing_find(db,source,next,evt,mem)!=1)goto done;
   memcpy(hash,saved,65);sqlite3_finalize(q);q=NULL;
+  if(certified){
+   char event_hash[65],tid[41];
+   hex_digest((const unsigned char*)evt,strlen(evt),event_hash);snprintf(tid,sizeof tid,"thought_%.32s",event_hash);
+   if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.thoughts WHERE id=?1 AND tick=?2 AND trigger='event')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tid)||!INT(2,next)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+   thought=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
+  }
   if(!EXEC("COMMIT"))goto done;
-  hearing_result(evt,mem,next,receipt.neural_tick+1,hash,1);ok=1;goto done;
+  hearing_result(evt,mem,next,receipt.neural_tick+1,hash,1,thought);ok=1;goto done;
  }
  if(rc!=SQLITE_DONE||receipt.tick!=wake||receipt.neural_tick!=c->tick||c->generation==LLONG_MAX||
   hearing_find(db,source,next,evt,mem)!=0)goto done;
  sqlite3_finalize(q);q=NULL;
- /* The original neutral event would deliberate when concerns are open.
-  * Do not skip that unported branch or silently approximate it. */
- if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM concerns WHERE status='open') OR EXISTS(SELECT 1 FROM memories WHERE source=?1) OR EXISTS(SELECT 1 FROM events WHERE source=?1)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
+ /* The certified path executes the original concern-triggered thought.
+  * The legacy path still refuses it rather than silently skipping it. */
+ if(sqlite3_prepare_v2(db,"SELECT (?2=0 AND EXISTS(SELECT 1 FROM concerns WHERE status='open')) OR EXISTS(SELECT 1 FROM memories WHERE source=?1) OR EXISTS(SELECT 1 FROM events WHERE source=?1)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,source)||!INT(2,certified)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!(fp=minimus_fp_new())||!hearing_prior_history(db,fp)||!minimus_state_digest(db,prior_digest))goto done;
+ if(!(fp=minimus_fp_new())||(!certified&&!hearing_prior_history(db,fp))||!minimus_state_digest(db,prior_digest))goto done;
  n=sizeof hearing_prefix-1+(size_t)receipt.text_n+sizeof hearing_end-1;
  text=malloc(n+1>sizeof hearing_fallback?n+1:sizeof hearing_fallback);if(!text)goto done;
  memcpy(text,hearing_prefix,sizeof hearing_prefix-1);
@@ -159,12 +172,14 @@ static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key){
   * leakage. Engineering-only markers are rejected by the subject gate,
   * not silently replaced unless the original constructor would do so. */
  if(flags&(4|8)){withheld=1;n=sizeof hearing_fallback-1;memcpy(text,hearing_fallback,n+1);}
- if(minimus_fp_unchanged(fp,text,n)!=1||!hearing_time(db,&stamp))goto done;
+ if(minimus_fp_unchanged(fp,text,n)!=1||(certified&&strlen((const char*)text)!=n)||!hearing_time(db,&stamp))goto done;
  hearing_id("evt_",evt);hearing_id("mem_",mem);
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!hearing_rows(db,source,text,n,withheld,next,evt,mem,&stamp)||!hearing_history(db,b,text,n,next,evt,mem)||
-  !native_update_needs(db,next,1))goto done;
+ if(!hearing_rows(db,source,text,n,withheld,next,evt,mem,&stamp))goto done;
+ if(certified){
+  if(!co_sensory_history(db,b,text,n,next,evt,mem)||!co_ingress_needs(db,next,scalars))goto done;
+ }else if(!hearing_history(db,b,text,n,next,evt,mem)||!native_update_needs(db,next,1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,next)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("hearing-acquired");
  /* Legacy v0.4 has only the twelve Experience scalar inputs. The original
@@ -173,8 +188,12 @@ static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key){
  if(minimus_encode(text,n,scalars,-1,x)!=0||!finite_array(x,D))goto done;
  step(0.0f,1);if(!valid()||s.tick!=(uint64_t)(receipt.neural_tick+1)||!save_image(&image))goto done;
  hex_digest(image.bytes,image.n,hash);
- if(!boundary(db,&after)||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+2||
-  after.count!=b->count+1||strcmp(after.world,b->world))goto done;
+ if(certified){
+  next_c=*c;next_c.tick=(sqlite3_int64)s.tick;memcpy(next_c.hash,hash,65);
+  if(!co_event_cognition(db,&next_c,next,text,n,scalars,evt,source,NULL,&stamp,&projection,&changed,&thought)||changed)goto done;
+ }
+ if(!(certified?co_quiet_boundary(db,&after):boundary(db,&after))||!valid_int(after.wake,&afterwake)||!valid_int(after.rev,&afterrev)||afterwake!=next||afterrev!=rev+(certified?3+3*thought:2)||
+  after.count!=b->count+(certified?2+2*thought:1)||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET checkpoint=?1,sha=?2,neural_tick=?3,generation=?4,waking_tick=?5,revision=?6,history_head=?7 WHERE id=1 AND generation=?8 AND neural_tick=?9",-1,&q,NULL)!=SQLITE_OK||
   !BLOB(1,image.bytes,image.n)||!TEXT(2,hash)||!INT(3,s.tick)||!INT(4,c->generation+1)||!TEXT(5,after.wake)||!TEXT(6,after.rev)||!TEXT(7,after.head)||
   !INT(8,c->generation)||!INT(9,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -184,7 +203,7 @@ static int hear_ack(sqlite3 *db,Current *c,const Boundary *b,const char *key){
  sqlite3_finalize(q);q=NULL;
  if(!custody_write(db,0,NULL))goto done;
  rt_fault("hearing-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("hearing-after-commit");
- hearing_result(evt,mem,next,(sqlite3_int64)s.tick,hash,0);ok=1;
- done:sqlite3_finalize(q);minimus_fp_free(fp);free(text);sqlite3_free(source);sqlite3_free(lab);release_bytes(&image);release_boundary(&after);return ok;
+ hearing_result(evt,mem,next,(sqlite3_int64)s.tick,hash,0,thought);ok=1;
+ done:sqlite3_finalize(q);minimus_fp_free(fp);free(text);sqlite3_free(source);sqlite3_free(lab);sqlite3_free(projection);release_bytes(&image);release_boundary(&after);return ok;
 }
 #endif

@@ -667,6 +667,53 @@ def run(a):
                           whole_life_causal_qualification=False)),flush=True)
     concerns=table(native,"SELECT id,importance FROM concerns WHERE status='open'")
     check("original concern remains reinforced",len(concerns)==2 and any(np.isclose(row[1],.45+.2*.85+.05) for row in concerns))
+
+    # A real local sink acknowledgement on the same learned certified
+    # individual must enter the existing concern-triggered event thought.
+    from doctor_lives.speech_emission import SpeechEmissionJournal, SpeechSinkAck
+    hearing=a.out/"certified-hearing.sqlite3";shutil.copyfile(native,hearing)
+    before=call("certified-quiet-inspect",hearing)
+    speech_dir=a.out/"certified-hearing-sink";speech_dir.mkdir()
+    key="concern-self-hearing";words="I am considering the danger near the apparatus."
+    sink_path=speech_dir/"written.txt"
+    def written_sink(text,delivery):
+        assert delivery==key and text==words
+        with sink_path.open("xb") as stream:
+            stream.write(text.encode());stream.flush();os.fsync(stream.fileno())
+        return SpeechSinkAck(key,"trusted-local-test-sink",hashlib.sha256(sink_path.read_bytes()).hexdigest())
+    with SpeechEmissionJournal(speech_dir) as journal:
+        journal.prepare(key,words,before_tick=before["waking_tick"],before_neural_tick=before["neural_tick"])
+        journal.emit_once(key,written_sink)
+        journal.prepare("prepared-only","Not delivered.",before_tick=before["waking_tick"],before_neural_tick=before["neural_tick"])
+    journal_path=speech_dir/"speech_emission.sqlite3"
+    digest=call("speech-source-digest",journal_path)["journal_sha256"]
+    call("certified-speech-import",hearing,journal_path,digest)
+    old=sha(hearing)
+    call("certified-hear-ack",hearing,"prepared-only",code=2)
+    check("certified hearing refuses unacknowledged speech",sha(hearing)==old)
+    crash=a.out/"certified-hearing-crash.sqlite3";shutil.copyfile(hearing,crash)
+    rows0=original_rows(crash)
+    call("certified-hear-ack",crash,key,exe=a.fault,code=91,fault="event-thought-context")
+    call("certified-quiet-inspect",crash)
+    check("certified hearing thought rollback",original_rows(crash)==rows0)
+    receipt=call("certified-hear-ack",hearing,key)
+    after=call("certified-quiet-inspect",hearing)
+    thought_id="thought_"+hashlib.sha256(receipt["event_id"].encode()).hexdigest()[:32]
+    check("certified hearing triggers real concern deliberation",receipt["deliberation_performed"] and
+          len(table(hearing,"SELECT id FROM thoughts WHERE id=? AND tick=? AND trigger='event'",(thought_id,receipt["waking_tick"])))==1)
+    check("certified hearing exact cognitive clocks",after["waking_tick"]==before["waking_tick"]+1 and
+          after["neural_tick"]==before["neural_tick"]+1 and after["state_revision"]==before["state_revision"]+6)
+    check("certified hearing preserves unresolved concerns",table(hearing,"SELECT id,importance FROM concerns WHERE status='open'")==concerns)
+    with contextlib.closing(sqlite3.connect(hearing)) as db:
+        db.row_factory=sqlite3.Row;history=verify_subject_history(db)
+        acquired=next(entry for entry in history if entry["key"].endswith(receipt["memory_id"]))
+        check("certified hearing owned Expression acquisition",acquired["content"][0]["organ"]=="Expression" and
+              acquired["content"][0]["attribution"]=="self_observed" and acquired["memory_binding"]["id"]==receipt["memory_id"])
+    old=sha(hearing)
+    check("certified hearing exact cold replay",call("certified-hear-ack",hearing,key)==dict(receipt,replayed=True) and sha(hearing)==old)
+    recovered=call("certified-hear-ack",crash,key)
+    check("certified hearing retry after interrupted thought",recovered["deliberation_performed"] and
+          len(table(crash,"SELECT id FROM memories WHERE source=?",("local-emission:"+key,)))==1)
     rosa=table(native,"SELECT trust,reliability,affection,irritation,evidence_json FROM relationships WHERE peer_id='rosa_brandl'")[0]
     check("new social peer develops across distinct experiences",rosa[0]<.5 and rosa[1]>.5 and rosa[2]>0 and rosa[3]>0 and len(json.loads(rosa[4]))==3)
     check("third party mention does not bind relationship",len(table(native,"SELECT id FROM relationship_events WHERE peer_id='henry_frankenstein'"))==1)
