@@ -285,7 +285,7 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;size_t remaining=1200;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "WITH eligible AS (SELECT old.proposition,old.question,"
+ "WITH eligible AS (SELECT old.proposition,old.question,old.tradition_id,old.proposition_key,"
  /* Only source-bound, later owned observations can affect the recalled
   * interpretation's status. Preserve both directions independently. */
  " coalesce((SELECT max(CASE cs.direction WHEN 'for' THEN 1 ELSE 0 END)+"
@@ -321,7 +321,13 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
  " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2 AND m.created_tick<fm.created_tick"
  " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text))"
- ") SELECT proposition,question,support FROM eligible WHERE rn=1 ORDER BY created_tick DESC,id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
+ /* Repeated identical questions do not erase earlier evidence. Aggregate
+  * only eligible copies of the same exact interpretation; keep each
+  * support direction independently, not a new factual assertion. */
+ ") SELECT r.proposition,r.question,(SELECT max(e.support & 1)+max(e.support & 2)"
+ " FROM eligible e WHERE e.tradition_id=r.tradition_id AND e.proposition_key=r.proposition_key"
+ " AND e.proposition=r.proposition AND e.question=r.question)"
+ " FROM eligible r WHERE r.rn=1 ORDER BY r.created_tick DESC,r.id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
  /* Reconsider several distinct unresolved readings, not repeated copies
   * of the same tradition/proposition. The first remains most recent. */
  while((rc=sqlite3_step(q))==SQLITE_ROW){

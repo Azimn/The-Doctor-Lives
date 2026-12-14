@@ -115,6 +115,28 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE memories SET active=0 WHERE id='rival_now'")
     db.execute("UPDATE memories SET active=0 WHERE id='old'")
     assert choose() == []
+
+    # A newly generated duplicate must not erase earlier authenticated
+    # support. Retain both directions across identical prior readings.
+    reading("retained-now", 20, key="retained")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='retained-now'")
+    reading("retained-old", 2, key="retained")
+    reading("retained-new", 12, key="retained")
+    db.execute("UPDATE conclave_readings SET proposition='possible retained-old',question='question retained-old' WHERE id='retained-new'")
+    reading("retained-for", 7, key="evidence-only")
+    reading("retained-against", 15, key="evidence-only")
+    db.execute("INSERT INTO conclave_support VALUES('retained-old','retained-for','for','world_verified','','')")
+    assert choose() == [("possible retained-old", "question retained-old", 1)]
+    db.execute("INSERT INTO conclave_support VALUES('retained-new','retained-against','against','world_verified','','')")
+    assert choose() == [("possible retained-old", "question retained-old", 3)]
+    # Identical key is insufficient if the actual question changed.
+    db.execute("UPDATE conclave_readings SET question='different question' WHERE id='retained-new'")
+    assert choose() == [("possible retained-old", "different question", 2)]
+    db.execute("UPDATE conclave_readings SET question='question retained-old' WHERE id='retained-new'")
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='retained-old'")
+    assert choose() == [("possible retained-old", "question retained-old", 2)]
+    db.execute("INSERT INTO rt10_memory_owned VALUES('retained-old')")
+    assert choose() == [("possible retained-old", "question retained-old", 3)]
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
 
 
