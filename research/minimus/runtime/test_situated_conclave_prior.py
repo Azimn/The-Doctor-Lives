@@ -116,3 +116,49 @@ with sqlite3.connect(":memory:") as db:
     db.execute("UPDATE memories SET active=0 WHERE id='old'")
     assert choose() == []
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
+
+
+# Actor recall is ordinary situated context, not proof of testimony truth.
+# Execute the actual selector; receipt validation remains in native C.
+social_body = source.split("static int co_situated_social_recall(", 1)[1]
+social_literal = social_body.split("if(sqlite3_prepare_v2(db,", 1)[1].split(",-1,&q,NULL)", 1)[0]
+social_sql = "".join(json.loads(t) for t in re.findall(r'"(?:\\.|[^"\\])*"', social_literal))
+social_prefix = "virtual-world:small-tower:test:observation:"
+with sqlite3.connect(":memory:") as db:
+    db.executescript("""
+        CREATE TABLE events(id TEXT,kind TEXT,external INTEGER,evidence_class TEXT,
+            source TEXT,tick INTEGER,payload_json TEXT);
+        CREATE TABLE memories(id TEXT,source TEXT,created_tick INTEGER,source_event_id TEXT,
+            kind TEXT,active INTEGER,external INTEGER,evidence_class TEXT,text TEXT,tags_json TEXT);
+        CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
+    """)
+    def encounter(mid, actor, tick, scope=social_prefix, tags=()):
+        src = scope + mid
+        line = "I recall an attributed encounter."
+        db.execute("INSERT INTO events VALUES(?, 'social',0,'lived_runtime_memory',?,?,?)",
+                   (mid,src,tick,json.dumps(dict(actor=actor,text=line))))
+        db.execute("INSERT INTO memories VALUES(?,?,?,?,'social',1,0,'lived_runtime_memory',?,?)",
+                   (mid,src,tick,mid,line,json.dumps(tags)))
+        db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
+    def recalls(observation, wake=100):
+        return [row[0] for row in db.execute(social_sql,(social_prefix,wake,observation))]
+    encounter("ann","Ann",1)
+    encounter("anna","Anna",2)
+    encounter("annlee","Ann Lee",3)
+    assert recalls("Anna spoke before Ann.") == ["anna","ann"]
+    assert recalls("Annabelle met ANN.") == ["ann"]
+    assert recalls("Ann_2 and Ann-3") == []
+    assert recalls("Annabelle only") == []
+    assert recalls("Ann Lee arrived.") == ["annlee","ann"]
+    assert recalls("Ann",1) == []
+    encounter("foreign","Ann",5,scope="virtual-world:small-tower:foreign:observation:")
+    encounter("private","Ann",6,tags=("private_only",))
+    encounter("unowned","Ann",7)
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='unowned'")
+    assert recalls("Ann") == ["ann"]
+    # The C caller checks native source receipts in newest-first order.
+    # No unauthenticated candidate window may hide an older valid receipt.
+    for i in range(9):
+        encounter("recent"+str(i),"Ann",10+i)
+    assert recalls("Ann") == ["recent"+str(i) for i in reversed(range(9))]+["ann"]
+print("Situated actor recall: later exact mention, boundaries, chronology, provenance and receipt-candidate coverage passed")

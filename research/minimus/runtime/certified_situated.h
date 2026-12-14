@@ -504,11 +504,15 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " AND substr(m.source,1,length(?1))=?1 AND json_extract(e.payload_json,'$.text')=m.text"
  " AND json_type(e.payload_json,'$.actor')='text'"
  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
- " named AS (SELECT *,instr(lower(?3),lower(actor)) pos FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
- " SELECT id,source,actor,created_tick FROM named WHERE pos>0"
+ " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
+ " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
+ " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
+ " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
+ " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
+ " SELECT 1 FROM positions WHERE pos>0"
  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
- " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]'"
- " ORDER BY created_tick DESC,id DESC LIMIT 8",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
+ " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
+ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
