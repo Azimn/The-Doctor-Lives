@@ -741,6 +741,8 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                     pressure=v["state_pressure"]["families"]["history"][v["tendency"]],
                     raw_pressure=v["state_pressure"]["unclipped_families"]["history"][v["tendency"]],
                     specific=v["specific_pressure"],
+                    attention=v["dream_attention_pressure"],
+                    attention_memory=v["dream_attention_memory_id"],
                     tendency=v["tendency"])
                     for k,v in audit["offer_appraisals"].items()})
             # Every admitted history weight must come from the frozen shared
@@ -748,8 +750,27 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             shared_rows=audit["shared_direct_memory_scores"]
             shared_scores=dict(shared_rows)
             assert len(shared_scores)==len(shared_rows), shared_rows
-            for offer in audit["offer_appraisals"].values():
+            for offer_key,offer in audit["offer_appraisals"].items():
                 state=offer["state_pressure"]
+                attention=offer["dream_attention_pressure"]
+                attention_id=offer["dream_attention_memory_id"]
+                assert 0<=attention<=.010000001,(label,offer_key,attention)
+                assert (attention_id is None)==(attention==0),(label,offer_key,attention_id)
+                if attention_id is not None:
+                    assert attention_id in state["source_ids"]["history"],(label,offer_key,attention_id)
+                    # The selected cue must be a lived memory and share an
+                    # actual action word, not just the shared narrative.
+                    cue_text,external,evidence=table(copy_db,"SELECT text,external,evidence_class FROM memories WHERE id=?",(attention_id,))[0]
+                    assert external==0 and evidence=="lived_runtime_memory"
+                    import re
+                    stop=set("the and that this with from into have has for are was were not but you your our their they its can may will would should about than then".split())
+                    words=lambda text:set(re.findall(r"[a-z0-9']{3,}",text.lower()))-stop
+                    assert words(cue_text)&words(offer["text"][8:]),(cue_text,offer["text"])
+                if label=="lesion":
+                    assert attention==0 and attention_id is None
+                prospective=audit.get("prospective_goals",{}).get("scores",{}).get(offer_key,0.)
+                total=sum(offer[k] for k in ("base","regulatory","specific_pressure","developmental_pressure","procedural_pressure","dream_attention_pressure"))+prospective
+                assert math.isclose(total,offer["final_score"],abs_tol=1e-12,rel_tol=1e-12),(label,offer_key,total,offer["final_score"])
                 input_rows=state["history_input_scores"]
                 inputs=dict(input_rows)
                 assert len(inputs)==len(input_rows), input_rows
@@ -775,6 +796,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                 decisions["lesion"]["history"][k]["admitted"] for k in decisions["intact"]["offers"]),
             history_pressure_changed=any(abs(decisions["intact"]["history"][k]["pressure"] -
                 decisions["lesion"]["history"][k]["pressure"])>1e-9 for k in decisions["intact"]["offers"]),
+            candidate_attention_changed=any(abs(decisions["intact"]["history"][k]["attention"]-decisions["lesion"]["history"][k]["attention"])>1e-9 for k in decisions["intact"]["offers"]),
             winner_changed=decisions["intact"]["choice"]!=decisions["lesion"]["choice"],
             sham_winner_agrees=decisions["intact"]["choice"]==decisions["sham"]["choice"],
             restored_winner_agrees=decisions["intact"]["choice"]==decisions["restored"]["choice"],
