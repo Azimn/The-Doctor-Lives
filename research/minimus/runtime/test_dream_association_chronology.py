@@ -100,7 +100,7 @@ with sqlite3.connect(":memory:") as db:
     db.executescript("""
         CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY, autobiographical_class TEXT);
         CREATE TEMP TABLE co_policy_direct(id TEXT PRIMARY KEY, external INTEGER,
-            query_hits INTEGER, dream_bonus REAL, score REAL, updated_tick INTEGER, created_tick INTEGER, access REAL DEFAULT 1);
+            query_hits INTEGER, dream_bonus REAL, score REAL, updated_tick INTEGER, created_tick INTEGER, access REAL DEFAULT 1, text TEXT DEFAULT '', tags_json TEXT DEFAULT '[]');
         INSERT INTO co_policy_direct(id,external,query_hits,dream_bonus,score,updated_tick,created_tick) VALUES
             ('direct',0,1,0,1,1,1),('associated',0,0,.1,2,1,1),
             ('dream',1,0,.2,3,1,1),('unclassified',0,0,.2,4,1,1),
@@ -108,6 +108,11 @@ with sqlite3.connect(":memory:") as db:
         INSERT INTO memory_classifications VALUES
             ('direct','lived'),('associated','lived'),('dream','lived'),('unrelated','lived');
     """)
+    db.execute("CREATE TEMP TABLE rt10_query(word TEXT)")
+    db.execute("INSERT INTO rt10_query VALUES('experiment')")
+    db.create_function("rt10_token_hit", 2, lambda text, word: int(word in text.split()))
+    db.create_function("rt10_tag_hit", 2, lambda tag, word: int(tag == word))
+    db.execute("UPDATE co_policy_direct SET text='experiment' WHERE id='direct'")
     def admitted(query):
         db.execute(query)
         result = [r[0] for r in db.execute("SELECT id FROM co_policy_history ORDER BY score DESC")]
@@ -123,4 +128,17 @@ with sqlite3.connect(":memory:") as db:
     assert admitted(waking) == ["direct"]
     db.execute("UPDATE co_policy_direct SET access=1 WHERE id='associated'")
     assert admitted(waking) == ["associated", "direct"]
-print("Waking policy: neutral isolation, associative admission, lesion and restoration passed")
+    # Situated offers use shared retrieval but their own lexical query.
+    assert admitted(situated) == ["associated", "direct"]
+    db.execute("UPDATE co_policy_direct SET dream_bonus=0 WHERE id='associated'")
+    assert admitted(situated) == ["direct"]
+    db.execute("UPDATE co_policy_direct SET dream_bonus=.1 WHERE id='associated'")
+    assert admitted(situated) == ["associated", "direct"]
+    db.execute("UPDATE co_policy_direct SET access=0 WHERE id='associated'")
+    assert admitted(situated) == ["direct"]
+    db.execute("UPDATE co_policy_direct SET access=1 WHERE id='associated'")
+    db.execute("UPDATE rt10_query SET word='unmatched'")
+    assert admitted(situated) == ["associated"]
+    db.execute("UPDATE co_policy_direct SET tags_json='[\"unmatched\"]' WHERE id='direct'")
+    assert admitted(situated) == ["associated", "direct"]
+print("Situated policy: offer-specific lexical admission and dream lesion/restoration passed")
