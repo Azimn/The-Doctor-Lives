@@ -783,6 +783,21 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                 key=lambda k: (-decisions[label]["offers"][k], k)), decisions[label]
             assert all(math.isfinite(v["pressure"]) and math.isfinite(v["raw_pressure"])
                        for v in decisions[label]["history"].values()), decisions[label]
+            # Continue each independently reserved action through the real
+            # provider in a fresh process. No externally selected action.
+            executed=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                                     str(a.tower),str(copy_world),epoch,str(copy_db),
+                                     str(a.exe),str(key),"dispatch"],env=env,
+                                    capture_output=True,text=True,timeout=180)
+            assert executed.returncode==0,(label,executed.stderr)
+            assert json.loads(executed.stdout)["pending"]==pending
+            decisions[label]["dispatched_choice"]=pending["choice"]
+            decisions[label]["dispatch_verified"]=True
+        # Sham and restoration must reproduce the complete numerical result,
+        # not merely the winning action. Ignore newly allocated receipt IDs.
+        for label in ("sham","restored"):
+            assert decisions[label]==decisions["intact"],(label,decisions[label],decisions["intact"])
+        assert any(v["attention"]>0 for v in decisions["intact"]["history"].values()), decisions
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before_db
         assert hashlib.sha256(world.read_bytes()).hexdigest()==before_world
         for label in ("lesion","sham","restored"):
