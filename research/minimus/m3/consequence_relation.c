@@ -28,3 +28,29 @@ int cr_eligible(const cr_receipt *a,const cr_receipt *b,const cr_link *l) {
         a->event==l->action && b->event==l->outcome &&
         a->operation==l->operation;
 }
+/* Conclave-to-Noesis evidence classification over an already admitted
+ * physical consequence. A prediction must predate the action and originate
+ * in an authenticated owned world observation, not a dream or inference.
+ * Return 0=undetermined, 1=for, 2=against. Never write belief or clock. */
+typedef struct {
+    uint32_t world,epoch,reading,source_memory,action,operation,actor,object;
+    uint32_t before,expected_after;
+    uint64_t created_tick;
+    uint8_t source_kind,verified,admitted;
+} cr_prediction;
+int cr_conclave_direction(const cr_prediction *p,const cr_receipt *action,
+                         const cr_receipt *outcome,const cr_link *link) {
+    if (!p || !cr_eligible(action,outcome,link) || !p->world ||
+        !p->epoch || !p->reading || !p->source_memory ||
+        !p->action || !p->operation || !p->actor || !p->object ||
+        !p->before || !p->expected_after || p->before==p->expected_after ||
+        !p->created_tick || p->created_tick>=action->tick ||
+        p->source_kind!=1 || p->verified!=1 || p->admitted!=1 ||
+        p->source_memory==action->memory || p->source_memory==outcome->memory ||
+        p->world!=link->world || p->epoch!=link->epoch ||
+        p->action!=link->action || p->operation!=link->operation ||
+        p->actor!=link->actor || p->object!=link->object ||
+        p->before!=link->before)
+        return 0;
+    return p->expected_after==link->after ? 1 : 2;
+}
