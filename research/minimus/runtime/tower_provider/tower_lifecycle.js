@@ -150,11 +150,16 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  const outcome=()=>{const a=admitted.find(x=>x.intention_closed);if(!a||!['kept','broken'].includes(a.intention_status))throw Error('Missing terminal outcome');return {completed:a.intention_status==='kept',failed:a.intention_status==='broken',terminal:true};};
  reconcileCadence(); // Recover physical pulses committed before a host crash.
  const recovered=status().pending;
+ if(options.observeOnly&&recovered)throw Error('Observation-only boundary requires no pending intention');
  let snap=reconcile(),pending=status().pending;
  if(recovered&&!pending)return {policy:recovered.policy,selected:recovered.choice,admitted,...outcome(),recovered:true,revision:snap.revision};
  if(!pending){
   if(snap.busy||snap.deceased)throw Error('No available autonomous activity');
   if(!status('observation:'+snap.observation.event_id).seen)admitted.push(receipt(snap.observation));
+  // Stop at a genuine sealed acquisition boundary, before any policy
+  // or action selection. A later process resumes through the same receipt.
+  if(options.observeOnly)return {pending:null,admitted,observed_only:true,
+   observation_event_id:snap.observation.event_id,revision:snap.revision};
   const [s,d]=state(),o=signOffers(p,s,d,key);
   native('certified-tower-situated',epoch,'observation',o.revision,input('offers',o.packet),input('offer-token',o.token));
   pending=status().pending;
@@ -185,9 +190,9 @@ function cycle({root,world,epoch,db,exe,key},options={}){
 }
 if(require.main===module){
  const [root,world,epoch,db,exe,keyFile,mode='cycle']=process.argv.slice(2);
- if(!['cycle','reserve','dispatch'].includes(mode))throw Error('Unknown mode');
+ if(!['cycle','observe','reserve','dispatch'].includes(mode))throw Error('Unknown mode');
  const raw=fs.readFileSync(keyFile,'utf8').trim();
  if(!/^[a-f0-9]{64}$/.test(raw))throw Error('Invalid source key file');
- console.log(JSON.stringify(cycle({root,world,epoch,db,exe,key:Buffer.from(raw,'hex')},{reserveOnly:mode==='reserve',dispatchOnly:mode==='dispatch'})));
+ console.log(JSON.stringify(cycle({root,world,epoch,db,exe,key:Buffer.from(raw,'hex')},{observeOnly:mode==='observe',reserveOnly:mode==='reserve',dispatchOnly:mode==='dispatch'})));
 }
 module.exports={cycle};

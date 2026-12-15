@@ -706,33 +706,77 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         # Do not require a different winner: a null behavioral result is valid.
         before_db=hashlib.sha256(db.read_bytes()).hexdigest()
         before_world=hashlib.sha256(world.read_bytes()).hexdigest()
-        decisions={}
-        for label in ("intact","lesion","sham","restored"):
-            branch=a.out/("dream-decision-"+label)
-            branch.mkdir()
-            copy_db=branch/"native.sqlite3"
-            copy_world=branch/"world.json"
-            frozen_copy(db,copy_db)
-            shutil.copyfile(world,copy_world)
-            # Preserve both snapshot and event-segment lineage referenced by
-            # the original Tower v2 manifest in each independent world.
+        # Match the actual cognitive input, not just the physical snapshot.
+        # Native acquisition allocates random event and memory identifiers.
+        # Conclave's original Llull/Bruno/geomancy methods use that event ID
+        # as a seed, so acquiring separately after a fork changes the query
+        # independently of the dream lesion. Acquire once through the real
+        # provider, then fork BEFORE interpretation, deliberation or choice.
+        def copy_pair(source_db,source_world,directory):
+            directory.mkdir()
+            dest_db=directory/"native.sqlite3"
+            dest_world=directory/"world.json"
+            frozen_copy(source_db,dest_db)
+            shutil.copyfile(source_world,dest_world)
             for suffix in (".snapshots",".events"):
-                sidecar=world.with_name(world.name+suffix)
+                sidecar=source_world.with_name(source_world.name+suffix)
                 if sidecar.is_dir():
-                    shutil.copytree(sidecar,copy_world.with_name(copy_world.name+suffix))
-            env=dict(os.environ)
-            env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
-            env.pop("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION",None)
+                    shutil.copytree(sidecar,dest_world.with_name(dest_world.name+suffix))
+            return dest_db,dest_world
+        def run_pair(db_path,world_path,mode,env):
+            proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                                 str(a.tower),str(world_path),epoch,str(db_path),
+                                 str(a.exe),str(key),mode],env=env,
+                                capture_output=True,text=True,timeout=180)
+            assert proc.returncode==0,(mode,proc.stderr)
+            return json.loads(proc.stdout)
+        common_env=dict(os.environ)
+        common_env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
+        common_env.pop("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION",None)
+        common_env["PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION"]="0"
+        seed_db,seed_world=copy_pair(db,world,a.out/"dream-decision-matched-input")
+        previous_choices=table(seed_db,"SELECT id FROM policy_decisions WHERE trigger='native_situated_source_choice' ORDER BY id")
+        observed=run_pair(seed_db,seed_world,"observe",common_env)
+        assert observed["observed_only"] and observed["pending"] is None
+        assert native("certified-tower-status",seed_db,epoch)["pending"] is None
+        assert table(seed_db,"SELECT id FROM policy_decisions WHERE trigger='native_situated_source_choice' ORDER BY id")==previous_choices
+        observation_source="virtual-world:small-tower:"+epoch+":observation:"+observed["observation_event_id"]
+        ((matched_memory,matched_event,matched_text),)=table(seed_db,"SELECT id,source_event_id,text FROM memories WHERE source=? AND kind='virtual_world_observation' AND external=0",(observation_source,))
+        seed_sha=hashlib.sha256(seed_db.read_bytes()).hexdigest()
+        seed_world_sha=hashlib.sha256(seed_world.read_bytes()).hexdigest()
+        seed_fingerprint=native("certified-fingerprint",seed_db)["state_sha256"]
+        replay=run_pair(seed_db,seed_world,"observe",common_env)
+        assert replay==dict(observed,admitted=[]),replay
+        assert hashlib.sha256(seed_db.read_bytes()).hexdigest()==seed_sha
+        assert hashlib.sha256(seed_world.read_bytes()).hexdigest()==seed_world_sha
+        decisions={}
+        matched_queries={}
+        shared_populations={}
+        for label in ("intact","lesion","sham","restored"):
+            copy_db,copy_world=copy_pair(seed_db,seed_world,a.out/("dream-decision-"+label))
+            assert native("certified-fingerprint",copy_db)["state_sha256"]==seed_fingerprint
+            assert hashlib.sha256(copy_world.read_bytes()).hexdigest()==seed_world_sha
+            env=dict(common_env)
             env["PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION"]="1" if label=="lesion" else "0"
             proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
                                  str(a.tower),str(copy_world),epoch,str(copy_db),
                                  str(a.exe),str(key),"reserve"],env=env,
                                 capture_output=True,text=True,timeout=180)
             assert proc.returncode==0,(label,proc.stderr)
-            pending=json.loads(proc.stdout)["pending"]
+            reservation=json.loads(proc.stdout)
+            assert reservation["admitted"]==[],(label,reservation)
+            pending=reservation["pending"]
             raw,=table(copy_db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",
                        (pending["policy"],))[0]
             audit=json.loads(raw)
+            assert audit["observation_memory_id"]==matched_memory,(label,audit["observation_memory_id"])
+            assert table(copy_db,"SELECT source_event_id,text FROM memories WHERE id=?",(matched_memory,))==[(matched_event,matched_text)]
+            abstract=json.loads(table(copy_db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(audit["abstract_policy_id"],))[0][0])
+            query_entry=json.loads(table(copy_db,"SELECT value FROM meta WHERE key=?",(abstract["ipseity_context"]["key"],))[0][0])
+            query_text=query_entry["content"][0]["text"]
+            assert hashlib.sha256(query_text.encode()).hexdigest()==abstract["raw_decision_text_sha256"]
+            matched_queries[label]=query_text
+            shared_populations[label]=dict(audit["shared_direct_memory_scores"])
             decisions[label]=dict(choice=pending["choice"],
                 offers={k:v["final_score"] for k,v in audit["offer_appraisals"].items()},
                 shared={k:v for k,v in audit["shared_direct_memory_scores"] if k in cues},
@@ -795,8 +839,13 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
             decisions[label]["dispatch_verified"]=True
         # Sham and restoration must reproduce the complete numerical result,
         # not merely the winning action. Ignore newly allocated receipt IDs.
+        for label in ("lesion","sham","restored"):
+            assert matched_queries[label]==matched_queries["intact"],(label,matched_queries[label],matched_queries["intact"])
         for label in ("sham","restored"):
             assert decisions[label]==decisions["intact"],(label,decisions[label],decisions["intact"])
+            assert shared_populations[label]==shared_populations["intact"],(label,shared_populations[label],shared_populations["intact"])
+        assert hashlib.sha256(seed_db.read_bytes()).hexdigest()==seed_sha
+        assert hashlib.sha256(seed_world.read_bytes()).hexdigest()==seed_world_sha
         assert any(v["attention"]>0 for v in decisions["intact"]["history"].values()), decisions
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before_db
         assert hashlib.sha256(world.read_bytes()).hexdigest()==before_world
@@ -806,7 +855,9 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         # and pre-existing cue IDs, not newly minted receipt identifiers.
         print(json.dumps(dict(experiment="dream-weighting-autonomous-reservation",
             matched_original_state=True,weighting_only_lesion=True,
-            decisions=decisions,
+            matched_observation_memory=matched_memory,matched_observation_event=matched_event,
+            matched_query_sha256=hashlib.sha256(matched_queries["intact"].encode()).hexdigest(),
+            exact_sham_restoration=True,decisions=decisions,
             history_admission_changed=any(decisions["intact"]["history"][k]["admitted"] !=
                 decisions["lesion"]["history"][k]["admitted"] for k in decisions["intact"]["offers"]),
             history_pressure_changed=any(abs(decisions["intact"]["history"][k]["pressure"] -
