@@ -760,12 +760,12 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                     assert attention_id in state["source_ids"]["history"],(label,offer_key,attention_id)
                     # The selected cue must be a lived memory and share an
                     # actual action word, not just the shared narrative.
-                    cue_text,external,evidence=table(copy_db,"SELECT text,external,evidence_class FROM memories WHERE id=?",(attention_id,))[0]
+                    cue_text,external,evidence,tags=table(copy_db,"SELECT text,external,evidence_class,tags_json FROM memories WHERE id=?",(attention_id,))[0]
                     assert external==0 and evidence=="lived_runtime_memory"
                     import re
                     stop=set("the and that this with from into have has for are was were not but you your our their they its can may will would should about than then".split())
                     words=lambda text:set(re.findall(r"[a-z0-9']{3,}",text.lower()))-stop
-                    assert words(cue_text)&words(offer["text"][8:]),(cue_text,offer["text"])
+                    assert (words(cue_text)|set().union(*(words(tag) for tag in json.loads(tags) if isinstance(tag,str))))&words(offer["text"][8:]),(cue_text,tags,offer["text"])
                 if label=="lesion":
                     assert attention==0 and attention_id is None
                 prospective=audit.get("prospective_goals",{}).get("scores",{}).get(offer_key,0.)

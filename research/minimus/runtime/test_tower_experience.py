@@ -463,14 +463,14 @@ def verify_lived_appraisals(db, provider, epoch):
                 assert attention_id in item["state_pressure"]["source_ids"]["history"]
                 if key == policy["selected_action"]:
                     assert attention_id in selected_ids
-                cue, = rows(db, "SELECT text,external,evidence_class,created_tick FROM memories WHERE id=?", (attention_id,))
+                cue, = rows(db, "SELECT text,external,evidence_class,created_tick,tags_json FROM memories WHERE id=?", (attention_id,))
                 assert cue["external"] == 0 and cue["evidence_class"] == "lived_runtime_memory"
                 assert cue["created_tick"] <= policy["tick"]
                 import re
                 stop = set("the and that this with from into have has for are was were not but you your our their they its can may will would should about than then".split())
                 def terms(text):
                     return set(re.findall(r"[a-z0-9']{3,}", text.lower())) - stop
-                assert terms(cue["text"]) & terms(item["text"][8:]), (key, cue["text"], item["text"])
+                assert (terms(cue["text"]) | set().union(*(terms(tag) for tag in json.loads(cue["tags_json"]) if isinstance(tag,str)))) & terms(item["text"][8:]), (key, cue["text"], item["text"])
             expected_score = item["base"]+item["regulatory"]+item["specific_pressure"]+dev[key]+proc[key]+audit.get("prospective_goals", {}).get("scores", {}).get(key,0.0)+attention
             assert abs(totals[key]-expected_score) < 1e-13, (policy["id"], key, totals[key], expected_score)
             assert abs(item["final_score"]-expected_score) < 1e-13

@@ -544,7 +544,7 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
 static int co_offer_dream_attention(sqlite3 *db,const char *offer,double *pressure,char **memory){
  sqlite3_stmt *q=NULL;int rc,ok=0;const char *id;double bonus;
  *pressure=0.;*memory=NULL;
- if(sqlite3_prepare_v2(db,"SELECT id,dream_bonus FROM co_policy_history WHERE dream_bonus>0 AND access>0 AND external=0 AND rt10_exact_overlap(text,?1) ORDER BY dream_bonus DESC,id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,offer))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT id,dream_bonus FROM co_policy_history WHERE dream_bonus>0 AND access>0 AND external=0 AND (rt10_exact_overlap(text,?1) OR EXISTS(SELECT 1 FROM json_each(tags_json) j WHERE j.type='text' AND rt10_exact_overlap(CAST(j.value AS TEXT),?1))) ORDER BY dream_bonus DESC,id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,offer))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_DONE){ok=1;goto done;}
  if(rc!=SQLITE_ROW||!(id=col_text(q,0))||!isfinite(bonus=sqlite3_column_double(q,1))||bonus<=0.||bonus>.100000001||!(*memory=sqlite3_mprintf("%s",id)))goto done;
