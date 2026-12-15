@@ -544,6 +544,9 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
 static int co_offer_dream_attention(sqlite3 *db,const char *offer,double *pressure,char **memory){
  sqlite3_stmt *q=NULL;int rc,ok=0;const char *id;double bonus;
  *pressure=0.;*memory=NULL;
+ /* Independent causal control: preserve retrieval and remove only the
+  * candidate-specific dream attention contribution at the action boundary. */
+ {const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_DREAM_ATTENTION_LESION");if(lesion&&!strcmp(lesion,"1"))return 1;}
  if(sqlite3_prepare_v2(db,"SELECT id,dream_bonus FROM co_policy_history WHERE dream_bonus>0 AND access>0 AND external=0 AND (rt10_exact_overlap(text,?1) OR EXISTS(SELECT 1 FROM json_each(tags_json) j WHERE j.type='text' AND rt10_exact_overlap(CAST(j.value AS TEXT),?1))) ORDER BY dream_bonus DESC,id LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,offer))goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_DONE){ok=1;goto done;}

@@ -734,6 +734,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         common_env.pop("PRETORIUS_EXPERIMENTAL_DREAM_ASSOCIATION",None)
         common_env.pop("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION",None)
         common_env["PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION"]="0"
+        common_env["PRETORIUS_EXPERIMENTAL_DREAM_ATTENTION_LESION"]="0"
         seed_db,seed_world=copy_pair(db,world,a.out/"dream-decision-matched-input")
         previous_choices=table(seed_db,"SELECT id FROM policy_decisions WHERE trigger='native_situated_source_choice' ORDER BY id")
         observed=run_pair(seed_db,seed_world,"observe",common_env)
@@ -752,12 +753,13 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         decisions={}
         matched_queries={}
         shared_populations={}
-        for label in ("intact","lesion","sham","restored"):
+        for label in ("intact","lesion","attention_lesion","sham","restored"):
             copy_db,copy_world=copy_pair(seed_db,seed_world,a.out/("dream-decision-"+label))
             assert native("certified-fingerprint",copy_db)["state_sha256"]==seed_fingerprint
             assert hashlib.sha256(copy_world.read_bytes()).hexdigest()==seed_world_sha
             env=dict(common_env)
             env["PRETORIUS_EXPERIMENTAL_DREAM_RETRIEVAL_LESION"]="1" if label=="lesion" else "0"
+            env["PRETORIUS_EXPERIMENTAL_DREAM_ATTENTION_LESION"]="1" if label=="attention_lesion" else "0"
             proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
                                  str(a.tower),str(copy_world),epoch,str(copy_db),
                                  str(a.exe),str(key),"reserve"],env=env,
@@ -810,7 +812,7 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                     stop=set("the and that this with from into have has for are was were not but you your our their they its can may will would should about than then".split())
                     words=lambda text:set(re.findall(r"[a-z0-9']{3,}",text.lower()))-stop
                     assert (words(cue_text)|set().union(*(words(tag) for tag in json.loads(tags) if isinstance(tag,str))))&words(offer["text"][8:]),(cue_text,tags,offer["text"])
-                if label=="lesion":
+                if label in ("lesion","attention_lesion"):
                     assert attention==0 and attention_id is None
                 prospective=audit.get("prospective_goals",{}).get("scores",{}).get(offer_key,0.)
                 total=sum(offer[k] for k in ("base","regulatory","specific_pressure","developmental_pressure","procedural_pressure","dream_attention_pressure"))+prospective
@@ -834,7 +836,11 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                                      str(a.exe),str(key),"dispatch"],env=env,
                                     capture_output=True,text=True,timeout=180)
             assert executed.returncode==0,(label,executed.stderr)
-            assert json.loads(executed.stdout)["pending"]==pending
+            dispatch=json.loads(executed.stdout)
+            assert dispatch["pending"]==pending
+            assert dispatch["dispatched_only"] is True
+            assert dispatch["pulse_receipt"]["requestId"]=="native_"+pending["policy"]
+            assert dispatch["pulse_receipt"]["elapsed"]>0
             decisions[label]["dispatched_choice"]=pending["choice"]
             decisions[label]["dispatch_verified"]=True
         # Sham and restoration must reproduce the complete numerical result,
@@ -847,6 +853,12 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         assert hashlib.sha256(seed_db.read_bytes()).hexdigest()==seed_sha
         assert hashlib.sha256(seed_world.read_bytes()).hexdigest()==seed_world_sha
         assert any(v["attention"]>0 for v in decisions["intact"]["history"].values()), decisions
+        assert matched_queries["attention_lesion"]==matched_queries["intact"]
+        assert shared_populations["attention_lesion"]==shared_populations["intact"]
+        for k,h in decisions["intact"]["history"].items():
+            assert decisions["attention_lesion"]["history"][k]==dict(h,attention=0.,attention_memory=None)
+            assert math.isclose(decisions["intact"]["offers"][k]-decisions["attention_lesion"]["offers"][k],h["attention"],abs_tol=1e-12,rel_tol=1e-12)
+        print(json.dumps(dict(experiment="dream-attention-only-action-lesion",retrieval_unchanged=True,exact_score_delta=True,winner_changed=decisions["intact"]["choice"]!=decisions["attention_lesion"]["choice"],behavioral_qualification=False)),flush=True)
         assert hashlib.sha256(db.read_bytes()).hexdigest()==before_db
         assert hashlib.sha256(world.read_bytes()).hexdigest()==before_world
         for label in ("lesion","sham","restored"):
