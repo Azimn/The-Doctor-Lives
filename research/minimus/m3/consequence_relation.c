@@ -54,3 +54,20 @@ int cr_conclave_direction(const cr_prediction *p,const cr_receipt *action,
         return 0;
     return p->expected_after==link->after ? 1 : 2;
 }
+/* An actual prospective reading cannot know a future event ID. Bind an
+ * unbound, pre-action prediction to a verified consequence exactly once in
+ * the caller-owned record. A nonmatch leaves the output unchanged. The
+ * caller must persist the bound record atomically with its evidence receipt. */
+int cr_conclave_bind(const cr_prediction *p,const cr_receipt *action,
+                     const cr_receipt *outcome,const cr_link *link,
+                     cr_prediction *bound) {
+    cr_prediction candidate;
+    int direction;
+    if (!p || !bound || p->action || !cr_eligible(action,outcome,link))
+        return 0;
+    candidate=*p;
+    candidate.action=link->action;
+    direction=cr_conclave_direction(&candidate,action,outcome,link);
+    if (direction) *bound=candidate;
+    return direction;
+}

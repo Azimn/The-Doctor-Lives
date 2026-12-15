@@ -58,4 +58,7 @@ def run(cc='gcc'):
         for field,val in [('verified',0),('sequence',0),('after',10),('outcome',33)]:
             assert direction(link=change(l,**{field:val}))==0;cases+=1
         print(json.dumps({'compiler':cc,'native_c99':True,'intact':intact,'lesion':lesion,'sham':sham,'restored':restored,'negative_controls':cases,'library_bytes':libpath.stat().st_size,'prediction_bytes':C.sizeof(Prediction),'receipt_bytes':C.sizeof(Receipt),'link_bytes':C.sizeof(Link)},sort_keys=True))
-if __name__=='__main__':run()
+if __name__=='__main__':
+    assert __debug__
+    import sys
+    run(sys.argv[1] if len(sys.argv)>1 else 'gcc')

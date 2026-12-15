@@ -66,6 +66,14 @@ jobs:
       - name: Verify situated Conclave interpretation continuity
         working-directory: research/minimus/runtime
         run: python test_situated_conclave_prior.py
+      - name: Verify native prospective Conclave evidence and receipt binding
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          set -o pipefail
+          python ../m3/test_conclave_evidence_native.py "$CC" | tee build/conclave-evidence.json
+          python ../m3/test_conclave_binding.py "$CC" | tee build/conclave-binding.json
       - name: Run native cartridge controls
         working-directory: research/minimus/runtime
         run: |
@@ -147,6 +155,8 @@ jobs:
           name: rt-n03-${{ matrix.compiler }}-${{ github.sha }}
           path: |
             research/minimus/runtime/build/runtime-dependencies.txt
+            research/minimus/runtime/build/conclave-evidence.json
+            research/minimus/runtime/build/conclave-binding.json
             research/minimus/runtime/build/rt-n03-results/report.json
             research/minimus/runtime/build/embedded-lexical-report.json
             research/minimus/runtime/build/certified-subject-form.json
