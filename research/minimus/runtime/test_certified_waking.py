@@ -775,14 +775,14 @@ def run(a):
     # and retain the later snapshot as a positive concern-driven control.
     assert table(concern_source,"SELECT count(*) FROM concerns WHERE status='open'")==[(0,)]
     assert table(social_source,"SELECT count(*) FROM concerns WHERE status='open'")[0][0]>0
-    for source,cohort,expected in ((concern_source,"quiet",[True,False,False]),
+    for attention_source,cohort,expected in ((concern_source,"quiet",[True,False,False]),
                                    (social_source,"concern",[True,True,True])):
         attention=[]
         for label,body in (("question","I hear Rosa Brandl say: Is the flask sealed?"),
                            ("statement","I hear Rosa Brandl say: The flask is sealed."),
                            ("quoted",'I hear Rosa Brandl say: "Is the flask sealed?"')):
             branch=a.out/("expression-attention-"+cohort+"-"+label+".sqlite3")
-            shutil.copyfile(source,branch)
+            shutil.copyfile(attention_source,branch)
             result=call(*packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl"))
             attention.append(result["deliberation_performed"])
             if result["deliberation_performed"]:
