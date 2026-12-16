@@ -770,20 +770,26 @@ def run(a):
     utterances=[("Rosa Brandl","I hear Rosa Brandl say: The flask is blue. Is it sealed?"),
                 ("Henry Frankenstein","I hear Henry Frankenstein say: The flask is not blue. Is it sealed?"),
                 ("Rosa Brandl","I hear Rosa Brandl say: \"Is it sealed?\" I do not know.")]
-    # Matched fresh subjects isolate question attention from prior concerns.
-    attention=[]
-    for label,body in (("question","I hear Rosa Brandl say: Is the flask sealed?"),
-                       ("statement","I hear Rosa Brandl say: The flask is sealed."),
-                       ("quoted",'I hear Rosa Brandl say: "Is the flask sealed?"')):
-        branch=a.out/("expression-attention-"+label+".sqlite3")
-        shutil.copyfile(social_source,branch)
-        result=call(*packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl"))
-        attention.append(result["deliberation_performed"])
-        if label=="question":
-            assert result["deliberation_performed"] is True
-            assert result["policy_projection"]["thought_id"]
-            assert table(branch,"SELECT count(*) FROM thoughts WHERE id=?",(result["policy_projection"]["thought_id"],))==[(1,)]
-    assert attention==[True,False,False],attention
+    # The pre-social snapshot already contains an open danger concern.
+    # Use the earlier genuine pre-concern snapshot for the lexical contrast,
+    # and retain the later snapshot as a positive concern-driven control.
+    assert table(concern_source,"SELECT count(*) FROM concerns WHERE status='open'")==[(0,)]
+    assert table(social_source,"SELECT count(*) FROM concerns WHERE status='open'")[0][0]>0
+    for source,cohort,expected in ((concern_source,"quiet",[True,False,False]),
+                                   (social_source,"concern",[True,True,True])):
+        attention=[]
+        for label,body in (("question","I hear Rosa Brandl say: Is the flask sealed?"),
+                           ("statement","I hear Rosa Brandl say: The flask is sealed."),
+                           ("quoted",'I hear Rosa Brandl say: "Is the flask sealed?"')):
+            branch=a.out/("expression-attention-"+cohort+"-"+label+".sqlite3")
+            shutil.copyfile(source,branch)
+            result=call(*packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl"))
+            attention.append(result["deliberation_performed"])
+            if result["deliberation_performed"]:
+                thought_id="thought_"+hashlib.sha256(result["event_id"].encode()).hexdigest()[:32]
+                assert table(branch,"SELECT count(*) FROM thoughts WHERE id=? AND tick=? AND trigger='event'",(thought_id,result["waking_tick"]))==[(1,)]
+        assert attention==expected,(cohort,attention)
+        check("Expression question attention "+cohort,True)
     heard=[]
     for i,(speaker,body) in enumerate(utterances):
         args=packet(dialogue_db,"ear","auditory","expression-move-"+str(i),body,appraisal={"social":.2},actor=speaker)
