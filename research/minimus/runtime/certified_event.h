@@ -183,6 +183,15 @@ static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const un
  snprintf(rounded,sizeof rounded,"%.15f",sqlite3_column_double(q,0));fatigue=strtod(rounded,NULL);
  *thought=a[8]>=.8||pressure>=(fabs(fatigue-.5)>.15?1.35:1.)||sqlite3_column_int(q,1);
  sqlite3_finalize(q);q=NULL;
+ /* A directly heard question is an attention opportunity, not a fact or
+  * an instruction to speak. Use only the lexical projection created in
+  * this same authenticated acquisition, and retain the full context. */
+ if(actor&&!*thought){
+  hex_digest(text,n,hash);
+  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.meta m JOIN json_each(m.value,'$.spans') j WHERE m.key LIKE 'expression:heard-moves:%' AND json_extract(m.value,'$.event_id')=?1 AND json_extract(m.value,'$.actor')=?2 AND json_extract(m.value,'$.tick')=?3 AND json_extract(m.value,'$.content_sha256')=?4 AND json_extract(m.value,'$.status')='segmented' AND (json_extract(j.value,'$.flags') & 1)!=0)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  *thought=sqlite3_column_int(q,0);
+  sqlite3_finalize(q);q=NULL;
+ }
  if(*thought){
   if(!(query=sqlite3_mprintf("%.*s",(int)n,text)))goto done;
   hex_digest((const unsigned char*)evt,strlen(evt),hash);

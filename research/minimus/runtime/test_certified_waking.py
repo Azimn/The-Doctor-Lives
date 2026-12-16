@@ -770,6 +770,20 @@ def run(a):
     utterances=[("Rosa Brandl","I hear Rosa Brandl say: The flask is blue. Is it sealed?"),
                 ("Henry Frankenstein","I hear Henry Frankenstein say: The flask is not blue. Is it sealed?"),
                 ("Rosa Brandl","I hear Rosa Brandl say: \"Is it sealed?\" I do not know.")]
+    # Matched fresh subjects isolate question attention from prior concerns.
+    attention=[]
+    for label,body in (("question","I hear Rosa Brandl say: Is the flask sealed?"),
+                       ("statement","I hear Rosa Brandl say: The flask is sealed."),
+                       ("quoted",'I hear Rosa Brandl say: "Is the flask sealed?"')):
+        branch=a.out/("expression-attention-"+label+".sqlite3")
+        shutil.copyfile(social_source,branch)
+        result=call(*packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl"))
+        attention.append(result["deliberation_performed"])
+        if label=="question":
+            assert result["deliberation_performed"] is True
+            assert result["policy_projection"]["thought_id"]
+            assert table(branch,"SELECT count(*) FROM thoughts WHERE id=?",(result["policy_projection"]["thought_id"],))==[(1,)]
+    assert attention==[True,False,False],attention
     heard=[]
     for i,(speaker,body) in enumerate(utterances):
         args=packet(dialogue_db,"ear","auditory","expression-move-"+str(i),body,appraisal={"social":.2},actor=speaker)
