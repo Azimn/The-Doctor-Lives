@@ -201,7 +201,27 @@ static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const un
    * owning Noesis policy actually selected a social approach. No text
    * realization, factual assertion or delivery is authorized here. */
   if(direct_question){
-   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:event-intent:'||?1,json_object('event_id',?1,'actor',?2,'tick',?3,'thought_id',t.id,'policy_id',p.id,'intent',CASE WHEN p.selected_action IN ('approach','cooperate') THEN 'consider_reply' ELSE 'defer' END,'status','unresolved') FROM main.thoughts t JOIN main.policy_decisions p ON t.generated_by='neural_policy:'||p.id WHERE t.id='thought_'||substr(?4,1,32) AND t.tick=?3 AND p.tick=?3 AND t.trigger='event'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+   if(sqlite3_prepare_v2(db,
+    "INSERT INTO main.meta(key,value) SELECT 'expression:event-intent:'||?1,"
+    "json_object('event_id',?1,'actor',?2,'tick',?3,'thought_id',t.id,'policy_id',p.id,"
+    "'intent',CASE WHEN p.selected_action IN ('approach','cooperate') THEN 'consider_reply' ELSE 'defer' END,"
+    "'status','unresolved','memory_id',m.id,'source',m.source,"
+    "'content_sha256',json_extract(h.value,'$.content_sha256'),"
+    "'question_spans',json((SELECT json_group_array(json(span.value)) FROM json_each(h.value,'$.spans') span WHERE (json_extract(span.value,'$.flags') & 1)!=0)))"
+    " FROM main.thoughts t JOIN main.policy_decisions p ON t.generated_by='neural_policy:'||p.id"
+    " JOIN main.events e ON e.id=?1 JOIN main.memories m ON m.source_event_id=e.id"
+    " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id"
+    " WHERE t.id='thought_'||substr(?4,1,32) AND t.tick=?3 AND p.tick=?3 AND t.trigger='event'"
+    " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind"
+    " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
+    " AND e.tick=?3 AND m.created_tick=e.tick AND m.source=e.source"
+    " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')=?2"
+    " AND json_extract(h.value,'$.memory_id')=m.id AND json_extract(h.value,'$.event_id')=e.id"
+    " AND json_extract(h.value,'$.source')=m.source AND json_extract(h.value,'$.actor')=?2"
+    " AND json_extract(h.value,'$.tick')=?3 AND json_extract(h.value,'$.status')='segmented'"
+    " AND json_extract(h.value,'$.authority')='lexical_only'"
+    " AND EXISTS(SELECT 1 FROM json_each(h.value,'$.spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0)",
+    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
    sqlite3_finalize(q);q=NULL;
   }
   rt_fault("sensory-event-thought");

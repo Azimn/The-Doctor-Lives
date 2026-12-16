@@ -783,7 +783,8 @@ def run(a):
                            ("quoted",'I hear Rosa Brandl say: "Is the flask sealed?"')):
             branch=a.out/("expression-attention-"+cohort+"-"+label+".sqlite3")
             shutil.copyfile(attention_source,branch)
-            result=call(*packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl"))
+            attention_packet=packet(branch,"ear","auditory","expression-attention",body,appraisal={"social":.2},actor="Rosa Brandl")
+            result=call(*attention_packet)
             attention.append(result["deliberation_performed"])
             if result["deliberation_performed"]:
                 thought_id="thought_"+hashlib.sha256(result["event_id"].encode()).hexdigest()[:32]
@@ -797,6 +798,16 @@ def run(a):
                 action=table(branch,"SELECT selected_action FROM policy_decisions WHERE id=?",(intent["policy_id"],))[0][0]
                 assert intent["intent"]==("consider_reply" if action in ("approach","cooperate") else "defer")
                 assert intent["status"]=="unresolved"
+                assert intent["memory_id"]==result["memory_id"]
+                assert intent["content_sha256"]==hashlib.sha256(body.encode()).hexdigest()
+                assert intent["source"]==table(branch,"SELECT source FROM memories WHERE id=?",(result["memory_id"],))[0][0]
+                moves=json.loads(table(branch,"SELECT value FROM meta WHERE key=?",("expression:heard-moves:"+result["memory_id"],))[0][0])
+                assert intent["question_spans"]==[m for m in moves["spans"] if m["flags"]&1]
+                assert intent["question_spans"] and all(body.encode()[m["offset"]:m["offset"]+m["length"]].rstrip().endswith(b"?") for m in intent["question_spans"])
+                before_intent_replay=sha(branch)
+                call(*attention_packet,code=2)
+                assert sha(branch)==before_intent_replay
+                assert table(branch,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+result["event_id"],))==intents
             else:
                 assert not intents
         assert attention==expected,(cohort,attention)
