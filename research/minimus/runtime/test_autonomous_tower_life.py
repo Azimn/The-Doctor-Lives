@@ -122,6 +122,11 @@ def verify_assembly(db,native):
         intent, raw=table(db,"SELECT value, json_extract(value,'$.intent') FROM meta WHERE key=?",("expression:tower-intent:"+pid,))[0]
         audit=json.loads(intent)
         assert audit["public"] is True and audit["content_sha256"]==digest
+        assert audit["lifecycle_version"]==1 and audit["status"]=="resolved"
+        assert audit["delivery_key"]==key
+        clocks=table(db,"SELECT before_tick,before_neural_tick FROM emissions WHERE delivery_key=?",(key,))[0]
+        assert (audit["prepared_tick"],audit["prepared_neural_tick"])==clocks
+        assert audit["resolved_tick"]==clocks[0]+1
         assert audit["observation_memory_id"]==table(db,"SELECT json_extract(state_pressure_json,'$.observation_memory_id') FROM policy_decisions WHERE id=?",(pid,))[0][0]
         # Verify source rather than trusting the expressive report's wording.
         if raw=="experience_report":
@@ -153,6 +158,8 @@ def verify_assembly(db,native):
         assert hashlib.sha256(transcript.read_bytes()).hexdigest()==digest
         memories=table(db,"SELECT id,text FROM memories WHERE source=? AND kind='confirmed_written_utterance' AND external=0",("local-emission:"+key,))
         assert len(memories)==1 and content in memories[0][1]
+        assert audit["self_heard_memory_id"]==memories[0][0]
+        assert table(db,"SELECT source_event_id,created_tick FROM memories WHERE id=?",(memories[0][0],))==[(audit["self_heard_event_id"],audit["resolved_tick"])]
         entry=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:acquisition:"+memories[0][0],))[0][0])
         assert entry["content"][0]["organ"]=="Expression" and entry["content"][0]["mode"]=="self_perception"
         assert entry["memory_binding"]["id"]==memories[0][0]
@@ -485,6 +492,8 @@ S.save(file,s);"""
         token.write_text(hmac.new(bytes.fromhex(KEY),msg.encode(),hashlib.sha256).hexdigest())
         again=native("certified-tower-expression-ack",db,epoch,pid,token)
         assert again["replayed"] and hashlib.sha256(db.read_bytes()).hexdigest()==before
+        resolved=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("expression:tower-intent:"+pid,))[0][0])
+        assert resolved["status"]=="resolved" and resolved["self_heard_memory_id"]==again["memory_id"]
         assert again["memory_id"] in native("policy-bridge",db,"--certified-retrieval")["owned_memory_ids"]
         request=table(db,"SELECT prior_tick,final_tick FROM minimus_native_requests WHERE id=?",("tower-expression:"+pid,))
         assert len(request)==1 and request[0][1]==request[0][0]+1

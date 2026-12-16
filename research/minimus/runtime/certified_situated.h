@@ -213,8 +213,35 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
  if(sqlite3_prepare_v2(db,"INSERT INTO main.emissions(delivery_key,content,content_sha256,state,before_tick,before_neural_tick) VALUES(?1,?2,?3,'prepared',?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||!INT(4,wake)||!INT(5,neural)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  /* Persist a source-bound public intention beside the existing prepared
-  * emission, in the same owner transaction. This is audit, not authority. */
- if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  * emission, in the same owner transaction. It constrains receipt delivery,
+  * but does not grant independent motor or subject-admission authority. */
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
+
+/* Versioned intentions are consumed only by their own authenticated
+ * emission and self-perception. Older sealed cartridges remain readable.
+ * The caller owns the transaction; a failed binding must roll it back. */
+static int co_expression_intention(sqlite3 *db,const char *policy,const char *key,const min_receipt *receipt,int state,const char *memory,const char *event){
+ sqlite3_stmt *q=NULL;int rc,ok=0,legacy;
+ if(sqlite3_prepare_v2(db,"SELECT json_type(value,'$.lifecycle_version'),json_extract(value,'$.lifecycle_version'),json_extract(value,'$.status'),json_extract(value,'$.delivery_key'),json_extract(value,'$.content_sha256'),json_extract(value,'$.prepared_tick'),json_extract(value,'$.prepared_neural_tick'),json_extract(value,'$.self_heard_memory_id'),json_extract(value,'$.self_heard_event_id'),json_extract(value,'$.resolved_tick') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_DONE){ok=1;goto done;} /* pre-intention journal */
+ if(rc!=SQLITE_ROW)goto done;
+ legacy=sqlite3_column_type(q,0)==SQLITE_NULL;
+ if(legacy){ok=sqlite3_step(q)==SQLITE_DONE;goto done;}
+ if(!eq(q,0,"integer")||sqlite3_column_int(q,1)!=1||!eq(q,2,state==1?"prepared":"resolved")||!eq(q,3,key)||!eq(q,4,receipt->digest)||sqlite3_column_type(q,5)!=SQLITE_INTEGER||sqlite3_column_int64(q,5)!=receipt->tick||sqlite3_column_type(q,6)!=SQLITE_INTEGER||sqlite3_column_int64(q,6)!=receipt->neural_tick)goto done;
+ if(state==1){
+  if(sqlite3_column_type(q,7)!=SQLITE_NULL||sqlite3_column_type(q,8)!=SQLITE_NULL||sqlite3_column_type(q,9)!=SQLITE_NULL)goto done;
+ }else{
+  if(sqlite3_column_type(q,7)!=SQLITE_TEXT||sqlite3_column_type(q,8)!=SQLITE_TEXT||sqlite3_column_type(q,9)!=SQLITE_INTEGER||receipt->tick>=LLONG_MAX-1||sqlite3_column_int64(q,9)!=receipt->tick+1||(memory&&!eq(q,7,memory))||(event&&!eq(q,8,event)))goto done;
+ }
+ if(sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(state==1&&memory&&event){
+  if(receipt->tick>=LLONG_MAX-1||sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.status','resolved','$.self_heard_memory_id',?2,'$.self_heard_event_id',?3,'$.resolved_tick',?4) WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,memory)||!TEXT(3,event)||!INT(4,receipt->tick+1)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ }
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
@@ -228,6 +255,7 @@ static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,
  k=snprintf(key,100,"tower-conversation:%s",policy);if(k<0||k>=100)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE p.id=?1 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND json_extract(?2,'$.epoch')=?3 AND c.status IN ('open','overdue','kept','broken') AND EXISTS(SELECT 1 FROM main.memories m JOIN main.events e ON e.id=m.source_event_id WHERE m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') AND m.kind='virtual_world_observation' AND m.external=0 AND e.external=0 AND e.source=m.source AND e.tick=m.created_tick AND substr(m.source,1,length('virtual-world:small-tower:'||?3||':observation:'))='virtual-world:small-tower:'||?3||':observation:')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,b->world)||!TEXT(3,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE||!expression_schema(db))goto done;
  rc=min_speech_inspect_snapshot(db,(min_span){key,k},receipt);
+ if((rc==1||rc==3)&&!co_expression_intention(db,policy,key,receipt,rc,NULL,NULL))rc=-1;
  done:sqlite3_finalize(q);return rc;
 }
 static int co_expression_preview(sqlite3 *db,const Boundary *b,const char *epoch,const char *policy){
@@ -256,7 +284,7 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  if(rc==3){
   if(k!=SQLITE_ROW||!eq(q,0,intent)||sqlite3_column_int64(q,1)!=receipt.neural_tick||receipt.neural_tick>=LLONG_MAX-1||sqlite3_column_int64(q,2)!=receipt.neural_tick+1||sqlite3_step(q)!=SQLITE_DONE)goto done;
   sqlite3_finalize(q);q=NULL;
-  if(strcmp(receipt.sink,"local-written-transcript")||receipt.tick>=LLONG_MAX-1||hearing_find(db,source,receipt.tick+1,evt,mem)!=1||!EXEC("COMMIT"))goto done;
+  if(strcmp(receipt.sink,"local-written-transcript")||receipt.tick>=LLONG_MAX-1||hearing_find(db,source,receipt.tick+1,evt,mem)!=1||!co_expression_intention(db,policy,key,&receipt,3,mem,evt)||!EXEC("COMMIT"))goto done;
   printf("{\"acknowledged\":true,\"replayed\":true,\"memory_id\":\"%s\"}\n",mem);ok=1;goto done;
  }
  if(k!=SQLITE_DONE)goto done;
@@ -283,7 +311,7 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?4,?5,?6)",-1,&q,NULL)!=SQLITE_OK||
     !TEXT(1,request)||!TEXT(2,intent)||!INT(3,c->tick)||!INT(4,s.tick)||!TEXT(5,hash)||!INT(6,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!custody_write(db,0,NULL))goto done;
+ if(!co_expression_intention(db,policy,key,&receipt,1,mem,evt)||!custody_write(db,0,NULL))goto done;
  rt_fault("tower-expression-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("tower-expression-after-commit");
  printf("{\"acknowledged\":true,\"replayed\":false,\"memory_id\":\"%s\"}\n",mem);ok=1;
  done:sqlite3_finalize(q);if(secret){memset(secret,0,strlen(secret));sqlite3_free(secret);}sqlite3_free(message);sqlite3_free(source);sqlite3_free(text);sqlite3_free(projection);release_bytes(&token);release_bytes(&image);release_boundary(&after);return ok;
