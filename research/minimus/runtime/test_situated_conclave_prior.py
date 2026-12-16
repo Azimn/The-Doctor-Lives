@@ -179,6 +179,41 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == expected
     db.execute("INSERT INTO conclave_support VALUES('old','now','for','world_verified','','')")
     assert choose() == [("possible old", "question old", 3)]
+    # Current authenticated evidence must not be masked by a newer reading
+    # sharing a symbolic key but asking a different question.
+    for table in ("conclave_support", "conclave_readings", "memories", "events", "rt10_memory_owned"):
+        db.execute("DELETE FROM " + table)
+    reading("now", 20, key="shared", tradition="first")
+    reading("old", 5, key="shared", tradition="first")
+    reading("newer", 15, key="shared", tradition="first")
+    reading("other-old", 12, key="other", tradition="second")
+    reading("other-now", 20, key="other", tradition="second")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='other-now'")
+    assert choose() == [("possible newer", "question newer", 0), ("possible other-old", "question other-old", 0)]
+    db.execute("INSERT INTO conclave_support VALUES('old','now','against','world_verified','','')")
+    intact = [("possible old", "question old", 2), ("possible other-old", "question other-old", 0)]
+    assert choose() == intact
+    # Lesion removes the specific evidence, not the underlying owned memory.
+    db.execute("DELETE FROM conclave_support WHERE reading_id='old'")
+    assert choose() == [("possible newer", "question newer", 0), ("possible other-old", "question other-old", 0)]
+    db.execute("INSERT INTO conclave_support VALUES('old','now','against','world_verified','','')")
+    assert choose() == intact
+    db.execute("UPDATE conclave_support SET note=note WHERE reading_id='old'")
+    assert choose() == intact
+    db.execute("UPDATE conclave_support SET source_kind='reported' WHERE reading_id='old'")
+    assert choose()[0] == ("possible newer", "question newer", 0)
+    db.execute("UPDATE conclave_support SET source_kind='world_verified' WHERE reading_id='old'")
+    assert choose() == intact
+    # Conflicting evidence stays four-valued; scheduling metadata is not truth.
+    db.execute("INSERT INTO conclave_support VALUES('old','now','for','world_verified','','')")
+    assert choose()[0] == ("possible old", "question old", 3)
+    # Independent current evidence also has priority over the three-reading
+    # context budget, even when its original observation was oldest.
+    for i in range(3):
+        reading("distractor-old"+str(i), 16+i, key="d"+str(i), tradition="d"+str(i))
+        reading("distractor-now"+str(i), 20, key="d"+str(i), tradition="d"+str(i))
+        db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id=?", ("distractor-now"+str(i),))
+    assert choose() == [("possible old", "question old", 3), ("possible distractor-old2", "question distractor-old2", 0), ("possible distractor-old1", "question distractor-old1", 0)]
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
 
 

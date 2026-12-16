@@ -289,7 +289,10 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  /* Only source-bound, later owned observations can affect the recalled
   * interpretation's status. Preserve both directions independently. */
  " coalesce((SELECT max(CASE cs.direction WHEN 'for' THEN 1 ELSE 0 END)+"
- " max(CASE cs.direction WHEN 'against' THEN 2 ELSE 0 END)"
+ " max(CASE cs.direction WHEN 'against' THEN 2 ELSE 0 END)+"
+ /* A newly arrived owned evidence link has priority over mere recency.
+  * Bit 4 is scheduling metadata, not a third truth direction. */
+ " max(CASE WHEN sm.created_tick=?2 THEN 4 ELSE 0 END)"
  " FROM main.conclave_support cs JOIN main.events se ON se.id=cs.evidence_ref"
  " JOIN main.memories sm ON sm.source_event_id=se.id JOIN temp.rt10_memory_owned so ON so.id=sm.id"
  " WHERE cs.reading_id=old.id AND cs.source_kind='world_verified'"
@@ -298,8 +301,7 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND sm.kind='virtual_world_observation' AND se.kind=sm.kind AND se.source=sm.source"
  " AND se.tick=sm.created_tick AND sm.created_tick>m.created_tick AND sm.created_tick<=?2"
  " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(se.payload_json,'$.text')=sm.text),0) support,"
- " m.created_tick,old.id,row_number() OVER(PARTITION BY old.tradition_id,old.proposition_key"
- " ORDER BY m.created_tick DESC,old.id) rn"
+ " m.created_tick,old.id"
  " FROM main.conclave_readings old"
  " JOIN main.events e ON e.id=old.source_event_id"
  " JOIN main.memories m ON m.source_event_id=e.id"
@@ -330,12 +332,14 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  /* Repeated identical questions do not erase earlier evidence. Aggregate
   * only eligible copies of the same exact interpretation; keep each
   * support direction independently, not a new factual assertion. */
- ") SELECT r.proposition,r.question,(SELECT max(e.support & 1)+max(e.support & 2)"
+ "), ranked AS (SELECT e.*,row_number() OVER(PARTITION BY e.tradition_id,e.proposition_key"
+ " ORDER BY (e.support & 4) DESC,e.created_tick DESC,e.id) rn FROM eligible e)"
+ " SELECT r.proposition,r.question,(SELECT max(e.support & 1)+max(e.support & 2)"
  " FROM eligible e WHERE e.tradition_id=r.tradition_id AND e.proposition_key=r.proposition_key"
  " AND e.proposition=r.proposition AND e.question=r.question)"
- " FROM eligible r WHERE r.rn=1 ORDER BY r.created_tick DESC,r.id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
- /* Reconsider several distinct unresolved readings, not repeated copies
-  * of the same tradition/proposition. The first remains most recent. */
+ " FROM ranked r WHERE r.rn=1 ORDER BY (r.support & 4) DESC,r.created_tick DESC,r.id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
+ /* Newly acquired evidence precedes ordinary recurring interpretations
+  * within the existing bounded three-reading budget. */
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *p=col_text(q,0),*question=col_text(q,1);
   int support=sqlite3_column_int(q,2);
