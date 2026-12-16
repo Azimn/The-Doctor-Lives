@@ -223,6 +223,11 @@ static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const un
     " AND EXISTS(SELECT 1 FROM json_each(h.value,'$.spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0)",
     -1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
    sqlite3_finalize(q);q=NULL;
+   /* A newer question from the same actor replaces the active opportunity.
+    * Preserve the old question and decision for recall; never close another
+    * actor's opportunity or claim that an answer was delivered. */
+   if(sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.status','superseded','$.superseded_by',?1,'$.resolved_tick',?3) WHERE key LIKE 'expression:event-intent:%' AND json_extract(value,'$.actor')=?2 AND json_extract(value,'$.status')='unresolved' AND json_extract(value,'$.tick')<?3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+   sqlite3_finalize(q);q=NULL;
   }
   rt_fault("sensory-event-thought");
  }else if(!co_neutral_policy(db,&mid,text,n,projection))goto done;
