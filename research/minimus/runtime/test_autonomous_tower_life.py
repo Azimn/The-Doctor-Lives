@@ -109,7 +109,7 @@ def verify_assembly(db,native):
         assert "emissions" in tables
         assert native("certified-speech-status",db,key)["state"]=="acknowledged"
         content,digest,sink,utc=table(db,"SELECT content,content_sha256,sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))[0]
-        prior=table(db,"SELECT EXISTS(SELECT 1 FROM emissions p JOIN emissions c ON c.delivery_key=? JOIN memories m ON m.source='local-emission:'||p.delivery_key JOIN events e ON e.id=m.source_event_id JOIN minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<c.before_tick AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND instr(m.text,p.content)>0)",(key,))[0][0]
+        prior=table(db,"SELECT EXISTS(SELECT 1 FROM emissions p JOIN emissions c ON c.delivery_key=? JOIN memories m ON m.source='local-emission:'||p.delivery_key JOIN events e ON e.id=m.source_event_id JOIN minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<c.before_tick AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?||p.content||? AND p.content=?)",(key,"I see my words appear in the conversation: “","”","Good day. What brings you to the tower today?"))[0][0]
         observation=table(db,"SELECT m.text FROM policy_decisions p JOIN memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') WHERE p.id=?",(pid,))[0][0]
         hungry=any(cue in observation for cue in ("I am painfully hungry.","I could do with something to eat."))
         if "I feel worn out" in observation or "I am getting tired." in observation:
@@ -118,7 +118,7 @@ def verify_assembly(db,native):
         elif hungry:
             expected="Good day. "+("I am quite hungry at present." if "I am painfully hungry." in observation else "I could do with something to eat.")
         else:
-            expected="Good day. I am glad to have another opportunity to talk." if prior else "Good day."
+            expected="Good day. I am glad to have another opportunity to talk." if prior else "Good day. What brings you to the tower today?"
         assert content==expected,(key,content,prior,observation)
         assert sink=="local-written-transcript" and utc
         transcript=pathlib.Path(str(db)+".written-transcript")/(pid+".txt")

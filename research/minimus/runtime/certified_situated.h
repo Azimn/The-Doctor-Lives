@@ -171,13 +171,14 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
  * The caller owns the canonical transaction and seals the same journal. */
 static int expression_prepare_conversation(sqlite3 *db,const char *policy,sqlite3_int64 wake,sqlite3_int64 neural){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists;
- const char *text="Good day.";
- /* Public self-history may inform a subsequent greeting. Do not infer
-  * that the current visitor is the same person, or expose private thought. */
+ const char *text="Good day. What brings you to the tower today?";
+ /* Initiate a public question on the first neutral conversational opportunity.
+  * Only an owned, acknowledged copy of this exact question inhibits repetition.
+  * Do not infer a reply, visitor identity, or disclose private thought. */
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
  if(exists){
-  if(!expression_schema(db)||sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.emissions p JOIN main.memories m ON m.source='local-emission:'||p.delivery_key JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<?1 AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?2||p.content||?3)",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  if(!expression_schema(db)||sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.emissions p JOIN main.memories m ON m.source='local-emission:'||p.delivery_key JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<?1 AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?2||p.content||?3 AND p.content=?4)",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end)||!TEXT(4,text)||sqlite3_step(q)!=SQLITE_ROW)goto done;
   if(sqlite3_column_int(q,0))text="Good day. I am glad to have another opportunity to talk.";
   sqlite3_finalize(q);q=NULL;
  }
