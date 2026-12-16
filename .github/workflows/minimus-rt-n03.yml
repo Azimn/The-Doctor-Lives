@@ -63,6 +63,7 @@ jobs:
           python test_situated_dream.py
           python test_situated_social_recall.py
           python test_expression_question_history.py
+          python test_expression_activity.py "${{ matrix.compiler }}"
           python test_dream_association_chronology.py
       - name: Verify situated Conclave interpretation continuity
         working-directory: research/minimus/runtime

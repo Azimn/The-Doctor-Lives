@@ -76,7 +76,7 @@ static int co_tx_query(sqlite3 *db,sqlite3_stmt **q,const char *prefix,sqlite3_i
  "CASE WHEN origin.active=1 AND oo.id IS NOT NULL AND origin.external=0 "
  "AND origin.evidence_class='lived_runtime_memory' AND origin.created_tick=r.policy_tick "
  "AND substr(origin.source,1,length(?1)+12)=?1||'observation:' "
- "THEN origin.text ELSE NULL END prior "
+ "THEN origin.text ELSE NULL END prior,t.tick "
  "FROM ordered t LEFT JOIN reports r ON r.event_ref=t.id "
  "LEFT JOIN main.memories m ON m.id=r.memory_ref "
  "LEFT JOIN rt10_memory_owned own ON own.id=m.id "
@@ -138,6 +138,34 @@ static int co_tower_experience(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
  if(rc!=SQLITE_DONE||tx_finish(s,out))goto done;
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(prefix);sqlite3_free(s);return ok;
+}
+/* Public experience report from the existing verified terminal stream.
+ * Only non-private activities with an owned successful receipt and origin
+ * are eligible. No arbitrary memory text, private thought or testimony is
+ * copied into speech. Read-only, same epoch and strictly earlier tick. */
+static const char *co_expression_activity_text(const char *operation){
+ if(!strcmp(operation,"read"))return "Good day. I have done some reading since we last spoke.";
+ if(!strcmp(operation,"tend"))return "Good day. I have tended the garden patch since we last spoke.";
+ if(!strcmp(operation,"gather_fuel"))return "Good day. I have gathered wood for the hearth since we last spoke.";
+ if(!strcmp(operation,"draw_water"))return "Good day. I have drawn water since we last spoke.";
+ return NULL;
+}
+static int co_expression_activity(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_int64 after,
+ const char **text,TxEpisode *selected){
+ sqlite3_stmt *q=NULL;TxEpisode e;sqlite3_int64 tick;int rc,ok=0;
+ char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);
+ *text=NULL;memset(selected,0,sizeof *selected);
+ if(!prefix||after<0||after>=wake||!co_tx_query(db,&q,prefix,wake))goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *candidate;
+  if(!co_tx_episode(q,"",&e)||sqlite3_column_type(q,9)!=SQLITE_INTEGER)goto done;
+  tick=sqlite3_column_int64(q,9);
+  if(!e.valid||!e.success||e.rank>TX_DEV_LIMIT||tick<=after||tick>=wake)continue;
+  candidate=co_expression_activity_text(e.action);
+  if(candidate){*selected=e;*text=candidate;}
+ }
+ ok=rc==SQLITE_DONE;
+ done:sqlite3_finalize(q);sqlite3_free(prefix);return ok;
 }
 static char *co_tx_ids(sqlite3 *db,char (*ids)[TX_ID_SIZE],unsigned count){
  sqlite3_str *s=sqlite3_str_new(db);

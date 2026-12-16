@@ -119,6 +119,33 @@ def verify_assembly(db,native):
             expected="Good day. "+("I am quite hungry at present." if "I am painfully hungry." in observation else "I could do with something to eat.")
         else:
             expected="Good day. I am glad to have another opportunity to talk." if prior else "Good day. What brings you to the tower today?"
+        intent, raw=table(db,"SELECT value, json_extract(value,'$.intent') FROM meta WHERE key=?",("expression:tower-intent:"+pid,))[0]
+        audit=json.loads(intent)
+        assert audit["public"] is True and audit["content_sha256"]==digest
+        assert audit["observation_memory_id"]==table(db,"SELECT json_extract(state_pressure_json,'$.observation_memory_id') FROM policy_decisions WHERE id=?",(pid,))[0][0]
+        # Verify source rather than trusting the expressive report's wording.
+        if raw=="experience_report":
+            assert prior and not hungry and "I feel worn out" not in observation and "I am getting tired." not in observation
+            reports={"read":"Good day. I have done some reading since we last spoke.",
+                     "tend":"Good day. I have tended the garden patch since we last spoke.",
+                     "gather_fuel":"Good day. I have gathered wood for the hearth since we last spoke.",
+                     "draw_water":"Good day. I have drawn water since we last spoke."}
+            expected=reports[audit["operation"]]
+            mid=audit["activity_memory_id"]
+            evidence=table(db,"SELECT m.created_tick,m.source,m.external,m.evidence_class,m.text,e.tick,e.source,e.external,e.evidence_class,json_extract(e.payload_json,'$.text') FROM memories m JOIN events e ON e.id=m.source_event_id WHERE m.id=?",(mid,))
+            assert len(evidence)==1
+            mt,ms,mx,mc,body,et,es,ex,ec,event_text=evidence[0]
+            assert mt==et and ms==es and mx==ex==0 and mc==ec=="lived_runtime_memory" and body==event_text
+            assert audit["prior_public_tick"]<mt<table(db,"SELECT tick FROM policy_decisions WHERE id=?",(pid,))[0][0]
+            assert ms.startswith("virtual-world:small-tower:") and ":action:L" in ms
+            proofs=table(db,"SELECT value FROM meta WHERE key LIKE 'small-tower:native-verified-outcome:%' AND json_extract(value,'$.memory_id')=?",(mid,))
+            assert len(proofs)==1
+            proof=json.loads(proofs[0][0])
+            assert proof["operation"]==audit["operation"] and proof["status"]=="kept"
+            assert proof["source_sha256"][:32]==ms[-32:]
+        else:
+            assert audit["activity_memory_id"] is None and audit["operation"] is None
+            assert raw==("condition_report" if hungry or "I feel worn out" in observation or "I am getting tired." in observation else "greeting" if prior else "question")
         assert content==expected,(key,content,prior,observation)
         assert sink=="local-written-transcript" and utc
         transcript=pathlib.Path(str(db)+".written-transcript")/(pid+".txt")

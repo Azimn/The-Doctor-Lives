@@ -6,8 +6,8 @@ import sqlite3
 
 source = pathlib.Path(__file__).with_name("certified_situated.h").read_text()
 body = source.split("static int expression_prepare_conversation(",1)[1]
-literal = body.split('sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.emissions',1)[1].split('",-1,&q,NULL)',1)[0]
-sql = "SELECT EXISTS(SELECT 1 FROM main.emissions" + literal
+sql = body.split('sqlite3_prepare_v2(db,"SELECT coalesce(max(CASE',1)[1].split('",-1,&q,NULL)',1)[0]
+sql = "SELECT coalesce(max(CASE" + sql
 question = "Good day. What brings you to the tower today?"
 prefix = "I see my words appear in the conversation: “"
 suffix = "”"
@@ -43,6 +43,7 @@ with sqlite3.connect(":memory:") as db:
     assert asked()==0 # mismatched event
     db.execute("UPDATE events SET payload_json=?",(json.dumps({"text":text}),))
     assert asked()==1
+    assert db.execute(sql,(20,prefix,suffix,question)).fetchone()==(1,11)
     db.execute("DELETE FROM rt10_memory_owned")
     assert asked()==0
     db.execute("INSERT INTO rt10_memory_owned VALUES('m')")
