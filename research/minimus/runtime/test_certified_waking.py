@@ -763,6 +763,34 @@ def run(a):
     old=sha(weather_db);call("certified-weather-start",weather_db,start_mem,weather_start["waking_tick"],code=2)
     check("weather cannot be reset or replayed",sha(weather_db)==old)
     weather_resources=[]
+    # Separate native branch: actual signed auditory social acquisition,
+    # not a synthetic row or a change to the donor comparison.
+    dialogue_db=a.out/"expression-heard-moves.sqlite3"
+    shutil.copyfile(social_source,dialogue_db)
+    utterances=[("Rosa Brandl","I hear Rosa Brandl say: The flask is blue. Is it sealed?"),
+                ("Henry Frankenstein","I hear Henry Frankenstein say: The flask is not blue. Is it sealed?"),
+                ("Rosa Brandl","I hear Rosa Brandl say: \"Is it sealed?\" I do not know.")]
+    heard=[]
+    for i,(speaker,body) in enumerate(utterances):
+        args=packet(dialogue_db,"ear","auditory","expression-move-"+str(i),body,appraisal={"social":.2},actor=speaker)
+        got=call(*args)
+        mid=got["memory_id"]
+        row=table(dialogue_db,"SELECT value FROM meta WHERE key=?",("expression:heard-moves:"+mid,))
+        assert len(row)==1
+        move=json.loads(row[0][0]);raw=body.encode()
+        assert move["actor"]==speaker and move["event_id"]==got["event_id"] and move["memory_id"]==mid
+        assert move["content_sha256"]==hashlib.sha256(raw).hexdigest()
+        assert move["authority"]=="lexical_only" and move["status"]=="segmented"
+        assert b"".join(raw[m["offset"]:m["offset"]+m["length"]] for m in move["spans"])==raw
+        assert table(dialogue_db,"SELECT text FROM memories WHERE id=?",(mid,))==[(body,)]
+        if i<2:assert any(m["flags"]&1 for m in move["spans"])
+        else:assert any(m["flags"]&2 for m in move["spans"])
+        heard.append(mid)
+        before=sha(dialogue_db)
+        call(*args,code=2)
+        assert sha(dialogue_db)==before
+    assert len(set(heard))==3
+    check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
