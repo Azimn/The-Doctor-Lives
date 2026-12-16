@@ -170,7 +170,7 @@ static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *
  done:sqlite3_finalize(q);sqlite3_free(id);sqlite3_free(description);return ok;
 }
 static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const char *actor,const HearingTime *stamp,char **projection,int *changed,int *thought){
- Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0;
+ Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0,direct_question=0;
  double pressure=fabs(a[0])+fabs(a[1])+fmax(a[8],0.)+fmax(a[5],0.)+fmax(a[3]-a[4],0.),fatigue;
  *thought=0;
  if(actor&&!co_social_update(db,tick,text,n,a,evt,actor))goto done;
@@ -186,16 +186,24 @@ static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const un
  /* A directly heard question is an attention opportunity, not a fact or
   * an instruction to speak. Use only the lexical projection created in
   * this same authenticated acquisition, and retain the full context. */
- if(actor&&!*thought){
+ if(actor){
   hex_digest(text,n,hash);
   if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.meta m JOIN json_each(m.value,'$.spans') j WHERE m.key LIKE 'expression:heard-moves:%' AND json_extract(m.value,'$.event_id')=?1 AND json_extract(m.value,'$.actor')=?2 AND json_extract(m.value,'$.tick')=?3 AND json_extract(m.value,'$.content_sha256')=?4 AND json_extract(m.value,'$.status')='segmented' AND (json_extract(j.value,'$.flags') & 1)!=0)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_ROW)goto done;
-  *thought=sqlite3_column_int(q,0);
+  direct_question=sqlite3_column_int(q,0);
+  *thought=*thought||direct_question;
   sqlite3_finalize(q);q=NULL;
  }
  if(*thought){
   if(!(query=sqlite3_mprintf("%.*s",(int)n,text)))goto done;
   hex_digest((const unsigned char*)evt,strlen(evt),hash);
   if(!co_context_think(db,c,tick,rev,query,"event",hash,stamp,projection))goto done;
+  /* Preserve an unresolved communicative opportunity only when the
+   * owning Noesis policy actually selected a social approach. No text
+   * realization, factual assertion or delivery is authorized here. */
+  if(direct_question){
+   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:event-intent:'||?1,json_object('event_id',?1,'actor',?2,'tick',?3,'thought_id',t.id,'policy_id',p.id,'intent',CASE WHEN p.selected_action IN ('approach','cooperate') THEN 'consider_reply' ELSE 'defer' END,'status','unresolved') FROM main.thoughts t JOIN main.policy_decisions p ON t.generated_by='neural_policy:'||p.id WHERE t.id='thought_'||substr(?4,1,32) AND t.tick=?3 AND p.tick=?3 AND t.trigger='event'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,evt)||!TEXT(2,actor)||!INT(3,tick)||!TEXT(4,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+   sqlite3_finalize(q);q=NULL;
+  }
   rt_fault("sensory-event-thought");
  }else if(!co_neutral_policy(db,&mid,text,n,projection))goto done;
  ok=1;

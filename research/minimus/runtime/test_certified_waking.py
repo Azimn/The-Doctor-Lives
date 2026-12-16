@@ -788,6 +788,17 @@ def run(a):
             if result["deliberation_performed"]:
                 thought_id="thought_"+hashlib.sha256(result["event_id"].encode()).hexdigest()[:32]
                 assert table(branch,"SELECT count(*) FROM thoughts WHERE id=? AND tick=? AND trigger='event'",(thought_id,result["waking_tick"]))==[(1,)]
+            intents=table(branch,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+result["event_id"],))
+            if label=="question":
+                assert len(intents)==1
+                intent=json.loads(intents[0][0])
+                assert intent["actor"]=="Rosa Brandl" and intent["event_id"]==result["event_id"]
+                assert intent["tick"]==result["waking_tick"] and intent["thought_id"]==thought_id
+                action=table(branch,"SELECT selected_action FROM policy_decisions WHERE id=?",(intent["policy_id"],))[0][0]
+                assert intent["intent"]==("consider_reply" if action in ("approach","cooperate") else "defer")
+                assert intent["status"]=="unresolved"
+            else:
+                assert not intents
         assert attention==expected,(cohort,attention)
         check("Expression question attention "+cohort,True)
     heard=[]
