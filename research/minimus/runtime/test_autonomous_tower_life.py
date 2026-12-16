@@ -126,10 +126,10 @@ def verify_assembly(db,native):
         # Verify source rather than trusting the expressive report's wording.
         if raw=="experience_report":
             assert prior and not hungry and "I feel worn out" not in observation and "I am getting tired." not in observation
-            reports={"read":"Good day. I have done some reading since we last spoke.",
-                     "tend":"Good day. I have tended the garden patch since we last spoke.",
-                     "gather_fuel":"Good day. I have gathered wood for the hearth since we last spoke.",
-                     "draw_water":"Good day. I have drawn water since we last spoke."}
+            reports={"read":"Good day. I have done some reading recently.",
+                     "tend":"Good day. I have tended the garden patch recently.",
+                     "gather_fuel":"Good day. I have gathered wood for the hearth recently.",
+                     "draw_water":"Good day. I have drawn water recently."}
             expected=reports[audit["operation"]]
             mid=audit["activity_memory_id"]
             evidence=table(db,"SELECT m.created_tick,m.source,m.external,m.evidence_class,m.text,e.tick,e.source,e.external,e.evidence_class,json_extract(e.payload_json,'$.text') FROM memories m JOIN events e ON e.id=m.source_event_id WHERE m.id=?",(mid,))

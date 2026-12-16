@@ -144,10 +144,10 @@ static int co_tower_experience(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
  * are eligible. No arbitrary memory text, private thought or testimony is
  * copied into speech. Read-only, same epoch and strictly earlier tick. */
 static const char *co_expression_activity_text(const char *operation){
- if(!strcmp(operation,"read"))return "Good day. I have done some reading since we last spoke.";
- if(!strcmp(operation,"tend"))return "Good day. I have tended the garden patch since we last spoke.";
- if(!strcmp(operation,"gather_fuel"))return "Good day. I have gathered wood for the hearth since we last spoke.";
- if(!strcmp(operation,"draw_water"))return "Good day. I have drawn water since we last spoke.";
+ if(!strcmp(operation,"read"))return "Good day. I have done some reading recently.";
+ if(!strcmp(operation,"tend"))return "Good day. I have tended the garden patch recently.";
+ if(!strcmp(operation,"gather_fuel"))return "Good day. I have gathered wood for the hearth recently.";
+ if(!strcmp(operation,"draw_water"))return "Good day. I have drawn water recently.";
  return NULL;
 }
 static int co_expression_activity(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_int64 after,

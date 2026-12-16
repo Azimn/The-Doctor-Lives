@@ -71,7 +71,7 @@ int report(const char *path,const char *epoch,long long wake,long long after,cha
             return rc,out.value.decode(),mid.value.decode()
         assert report()==(0,"","")
         add(1,"read",12)
-        intact=(1,"Good day. I have done some reading since we last spoke.","m1")
+        intact=(1,"Good day. I have done some reading recently.","m1")
         assert report()==intact
         db.execute("DELETE FROM fixture_owned WHERE id='m1'")
         assert report()==(0,"","")
@@ -87,7 +87,7 @@ int report(const char *path,const char *epoch,long long wake,long long after,cha
         add(4,"tend",16,status="broken")
         assert report()==intact
         add(5,"draw_water",17)
-        water=(1,"Good day. I have drawn water since we last spoke.","m5")
+        water=(1,"Good day. I have drawn water recently.","m5")
         assert report()==water
         db.execute("DELETE FROM fixture_owned WHERE id='o5'")
         assert report()==intact
