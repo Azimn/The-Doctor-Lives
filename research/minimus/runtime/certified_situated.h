@@ -227,10 +227,10 @@ static int co_expression_intention(sqlite3 *db,const char *policy,const char *ke
  sqlite3_stmt *q=NULL;int rc,ok=0,legacy;
  if(sqlite3_prepare_v2(db,"SELECT json_type(value,'$.lifecycle_version'),json_extract(value,'$.lifecycle_version'),json_extract(value,'$.status'),json_extract(value,'$.delivery_key'),json_extract(value,'$.content_sha256'),json_extract(value,'$.prepared_tick'),json_extract(value,'$.prepared_neural_tick'),json_extract(value,'$.self_heard_memory_id'),json_extract(value,'$.self_heard_event_id'),json_extract(value,'$.resolved_tick') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy))goto done;
  rc=sqlite3_step(q);
- if(rc==SQLITE_DONE){ok=1;goto done;} /* pre-intention journal */
+ if(rc==SQLITE_DONE){ok=state==3;goto done;} /* historical ACK only; no new delivery without intention */
  if(rc!=SQLITE_ROW)goto done;
  legacy=sqlite3_column_type(q,0)==SQLITE_NULL;
- if(legacy){ok=sqlite3_step(q)==SQLITE_DONE;goto done;}
+ if(legacy){ok=state==3&&sqlite3_step(q)==SQLITE_DONE;goto done;}
  if(!eq(q,0,"integer")||sqlite3_column_int(q,1)!=1||!eq(q,2,state==1?"prepared":"resolved")||!eq(q,3,key)||!eq(q,4,receipt->digest)||sqlite3_column_type(q,5)!=SQLITE_INTEGER||sqlite3_column_int64(q,5)!=receipt->tick||sqlite3_column_type(q,6)!=SQLITE_INTEGER||sqlite3_column_int64(q,6)!=receipt->neural_tick)goto done;
  if(state==1){
   if(sqlite3_column_type(q,7)!=SQLITE_NULL||sqlite3_column_type(q,8)!=SQLITE_NULL||sqlite3_column_type(q,9)!=SQLITE_NULL)goto done;
