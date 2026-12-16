@@ -312,7 +312,6 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
  " AND substr(m.source,1,length(?3)+12)=?3||'observation:' AND json_extract(e.payload_json,'$.text')=m.text"
  " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
- " AND fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key"
  " AND fresh.state='generated' AND fresh.source_kind='world_verified'"
  " AND EXISTS(SELECT 1 FROM main.events fe JOIN main.memories fm ON fm.source_event_id=fe.id"
  " JOIN temp.rt10_memory_owned fo ON fo.id=fm.id"
@@ -320,7 +319,14 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND fm.evidence_class='lived_runtime_memory' AND fe.evidence_class=fm.evidence_class"
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
  " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2 AND m.created_tick<fm.created_tick"
- " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text))"
+ " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text"
+ /* An explicitly linked present observation can reopen its prior reading
+  * even if the new symbolic draft has a different key or tradition.
+  * The same authenticated observation guards apply to either route. */
+ " AND ((fresh.tradition_id=old.tradition_id AND fresh.proposition_key=old.proposition_key)"
+ " OR (fm.created_tick=?2 AND EXISTS(SELECT 1 FROM main.conclave_support direct"
+ " WHERE direct.reading_id=old.id AND direct.evidence_ref=fe.id"
+ " AND direct.source_kind='world_verified' AND direct.direction IN ('for','against'))))))"
  /* Repeated identical questions do not erase earlier evidence. Aggregate
   * only eligible copies of the same exact interpretation; keep each
   * support direction independently, not a new factual assertion. */

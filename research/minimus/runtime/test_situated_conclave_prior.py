@@ -137,6 +137,48 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == [("possible retained-old", "question retained-old", 2)]
     db.execute("INSERT INTO rt10_memory_owned VALUES('retained-old')")
     assert choose() == [("possible retained-old", "question retained-old", 3)]
+    # An explicit evidence link should reopen a prior interpretation even
+    # when a fresh draft has no shared key, words or tradition.
+    for table in ("conclave_support", "conclave_readings", "memories", "events", "rt10_memory_owned"):
+        db.execute("DELETE FROM " + table)
+    reading("now", 20, key="unrelated", tradition="second")
+    reading("old", 5, key="prior", tradition="first")
+    assert choose() == []
+    db.execute("INSERT INTO conclave_support VALUES('old','now','against','world_verified','','')")
+    expected = [("possible old", "question old", 2)]
+    assert choose() == expected
+    # Intact, lesion, sham, restored: identical input except ownership.
+    db.execute("DELETE FROM rt10_memory_owned WHERE id='now'")
+    assert choose() == []
+    db.execute("INSERT INTO rt10_memory_owned VALUES('now')")
+    assert choose() == expected
+    db.execute("UPDATE conclave_readings SET proposition=proposition WHERE id='now'")
+    assert choose() == expected
+    # Explicit links do not bypass attribution, chronology, or source guards.
+    for sql_bad, sql_restore in (
+        ("UPDATE conclave_support SET source_kind='dreamed'", "UPDATE conclave_support SET source_kind='world_verified'"),
+        ("UPDATE conclave_support SET direction='unknown'", "UPDATE conclave_support SET direction='against'"),
+        ("UPDATE memories SET active=0 WHERE id='old'", "UPDATE memories SET active=1 WHERE id='old'"),
+        ("UPDATE memories SET active=0 WHERE id='now'", "UPDATE memories SET active=1 WHERE id='now'"),
+        ("UPDATE events SET external=1 WHERE id='now'", "UPDATE events SET external=0 WHERE id='now'"),
+        ("UPDATE conclave_readings SET state='withdrawn' WHERE id='now'", "UPDATE conclave_readings SET state='generated' WHERE id='now'"),
+    ):
+        db.execute(sql_bad)
+        assert choose() == [], sql_bad
+        db.execute(sql_restore)
+        assert choose() == expected
+    db.execute("UPDATE events SET tick=19 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=19 WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE events SET tick=20 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=20 WHERE id='now'")
+    assert choose() == expected
+    db.execute("UPDATE events SET payload_json='{}' WHERE id='now'")
+    assert choose() == []
+    db.execute("UPDATE events SET payload_json=? WHERE id='now'", (json.dumps({"text": "now"}),))
+    assert choose() == expected
+    db.execute("INSERT INTO conclave_support VALUES('old','now','for','world_verified','','')")
+    assert choose() == [("possible old", "question old", 3)]
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
 
 
