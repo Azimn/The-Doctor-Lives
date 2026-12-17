@@ -148,17 +148,28 @@ static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arous
  * separate dialogue store. Preserve the original bytes and actor. A parser
  * refusal is an explicit unknown, never a reason to lose valid perception.
  * This projection confers no factual or response authority. */
-static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *actor,const unsigned char *text,size_t n,const char *evt,const char *mem,sqlite3_int64 tick){
- MdMove moves[MD_MAX_MOVES];int count=md_segment((const char*)text,n,moves),i,ok=0;
+static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *actor,const unsigned char *text,size_t n,const char *evt,const char *mem,sqlite3_int64 tick,int authored){
+ static const char prefix[]="I heard Rosa Brandl say, \xe2\x80\x9c";
+ static const char suffix[]="\xe2\x80\x9d";
+ size_t begin=0,length=n;
+ MdMove moves[MD_MAX_MOVES];int count,i,ok=0;
+ if(authored){
+  /* The pinned provider wraps its own scripted visitor line. Its source
+   * actor is independent of the wording. Do not accept lookalike prose. */
+  if(strcmp(actor,"Rosa Brandl")||n<=sizeof(prefix)+sizeof(suffix)-2||
+     memcmp(text,prefix,sizeof(prefix)-1)||memcmp(text+n-(sizeof(suffix)-1),suffix,sizeof(suffix)-1))return 1;
+  begin=sizeof(prefix)-1;length=n-begin-(sizeof(suffix)-1);
+ }
+ count=md_segment((const char*)text+begin,length,moves);
  sqlite3_stmt *q=NULL;sqlite3_str *builder=sqlite3_str_new(db);char *spans=NULL,hash[65];
  if(!builder)return 0;
  sqlite3_str_appendchar(builder,1,'[');
- for(i=0;i<count;i++)sqlite3_str_appendf(builder,"%s{\"offset\":%u,\"length\":%u,\"flags\":%u}",i?",":"",(unsigned)moves[i].offset,(unsigned)moves[i].length,moves[i].flags);
+ for(i=0;i<count;i++)sqlite3_str_appendf(builder,"%s{\"offset\":%u,\"length\":%u,\"flags\":%u}",i?",":"",(unsigned)(begin+moves[i].offset),(unsigned)moves[i].length,moves[i].flags);
  sqlite3_str_appendchar(builder,1,']');
  if(sqlite3_str_errcode(builder)!=SQLITE_OK){sqlite3_free(sqlite3_str_finish(builder));return 0;}
  spans=sqlite3_str_finish(builder);if(!spans)return 0;
  hex_digest(text,n,hash);
- if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('expression:heard-moves:'||?1,json_object('memory_id',?1,'event_id',?2,'source',?3,'actor',?4,'tick',?5,'content_sha256',?6,'status',?7,'spans',json(?8),'authority','lexical_only'))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,evt)||!TEXT(3,source)||!TEXT(4,actor)||!INT(5,tick)||!TEXT(6,hash)||!TEXT(7,count<0?"unsegmented":"segmented")||!TEXT(8,spans)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES(?9||?1,json_object('memory_id',?1,'event_id',?2,'source',?3,'actor',?4,'tick',?5,'content_sha256',?6,'status',?7,'spans',json(?8),'authority',?10))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mem)||!TEXT(2,evt)||!TEXT(3,source)||!TEXT(4,actor)||!INT(5,tick)||!TEXT(6,hash)||!TEXT(7,count<0?"unsegmented":"segmented")||!TEXT(8,spans)||!TEXT(9,authored?"expression:witnessed-authored-moves:":"expression:heard-moves:")||!TEXT(10,authored?"authored_witness_lexical_only":"lexical_only")||sqlite3_step(q)!=SQLITE_DONE)goto done;
  ok=1;
  done:sqlite3_finalize(q);sqlite3_free(spans);return ok;
 }
@@ -267,7 +278,10 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  if(sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK||sqlite3_prepare_v2(db,"SELECT minimus_clock(1)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=next)goto done;
  sqlite3_finalize(q);q=NULL;
  if(!sensory_rows(db,source,text,n,0,next,evt,mem,&stamp,appraisal?scalars:NULL,actor,kind)||!append_history(db,b,text,n,next,evt,mem)||!update_needs(db,next,appraisal?scalars:NULL))goto done;
- if(certified&&actor&&!world_op&&!strcmp(type,"auditory")&&!sensory_dialogue_moves(db,source,actor,text,n,evt,mem,next))goto done;
+ if(certified&&actor&&!world_op&&!strcmp(type,"auditory")&&!sensory_dialogue_moves(db,source,actor,text,n,evt,mem,next,0))goto done;
+ /* Authored world testimony is available for examination, but must not
+  * arm a live reply opportunity or alter the witness memory. */
+ if(certified&&actor&&world_op&&!sensory_dialogue_moves(db,source,actor,text,n,evt,mem,next,1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,next)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("sensory-acquired");
  /* Legacy v0.4 has only the twelve Experience scalar inputs. The original
