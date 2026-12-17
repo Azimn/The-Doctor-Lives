@@ -1,0 +1,220 @@
+{
+  "seed": "ca4a0e8efb9f8db58bc13f438b9f4b635a3342689681bc13d425f4ec1255a200",
+  "world_sha256": "0e5148f647facb944973e9abbe670f1e0121d16691672ed6f8111a8e02533862",
+  "goal": "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462",
+  "description": "return to bedchamber to sleep",
+  "prior": {
+    "target": "sleep",
+    "room": "bedchamber",
+    "epoch": "minimus-autonomous-life",
+    "prior_policy_id": "policy_722f2641455c78c069894ff217770417",
+    "prior_memory_id": "mem_31e41ddf0387b8aaa4fdcf9077e483d7",
+    "description": "return to bedchamber to sleep",
+    "importance": 0.574992375271883,
+    "appraisal": 0.124992375271883,
+    "id": "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462",
+    "origin_policy_id": "policy_ef305ff9f4b53bbb416e34d69a660462"
+  },
+  "exact_controls": true,
+  "winner_changed": false,
+  "arms": {
+    "intact": {
+      "choice": "sleep",
+      "exact_oper": "sleep",
+      "goal_status": "kept",
+      "offers": {
+        "move_library": {
+          "base": 0.0150944286646162,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0296106626651948,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.044705091329811
+        },
+        "rest": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.0504776021994892
+        },
+        "sleep": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.015,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.102852106592162
+        }
+      },
+      "scores": {
+        "sleep": 0.0373745043926724,
+        "rest": 0.0,
+        "move_library": 0.0
+      },
+      "links": {
+        "move_library": [],
+        "rest": [],
+        "sleep": [
+          "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+        ]
+      },
+      "active": [
+        "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+      ],
+      "deferred": {}
+    },
+    "muted": {
+      "choice": "sleep",
+      "exact_oper": "sleep",
+      "goal_status": "open",
+      "offers": {
+        "move_library": {
+          "base": 0.0150944286646162,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0296106626651948,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.044705091329811
+        },
+        "rest": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.0504776021994892
+        },
+        "sleep": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.015,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.0654776021994892
+        }
+      },
+      "scores": {
+        "sleep": 0.0,
+        "rest": 0.0,
+        "move_library": 0.0
+      },
+      "links": {
+        "move_library": [],
+        "rest": [],
+        "sleep": []
+      },
+      "active": [
+        "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+      ],
+      "deferred": {}
+    },
+    "sham": {
+      "choice": "sleep",
+      "exact_oper": "sleep",
+      "goal_status": "kept",
+      "offers": {
+        "move_library": {
+          "base": 0.0150944286646162,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0296106626651948,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.044705091329811
+        },
+        "rest": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.0504776021994892
+        },
+        "sleep": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.015,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.102852106592162
+        }
+      },
+      "scores": {
+        "sleep": 0.0373745043926724,
+        "rest": 0.0,
+        "move_library": 0.0
+      },
+      "links": {
+        "move_library": [],
+        "rest": [],
+        "sleep": [
+          "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+        ]
+      },
+      "active": [
+        "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+      ],
+      "deferred": {}
+    },
+    "restored": {
+      "choice": "sleep",
+      "exact_oper": "sleep",
+      "goal_status": "kept",
+      "offers": {
+        "move_library": {
+          "base": 0.0150944286646162,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0296106626651948,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.044705091329811
+        },
+        "rest": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.0,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.0504776021994892
+        },
+        "sleep": {
+          "base": 0.0246029453122544,
+          "regulatory": 0.0,
+          "specific_pressure": 0.0258746568872347,
+          "developmental_pressure": 0.015,
+          "procedural_pressure": 0.0,
+          "dream_attention_pressure": 0.0,
+          "final_score": 0.102852106592162
+        }
+      },
+      "scores": {
+        "sleep": 0.0373745043926724,
+        "rest": 0.0,
+        "move_library": 0.0
+      },
+      "links": {
+        "move_library": [],
+        "rest": [],
+        "sleep": [
+          "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+        ]
+      },
+      "active": [
+        "telos_prospective_policy_ef305ff9f4b53bbb416e34d69a660462"
+      ],
+      "deferred": {}
+    }
+  }
+}

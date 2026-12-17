@@ -1,0 +1,158 @@
+{
+  "natural": {
+    "intact": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "muted": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "restored": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "sham": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    }
+  },
+  "calibrated": {
+    "intact": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "muted": {
+      "event": {
+        "id": "L53",
+        "sequence": 53,
+        "sha256": "473dcc60eaf0ec3f944135d8664ace03e2c368c50a7df7ed272cb8b65ee31358",
+        "text": "I sat awhile to recover my strength.",
+        "kind": "completed",
+        "operation": "rest",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "rest",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "restored": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    },
+    "sham": {
+      "event": {
+        "id": "L56",
+        "sequence": 56,
+        "sha256": "7c12b6528f132bcd606512275517d6d30e290bbc78a366038e86182811f93803",
+        "text": "I slept, though the tower did not sleep with me.",
+        "kind": "completed",
+        "operation": "sleep",
+        "actor": null,
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": "policy_a38cd4f344cb879c97ef90bbe59e730e"
+      },
+      "terminal_policy": "policy_a38cd4f344cb879c97ef90bbe59e730e",
+      "choice": "sleep",
+      "terminal": true,
+      "completed": true,
+      "admission_count": 1
+    }
+  }
+}

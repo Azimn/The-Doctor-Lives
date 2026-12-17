@@ -1,0 +1,24 @@
+--- a/certified_prospective.h
++++ b/certified_prospective.h
+@@ -96,6 +96,9 @@
+   sqlite3_finalize(ins);ins=NULL;
+   if(reason)continue;
+   step=minimus_tower_prospective_step(observation,cp_rooms[dest],target,keys,(size_t)n,prior_text,(size_t)count);if(step< -1||step>=n)goto done;if(step<0)continue;
++#ifdef MINIMUS_PROSPECTIVE_PRESSURE_PROBE
++  {const char *mute=getenv("MINIMUS_PROBE_MUTE_PROSPECTIVE_GOAL");if(mute&&!strcmp(mute,rid))continue;}
++#endif
+   scores[step]=fmin(.065,scores[step]+.065*importance);
+   if(sqlite3_prepare_v2(db,"INSERT INTO cp_links VALUES(?1,?2)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,keys[step],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
+   sqlite3_finalize(ins);ins=NULL;
+--- a/certified_situated.h
++++ b/certified_situated.h
+@@ -706,6 +706,9 @@
+   dream_attention=0.;
+   if(tower&&!co_offer_dream_attention(db,offers[i].text+8,&dream_attention,&dream_attention_id))goto done;
+   score=base+offers[i].reg+specific+experiences[i].development+experiences[i].procedure+prospective_scores[i]+dream_attention;
++#ifdef MINIMUS_PROSPECTIVE_PRESSURE_PROBE
++  {const char *calibrate=getenv("MINIMUS_PROBE_CALIBRATE_REST");if(tower&&calibrate&&!strcmp(calibrate,"1")&&!strcmp(offers[i].key,"rest"))score+=.025;}
++#endif
+   if(!isfinite(base)||!isfinite(score))goto done;
+   development_ids=co_tx_ids(db,experiences[i].development_ids,experiences[i].development_count);
+   procedure_ids=co_tx_ids(db,experiences[i].procedure_ids,experiences[i].procedure_count);
