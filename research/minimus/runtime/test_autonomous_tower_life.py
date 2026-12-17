@@ -148,8 +148,12 @@ def verify_assembly(db,native):
             proof=json.loads(proofs[0][0])
             assert proof["operation"]==audit["operation"] and proof["status"]=="kept"
             assert proof["source_sha256"][:32]==ms[-32:]
-        elif raw=="uncertainty_reply":
-            expected="I heard your question, but I cannot give you a reliable answer."
+        elif raw in ("uncertainty_reply","grounded_condition_reply"):
+            expected="I heard your question, but I cannot give you a reliable answer." if raw=="uncertainty_reply" else "Yes, I am tired."
+            if raw=="grounded_condition_reply":
+                assert "I feel worn out" in observation or "I am getting tired." in observation
+                heard=table(db,"SELECT text FROM memories WHERE id=?",(audit["reply_candidate"]["memory_id"],))[0][0]
+                assert heard=="I hear "+audit["reply_candidate"]["actor"]+" say: Are you tired?"
             assert audit["activity_memory_id"] is None and audit["operation"] is None
             candidate=audit["reply_candidate"]
             incoming=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+candidate["event_id"],))[0][0])

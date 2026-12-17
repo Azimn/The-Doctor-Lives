@@ -24,7 +24,7 @@ static void sql(sqlite3 *db,const char *s){char *err=NULL;if(sqlite3_exec(db,s,N
 static int yes(sqlite3 *db,const char *s){sqlite3_stmt *q=NULL;int result;assert(sqlite3_prepare_v2(db,s,-1,&q,NULL)==SQLITE_OK);assert(sqlite3_step(q)==SQLITE_ROW);result=sqlite3_column_int(q,0);sqlite3_finalize(q);return result;}
 static sqlite3 *fixture(const char *file,min_receipt *r){
  sqlite3 *db=NULL;char *s;assert(sqlite3_open(file,&db)==SQLITE_OK);
- sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value);CREATE TABLE emissions(delivery_key TEXT PRIMARY KEY,content,content_sha256,state);"
+ sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value);CREATE TABLE emissions(delivery_key TEXT PRIMARY KEY,content,content_sha256,state);CREATE TABLE memories(id TEXT PRIMARY KEY,source_event_id,source,created_tick,kind,active,external,evidence_class,text,tags_json);CREATE TABLE events(id TEXT PRIMARY KEY,source,tick,kind,external,evidence_class,payload_json);CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);"
  "INSERT INTO meta VALUES('expression:event-intent:r','{\"event_id\":\"r\",\"actor\":\"Rosa\",\"memory_id\":\"mr\",\"content_sha256\":\"rhash\",\"intent\":\"consider_reply\",\"status\":\"unresolved\"}');"
  "INSERT INTO meta VALUES('expression:event-intent:h','{\"event_id\":\"h\",\"actor\":\"Henry\",\"memory_id\":\"mh\",\"content_sha256\":\"hhash\",\"intent\":\"consider_reply\",\"status\":\"unresolved\"}');");
  r->tick=10;r->neural_tick=8;hex_digest((const unsigned char*)"Good day.",9,r->digest);
@@ -40,6 +40,31 @@ static void realize(sqlite3 *db,min_receipt *r){
 }
 #define ROSA "SELECT json_extract(value,'$.status')='responded' FROM meta WHERE key='expression:event-intent:r'"
 #define HENRY "SELECT json_extract(value,'$.status')='unresolved' AND json_extract(value,'$.actor')='Henry' FROM meta WHERE key='expression:event-intent:h'"
+#ifdef CANDIDATE
+/* Actual source-bound query and realization controls, not a mocked answer. */
+static void tired_fixture(sqlite3 *db){
+ sql(db,"UPDATE meta SET value=json_set(value,'$.observation_memory_id','obs') WHERE key='expression:tower-intent:p';"
+ "UPDATE meta SET value=json_set(value,'$.question_spans',json('[{\"flags\":1}]')) WHERE key='expression:event-intent:r';"
+ "INSERT INTO memories VALUES('mr','er','src-r',4,'social',1,0,'lived_runtime_memory','I hear Rosa say: Are you tired?','[]');"
+ "INSERT INTO memories VALUES('obs','eo','src-o',10,'virtual_world_observation',1,0,'lived_runtime_memory','I feel worn out','[]');"
+ "INSERT INTO events VALUES('eo','src-o',10,'virtual_world_observation',0,'lived_runtime_memory','{\"text\":\"I feel worn out\"}');"
+ "INSERT INTO rt10_memory_owned VALUES('mr'),('obs');");
+}
+static void grounded_case(const char *label,const char *change,int expected){
+ min_receipt r;sqlite3 *db=fixture(":memory:",&r);
+ tired_fixture(db);if(change)sql(db,change);
+ sql(db,"BEGIN");assert(co_reply_realize(db,"p","k"));sql(db,"COMMIT");
+ check(label,yes(db,expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
+ if(expected){
+  sqlite3_stmt *q=NULL;
+  assert(sqlite3_prepare_v2(db,"SELECT content_sha256 FROM emissions",-1,&q,NULL)==SQLITE_OK&&sqlite3_step(q)==SQLITE_ROW);
+  memcpy(r.digest,col_text(q,0),65);sqlite3_finalize(q);
+  check("reply ACK resolves only Rosa (fatigue case)",ack(db,&r,1,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
+  check("reply ACK replay (fatigue case)",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
+ }
+ sqlite3_close(db);
+}
+#endif
 int main(int argc,char **argv){
  sqlite3 *db;min_receipt r;assert(argc==2);db=fixture(argv[1],&r);
  realize(db,&r);
@@ -63,7 +88,20 @@ int main(int argc,char **argv){
  sqlite3_close(db);
  db=fixture(":memory:",&r);
  check("old greeting candidate never consumes incoming question",ack(db,&r,1,"self-m","self-e",1)&&!yes(db,ROSA)&&yes(db,HENRY));
- sqlite3_close(db);printf("%d/%d\n",passed,total);return passed==total?0:1;
+ sqlite3_close(db);
+#ifdef CANDIDATE
+ grounded_case("known current fatigue",NULL,1);
+ grounded_case("other question","UPDATE memories SET text='I hear Rosa say: Is the flask sealed?' WHERE id='mr'",0);
+ grounded_case("no fatigue evidence","UPDATE memories SET text='I feel well.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel well.') WHERE id='eo'",0);
+ grounded_case("stale observation","UPDATE memories SET created_tick=9 WHERE id='obs';UPDATE events SET tick=9 WHERE id='eo'",0);
+ grounded_case("unowned observation","DELETE FROM rt10_memory_owned WHERE id='obs'",0);
+ grounded_case("unowned question","DELETE FROM rt10_memory_owned WHERE id='mr'",0);
+ grounded_case("protected observation","UPDATE memories SET tags_json='[\"private_only\"]' WHERE id='obs'",0);
+ grounded_case("quoted question","UPDATE meta SET value=json_set(value,'$.question_spans[0].flags',3) WHERE key='expression:event-intent:r'",0);
+ grounded_case("contradictory event text","UPDATE events SET payload_json=json_object('text','I feel well.') WHERE id='eo'",0);
+ grounded_case("dream not bodily observation","UPDATE memories SET kind='dream' WHERE id='obs';UPDATE events SET kind='dream' WHERE id='eo'",0);
+#endif
+ printf("%d/%d\n",passed,total);return passed==total?0:1;
 }
 '''
 if __name__=='__main__':
