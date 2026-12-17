@@ -169,6 +169,48 @@ static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *
  *changed=1;ok=1;
  done:sqlite3_finalize(q);sqlite3_free(id);sqlite3_free(description);return ok;
 }
+/* Inspect one actor's unresolved direct question through sealed ingress
+ * provenance. A candidate is not authority to answer, emit, or mark it read. */
+static int co_expression_opportunity(sqlite3 *db,const char *actor){
+ sqlite3_stmt *q=NULL;char *report=NULL;const char *v;int rc,n=0,ok=0;
+ if(!*actor||strlen(actor)>256)goto done;
+ if(sqlite3_prepare_v2(db,
+ "WITH pending AS (SELECT value,key FROM main.meta WHERE key LIKE 'expression:event-intent:%' "
+ "AND json_extract(value,'$.actor')=?1 COLLATE BINARY AND json_extract(value,'$.status')='unresolved'),"
+ " verified AS (SELECT p.value AS v,m.text AS text FROM pending p "
+ "JOIN main.events e ON e.id=json_extract(p.value,'$.event_id') "
+ "JOIN main.memories m ON m.id=json_extract(p.value,'$.memory_id') AND m.source_event_id=e.id "
+ "JOIN main.meta h ON h.key='expression:heard-moves:'||m.id "
+ "JOIN main.thoughts t ON t.id=json_extract(p.value,'$.thought_id') "
+ "JOIN main.policy_decisions np ON np.id=json_extract(p.value,'$.policy_id') "
+ "WHERE p.key='expression:event-intent:'||e.id AND e.kind='social' AND m.kind=e.kind "
+ "AND e.external=0 AND m.external=0 AND m.active=1 AND e.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
+ "AND e.tick=m.created_tick AND e.tick=json_extract(p.value,'$.tick') AND e.source=m.source AND e.source=json_extract(p.value,'$.source') "
+ "AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')=?1 COLLATE BINARY "
+ "AND json_extract(h.value,'$.actor')=?1 COLLATE BINARY AND json_extract(h.value,'$.event_id')=e.id "
+ "AND json_extract(h.value,'$.memory_id')=m.id AND json_extract(h.value,'$.tick')=e.tick AND json_extract(h.value,'$.source')=m.source "
+ "AND json_extract(h.value,'$.authority')='lexical_only' AND json_extract(h.value,'$.status')='segmented' "
+ "AND json_extract(h.value,'$.content_sha256')=json_extract(p.value,'$.content_sha256') "
+ "AND json_extract(p.value,'$.question_spans')=(SELECT json_group_array(json(j.value)) FROM json_each(h.value,'$.spans') j WHERE (json_extract(j.value,'$.flags')&1)!=0) "
+ "AND json_array_length(p.value,'$.question_spans')>0 "
+ "AND t.tick=e.tick AND t.trigger='event' AND t.generated_by='neural_policy:'||np.id AND np.tick=e.tick "
+ "AND json_extract(p.value,'$.intent')=CASE WHEN np.selected_action IN ('approach','cooperate') THEN 'consider_reply' ELSE 'defer' END) "
+ "SELECT (SELECT count(*) FROM pending),"
+ "(SELECT count(*) FROM verified),"
+ "json_object('actor',?1,'scope','question_inspection_only','delivery_authority',json('false'),"
+ "'opportunity',json((SELECT json_object('event_id',json_extract(v,'$.event_id'),'memory_id',json_extract(v,'$.memory_id'),"
+ "'policy_id',json_extract(v,'$.policy_id'),'tick',json_extract(v,'$.tick'),'intent',json_extract(v,'$.intent'),"
+ "'source',json_extract(v,'$.source'),'content_sha256',json_extract(v,'$.content_sha256'),"
+ "'questions',json((SELECT json_group_array(CAST(substr(CAST(text AS BLOB),json_extract(j.value,'$.offset')+1,json_extract(j.value,'$.length')) AS TEXT)) "
+ "FROM json_each(v,'$.question_spans') j))) FROM verified)))",
+ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,actor)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ n=sqlite3_column_int(q,0);
+ if(n<0||n>1||n!=sqlite3_column_int(q,1)||!(v=col_text(q,2))||!(report=sqlite3_mprintf("%s",v)))goto done;
+ rc=sqlite3_step(q);
+ if(rc!=SQLITE_DONE||!EXEC("COMMIT"))goto done;
+ puts(report);ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(report);return ok;
+}
 static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const char *actor,const HearingTime *stamp,char **projection,int *changed,int *thought){
  Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0,direct_question=0;
  double pressure=fabs(a[0])+fabs(a[1])+fmax(a[8],0.)+fmax(a[5],0.)+fmax(a[3]-a[4],0.),fatigue;

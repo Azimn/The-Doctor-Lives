@@ -1,0 +1,31 @@
+{
+  "rosa": {
+    "event_id": "evt_1d3e112cce983797f5f82515e532c74b",
+    "memory_id": "mem_3de64e4f87d62097b46a858d1aa86f0d",
+    "policy_id": "policy_33e480c9e724ae9cb1dfbd96a2c58143",
+    "tick": 27,
+    "intent": "consider_reply",
+    "source": "laboratory-home:sensory:auditory:ear:expression-followup-title",
+    "content_sha256": "36bd6c0072adfaeca8569d03b536a673c105da6486032d911b12950630b2acf5",
+    "questions": [
+      "Have you seen Dr. Vale?"
+    ]
+  },
+  "henry": {
+    "event_id": "evt_90797d2af61934f79e747d6f7d5d3c62",
+    "memory_id": "mem_f140e5cb66522adfd4b7e90faa4ab520",
+    "policy_id": "policy_0cf8f6280743121cd5f5d4cc08dfc1b0",
+    "tick": 24,
+    "intent": "consider_reply",
+    "source": "laboratory-home:sensory:auditory:ear:expression-move-1",
+    "content_sha256": "890e05415babbb9a5003f608198852e8e3aa7dd8b0eda1ae48e54ce256b6ae88",
+    "questions": [
+      "Is it sealed?"
+    ]
+  },
+  "unknown": null,
+  "case_variant": null,
+  "empty_before_ingress": true,
+  "unchanged_cartridge": true,
+  "delivery_authority": false
+}

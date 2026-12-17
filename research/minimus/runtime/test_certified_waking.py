@@ -812,6 +812,14 @@ def run(a):
                 assert not intents
         assert attention==expected,(cohort,attention)
         check("Expression question attention "+cohort,True)
+    def inspect_opportunity(actor):
+        before=sha(dialogue_db)
+        view=call("certified-expression-opportunity",dialogue_db,actor)
+        assert before==sha(dialogue_db)
+        assert view["actor"]==actor and view["scope"]=="question_inspection_only"
+        assert view["delivery_authority"] is False
+        return view["opportunity"]
+    assert inspect_opportunity("Rosa Brandl") is None
     heard=[]
     for i,(speaker,body) in enumerate(utterances):
         args=packet(dialogue_db,"ear","auditory","expression-move-"+str(i),body,appraisal={"social":.2},actor=speaker)
@@ -866,6 +874,21 @@ def run(a):
     call(*direct_args,code=2)
     assert sha(dialogue_db)==before
     check("Expression unquoted follow-up with title preserves independent speaker and replay custody",True)
+    # The entry point runs in fresh processes on the same sealed cartridge.
+    expected=lambda row:{key:row[key] for key in ("event_id","memory_id","policy_id","tick","intent","source","content_sha256")}
+    rosa=inspect_opportunity("Rosa Brandl")
+    henry=inspect_opportunity("Henry Frankenstein")
+    assert rosa==dict(expected(next_intent),questions=["Have you seen Dr. Vale?"])
+    assert henry==dict(expected(other_value),questions=[
+        utterances[1][1].encode()[span["offset"]:span["offset"]+span["length"]].decode()
+        for span in other_value["question_spans"]])
+    assert inspect_opportunity("rosa brandl") is None
+    assert inspect_opportunity("Edith Vale") is None
+    assert inspect_opportunity("Rosa Brandl")==rosa
+    records=dict(rosa=rosa,henry=henry,unknown=None,case_variant=None,empty_before_ingress=True,
+                 unchanged_cartridge=True,delivery_authority=False)
+    (a.out/"expression-opportunity.json").write_text(json.dumps(records,indent=2)+"\n")
+    check("native question inspection reads only the selected actor after cold reopen",True)
     check("actor-specific question opportunity replacement preserves other speakers and historical custody",True)
     check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
