@@ -197,3 +197,8 @@ Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes 
 ## Expression question ingress: scoped native lexical evidence (2026-12-16)
 
 The isolated question-attribution candidate `6d119e6a3d2e01b293cf6a52ce25ce8daeb21f0d` is adapted with a bounded follow-up repair: explicit `have you` and existing abbreviation/decimal handling in quote-tail lookahead. Actual focused native C99 execution (GCC and Clang) improved from 5/9 to 9/9 cases per compiler against that exact candidate, preserving byte reconstruction, quoted-only and declarative controls. Added signed auditory ingestion regression for Rosa's direct question after quoted testimony, Henry's unchanged pending intent and cold ingress replay; integrated CI is pending at publication. This is lexical ingress only, not reply selection, realization, delivery or organ completion. Next: bind an eligible actor-specific intent to a grounded response and authenticated delivery without consuming another speaker's intent. No original gate waived.
+
+
+## Expression/Telos delivery eligibility (2026-12-17)
+
+Scoped repair related to #135 delivered-response custody: prepared preview now rejects stale waking/neural clocks and terminal commitments, while acknowledged history stays inspectable. Focused native lookup with synthetic SQLite rows and stubbed receipt/schema/intent inspection: exact baseline 3/7, candidate 7/7 under each of GCC and Clang C99. Reproduce using `python research/minimus/runtime/test_expression_preview.py research/minimus/runtime/certified_situated.h --cc gcc` (or clang). Full-cartridge and world-host CI pending; no reply generation, actor-intent resolution or organ/release qualification claimed. Issue #135 remains open.

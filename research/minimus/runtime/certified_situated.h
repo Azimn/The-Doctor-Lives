@@ -255,6 +255,15 @@ static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,
  k=snprintf(key,100,"tower-conversation:%s",policy);if(k<0||k>=100)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE p.id=?1 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND json_extract(?2,'$.epoch')=?3 AND c.status IN ('open','overdue','kept','broken') AND EXISTS(SELECT 1 FROM main.memories m JOIN main.events e ON e.id=m.source_event_id WHERE m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') AND m.kind='virtual_world_observation' AND m.external=0 AND e.external=0 AND e.source=m.source AND e.tick=m.created_tick AND substr(m.source,1,length('virtual-world:small-tower:'||?3||':observation:'))='virtual-world:small-tower:'||?3||':observation:')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,b->world)||!TEXT(3,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE||!expression_schema(db))goto done;
  rc=min_speech_inspect_snapshot(db,(min_span){key,k},receipt);
+ /* Never offer a fresh delivery which the ACK path must reject. Historical
+  * acknowledged receipts remain inspectable at later clocks. */
+ if(rc==1){
+  sqlite3_int64 wake;
+  sqlite3_finalize(q);q=NULL;
+  if(!valid_int(b->wake,&wake)||wake!=receipt->tick||
+     sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_checkpoint WHERE id=1 AND neural_tick=?2 AND EXISTS(SELECT 1 FROM main.commitments WHERE source='telos:native:tower:'||?1 AND status IN ('open','overdue'))",-1,&q,NULL)!=SQLITE_OK||
+     !TEXT(1,policy)||!INT(2,receipt->neural_tick)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE)rc=-1;
+ }
  if((rc==1||rc==3)&&!co_expression_intention(db,policy,key,receipt,rc,NULL,NULL))rc=-1;
  done:sqlite3_finalize(q);return rc;
 }
