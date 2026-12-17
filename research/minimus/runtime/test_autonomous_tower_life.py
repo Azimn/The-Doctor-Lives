@@ -224,6 +224,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         interruptions=0
         resumed_after_deferral=set()
         deferred_seen=set()
+        recovered_closure=None
         def open_goals():
             return {r[0] for r in table(db,"SELECT id FROM commitments WHERE source LIKE 'telos:native:tower-prospective:%' AND status='open'")}
         for _ in range(a.cycles):
@@ -250,7 +251,33 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             # a new process or a nonzero appraisal establishes resumption.
             deferred_seen.update(p["deferred_owned_goals"])
             resumed_after_deferral.update(set(p["links"][choice]) & deferred_seen)
-            step=host()
+            if a.prospective_outcome_crash and recovered_closure is None and not choice.startswith("move_") and p["links"][choice]:
+                assert a.fault, "Fault-enabled binary required"
+                targets=set(p["links"][choice])
+                assert targets<=after_reserve
+                assert not any(e["policyRef"]==pid and e["kind"]=="completed" for e in provider.snapshot()["events"])
+                from shlex import quote
+                fault_wrapper=a.out/"outcome-crash-wrapper"
+                fault_wrapper.write_text(
+                    '#!/bin/sh\n[ "$1" != certified-tower-outcome ] || export MINIMUS_RT_FAULT=tower-outcome-closed\n'
+                    +quote(str(a.fault))+' "$@"\n'
+                    'rc=$?\n[ "$rc" != 91 ] || echo intentional-native-exit-91 >&2\nexit "$rc"\n')
+                fault_wrapper.chmod(0o700)
+                faulted=host(exe=fault_wrapper,expect_failure=True)
+                assert "certified-tower-outcome" in faulted.stderr and "intentional-native-exit-91" in faulted.stderr, faulted.stderr
+                effects=[e for e in provider.snapshot()["events"] if e["policyRef"]==pid and e["kind"]=="completed"]
+                assert len(effects)==1, effects
+                assert targets<=open_goals(), "Uncommitted native closure survived process exit"
+                assert native("certified-tower-status",db,epoch)["pending"]["policy"]==pid
+                step=host()
+                assert step["recovered"] and step["completed"],step
+                assert [e for e in provider.snapshot()["events"] if e["policyRef"]==pid and e["kind"]=="completed"]==effects
+                assert not targets & open_goals()
+                recovered_closure=dict(choice=choice,policy=pid,goals=sorted(targets),effect=effects[0]["sha256"],
+                                       fault_exit=91,original_world_completions=1,cold_recovery=True)
+                print(json.dumps(dict(prospective_outcome_crash=recovered_closure)),flush=True)
+            else:
+                step=host()
             assert step["terminal"] and step["completed"]!=step["failed"]
             assert step["policy"]==pid and step["selected"]==choice
             expected_closed=set()
@@ -265,6 +292,8 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             print(json.dumps(dict(prospective_cycle=len(choices),policy=pid,choice=choice,
                                   opened=sorted(new_expected),closed=sorted(expected_closed),
                                   deferred=p["deferred_owned_goals"],remaining=sorted(open_goals()))),flush=True)
+        if a.prospective_outcome_crash:
+            assert recovered_closure is not None, "No linked prospective activity reached the crash boundary"
         os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
         assert_progress(native,db,provider,epoch)
         verify_life_outcomes(db,provider,epoch,choices)
@@ -941,6 +970,7 @@ if __name__=='__main__':
     p.add_argument('--natural',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
+    p.add_argument('--prospective-outcome-crash',action='store_true')
     p.add_argument('--waking-fancy',action='store_true')
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
