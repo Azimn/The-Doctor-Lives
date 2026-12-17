@@ -20,7 +20,7 @@ static int abbreviation(const char *s,size_t start,size_t dot){
  return 0;
 }
 static int question_head(const char *s,size_t n,size_t p){
- static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","what ","why ","how "};
+ static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","have you ","is ","what ","why ","how "};
  size_t j;
  for(j=0;j<sizeof heads/sizeof *heads;j++)if(match(s,n,p,heads[j]))return 1;
  return 0;
@@ -28,9 +28,22 @@ static int question_head(const char *s,size_t n,size_t p){
 static int request_after(const char *s,size_t n,size_t p){
  return (match(s,n,p,"but ")||match(s,n,p,"and "))&&question_head(s,n,p+4);
 }
+/* Confirm a question mark outside any new quotation in this clause.
+ * UTF-8 letters and internal apostrophes do not end a clause. */
+static int interrogative_tail(const char *s,size_t n,size_t i){
+ uint32_t c;size_t at,start=i;
+ while(i<n){at=i;if(!cp((const unsigned char*)s,n,&i,&c))return 0;
+  if(c=='?')return 1;
+  if(c=='.'&&(abbreviation(s,start,at)||(at&&i<n&&s[at-1]>='0'&&s[at-1]<='9'&&s[i]>='0'&&s[i]<='9')))continue;
+  if(c=='.'||c=='!'||c==';'||c=='"'||c==0x201c||c==0x201d||c==0x2018)return 0;
+  if((c==0x27||c==0x2019)&&
+     !(at&&i<n&&word((unsigned char)s[at-1])&&word((unsigned char)s[i])))return 0;
+ }
+ return 0;
+}
 static int emit(MdMove *a,size_t *count,size_t start,size_t end,unsigned flags){if(end<=start||*count>=MD_MAX_MOVES)return 0;a[*count]=(MdMove){start,end-start,flags};(*count)++;return 1;}
 int md_segment(const char *s,size_t n,MdMove out[MD_MAX_MOVES]){
- MdMove tmp[MD_MAX_MOVES];size_t i=0,start=0,count=0,j,p,k;uint32_t c,quotes[8],close;unsigned flags=0,depth=0;int visible=0;
+ MdMove tmp[MD_MAX_MOVES];size_t i=0,start=0,count=0,j,p;uint32_t c,quotes[8],close;unsigned flags=0,depth=0;int visible=0;
  if(!s||!out||!n||n>MD_MAX_BYTES)return -1;
  while(i<n){p=i;if(!cp((const unsigned char*)s,n,&i,&c)|| (c<32&&!space((unsigned char)c))||c==127)return -1;
   if(c>=128||!space((unsigned char)c))visible=1;
@@ -46,8 +59,7 @@ int md_segment(const char *s,size_t n,MdMove out[MD_MAX_MOVES]){
    if(!depth&&p&&(s[p-1]=='.'||s[p-1]=='?'||s[p-1]=='!')){
     j=i;while(j<n&&space((unsigned char)s[j]))j++;
     if(j>i&&j<n&&question_head(s,n,j)){
-     for(k=j;k<n&&s[k]!='.'&&s[k]!='!'&&s[k]!='?'&&s[k]!='"'&&s[k]!='\''&&(unsigned char)s[k]<128;k++){}
-     if(k<n&&s[k]=='?'){if(!emit(tmp,&count,start,j,flags))return -1;start=j;i=j;flags=0;}
+     if(interrogative_tail(s,n,j)){if(!emit(tmp,&count,start,j,flags))return -1;start=j;i=j;flags=0;}
     }
    }
    continue;
@@ -62,8 +74,7 @@ int md_segment(const char *s,size_t n,MdMove out[MD_MAX_MOVES]){
    if(j<n&&request_after(s,n,j)){
     /* Only split if the candidate clause has a visible question mark before
      * the next sentence boundary; uncertain declarations stay together. */
-    for(k=j;k<n&&s[k]!='.'&&s[k]!='!'&&s[k]!='?'&&s[k]!='"'&&s[k]!='\''&&(unsigned char)s[k]<128;k++){}
-    if(k<n&&s[k]=='?'){if(!emit(tmp,&count,start,j,flags))return -1;start=j;i=j;flags=MD_CONTRAST;continue;}
+    if(interrogative_tail(s,n,j)){if(!emit(tmp,&count,start,j,flags))return -1;start=j;i=j;flags=MD_CONTRAST;continue;}
    }
   }
   if(c=='.'||c=='?'||c=='!'||c==';'){

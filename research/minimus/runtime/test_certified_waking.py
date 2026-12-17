@@ -837,7 +837,8 @@ def run(a):
     assert len(pending)==2
     prior={json.loads(v)["actor"]:(k,json.loads(v)) for k,v in pending}
     assert all(v["status"]=="unresolved" for k,v in prior.values())
-    follow=call(*packet(dialogue_db,"ear","auditory","expression-followup","I hear Rosa Brandl say: Is the flask empty?",appraisal={"social":.2},actor="Rosa Brandl"))
+    follow_body='I hear Rosa Brandl say: “It was sealed.” Is Edith’s flask empty?'
+    follow=call(*packet(dialogue_db,"ear","auditory","expression-followup",follow_body,appraisal={"social":.2},actor="Rosa Brandl"))
     old_key,old_value=prior["Rosa Brandl"]
     closed=json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(old_key,))[0][0])
     assert closed==dict(old_value,status="superseded",superseded_by=follow["event_id"],resolved_tick=follow["waking_tick"])
@@ -845,6 +846,26 @@ def run(a):
     assert json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(other_key,))[0][0])==other_value
     current=json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+follow["event_id"],))[0][0])
     assert current["status"]=="unresolved" and current["actor"]=="Rosa Brandl"
+    spans=current["question_spans"]
+    assert len(spans)==1 and spans[0]["flags"]==1
+    raw=follow_body.encode()
+    span=spans[0]
+    assert raw[span["offset"]:span["offset"]+span["length"]].decode()=="Is Edith’s flask empty?"
+
+    direct_body='I hear Rosa Brandl say: “It was sealed.” Have you seen Dr. Vale?'
+    direct_args=packet(dialogue_db,"ear","auditory","expression-followup-title",direct_body,appraisal={"social":.2},actor="Rosa Brandl")
+    direct=call(*direct_args)
+    direct_key="expression:event-intent:"+direct["event_id"]
+    next_intent=json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(direct_key,))[0][0])
+    assert next_intent["actor"]=="Rosa Brandl" and next_intent["status"]=="unresolved"
+    assert len(next_intent["question_spans"])==1 and next_intent["question_spans"][0]["flags"]==1
+    span=next_intent["question_spans"][0]
+    assert direct_body.encode()[span["offset"]:span["offset"]+span["length"]].decode()=="Have you seen Dr. Vale?"
+    assert json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(other_key,))[0][0])==other_value
+    before=sha(dialogue_db)
+    call(*direct_args,code=2)
+    assert sha(dialogue_db)==before
+    check("Expression unquoted follow-up with title preserves independent speaker and replay custody",True)
     check("actor-specific question opportunity replacement preserves other speakers and historical custody",True)
     check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):

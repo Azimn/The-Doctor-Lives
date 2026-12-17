@@ -193,3 +193,7 @@ Subsequent evidence through 81e135e68f879bea35e20ba52016d00cdbaf7020 supersedes 
 ## Owner direction: functional floor (2026-12-03)
 
 [Recorded doctrine](../FUNCTIONAL-FLOOR.md) authorizes evidence-backed native redesign and improvements, with Python V1.0 as minimum functional comparator. No new implementation or qualification claim in this documentation change. Continue AS-004 situated integration; formal gates unchanged.
+
+## Expression question ingress: scoped native lexical evidence (2026-12-16)
+
+The isolated question-attribution candidate `6d119e6a3d2e01b293cf6a52ce25ce8daeb21f0d` is adapted with a bounded follow-up repair: explicit `have you` and existing abbreviation/decimal handling in quote-tail lookahead. Actual focused native C99 execution (GCC and Clang) improved from 5/9 to 9/9 cases per compiler against that exact candidate, preserving byte reconstruction, quoted-only and declarative controls. Added signed auditory ingestion regression for Rosa's direct question after quoted testimony, Henry's unchanged pending intent and cold ingress replay; integrated CI is pending at publication. This is lexical ingress only, not reply selection, realization, delivery or organ completion. Next: bind an eligible actor-specific intent to a grounded response and authenticated delivery without consuming another speaker's intent. No original gate waived.
