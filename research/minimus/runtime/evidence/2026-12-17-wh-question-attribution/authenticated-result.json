@@ -1,0 +1,50 @@
+{
+  "before": [
+    {
+      "actor": "Henry Frankenstein",
+      "status": "unresolved",
+      "tick": 24,
+      "question_spans": [
+        {
+          "flags": 1,
+          "text": "Is it sealed?"
+        }
+      ]
+    },
+    {
+      "actor": "Rosa Brandl",
+      "status": "unresolved",
+      "tick": 28,
+      "question_spans": [
+        {
+          "flags": 3,
+          "text": "I hear Rosa Brandl say: “The flask was sealed.” Where is Edith’s flask?"
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "actor": "Henry Frankenstein",
+      "status": "unresolved",
+      "tick": 24,
+      "question_spans": [
+        {
+          "flags": 1,
+          "text": "Is it sealed?"
+        }
+      ]
+    },
+    {
+      "actor": "Rosa Brandl",
+      "status": "unresolved",
+      "tick": 28,
+      "question_spans": [
+        {
+          "flags": 1,
+          "text": "Where is Edith’s flask?"
+        }
+      ]
+    }
+  ]
+}

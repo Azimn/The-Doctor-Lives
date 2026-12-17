@@ -866,6 +866,21 @@ def run(a):
     call(*direct_args,code=2)
     assert sha(dialogue_db)==before
     check("Expression unquoted follow-up with title preserves independent speaker and replay custody",True)
+    wh_body='I hear Rosa Brandl say: “The flask was sealed.” Where is Edith’s flask?'
+    wh_args=packet(dialogue_db,"ear","auditory","expression-followup-where",wh_body,appraisal={"social":.2},actor="Rosa Brandl")
+    wh=call(*wh_args)
+    wh_key="expression:event-intent:"+wh["event_id"]
+    newest=json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(wh_key,))[0][0])
+    assert newest["actor"]=="Rosa Brandl" and newest["status"]=="unresolved"
+    assert json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(direct_key,))[0][0])["superseded_by"]==wh["event_id"]
+    assert table(dialogue_db,"SELECT text FROM memories WHERE id=?",(wh["memory_id"],))==[(wh_body,)]
+    assert len(newest["question_spans"])==1 and newest["question_spans"][0]["flags"]==1
+    span=newest["question_spans"][0]
+    assert wh_body.encode()[span["offset"]:span["offset"]+span["length"]].decode()=="Where is Edith’s flask?"
+    assert json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(other_key,))[0][0])==other_value
+    before=sha(dialogue_db)
+    call(*wh_args,code=2)
+    check("Expression attributed wh-question excludes testimony and preserves independent speaker",sha(dialogue_db)==before)
     check("actor-specific question opportunity replacement preserves other speakers and historical custody",True)
     check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):

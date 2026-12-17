@@ -20,9 +20,16 @@ static int abbreviation(const char *s,size_t start,size_t dot){
  return 0;
 }
 static int question_head(const char *s,size_t n,size_t p){
- static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","have you ","is ","what ","why ","how "};
+ static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","have you ","is ","what ","why ","how ","who ","whom ","whose ","when ","where ","which "};
+ static const char *const contracted[]={"what","why","how","who","when","where","which"};
  size_t j;
  for(j=0;j<sizeof heads/sizeof *heads;j++)if(match(s,n,p,heads[j]))return 1;
+ /* Keep contractions explicit; a bare prefix such as "somewhere" or
+  * "whoever" is not a question head. Do not widen the punctuation gate. */
+ for(j=0;j<sizeof contracted/sizeof *contracted;j++){
+  size_t end=p+strlen(contracted[j]);
+  if(match(s,n,p,contracted[j])&&(match(s,n,end,"'s ")||match(s,n,end,"’s ")))return 1;
+ }
  return 0;
 }
 static int request_after(const char *s,size_t n,size_t p){

@@ -1,0 +1,559 @@
+{
+  "baseline": 32,
+  "candidate": 40,
+  "results": [
+    {
+      "text": "Good morning. I must repair the clock.",
+      "expected": [
+        0,
+        0
+      ],
+      "baseline": [
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Dr. Vale arrived. Can you see him?",
+      "expected": [
+        0,
+        1
+      ],
+      "baseline": [
+        0,
+        1
+      ],
+      "candidate": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "I paid 2.50 for the paper. It was worth it.",
+      "expected": [
+        0,
+        0
+      ],
+      "baseline": [
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "She said, \"Are you certain?\"",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "She said, \"Ask him.\" Then he left.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "I don't object. What's the difficulty?",
+      "expected": [
+        0,
+        1
+      ],
+      "baseline": [
+        0,
+        1
+      ],
+      "candidate": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "James' coat is here. His gloves are missing.",
+      "expected": [
+        0,
+        0
+      ],
+      "baseline": [
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I am cold, but would you close the window?",
+      "expected": [
+        0,
+        5
+      ],
+      "baseline": [
+        0,
+        5
+      ],
+      "candidate": [
+        0,
+        5
+      ]
+    },
+    {
+      "text": "I have a letter, and could you read it?",
+      "expected": [
+        0,
+        5
+      ],
+      "baseline": [
+        0,
+        5
+      ],
+      "candidate": [
+        0,
+        5
+      ]
+    },
+    {
+      "text": "I was invited, but I do not wish to attend.",
+      "expected": [
+        0
+      ],
+      "baseline": [
+        0
+      ],
+      "candidate": [
+        0
+      ]
+    },
+    {
+      "text": "If I were tired, I would rest.",
+      "expected": [
+        0
+      ],
+      "baseline": [
+        0
+      ],
+      "candidate": [
+        0
+      ]
+    },
+    {
+      "text": "My sister is tired. I am not.",
+      "expected": [
+        0,
+        0
+      ],
+      "baseline": [
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "“Do you agree?” he said.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "I read “a strange account.” Do you know it?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "I heard a voice; then the door shut.",
+      "expected": [
+        0,
+        0
+      ],
+      "baseline": [
+        0,
+        0
+      ],
+      "candidate": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I saw a café. Have you been there?",
+      "expected": [
+        0,
+        1
+      ],
+      "baseline": [
+        0,
+        1
+      ],
+      "candidate": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "She said \"It was sealed.\" Is the flask empty?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Is Edith’s flask empty?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said \"Is the flask empty?\" I do not know.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "The flask is blue, but is the lid sealed?",
+      "expected": [
+        0,
+        5
+      ],
+      "baseline": [
+        0,
+        5
+      ],
+      "candidate": [
+        0,
+        5
+      ]
+    },
+    {
+      "text": "The flask is blue, but is the lid sealed.",
+      "expected": [
+        0
+      ],
+      "baseline": [
+        0
+      ],
+      "candidate": [
+        0
+      ]
+    },
+    {
+      "text": "I hear Rosa Brandl say: “It was sealed.” Have you seen Dr. Vale?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Is Dr. Vale here?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Have you seen Edith’s flask?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “Is Dr. Vale here?” I do not know.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Have you seen Dr. Vale.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Is 2.50 enough?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Where is Edith’s flask?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” When did it happen?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Who saw it last?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Whom did you tell?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Whose flask is this?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Which flask was yours?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” What’s the difficulty?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She said 'It was sealed.' Where's the key?",
+      "expected": [
+        2,
+        1
+      ],
+      "baseline": [
+        3
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "She asked “Where is the key?” I did not know.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Who saw it remains unclear.",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "She said “It was sealed.” Whose account quoted “Why?”",
+      "expected": [
+        2
+      ],
+      "baseline": [
+        2
+      ],
+      "candidate": [
+        2
+      ]
+    },
+    {
+      "text": "Wait... Are you leaving?!",
+      "expected": [
+        0,
+        1
+      ],
+      "baseline": [
+        0,
+        1
+      ],
+      "candidate": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "I see.  ",
+      "expected": [
+        0
+      ],
+      "baseline": [
+        0
+      ],
+      "candidate": [
+        0
+      ]
+    }
+  ]
+}
