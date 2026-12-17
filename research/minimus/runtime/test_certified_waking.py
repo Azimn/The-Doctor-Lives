@@ -891,6 +891,46 @@ def run(a):
     check("native question inspection reads only the selected actor after cold reopen",True)
     check("actor-specific question opportunity replacement preserves other speakers and historical custody",True)
     check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
+    # A restart and unrelated genuine waking work must not silently consume
+    # a visitor question. Identical words are not identical conversational acts.
+    resume_db=a.out/"expression-resume.sqlite3"
+    shutil.copyfile(dialogue_db,resume_db)
+    def resume_view(speaker):
+        before=sha(resume_db)
+        view=call("certified-expression-opportunity",resume_db,speaker)
+        assert sha(resume_db)==before and view["delivery_authority"] is False
+        return view["opportunity"]
+    original={speaker:resume_view(speaker) for speaker in ("Rosa Brandl","Henry Frankenstein")}
+    before=call("certified-quiet-inspect",resume_db)["waking_tick"]
+    initial_resume=sha(resume_db)
+    call("certified-heartbeat",resume_db,"expression-resume-quiet-control",before,code=2)
+    assert sha(resume_db)==initial_resume
+    wakes=[]
+    for i in range(3):
+        step=call("certified-live-run",resume_db,f"expression-resume-wake-{i}",before+i,1)
+        assert step["completed"]==1 and step["requested_end_tick"]==before+i+1
+        assert step["quiet_ticks"]+step["deliberative_ticks"]==1 and not step["motor_authority"]
+        wakes.append(step)
+        assert {speaker:resume_view(speaker) for speaker in original}==original
+    distractor=call(*packet(resume_db,"eye","visual","expression-resume-distractor",
+                            "I see a folded newspaper on a table."))
+    assert {speaker:resume_view(speaker) for speaker in original}==original
+    prior_emissions=table(resume_db,"SELECT count(*) FROM events WHERE source LIKE 'local-emission:%'")
+    same=call(*packet(resume_db,"ear","auditory","expression-resume-same-words",
+                      "I hear Henry Frankenstein say: “It was sealed.” Have you seen Dr. Vale?",
+                      appraisal={"social":.2},actor="Henry Frankenstein"))
+    after={speaker:resume_view(speaker) for speaker in original}
+    assert after["Rosa Brandl"]==original["Rosa Brandl"]
+    assert after["Henry Frankenstein"]["event_id"]==same["event_id"]
+    assert after["Henry Frankenstein"]["questions"]==after["Rosa Brandl"]["questions"]
+    assert after["Henry Frankenstein"]["event_id"]!=after["Rosa Brandl"]["event_id"]
+    assert table(resume_db,"SELECT count(*) FROM events WHERE source LIKE 'local-emission:%'")==prior_emissions
+    (a.out/"expression-resume.json").write_text(json.dumps(dict(
+        scope="certified_lab_operator_fixture",before=original,after=after,wakes=wakes, quiet_only_control_refused_without_mutation=True,
+        intervening_visual_event=distractor["event_id"],new_local_emission_events=0,delivery_authority=False
+    ),indent=2)+"\n")
+    check("pending speaker questions survive cold native wakes and unrelated visual acquisition",True)
+    check("identical wording from another speaker retains independent pending opportunities",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
