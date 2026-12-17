@@ -57,7 +57,9 @@ def turn(exe, db, source, keyfile, actor, raw):
     if reply and reply["question_event_id"] != ingress["event_id"]:
         reply = None
     return dict(scope="local_lab_console_turn", actor=actor,
-                source_event=event, ingress=ingress, proposal=reply, delivery_authority=False)
+                source_event=event, ingress=ingress, proposal=reply,
+                proposal_sha256=hashlib.sha256(reply["text"].encode()).hexdigest() if reply else None,
+                delivery_authority=False)
 
 
 def main():

@@ -1,0 +1,27 @@
+{
+  "checks_passed": 573,
+  "focused_checks": [
+    "wrong actor, stale event and wrong text approval leave no output or mutation",
+    "explicit terminal approval writes native bytes and closes only Henry custody",
+    "cold reapproval neither rewrites nor creates second output"
+  ],
+  "delivery": {
+    "scope": "local_lab_written_reply",
+    "actor": "Henry Frankenstein",
+    "delivery_key": "lab-reply:evt_3564162498e19ad8452f34890595647c",
+    "content_sha256": "92a455b2d8926efdfd8b5c6c75f2aa5f924336ef901cbaca7a56dc24f1df96ed",
+    "receipt": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_27608ea8431452f14910f592d0cb1c9f",
+      "memory_id": "mem_2c2c9f9cefdd213a1b906ccccf3f9943",
+      "waking_tick": 29,
+      "neural_tick": 27,
+      "checkpoint_sha256": "3f15ee58266fe83fc373451988abe04f6b2e468a8041805c2f6f3a01c01813f6",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    }
+  },
+  "written_text": "You asked, “Is the kettle cold?”",
+  "qualification": "single-operator disposable certified lab; no Tower, remote recipient or free conversation"
+}

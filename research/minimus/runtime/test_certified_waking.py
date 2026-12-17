@@ -1121,6 +1121,40 @@ def run(a):
     (a.out/"expression-console-turns.json").write_text(json.dumps(console_rows,indent=2,ensure_ascii=False)+"\n")
     check("cold terminal turns use each visitor’s input and decline unrelated lines",True)
     check("terminal rejects unenrolled key and multiline input without mutation",True)
+    # Approval stays separate from visitor intake. Both actors have pending
+    # custody; a third actor has no sourced reply.
+    chosen = console_rows[3]
+    out = a.out / "explicit-terminal-delivery"
+    def approve(actor, event, digest, directory=out):
+        return subprocess.run([sys.executable, str(a.delivery_script),
+            "--db", str(console_db), "--exe", str(a.exe), "--actor", actor,
+            "--event", event, "--sha256", digest, "--output", str(directory)],
+            capture_output=True, timeout=60)
+    event, expected = chosen["proposal"]["question_event_id"], chosen["proposal_sha256"]
+    prior = sha(console_db)
+    for actor, event_id, digest in [
+            ("Rosa Brandl", event, expected),
+            ("Henry Frankenstein", "evt_"+"0"*32, expected),
+            ("Henry Frankenstein", event, "0"*64)]:
+        assert approve(actor, event_id, digest).returncode == 2
+        assert not out.exists() and sha(console_db) == prior
+    check("wrong actor, stale event and wrong text approval leave no output or mutation", True)
+    rosa_pending = call("certified-expression-opportunity", console_db, "Rosa Brandl")
+    assert rosa_pending["opportunity"] is not None
+    result = approve("Henry Frankenstein", event, expected)
+    assert result.returncode == 0, result.stderr.decode()
+    approved = json.loads(result.stdout)
+    assert (out/"spoken.txt").read_bytes() == chosen["proposal"]["text"].encode()
+    assert call("certified-expression-opportunity", console_db, "Henry Frankenstein")["opportunity"] is None
+    assert call("certified-expression-opportunity", console_db, "Rosa Brandl") == rosa_pending
+    check("explicit terminal approval writes native bytes and closes only Henry custody", True)
+    frozen, written = sha(console_db), sha(out/"spoken.txt")
+    assert approve("Henry Frankenstein", event, expected).returncode == 2
+    another = a.out / "duplicate-terminal-delivery"
+    assert approve("Henry Frankenstein", event, expected, another).returncode == 2
+    assert sha(console_db) == frozen and sha(out/"spoken.txt") == written and not another.exists()
+    check("cold reapproval neither rewrites nor creates second output", True)
+    (a.out/"expression-console-approved.json").write_text(json.dumps(approved, indent=2)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
@@ -1281,6 +1315,7 @@ def run(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("root","exe","fault","out"):p.add_argument("--"+k,type=pathlib.Path,required=True)
+    p.add_argument("--delivery-script",type=pathlib.Path,default=pathlib.Path(__file__).with_name("lab_deliver_reply.py"))
     p.add_argument("--console-script",type=pathlib.Path,default=pathlib.Path(__file__).with_name("lab_visitor_turn.py"))
     a=p.parse_args()
     for k,v in vars(a).items():setattr(a,k,v.resolve())
