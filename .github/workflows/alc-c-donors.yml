@@ -22,6 +22,9 @@ jobs:
           - engine: emora
             repository: emora-chat/emora_stdm
             ref: d0a81489e381af5f49fd128a1fadb8ac835f5e6f
+          - engine: pybot
+            repository: huggingface/pybot
+            ref: 7d63c7fbebb44c7e466e5c8b5c1f341ab767929e
           - engine: harry
             repository: ChatScript/ChatScript
             ref: 9f5eec4736ba22bd992a6498c1e0052e2a795125

@@ -17,6 +17,7 @@ PINS = {
     "parry": "c2fdf40ec98ceee72d056867582c29cab791a6df",
     "emora": "d0a81489e381af5f49fd128a1fadb8ac835f5e6f",
     "harry": "9f5eec4736ba22bd992a6498c1e0052e2a795125",
+    "pybot": "7d63c7fbebb44c7e466e5c8b5c1f341ab767929e",
 }
 def checked(path, expected):
     actual = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
@@ -68,6 +69,23 @@ def main():
                     reply, trace = bot.turn(q)
                     assert trace["calls"] == 0
                     record(scenario, i, q, reply, trace=trace)
+        elif a.engine == "pybot":
+            # Use the unchanged actual runtime, not the CLI wrapper that hides
+            # exceptions by returning a stock greeting. Preserve state per visit.
+            sys.path.insert(0, str(upstream))
+            from bot import runtime
+            import time
+            for scenario, prompts in SCENARIOS.items():
+                memory = {}
+                for i, q in enumerate(prompts, 1):
+                    started = time.perf_counter()
+                    try:
+                        result = runtime.turn(q, memory)
+                        record(scenario, i, q, result["reply"], module=result.get("module"),
+                               latency_ms=round((time.perf_counter()-started)*1000, 2))
+                    except Exception as exc:
+                        record(scenario, i, q, None, error=repr(exc))
+                        break
         else:
             import native_benchmark as nb
             for name in ("LOGS", "USERS", "TMP", "TOPIC", "VERIFY"):
