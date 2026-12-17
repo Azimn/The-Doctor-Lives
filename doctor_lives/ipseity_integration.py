@@ -85,6 +85,23 @@ def _restore_subject_transport(text, manifest):
     return restored
 
 
+def _restore_subject_items(text, lengths):
+    """Recover only the original typed frame boundaries, not new content."""
+    if (type(lengths) is not list or not lengths
+            or any(type(n) is not int or n <= 0 for n in lengths)
+            or sum(lengths) + len(lengths) - 1 != len(text)):
+        raise ValueError("Invalid subject item boundaries")
+    items, offset = [], 0
+    for index, length in enumerate(lengths):
+        if index:
+            if text[offset] != "\n":
+                raise ValueError("Invalid subject item separator")
+            offset += 1
+        items.append(text[offset:offset + length])
+        offset += length
+    return tuple(items)
+
+
 def _write_transport_manifest(path, manifest):
     # Persist only reconstruction metadata before the donor's atomic commit.
     # The existing donor outbox remains the sole delivery text authority.
@@ -128,6 +145,7 @@ class DoctorSyntheticIpseitySession:
         epoch_id: str = DEFAULT_EPOCH,
         neural_config: dict[str, Any] | None = None,
         brain_port: PretoriusBrainPort | None = None,
+        _preserve_subject_items: bool = False,
     ):
         # The six-organ host MUST inject its existing PretoriusBrainPort.
         # Never reopen a competing brain handle or migrate brain state here.
@@ -172,6 +190,9 @@ class DoctorSyntheticIpseitySession:
             "ipseity-output-transport-" + _text_digest(epoch_id) + ".json"
         )
         self._transport_lock = self.state_dir / ".ipseity-output-transport.lock"
+        if type(_preserve_subject_items) is not bool:
+            raise TypeError("_preserve_subject_items must be boolean")
+        self._preserve_subject_items = _preserve_subject_items
         self._render_callback = renderer
         self._renderer = SubjectOnlyRendererPort(self._ipseity, self._render_admitted_text)
         self._recollection_controller: HostRecollectionController | None = None
@@ -251,12 +272,13 @@ class DoctorSyntheticIpseitySession:
                 )
                 for offset, line in enumerate(parts)
             )
-            if inserted:
+            if inserted or self._preserve_subject_items:
                 _write_transport_manifest(self._transport_path, {
                     "epoch": self._epoch_id,
                     "tick": next_tick,
                     "last_sequence": current.last_sequence + len(parts),
                     "inserted_lfs": list(inserted),
+                    "item_lengths": [len(item) for item in subject_lines],
                     "packed_sha256": _text_digest("\n".join(parts)),
                     "original_sha256": _text_digest("\n".join(subject_lines)),
                 })
@@ -276,6 +298,10 @@ class DoctorSyntheticIpseitySession:
                     or manifest["last_sequence"] != current.last_sequence):
                 raise ValueError("Subject transport cursor mismatch")
             text = _restore_subject_transport(text, manifest)
+            if self._preserve_subject_items and "item_lengths" in manifest:
+                return self._render_callback(
+                    _restore_subject_items(text, manifest["item_lengths"]))
+        # Legacy pending frames retain their original strict string path.
         return self._render_callback(text)
 
     def deliver_next(self, *, now_ms: int, lease_ms: int = 30_000):

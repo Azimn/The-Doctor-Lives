@@ -116,13 +116,37 @@ def admissible_output(text, *, conversational_speech=False):
     return score.accepted
 
 
-def govern_renderer(render, *, conversational_speech=False):
+_EMITTED_QUOTE_PREFIX = "I see my words appear in the conversation: “"
+
+
+def _validate_admitted_item(item):
+    """Keep a complete, host-framed speech recollection as one attribution.
+
+    This is form validation, not source authentication. The caller is the
+    typed subject transport, never an arbitrary text producer. Other items
+    retain the existing per-line validation.
+    """
+    if (item.startswith(_EMITTED_QUOTE_PREFIX) and item.endswith("”")
+            and "”" not in item[len(_EMITTED_QUOTE_PREFIX):-1]):
+        return [first_person_line(item)]
+    return [first_person_line(line) for line in item.splitlines() if line.strip()]
+
+
+def govern_renderer(render, *, conversational_speech=False, _framed=False):
     """Keep admitted narrative strict; optionally permit natural spoken form."""
     if type(conversational_speech) is not bool:
         raise TypeError("conversational_speech must be boolean")
+    if type(_framed) is not bool:
+        raise TypeError("_framed must be boolean")
     def guarded(subject):
-        narrative = "\n".join(first_person_line(line)
-                              for line in subject.splitlines() if line.strip())
+        if _framed and type(subject) is tuple:
+            narrative = "\n".join(line for item in subject
+                                  for line in _validate_admitted_item(item))
+        else:
+            # The ordinary string API is deliberately unchanged. In
+            # particular it cannot manufacture an item boundary from quotes.
+            narrative = "\n".join(first_person_line(line)
+                                  for line in subject.splitlines() if line.strip())
         if not narrative:
             narrative = "I have nothing definite to say."
         result = render(narrative)

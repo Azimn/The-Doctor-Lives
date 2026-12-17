@@ -269,5 +269,43 @@ class VerifiedSpeechTests(unittest.TestCase):
                 self.assertIn(expected, echoes[0]["text"])
 
 
+
+    def test_chip001_multiline_recollection_survives_next_turn(self):
+        from doctor_lives.speech_emission import SpeechEmissionJournal
+        draft = (
+            "The laboratory is heavy with the scent of ozone and preservative fluids, "
+            "the silence of the room pressing against your ears until it becomes a "
+            "physical weight. The workbench, cluttered with the tools of your ambition, "
+            "feels less like a site of creation and more like a monument to the "
+            "exhaustion of the pursuit.\n\nYou stand amidst the"
+        )
+        quote = "I see my words appear in the conversation: “" + draft + "”"
+        replies = iter((draft, "I meant the folio."))
+        def render(subject):
+            self.generated.append(subject)
+            return next(replies)
+        def take(message, now_ms):
+            # Each call opens and closes the same durable runtime, as in
+            # the archived fixed-output replay.
+            return self.local_turn(
+                self.root, user_text=message, renderer=render, emit=self.stdout,
+                governed=True, conversational_speech=True,
+                neural_config=small_config(), now_ms=now_ms)
+        self.assertEqual(take("I think a folio can be more useful than a morning at the bench. Do you agree?", 60000), draft)
+        self.assertEqual([text for _, text in self.visible], [draft])
+        self.assertEqual(len(self.memories("local-emission:")), 1)
+        self.assertEqual(self.memories("local-emission:")[0]["text"], quote)
+        self.assertEqual(take("You spoke about the laboratory, ozone and the workbench. What did you mean?", 92000),
+                         "I meant the folio.")
+        self.assertEqual(len(self.generated), 2)
+        self.assertIn(quote, self.generated[1])
+        self.assertEqual([text for _, text in self.visible], [draft, "I meant the folio."])
+        self.assertEqual(len(self.memories("local-emission:")), 2)
+        self.assertEqual(len(self.memories("local-conversation:")), 2)
+        with SpeechEmissionJournal(self.root) as journal:
+            for key, text in self.visible:
+                self.assertEqual(journal._row(key)[1:3], (self.digest(text), "acknowledged"))
+
+
 if __name__ == "__main__":
     unittest.main()

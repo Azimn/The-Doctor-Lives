@@ -70,9 +70,11 @@ def local_turn(
         raise TypeError("conversational_speech must be boolean")
     if conversational_speech and (governed is not True or emit is None):
         raise ValueError("Experimental conversational speech requires an enabled governor and a sink")
-    if governed if governed is not None else renderer is None:
+    use_governor = governed if governed is not None else renderer is None
+    if use_governor:
         from .first_person_governance import govern_renderer
-        actual_renderer = govern_renderer(actual_renderer, conversational_speech=conversational_speech)
+        actual_renderer = govern_renderer(
+            actual_renderer, conversational_speech=conversational_speech, _framed=True)
     if emit is not None and not callable(emit):
         raise TypeError("emit must be a trusted output sink")
 
@@ -80,7 +82,7 @@ def local_turn(
     active_session = None
     active_speech = None
 
-    def recording_renderer(subject: str) -> str:
+    def recording_renderer(subject: str | tuple[str, ...]) -> str:
         # This callback runs BEFORE the organ ACKs subject delivery.
         # Save the exact generated text first so a crash does not force
         # another model inference on recovery.
@@ -106,6 +108,7 @@ def local_turn(
             state_dir,
             renderer=recording_renderer if emit is not None else actual_renderer,
             neural_config=neural_config,
+            _preserve_subject_items=use_governor,
         ) as session:
             active_session = session
             active_speech = speech
