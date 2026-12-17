@@ -1089,6 +1089,38 @@ def run(a):
                 check("native reply recall honors the actual delivery recipient: "+actor,True)
             recall_results["delivered_recall"]=checks_repeat
     (a.out/"expression-recall-proposals.json").write_text(json.dumps(recall_results,indent=2)+"\n")
+    # Exercise the separate operator-facing stdin entry point across cold
+    # calls, rather than passing fixture packets straight to the native CLI.
+    console_db=a.out/"expression-console.sqlite3"
+    shutil.copyfile(social_source,console_db)
+    console_key=a.out/"expression-console.key"
+    console_key.write_bytes(bytes.fromhex("22"*32))
+    console_key.chmod(0o600)
+    def console(actor,words,key=console_key):
+        return subprocess.run([sys.executable, str(a.console_script), "--db",str(console_db),
+            "--exe",str(a.exe),"--actor",actor,"--source","ear","--keyfile",str(key)],
+            input=(words+"\n").encode(),capture_output=True,timeout=60)
+    input_turns=[("Rosa Brandl","Where is Edith’s flask?"),("Henry Frankenstein","Is the kettle cold?"),
+                 ("Rosa Brandl","What did I ask you before?"),("Henry Frankenstein","What did I ask you before?"),
+                 ("Rosa Brandl","I hear a bell."),("Edith Vale","What did I ask you before?")]
+    console_rows=[]
+    for actor,words in input_turns:
+        p=console(actor,words)
+        assert p.returncode==0,p.stderr.decode()
+        row=json.loads(p.stdout)
+        assert row["actor"]==actor and not row["delivery_authority"]
+        text=table(console_db,"SELECT text FROM memories WHERE id=?",(row["ingress"]["memory_id"],))
+        assert text==[(f"I hear {actor} say: {words}",)]
+        console_rows.append(row)
+    assert [r["proposal"]["text"] if r["proposal"] else None for r in console_rows]==[
+        None,None,"You asked, “Where is Edith’s flask?”","You asked, “Is the kettle cold?”",None,None]
+    wrong=a.out/"expression-console-unenrolled.key";wrong.write_bytes(b"?"*32);wrong.chmod(0o600)
+    before=sha(console_db)
+    assert console("Rosa Brandl","What did I ask you before?",wrong).returncode==2 and sha(console_db)==before
+    assert console("Rosa Brandl","First.\nSecond.").returncode==2 and sha(console_db)==before
+    (a.out/"expression-console-turns.json").write_text(json.dumps(console_rows,indent=2,ensure_ascii=False)+"\n")
+    check("cold terminal turns use each visitor’s input and decline unrelated lines",True)
+    check("terminal rejects unenrolled key and multiline input without mutation",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
@@ -1249,6 +1281,7 @@ def run(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("root","exe","fault","out"):p.add_argument("--"+k,type=pathlib.Path,required=True)
+    p.add_argument("--console-script",type=pathlib.Path,default=pathlib.Path(__file__).with_name("lab_visitor_turn.py"))
     a=p.parse_args()
     for k,v in vars(a).items():setattr(a,k,v.resolve())
     run(a)
