@@ -1,0 +1,58 @@
+{
+  "lab_intentions": [
+    {
+      "actor": "Rosa Brandl",
+      "status": "superseded",
+      "intent": "consider_reply",
+      "questions": [
+        "Is it sealed?"
+      ],
+      "tick": 23,
+      "policy": "approach"
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "status": "unresolved",
+      "intent": "consider_reply",
+      "questions": [
+        "Is it sealed?"
+      ],
+      "tick": 24,
+      "policy": "approach"
+    },
+    {
+      "actor": "Rosa Brandl",
+      "status": "superseded",
+      "intent": "consider_reply",
+      "questions": [
+        "Is Edith’s flask empty?"
+      ],
+      "tick": 26,
+      "policy": "approach"
+    },
+    {
+      "actor": "Rosa Brandl",
+      "status": "unresolved",
+      "intent": "consider_reply",
+      "questions": [
+        "Have you seen Dr. Vale?"
+      ],
+      "tick": 27,
+      "policy": "approach"
+    }
+  ],
+  "tower_incoming_questions": 0,
+  "tower_social": [
+    [
+      9,
+      "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”"
+    ]
+  ],
+  "tower_acknowledged_outbound": [
+    [
+      "Good day. What brings you to the tower today?",
+      7,
+      8
+    ]
+  ]
+}
