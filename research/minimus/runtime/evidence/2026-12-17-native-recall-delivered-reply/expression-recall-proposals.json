@@ -1,0 +1,67 @@
+{
+  "Rosa Brandl": {
+    "scope": "lab_recall_reply_proposal",
+    "actor": "Rosa Brandl",
+    "delivery_authority": false,
+    "proposal": {
+      "question_event_id": "evt_f10ddcf856f730ba55985d32c2081ce6",
+      "source_event_id": "evt_e14f8a7eae45c54010a656e6fac013c9",
+      "source_memory_id": "mem_d0b7091be9fdf1481ea428894f684f43",
+      "delivery_key": "lab-reply:evt_f10ddcf856f730ba55985d32c2081ce6",
+      "text": "You asked, “Have you seen Dr. Vale?”"
+    }
+  },
+  "sink": {
+    "text": "You asked, “Have you seen Dr. Vale?”",
+    "receipt": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_0e8f78a01cfc9afcfa18c98af93e3247",
+      "memory_id": "mem_7528871af1462599bdb407df24f5d684",
+      "waking_tick": 29,
+      "neural_tick": 27,
+      "checkpoint_sha256": "b6a54d03c06071d171d291bb695824567cc23f8a4ca7bd459422a9f9349c62b2",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    },
+    "immutable_retry": true
+  },
+  "delivered_recall": {
+    "Rosa Brandl": {
+      "scope": "lab_recall_reply_proposal",
+      "actor": "Rosa Brandl",
+      "delivery_authority": false,
+      "proposal": {
+        "question_event_id": "evt_dc84d09374528c5095ceb62a8a041f2c",
+        "source_event_id": "evt_0e8f78a01cfc9afcfa18c98af93e3247",
+        "source_memory_id": "mem_7528871af1462599bdb407df24f5d684",
+        "delivery_key": "lab-reply:evt_dc84d09374528c5095ceb62a8a041f2c",
+        "text": "I said, You asked, “Have you seen Dr. Vale?”"
+      }
+    },
+    "Henry Frankenstein": {
+      "scope": "lab_recall_reply_proposal",
+      "actor": "Henry Frankenstein",
+      "delivery_authority": false,
+      "proposal": null
+    }
+  },
+  "Henry Frankenstein": {
+    "scope": "lab_recall_reply_proposal",
+    "actor": "Henry Frankenstein",
+    "delivery_authority": false,
+    "proposal": {
+      "question_event_id": "evt_a9c74142f0650aa47b465ec6de66ec29",
+      "source_event_id": "evt_010da85f3e46bcc804aa1e5b1d81b155",
+      "source_memory_id": "mem_0c0a5647393a7fd498473ac40b649ea7",
+      "delivery_key": "lab-reply:evt_a9c74142f0650aa47b465ec6de66ec29",
+      "text": "You asked, “Is it sealed?”"
+    }
+  },
+  "Edith Vale": {
+    "scope": "lab_recall_reply_proposal",
+    "actor": "Edith Vale",
+    "delivery_authority": false,
+    "proposal": null
+  }
+}

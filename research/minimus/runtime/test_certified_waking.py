@@ -1067,6 +1067,27 @@ def run(a):
             assert sha(target)==frozen
             recall_results["sink"]=dict(text=words,receipt=ack,immutable_retry=True)
             check("native sourced reply is delivered and linked on lab host authorization",True)
+            # Same prompt on the same cartridge, but only Rosa has a matched
+            # actual outgoing receipt. Henry must not see her correspondence.
+            checks_repeat={}
+            for actor in ("Rosa Brandl","Henry Frankenstein"):
+                repeat=a.out/f"expression-repeat-{actor.split()[0]}.sqlite3"
+                shutil.copyfile(target,repeat)
+                ask=call(*packet(repeat,"ear","auditory",f"expression-repeat-{actor.split()[0]}",
+                                 f"I hear {actor} say: What did you just say to me?",
+                                 appraisal={"social":.2},actor=actor))
+                pinned=sha(repeat)
+                preview=call("certified-lab-recall-reply",repeat,actor)
+                assert not preview["delivery_authority"] and sha(repeat)==pinned
+                if actor=="Rosa Brandl":
+                    assert preview["proposal"]==dict(question_event_id=ask["event_id"],
+                        source_event_id=ack["event_id"],source_memory_id=ack["memory_id"],
+                        delivery_key="lab-reply:"+ask["event_id"],text="I said, "+words)
+                else:
+                    assert preview["proposal"] is None
+                checks_repeat[actor]=preview
+                check("native reply recall honors the actual delivery recipient: "+actor,True)
+            recall_results["delivered_recall"]=checks_repeat
     (a.out/"expression-recall-proposals.json").write_text(json.dumps(recall_results,indent=2)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref

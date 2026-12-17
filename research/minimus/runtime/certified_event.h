@@ -212,12 +212,12 @@ static int co_expression_opportunity(sqlite3 *db,const char *actor){
  done:sqlite3_finalize(q);sqlite3_free(report);return ok;
 }
 /* Deliberately narrow model-free realization. Only reflect the visitor's
- * immediately superseded own question, not third-party history or testimony
+ * own prior question or the text actually sent to that visitor, not third-party history or testimony
  * as fact. This is an inspection proposal and cannot emit or mutate. */
 static int co_lab_recall_reply(sqlite3 *db,const Boundary *b,const char *actor){
- sqlite3_stmt *q=NULL;char *out=NULL;const char *v;int ok=0;
+ sqlite3_stmt *q=NULL;char *out=NULL,*sql=NULL;const char *v,*key,*words,*digest;int ok=0;min_receipt observed;
  if(!b->world||*b->world||!sensory_actor(actor))return 0;
- if(sqlite3_prepare_v2(db,
+ sql=sqlite3_mprintf("%s%s",
  "WITH verified AS ("
  "SELECT e.id,e.tick,m.id AS memory_id,h.value AS h,p.value AS p,"
  "CAST(substr(CAST(m.text AS BLOB),json_extract(p.value,'$.question_spans[0].offset')+1,"
@@ -241,20 +241,48 @@ static int co_lab_recall_reply(sqlite3 *db,const Boundary *b,const char *actor){
  " AND json_array_length(p.value,'$.question_spans')=1"
  " AND json_extract(p.value,'$.question_spans')=(SELECT json_group_array(json(j.value)) FROM json_each(h.value,'$.spans') j"
  " WHERE (json_extract(j.value,'$.flags')&1)!=0)),"
- " candidate AS (SELECT cur.id AS pending_id,prev.id AS source_id,prev.memory_id,prev.question"
+ " delivered AS (SELECT cur.id AS pending_id,e.id AS source_id,m.id AS memory_id,"
+ " substr(m.text,length(?2)+1,length(m.text)-length(?2)-length(?3)) AS words,"
+ " json_extract(prev.p,'$.delivery_key') AS key,json_extract(prev.p,'$.delivery_sha256') AS digest,e.tick"
+ " FROM verified cur JOIN verified prev ON prev.tick<cur.tick"
+ " JOIN main.memories m ON m.id=json_extract(prev.p,'$.delivery_memory_id')"
+ " JOIN main.events e ON e.id=m.source_event_id AND e.id=json_extract(prev.p,'$.delivery_event_id')"
+ " WHERE cur.question='What did you just say to me?' COLLATE BINARY"
+ " AND json_extract(cur.p,'$.status')='unresolved' AND json_extract(cur.p,'$.intent')='consider_reply'"
+ " AND json_extract(prev.p,'$.status')='linked_delivery' AND e.tick<cur.tick AND e.tick>=prev.tick"
+ " AND json_extract(prev.p,'$.resolved_tick')=e.tick"
+ " AND m.source=e.source AND m.active=1 AND m.created_tick=e.tick AND e.external=0 AND m.external=0"
+ " AND e.kind='confirmed_written_utterance' AND m.kind=e.kind"
+ " AND e.evidence_class='lived_runtime_memory' AND m.evidence_class=e.evidence_class"
+ " AND json_extract(e.payload_json,'$.text')=m.text AND e.source='local-emission:lab-reply:'||prev.id"
+ " AND json_extract(prev.p,'$.delivery_key')='lab-reply:'||prev.id"
+ " AND substr(m.text,1,length(?2))=?2 AND substr(m.text,-length(?3))=?3),"
+ ,
+ " candidate AS (SELECT cur.id AS pending_id,prev.id AS source_id,prev.memory_id,"
+ " 'You asked, “'||prev.question||'”' AS reply,NULL AS key,NULL AS words,NULL AS digest"
  " FROM verified cur JOIN verified prev ON json_extract(prev.p,'$.superseded_by')=cur.id"
  " WHERE json_extract(cur.p,'$.status')='unresolved' AND json_extract(cur.p,'$.intent')='consider_reply'"
  " AND cur.question='What did I ask you before?' COLLATE BINARY AND json_extract(prev.p,'$.status')='superseded'"
- " AND prev.tick<cur.tick AND length(prev.question) BETWEEN 1 AND 240 AND instr(prev.question,char(10))=0)"
+ " AND prev.tick<cur.tick AND length(prev.question) BETWEEN 1 AND 240 AND instr(prev.question,char(10))=0"
+ " UNION ALL SELECT pending_id,source_id,memory_id,'I said, '||words,key,words,digest FROM delivered"
+ " WHERE tick=(SELECT max(tick) FROM delivered) AND length(words) BETWEEN 1 AND 240 AND instr(words,char(10))=0),"
+ " selected AS (SELECT * FROM candidate WHERE (SELECT count(*) FROM candidate)=1)"
  " SELECT json_object('scope','lab_recall_reply_proposal','actor',?1,'delivery_authority',json('false'),"
- "'proposal',json(CASE WHEN (SELECT count(*) FROM candidate)=1 THEN"
- " (SELECT json_object('question_event_id',pending_id,'source_event_id',source_id,'source_memory_id',memory_id,"
- " 'delivery_key','lab-reply:'||pending_id,'text','You asked, “'||question||'”') FROM candidate) END))",
- -1,&q,NULL)!=SQLITE_OK||!TEXT(1,actor)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||
- !(out=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ "'proposal',json((SELECT json_object('question_event_id',pending_id,'source_event_id',source_id,'source_memory_id',memory_id,"
+ " 'delivery_key','lab-reply:'||pending_id,'text',reply) FROM selected))),"
+ " (SELECT key FROM selected),(SELECT words FROM selected),(SELECT digest FROM selected)");
+ if(!sql||sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,actor)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end)||
+ sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0)))goto done;
+ key=col_text(q,1);
+ if(key){
+  words=col_text(q,2);digest=col_text(q,3);
+  if(!words||!digest||min_speech_inspect_snapshot(db,(min_span){key,(int)strlen(key)},&observed)!=3||
+     strcmp(digest,observed.digest)||strlen(words)!=(size_t)observed.text_n||memcmp(words,observed.text,(size_t)observed.text_n))goto done;
+ }
+ if(!(out=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;
  puts(out);ok=1;
- done:sqlite3_finalize(q);sqlite3_free(out);return ok;
+ done:sqlite3_finalize(q);sqlite3_free(sql);sqlite3_free(out);return ok;
 }
 /* Lab-only: a certified sink key can explicitly bind a delivery to the
  * exact pending event. Ordinary prose and generic self-hearing are not
