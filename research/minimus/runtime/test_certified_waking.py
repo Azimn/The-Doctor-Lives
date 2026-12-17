@@ -866,6 +866,17 @@ def run(a):
     call(*direct_args,code=2)
     assert sha(dialogue_db)==before
     check("Expression unquoted follow-up with title preserves independent speaker and replay custody",True)
+    where_body='I hear Rosa Brandl say: “It was sealed.” Where is the flask?'
+    where_args=packet(dialogue_db,"ear","auditory","expression-followup-location",where_body,appraisal={"social":.2},actor="Rosa Brandl")
+    where_event=call(*where_args)
+    where_intent=json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+where_event["event_id"],))[0][0])
+    assert where_intent["actor"]=="Rosa Brandl" and where_intent["status"]=="unresolved"
+    assert len(where_intent["question_spans"])==1
+    span=where_intent["question_spans"][0]
+    assert where_body.encode()[span["offset"]:span["offset"]+span["length"]].decode()=="Where is the flask?"
+    assert json.loads(table(dialogue_db,"SELECT value FROM meta WHERE key=?",(other_key,))[0][0])==other_value
+    check("Expression location question after quoted testimony retains actor custody",True)
+
     check("actor-specific question opportunity replacement preserves other speakers and historical custody",True)
     check("authenticated auditory dialogue moves preserve conflicting actor testimony and exact bytes",True)
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):

@@ -20,7 +20,7 @@ static int abbreviation(const char *s,size_t start,size_t dot){
  return 0;
 }
 static int question_head(const char *s,size_t n,size_t p){
- static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","have you ","is ","what ","why ","how "};
+ static const char *const heads[]={"would you ","could you ","can you ","will you ","may i ","shall we ","do you ","did you ","are you ","have you ","is ","who ","where ","when ","which ","what ","why ","how "};
  size_t j;
  for(j=0;j<sizeof heads/sizeof *heads;j++)if(match(s,n,p,heads[j]))return 1;
  return 0;

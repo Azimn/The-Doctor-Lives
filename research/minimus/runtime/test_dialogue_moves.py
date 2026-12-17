@@ -46,6 +46,12 @@ def test(lib,archive=None):
         ('She said “Is Dr. Vale here?” I do not know.',[2]),
         ('She said “It was sealed.” Have you seen Dr. Vale.',[2]),
         ('She said “It was sealed.” Is 2.50 enough?',[2,1]),
+        ('She said “It was sealed.” Where is the flask?',[2,1]),
+        ('She said “It was sealed.” Who sealed it?',[2,1]),
+        ('She said “It was sealed.” When did it happen?',[2,1]),
+        ('She said “It was sealed.” Which flask?',[2,1]),
+        ('She said “Where is the flask?” I do not know.',[2]),
+        ('She said “It was sealed.” Where it happened is unknown.',[2]),
         ('Wait... Are you leaving?!',[0,1]),
         ('I see.  ',[0]),
     ]
