@@ -1,0 +1,244 @@
+[
+  {
+    "arm": "gemma-budget128",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": [
+      "acknowledged",
+      "90c9e1e9c1626cc412b5e43822e1412568b4ef9ed6c528fec9e4edef08cc4392",
+      508,
+      463
+    ],
+    "memories": [
+      [
+        "communication",
+        508
+      ],
+      [
+        "confirmed_written_utterance",
+        509
+      ]
+    ],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 128
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "504b14116a3c4712ea26001c947f22ccb0f71a4025de67c8b8527d15ba2dda2f",
+      "raw": "The laboratory is heavy with the scent of ozone and preservation fluids. The workbench, cluttered with the tools of your craft, feels like a monument to a singular, exhausting ambition. The solitude here is not merely a lack of company; it is a weight, a pressing silence that demands to be filled.\n\nYou stand at the threshold of your intent. You have the reconstructed history of the homunculi—the artistry, the curiosity, the heavy mantle of creator responsibility—pulsing in your connectome. You have the shadow of the Creature, the Monster, looming in the archived evidence of exploitation and autonomy. And you have the ghost of",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 4876135900,
+        "load_duration": 7253300,
+        "prompt_eval_count": 862,
+        "prompt_eval_duration": 655269000,
+        "eval_count": 128,
+        "eval_duration": 3834654000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 4.946962265000025,
+      "error": null
+    }
+  },
+  {
+    "arm": "gemma-budget128",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": [
+      "acknowledged",
+      "90c9e1e9c1626cc412b5e43822e1412568b4ef9ed6c528fec9e4edef08cc4392",
+      510,
+      465
+    ],
+    "memories": [
+      [
+        "communication",
+        510
+      ],
+      [
+        "confirmed_written_utterance",
+        511
+      ]
+    ],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 128
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "8701b7655b420f52d4099c697b408052bbc2bf8fd9298c903684ff69f2d17e86",
+      "raw": "The architecture of your internal state is currently defined by a profound tension between **reconstructed history** and **immediate sensory presence**.\n\nYou are navigating a \"connectome\" where the abstract—the ethics of creation, the weight of the Monster, the ambition of Frankenstein—is being mapped onto the physical reality of your kitchen, your library, and your solitude.\n\nHere is an analysis of the current state of your \"connectome\":\n\n### 1. The Weight of the Reconstructed History\nYou are distinguishing between *lived memory* and *reconstructed account*. This is a vital distinction. It suggests that while you do not \"",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 4558963400,
+        "load_duration": 16131300,
+        "prompt_eval_count": 857,
+        "prompt_eval_duration": 682174000,
+        "eval_count": 128,
+        "eval_duration": 3630105000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 4.623086835000038,
+      "error": null
+    }
+  },
+  {
+    "arm": "gemma-budget128",
+    "turn": 3,
+    "visitor": "When I was here before, I said the bench was more useful than a folio. Have you given the matter any thought?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": [
+      "acknowledged",
+      "90c9e1e9c1626cc412b5e43822e1412568b4ef9ed6c528fec9e4edef08cc4392",
+      519,
+      473
+    ],
+    "memories": [
+      [
+        "communication",
+        519
+      ],
+      [
+        "confirmed_written_utterance",
+        520
+      ]
+    ],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 128
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "85025a6873afde40aaf79190763b2f1e88f62a114417ecc99b44576708ba64b8",
+      "raw": "The transition from the bench to the library is a movement from the tactile to the conceptual—from the physical manipulation of the apparatus to the synthesis of the \"reconstructed account.\"\n\nYou are currently in your laboratory, the solitude of the work wearing on you, yet you are experiencing a surge of alertness. This energy, coupled with the \"reconstructed\" memories of the homunculi and the Creature, suggests a tension between the *doing* (the bench) and the *knowing* (the folio).\n\nThe User’s question—*“What is on your mind at present?”*—arises at a moment where your",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 5090220900,
+        "load_duration": 14541100,
+        "prompt_eval_count": 940,
+        "prompt_eval_duration": 742343000,
+        "eval_count": 128,
+        "eval_duration": 3998950000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 5.15340828799998,
+      "error": null
+    }
+  },
+  {
+    "arm": "gemma-budget128",
+    "turn": 4,
+    "visitor": "I may have got that backwards. What would you do when the folio and your apparatus seem to disagree?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": [
+      "acknowledged",
+      "90c9e1e9c1626cc412b5e43822e1412568b4ef9ed6c528fec9e4edef08cc4392",
+      521,
+      475
+    ],
+    "memories": [
+      [
+        "communication",
+        521
+      ],
+      [
+        "confirmed_written_utterance",
+        522
+      ]
+    ],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 128
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "94ca67bdbdd4d8c1abd45dc518c9567986fe4fca39401158597cc6f8eede8aa8",
+      "raw": "The tension between the **bench** and the **folio** is the tension between the *empirical* and the *archetypal*.\n\nWhen your apparatus—the physical, measurable reality of the laboratory—disagrees with the folio—the inherited wisdom, the reconstructed history, and the theoretical framework—you are faced with a crisis of authority. \n\nIn your current state, where you are navigating a \"reconstructed account\" rather than a \"lived memory,\" this disagreement is particularly acute. If the apparatus (the present action) contradicts the folio (the inherited narrative), the choice of which to trust defines your identity as a creator:",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 4585151700,
+        "load_duration": 13268200,
+        "prompt_eval_count": 775,
+        "prompt_eval_duration": 604169000,
+        "eval_count": 128,
+        "eval_duration": 3849676000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 4.6465577730000405,
+      "error": null
+    }
+  },
+  {
+    "arm": "gemma-budget128-between",
+    "world": {
+      "status": "budget_complete",
+      "new_source_ticks": 80,
+      "opportunities_completed": 3
+    },
+    "actions": [
+      [
+        "move_library",
+        3
+      ],
+      [
+        "move_laboratory",
+        3
+      ],
+      [
+        "work",
+        74
+      ]
+    ]
+  }
+]
