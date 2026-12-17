@@ -1,0 +1,133 @@
+{
+  "actual_provider_lines": [
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L19-1f9d30bbbcb307ca7c8e3c8a7adbb65d",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    },
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L23-3842864cd139a6204bba0dfcf73d077d",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    },
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L27-6adb4b5a2465086706eab6528a23dd1d",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    },
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L31-86be49ab129546c3f4dda7e62330c6c0",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    },
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L35-42dfba9f2b1dfd18c687df945e1c3da3",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    },
+    {
+      "body": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "moves": [
+        "Coal by weight, Doctor. ",
+        "The old account needs no ceremony."
+      ],
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L41-74987608420774020ade8111e5d5a171",
+      "spans": [
+        {
+          "offset": 28,
+          "length": 24,
+          "flags": 0
+        },
+        {
+          "offset": 52,
+          "length": 34,
+          "flags": 0
+        }
+      ],
+      "either_live_projection_created": false
+    }
+  ],
+  "other_rosa_provider_events": 6,
+  "live_question_opportunity": null,
+  "matched_choices": 16
+}

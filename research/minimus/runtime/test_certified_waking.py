@@ -831,7 +831,7 @@ def run(a):
         assert move["actor"]==speaker and move["event_id"]==got["event_id"] and move["memory_id"]==mid
         assert move["content_sha256"]==hashlib.sha256(raw).hexdigest()
         assert move["authority"]=="lexical_only" and move["status"]=="segmented"
-        assert b"".join(raw[m["offset"]:m["offset"]+m["length"]] for m in move["spans"])==raw
+        assert b"".join(raw[m["offset"]:m["offset"]+m["length"]] for m in move["spans"])==raw.removeprefix(f"I hear {speaker} say: ".encode())
         assert table(dialogue_db,"SELECT text FROM memories WHERE id=?",(mid,))==[(body,)]
         if i<2:assert any(m["flags"]&1 for m in move["spans"])
         else:assert any(m["flags"]&2 for m in move["spans"])
@@ -917,7 +917,7 @@ def run(a):
     assert {speaker:resume_view(speaker) for speaker in original}==original
     prior_emissions=table(resume_db,"SELECT count(*) FROM events WHERE source LIKE 'local-emission:%'")
     same=call(*packet(resume_db,"ear","auditory","expression-resume-same-words",
-                      "I hear Henry Frankenstein say: “It was sealed.” Have you seen Dr. Vale?",
+                      "I hear Henry Frankenstein say: Have you seen Dr. Vale?",
                       appraisal={"social":.2},actor="Henry Frankenstein"))
     after={speaker:resume_view(speaker) for speaker in original}
     assert after["Rosa Brandl"]==original["Rosa Brandl"]
@@ -931,6 +931,30 @@ def run(a):
     ),indent=2)+"\n")
     check("pending speaker questions survive cold native wakes and unrelated visual acquisition",True)
     check("identical wording from another speaker retains independent pending opportunities",True)
+    wrapper_results={}
+    for label,body,expected in (
+      ("utf8","I hear Rosa Brandl say: Où est l’étui?","Où est l’étui?"),
+      ("near_match","I hear a bell. Is Edith’s flask empty?","Is Edith’s flask empty?"),
+    ):
+        scratch=a.out/f"expression-wrapper-{label}.sqlite3"
+        shutil.copyfile(dialogue_db,scratch)
+        args=packet(scratch,"ear","auditory",f"expression-wrapper-{label}",body,
+                    appraisal={"social":.2},actor="Rosa Brandl")
+        receipt=call(*args)
+        cold=sha(scratch)
+        view=call("certified-expression-opportunity",scratch,"Rosa Brandl")
+        assert sha(scratch)==cold and not view["delivery_authority"]
+        assert view["opportunity"]["questions"]==[expected]
+        assert view["opportunity"]["content_sha256"]==hashlib.sha256(body.encode()).hexdigest()
+        assert table(scratch,"SELECT text FROM memories WHERE id=?",(receipt["memory_id"],))==[(body,)]
+        row=json.loads(table(scratch,"SELECT value FROM meta WHERE key=?",("expression:heard-moves:"+receipt["memory_id"],))[0][0])
+        at=len("I hear Rosa Brandl say: ".encode()) if label=="utf8" else 0
+        assert row["spans"][0]["offset"]==at
+        call(*args,code=2)
+        assert sha(scratch)==cold
+        wrapper_results[label]=dict(raw=body,view=view,spans=row["spans"])
+        check("certified question wrapper "+label,True)
+    (a.out/"expression-wrapper.json").write_text(json.dumps(wrapper_results,indent=2,ensure_ascii=False)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]

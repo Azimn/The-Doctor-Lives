@@ -1,0 +1,61 @@
+{
+  "utf8": {
+    "raw": "I hear Rosa Brandl say: Où est l’étui?",
+    "view": {
+      "actor": "Rosa Brandl",
+      "scope": "question_inspection_only",
+      "delivery_authority": false,
+      "opportunity": {
+        "event_id": "evt_2bfa7e6d694cb9a2a539da73b32b2e56",
+        "memory_id": "mem_5e3a0beb486432fe714c3a7355122c9a",
+        "policy_id": "policy_6f08aabbc6e1554a1e40e924dc21de62",
+        "tick": 28,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-wrapper-utf8",
+        "content_sha256": "3dc216f5e76ed5b4a5020692648838e2057d2d3b6fbad541ddc49d6e67d503b8",
+        "questions": [
+          "Où est l’étui?"
+        ]
+      }
+    },
+    "spans": [
+      {
+        "offset": 24,
+        "length": 18,
+        "flags": 1
+      }
+    ]
+  },
+  "near_match": {
+    "raw": "I hear a bell. Is Edith’s flask empty?",
+    "view": {
+      "actor": "Rosa Brandl",
+      "scope": "question_inspection_only",
+      "delivery_authority": false,
+      "opportunity": {
+        "event_id": "evt_853c79e65b999e19e0421ad7d4b7d280",
+        "memory_id": "mem_562a7bc708f1e312e4cf5058ea453d38",
+        "policy_id": "policy_5aa66f6fe7aadb1417a8c639267126c9",
+        "tick": 28,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-wrapper-near_match",
+        "content_sha256": "eaf8b5ea6cd01eaab1ca622a6f9508e226a9102c2018829b5301c63c236c484e",
+        "questions": [
+          "Is Edith’s flask empty?"
+        ]
+      }
+    },
+    "spans": [
+      {
+        "offset": 0,
+        "length": 15,
+        "flags": 0
+      },
+      {
+        "offset": 15,
+        "length": 25,
+        "flags": 1
+      }
+    ]
+  }
+}

@@ -151,6 +151,7 @@ static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arous
 static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *actor,const unsigned char *text,size_t n,const char *evt,const char *mem,sqlite3_int64 tick,int authored){
  static const char prefix[]="I heard Rosa Brandl say, \xe2\x80\x9c";
  static const char suffix[]="\xe2\x80\x9d";
+ static const char lab_prefix[]="I hear ",lab_separator[]=" say: ";
  size_t begin=0,length=n;
  MdMove moves[MD_MAX_MOVES];int count,i,ok=0;
  if(authored){
@@ -159,6 +160,13 @@ static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *act
   if(strcmp(actor,"Rosa Brandl")||n<=sizeof(prefix)+sizeof(suffix)-2||
      memcmp(text,prefix,sizeof(prefix)-1)||memcmp(text+n-(sizeof(suffix)-1),suffix,sizeof(suffix)-1))return 1;
   begin=sizeof(prefix)-1;length=n-begin-(sizeof(suffix)-1);
+ }else{
+  size_t p=sizeof(lab_prefix)-1,a=strlen(actor),s=sizeof(lab_separator)-1;
+  /* Strip only the exact wrapper for the already authenticated actor.
+   * Raw memory, hash, and full-source byte offsets still include it. */
+  if(n>p+a+s&&!memcmp(text,lab_prefix,p)&&!memcmp(text+p,actor,a)&&!memcmp(text+p+a,lab_separator,s)){
+   begin=p+a+s;length=n-begin;
+  }
  }
  count=md_segment((const char*)text+begin,length,moves);
  sqlite3_stmt *q=NULL;sqlite3_str *builder=sqlite3_str_new(db);char *spans=NULL,hash[65];

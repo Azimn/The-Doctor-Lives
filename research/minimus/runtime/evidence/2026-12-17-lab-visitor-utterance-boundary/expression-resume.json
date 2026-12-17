@@ -1,0 +1,85 @@
+{
+  "scope": "certified_lab_operator_fixture",
+  "before": {
+    "Rosa Brandl": {
+      "event_id": "evt_c20b42ca5903bbdc70eb854001c9af79",
+      "memory_id": "mem_3fa79d125b187d05a4c957b11958e7bb",
+      "policy_id": "policy_49c1dd961b6bec8875a6e48c3c7403f6",
+      "tick": 27,
+      "intent": "consider_reply",
+      "source": "laboratory-home:sensory:auditory:ear:expression-followup-title",
+      "content_sha256": "36bd6c0072adfaeca8569d03b536a673c105da6486032d911b12950630b2acf5",
+      "questions": [
+        "Have you seen Dr. Vale?"
+      ]
+    },
+    "Henry Frankenstein": {
+      "event_id": "evt_71951494edff2959d8f935b8cbf71a9a",
+      "memory_id": "mem_a5bd83cca937711d4e41eb37d7bbd491",
+      "policy_id": "policy_49eac7c582744022d12cca50a402ec74",
+      "tick": 24,
+      "intent": "consider_reply",
+      "source": "laboratory-home:sensory:auditory:ear:expression-move-1",
+      "content_sha256": "890e05415babbb9a5003f608198852e8e3aa7dd8b0eda1ae48e54ce256b6ae88",
+      "questions": [
+        "Is it sealed?"
+      ]
+    }
+  },
+  "after": {
+    "Rosa Brandl": {
+      "event_id": "evt_c20b42ca5903bbdc70eb854001c9af79",
+      "memory_id": "mem_3fa79d125b187d05a4c957b11958e7bb",
+      "policy_id": "policy_49c1dd961b6bec8875a6e48c3c7403f6",
+      "tick": 27,
+      "intent": "consider_reply",
+      "source": "laboratory-home:sensory:auditory:ear:expression-followup-title",
+      "content_sha256": "36bd6c0072adfaeca8569d03b536a673c105da6486032d911b12950630b2acf5",
+      "questions": [
+        "Have you seen Dr. Vale?"
+      ]
+    },
+    "Henry Frankenstein": {
+      "event_id": "evt_2e377fbb4b4c0179f574442ebb140108",
+      "memory_id": "mem_8d81c30ef1fb9627c56bda824978e7e6",
+      "policy_id": "policy_471663f26e8045ce28a26dcf67edeef3",
+      "tick": 32,
+      "intent": "consider_reply",
+      "source": "laboratory-home:sensory:auditory:ear:expression-resume-same-words",
+      "content_sha256": "722bc4a15d45fcb19f2c7277b14dad99510b81dbfbca658b04aae446f53c4778",
+      "questions": [
+        "Have you seen Dr. Vale?"
+      ]
+    }
+  },
+  "wakes": [
+    {
+      "scope": "certified_waking_lifecycle_run",
+      "completed": 1,
+      "deliberative_ticks": 1,
+      "quiet_ticks": 0,
+      "requested_end_tick": 28,
+      "motor_authority": false
+    },
+    {
+      "scope": "certified_waking_lifecycle_run",
+      "completed": 1,
+      "deliberative_ticks": 1,
+      "quiet_ticks": 0,
+      "requested_end_tick": 29,
+      "motor_authority": false
+    },
+    {
+      "scope": "certified_waking_lifecycle_run",
+      "completed": 1,
+      "deliberative_ticks": 1,
+      "quiet_ticks": 0,
+      "requested_end_tick": 30,
+      "motor_authority": false
+    }
+  ],
+  "quiet_only_control_refused_without_mutation": true,
+  "intervening_visual_event": "evt_7bb206348a988f9f5994c68e0689e472",
+  "new_local_emission_events": 0,
+  "delivery_authority": false
+}
