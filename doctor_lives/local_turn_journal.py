@@ -30,6 +30,7 @@ class TurnRecord:
     before_neural_tick: int
     state: str
     behavioral_realism: bool = False
+    conversational_speech: bool = False
 
 
 class LocalTurnJournal:
@@ -45,7 +46,8 @@ class LocalTurnJournal:
           CHECK(stage IN ('prepared','admitted','published','delivered')),
         before_tick INTEGER NOT NULL,
         before_neural_tick INTEGER NOT NULL,
-        behavioral_realism INTEGER NOT NULL DEFAULT 0 CHECK(behavioral_realism IN (0,1))
+        behavioral_realism INTEGER NOT NULL DEFAULT 0 CHECK(behavioral_realism IN (0,1)),
+        conversational_speech INTEGER NOT NULL DEFAULT 0 CHECK(conversational_speech IN (0,1))
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_active_local_turn
       ON turns ((1)) WHERE stage != 'delivered';
@@ -87,6 +89,8 @@ class LocalTurnJournal:
             for name in ("before_tick", "before_neural_tick"):
                 if name not in columns:
                     self._db.execute("ALTER TABLE turns ADD COLUMN " + name + " INTEGER")
+            if "conversational_speech" not in columns:
+                self._db.execute("ALTER TABLE turns ADD COLUMN conversational_speech INTEGER NOT NULL DEFAULT 0 CHECK(conversational_speech IN (0,1))")
         except BaseException:
             if self._db is not None:
                 self._db.close()
@@ -96,12 +100,14 @@ class LocalTurnJournal:
     def open_turn(self) -> TurnRecord | None:
         row = self._db.execute(
             "SELECT turn_key,message,message_sha256,before_digest,"
-            "stage,before_tick,before_neural_tick,behavioral_realism "
+            "stage,before_tick,before_neural_tick,behavioral_realism,conversational_speech "
             "FROM turns WHERE stage!='delivered'"
         ).fetchone()
         if row is None:
             return None
-        key, message, checksum, digest, stage, before_tick, before_neural_tick, mode = row
+        key, message, checksum, digest, stage, before_tick, before_neural_tick, mode, speech_mode = row
+        if type(speech_mode) is not int or speech_mode not in (0, 1):
+            raise LocalTurnConflict("Invalid journaled speech policy")
         if type(before_tick) is not int or type(before_neural_tick) is not int:
             raise LocalTurnConflict(
                 "Previous local journal lacks neural continuity evidence; "
@@ -109,12 +115,15 @@ class LocalTurnJournal:
             )
         if hashlib.sha256(message.encode("utf-8")).hexdigest() != checksum:
             raise LocalTurnConflict("Local input journal integrity mismatch")
-        return TurnRecord(key, message, digest, before_tick, before_neural_tick, stage, bool(mode))
+        return TurnRecord(key, message, digest, before_tick, before_neural_tick, stage, bool(mode), bool(speech_mode))
 
     def prepare(
         self, message: str, before_digest: str,
         before_tick: int, before_neural_tick: int, *, behavioral_realism: bool = False,
+        conversational_speech: bool = False,
     ) -> TurnRecord:
+        if type(conversational_speech) is not bool:
+            raise TypeError("conversational_speech must be boolean")
         if type(behavioral_realism) is not bool:
             raise TypeError("Research mode must be boolean")
         if self.open_turn() is not None:
@@ -124,16 +133,16 @@ class LocalTurnJournal:
         try:
             self._db.execute(
                 "INSERT INTO turns (turn_key,message,message_sha256,"
-                "before_digest,stage,before_tick,before_neural_tick,behavioral_realism) "
-                "VALUES (?,?,?,?,?,?,?,?)",
+                "before_digest,stage,before_tick,before_neural_tick,behavioral_realism,conversational_speech) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
                 (key, message, sha, before_digest, "prepared",
-                 before_tick, before_neural_tick, int(behavioral_realism)),
+                 before_tick, before_neural_tick, int(behavioral_realism), int(conversational_speech)),
             )
         except sqlite3.IntegrityError as exc:
             raise LocalTurnConflict("Another active local turn exists") from exc
         return TurnRecord(
             key, message, before_digest, before_tick, before_neural_tick,
-            "prepared", behavioral_realism,
+            "prepared", behavioral_realism, conversational_speech,
         )
 
     def advance(self, key: str, prior: str, stage: str) -> None:

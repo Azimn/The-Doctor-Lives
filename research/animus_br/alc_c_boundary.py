@@ -48,7 +48,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--donor", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
-    p.add_argument("--arm", required=True, choices=("standalone", "host-strict", "host-speech"))
+    p.add_argument("--arm", required=True, choices=("standalone", "host-strict", "host-speech", "host-chip"))
     args = p.parse_args()
     donor = args.donor.resolve()
     revision = subprocess.check_output(["git", "-C", str(donor), "rev-parse", "HEAD"], text=True).strip()
@@ -100,7 +100,8 @@ def main():
                             row["reply"] = render()
                         else:
                             reply = local_turn(state, user_text=prompt, renderer=render,
-                                               governed=args.arm == "host-strict", emit=sink,
+                                               governed=args.arm in ("host-strict", "host-chip"), emit=sink,
+                                               conversational_speech=args.arm == "host-chip",
                                                behavioral_realism=True, animus_profile=True)
                             key, text = emitted[-1]
                             assert reply == text
