@@ -228,7 +228,7 @@ def main():
             assert ("?" in reply)==(style=="question"), (topic,reply,style)
             host_turn(reaction,Preference(0,()),stage)
         pair("I grow roses.","question","That's helpful.","training")
-        pair("I sell rare books.","statement","That isn't helpful.","training")
+        pair("It\'s rather cold tonight.","statement","That isn't helpful.","training")
         trained,positive=read("trained")
         assert len(positive)==2 and trained.score==.75, (trained,positive)
         # Counterfactual receipt lesion on independent evidence copies.
@@ -250,6 +250,8 @@ def main():
         assert probes("sham",trained)==p
         assert probes("lesion",Preference(0,()))==b
         assert probes("restore",trained)==p
+        trained_delivered=host_turn("I cultivate orchids.",trained,"learned_probe_trained")
+        assert "?" in trained_delivered
         # A reported evaluation and an unrelated utterance are not rewards.
         host_turn("I grow roses.",Preference(.75,()),"negative_control")
         host_turn("Rosa said that was helpful.",Preference(0,()),"negative_control")
@@ -257,10 +259,13 @@ def main():
         assert read("reported_and_unrelated")[0]==trained
         # Reverse the response-conditioned experience, not a preference order.
         pair("I grow roses.","question","That wasn't helpful.","reversal")
-        pair("I sell rare books.","statement","That was helpful.","reversal")
+        pair("It\'s rather cold tonight.","statement","That was helpful.","reversal")
         reverse,all_outcomes=read("reversed")
         assert len(all_outcomes)==4 and reverse.score==-.5625, (reverse,all_outcomes)
         q=probes("reversed",reverse)
+        reverse_delivered=host_turn("I cultivate orchids.",reverse,"learned_probe_reversed")
+        assert "?" not in reverse_delivered and reverse_delivered!=trained_delivered
+        assert read("post_probe")[0]==reverse
         flips=[x[0] for x,y in zip(p,q) if "?" in x[1] and "?" not in y[1] and x[1]!=y[1]]
         summary=dict(experiment="ALC-C-008",actor_scope="single local User",
                      host_turns=sum(r["kind"]=="host_turn" for r in rows),
@@ -269,7 +274,8 @@ def main():
                      learned_outcomes=len(all_outcomes),matched_style_flips=flips,
                      cold_reopen=True,sham_lesion_restore=True,reported_control=True,receipt_lesion=True,
                      zero_model_calls=True,training_actual_acknowledged=True,
-                     probes_authenticated_delivery=False,human_rating=None,
+                     matched_learned_probe_delivered=[trained_delivered,reverse_delivered],
+                     other_probes_authenticated_delivery=False,human_rating=None,
                      scope="scripted outcome testimony and existing donor opening selection")
         (args.out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(summary),flush=True)
