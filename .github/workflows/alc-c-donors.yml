@@ -1,0 +1,60 @@
+name: ALC-C recovered engine comparison
+on:
+  push:
+    branches: [research/alc-c-conversation-engine]
+    paths:
+      - '.github/workflows/alc-c-donors.yml'
+      - 'research/animus_br/alc_c_donors.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: parry
+            repository: Jaasssoooonnnnn/Parry-the-Paranoid
+            ref: c2fdf40ec98ceee72d056867582c29cab791a6df
+          - engine: emora
+            repository: emora-chat/emora_stdm
+            ref: d0a81489e381af5f49fd128a1fadb8ac835f5e6f
+          - engine: harry
+            repository: ChatScript/ChatScript
+            ref: 9f5eec4736ba22bd992a6498c1e0052e2a795125
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/pretorius-2015
+          ref: ce85356e785ed6375ded632e6a7754957809db1b
+          path: donor-2015
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install recovered Emora runtime
+        if: matrix.engine == 'emora'
+        run: |
+          python -m pip install ./upstream 'numpy<2'
+          python -m nltk.downloader wordnet omw-1.4 stopwords punkt averaged_perceptron_tagger
+      - name: Execute frozen conversational encounters
+        run: python -m research.animus_br.alc_c_donors --engine "${{ matrix.engine }}" --donor donor-2015 --upstream upstream --out "results/alc-c-donors/${{ matrix.engine }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alc-c-donor-${{ matrix.engine }}-${{ github.sha }}
+          path: results/alc-c-donors/
+          if-no-files-found: warn
+          retention-days: 90
