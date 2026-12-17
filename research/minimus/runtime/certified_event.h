@@ -211,6 +211,41 @@ static int co_expression_opportunity(sqlite3 *db,const char *actor){
  puts(report);ok=1;
  done:sqlite3_finalize(q);sqlite3_free(report);return ok;
 }
+/* Lab-only: a certified sink key can explicitly bind a delivery to the
+ * exact pending event. Ordinary prose and generic self-hearing are not
+ * evidence that a question was answered. Uses the existing transaction. */
+static int co_link_lab_reply(sqlite3 *db,const char *key,const char *heard_event,
+                             const char *heard_memory,const char *digest,sqlite3_int64 tick){
+ const char prefix[]="lab-reply:";
+ const char *event;
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(strncmp(key,prefix,sizeof prefix-1))return 1;
+ event=key+sizeof prefix-1;
+ if(strlen(event)!=36||strncmp(event,"evt_",4)||strspn(event+4,"0123456789abcdef")!=32)return 1;
+ if(sqlite3_prepare_v2(db,
+ "UPDATE main.meta AS pending SET value=json_set(value,'$.status','linked_delivery',"
+ "'$.resolved_tick',?5,'$.delivery_key',?2,'$.delivery_event_id',?3,'$.delivery_memory_id',?4,'$.delivery_sha256',?6)"
+ " WHERE pending.key='expression:event-intent:'||?1"
+ " AND json_extract(pending.value,'$.event_id')=?1 AND json_extract(pending.value,'$.status')='unresolved'"
+ " AND json_extract(pending.value,'$.intent')='consider_reply'"
+ " AND json_extract(pending.value,'$.tick')<?5 AND EXISTS("
+ " SELECT 1 FROM main.events e JOIN main.memories m ON m.source_event_id=e.id"
+ " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id"
+ " WHERE e.id=?1 AND m.id=json_extract(pending.value,'$.memory_id')"
+ " AND e.tick=json_extract(pending.value,'$.tick') AND e.source=json_extract(pending.value,'$.source')"
+ " AND e.kind='social' AND m.kind=e.kind AND m.active=1 AND e.external=0 AND m.external=0"
+ " AND e.evidence_class='lived_runtime_memory' AND m.evidence_class=e.evidence_class"
+ " AND m.source=e.source AND m.text=json_extract(e.payload_json,'$.text')"
+ " AND json_extract(e.payload_json,'$.actor')=json_extract(pending.value,'$.actor') COLLATE BINARY"
+ " AND json_extract(h.value,'$.actor')=json_extract(pending.value,'$.actor') COLLATE BINARY"
+ " AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.memory_id')=m.id"
+ " AND json_extract(h.value,'$.authority')='lexical_only'"
+ " AND json_extract(h.value,'$.content_sha256')=json_extract(pending.value,'$.content_sha256'))",
+ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,event)||!TEXT(2,key)||!TEXT(3,heard_event)||!TEXT(4,heard_memory)||
+ !INT(5,tick)||!TEXT(6,digest)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ ok=1;
+ done:sqlite3_finalize(q);return ok;
+}
 static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const unsigned char *text,size_t n,const double *a,const char *evt,const char *source,const char *actor,const HearingTime *stamp,char **projection,int *changed,int *thought){
  Boundary mid={0};sqlite3_stmt *q=NULL;char hash[65],rounded[64],*query=NULL;sqlite3_int64 rev;int ok=0,direct_question=0;
  double pressure=fabs(a[0])+fabs(a[1])+fmax(a[8],0.)+fmax(a[5],0.)+fmax(a[3]-a[4],0.),fatigue;

@@ -121,6 +121,7 @@ typedef struct {
  int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*);
  int (*update_needs)(sqlite3*,sqlite3_int64,const double*);
  int (*event_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*);
+ int (*link_reply)(sqlite3*,const char*,const char*,const char*,const char*,sqlite3_int64);
 } HearingCertifiedOps;
 static void hearing_result(const char *evt,const char *mem,sqlite3_int64 tick,sqlite3_int64 neural,const char *hash,int replay,int thought){
  printf("{\"scope\":\"acknowledged_self_perception_acquisition\",\"event_id\":\"%s\",\"memory_id\":\"%s\",\"waking_tick\":%lld,\"neural_tick\":%lld,\"checkpoint_sha256\":\"%s\",\"replayed\":%s,\"motor_authority\":false,\"deliberation_performed\":%s}\n",evt,mem,(long long)tick,(long long)neural,hash,replay?"true":"false",thought?"true":"false");
@@ -204,6 +205,7 @@ static int hear_ack_core(sqlite3 *db,Current *c,const Boundary *b,const char *ke
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?4,?5,?6)",-1,&q,NULL)!=SQLITE_OK||
   !TEXT(1,request)||!TEXT(2,intent)||!INT(3,c->tick)||!INT(4,s.tick)||!TEXT(5,hash)||!INT(6,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
+ if(certified&&!withheld&&ops->link_reply&&!ops->link_reply(db,key,evt,mem,receipt.digest,next))goto done;
  if(!custody_write(db,0,NULL))goto done;
  rt_fault("hearing-before-commit");if(!EXEC("COMMIT"))goto done;rt_fault("hearing-after-commit");
  hearing_result(evt,mem,next,(sqlite3_int64)s.tick,hash,0,thought);ok=1;

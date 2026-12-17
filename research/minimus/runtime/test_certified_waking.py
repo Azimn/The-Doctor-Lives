@@ -962,6 +962,8 @@ def run(a):
     for label,words in (
       ("unrelated","I shall return to the apparatus."),
       ("addressed","Rosa, I cannot say whether I have seen Dr. Vale."),
+      ("bound","Rosa, I cannot say whether I have seen Dr. Vale."),
+      ("stale","Rosa, I cannot say whether I have seen Dr. Vale."),
     ):
         target=a.out/f"expression-reply-{label}.sqlite3"
         shutil.copyfile(resume_db,target)
@@ -969,6 +971,10 @@ def run(a):
         reply_dir.mkdir()
         transcript=reply_dir/"spoken.txt"
         delivery=f"visitor-reply-{label}"
+        if label=="bound":
+            delivery="lab-reply:"+after["Rosa Brandl"]["event_id"]
+        elif label=="stale":
+            delivery="lab-reply:"+prior["Rosa Brandl"][1]["event_id"]
         clocks=call("certified-quiet-inspect",target)
         def reply_sink(text,key):
             assert (text,key)==(words,delivery)
@@ -981,6 +987,11 @@ def run(a):
         jpath=reply_dir/"speech_emission.sqlite3"
         digest=call("speech-source-digest",jpath)["journal_sha256"]
         call("certified-speech-import",target,jpath,digest)
+        before_ack=sha(target)
+        if label=="bound":
+            call("certified-hear-ack",target,delivery,exe=a.fault,code=91,fault="hearing-before-commit")
+            call("certified-quiet-inspect",target)
+            assert sha(target)==before_ack
         received=call("certified-hear-ack",target,delivery)
         assert transcript.read_bytes()==words.encode()
         cold=sha(target)
@@ -988,10 +999,19 @@ def run(a):
         heard=table(target,"SELECT id,text FROM memories WHERE source=?",("local-emission:"+delivery,))
         assert len(heard)==1 and heard[0][0]==received["memory_id"] and words in heard[0][1]
         still={actor:call("certified-expression-opportunity",target,actor)["opportunity"] for actor in after}
-        assert still==after and sha(target)==cold
+        assert sha(target)==cold
+        closed=None
+        if label=="bound":
+            assert still==dict(after,**{"Rosa Brandl":None})
+            closed=json.loads(table(target,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+after["Rosa Brandl"]["event_id"],))[0][0])
+            assert closed["status"]=="linked_delivery" and closed["delivery_event_id"]==received["event_id"]
+            assert closed["delivery_memory_id"]==received["memory_id"] and closed["delivery_key"]==delivery
+            assert closed["delivery_sha256"]==hashlib.sha256(transcript.read_bytes()).hexdigest()
+        else:
+            assert still==after
         reply_results[label]=dict(durable_sink_text=words,delivery_key=delivery,
-            cold_replay_exact=True,owned_hearing=received,pending=still)
-        check("real sink receipt cannot resolve an unbound visitor question: "+label,True)
+            cold_replay_exact=True,owned_hearing=received,pending=still,linked_delivery=closed)
+        check("native written reply binding: "+label,True)
     (a.out/"expression-reply-receipt.json").write_text(json.dumps(reply_results,indent=2)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
