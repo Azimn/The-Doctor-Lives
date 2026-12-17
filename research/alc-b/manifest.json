@@ -1,0 +1,11 @@
+{
+  "source": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "tree": "525712addeeee9b9e4735bb9538d67841173f760",
+  "issue": 137,
+  "seed_manifest_sha256": "14B5B3658D7CDA3BBD61BD5BAAB887C8520D5BFF230D40E5644049101EFEDAD2",
+  "python": "Python 3.12.16",
+  "native_ollama": "ollama version is 0.40.21",
+  "wsl_ollama": "Warning: could not connect to a running Ollama instance\r\nWarning: client version is 0.40.3",
+  "tower": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
+  "ipseity": "e2d1dc3978c952e59d270a29e84704c8a1fe264a"
+}

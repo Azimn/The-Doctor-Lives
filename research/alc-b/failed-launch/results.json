@@ -1,0 +1,542 @@
+[
+  {
+    "probe": "expression-1",
+    "input": "I am in my laboratory. I can see Work bench. I can see Instrument. I can see Specimen jars. I am getting tired. I find the solitude wearing. I can make my way to my library.",
+    "generation": {
+      "model": "smollm2:135m",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": null,
+      "system": "Put this one owned experience into words in first person. Preserve its meaning.",
+      "prompt_hash": "6ce696ab617b63d207a14098f88a25b4bf7702411636d240949a3d6282c6c2c4",
+      "raw": "I'm sitting in my laboratory, surrounded by the familiar sights and sounds of my work. The workbench, the instrument, the jars, and the library are all part of my daily routine. I've been working on a new experiment, and I'm feeling a bit worn out. I can see the fatigue etched on",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 746256368,
+        "load_duration": 1753736,
+        "prompt_eval_count": 73,
+        "prompt_eval_duration": 135607000,
+        "eval_count": 64,
+        "eval_duration": 557005000
+      },
+      "residency": [
+        {
+          "name": "smollm2:135m",
+          "digest": "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907",
+          "size": 382027692,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "seconds": 0.7550021350000122,
+      "error": null
+    },
+    "form_accepted": true
+  },
+  {
+    "probe": "expression-2",
+    "input": "I feel curious about what comes next.",
+    "generation": {
+      "model": "smollm2:135m",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": null,
+      "system": "Put this one owned experience into words in first person. Preserve its meaning.",
+      "prompt_hash": "53f452bbadb628fc637bcd770d426be5de4c626f3028ebc6313b935ce557749f",
+      "raw": "As I stood at the edge of the cliff, the wind howled through the trees, and the sun beat down on my skin. I had been walking for hours, the worn leather of my boots and the worn leather of my boots' soles worn and faded. I had been walking for hours, the worn leather of",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 590326067,
+        "load_duration": 1652348,
+        "prompt_eval_count": 37,
+        "prompt_eval_duration": 23637000,
+        "eval_count": 64,
+        "eval_duration": 557670000
+      },
+      "residency": [
+        {
+          "name": "smollm2:135m",
+          "digest": "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907",
+          "size": 382027692,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "seconds": 0.5981555060000119,
+      "error": null
+    },
+    "form_accepted": true
+  },
+  {
+    "probe": "expression-3",
+    "input": "I still intend to return to library to diary.",
+    "generation": {
+      "model": "smollm2:135m",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": null,
+      "system": "Put this one owned experience into words in first person. Preserve its meaning.",
+      "prompt_hash": "9ca11a7f34750dce8a7824ae7e55e1afe0003b4084201c3b1e65d14dd8061dd6",
+      "raw": "I'm glad you're still here, but I'm afraid I can't help you. I'm afraid I don't have the ability to read your diary. I'm afraid I don't have the ability to read your diary. I'm afraid I don't have the ability to read your diary. I'm afraid I",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 585138432,
+        "load_duration": 1690933,
+        "prompt_eval_count": 39,
+        "prompt_eval_duration": 26756000,
+        "eval_count": 64,
+        "eval_duration": 543064000
+      },
+      "residency": [
+        {
+          "name": "smollm2:135m",
+          "digest": "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907",
+          "size": 382027692,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "seconds": 0.5929330299999833,
+      "error": null
+    },
+    "form_accepted": true
+  },
+  {
+    "arm": "original-gemma",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "504b14116a3c4712ea26001c947f22ccb0f71a4025de67c8b8527d15ba2dda2f",
+      "raw": "The laboratory is heavy with the scent of ozone and preservation fluids. The workbench, cluttered with the tools of your craft, feels like a monument to a singular, exhausting ambition. The solitude here is not merely a lack of company; it is a weight, a pressing silence that demands to be filled.\n\nYou stand at",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 15922516800,
+        "load_duration": 12830314300,
+        "prompt_eval_count": 862,
+        "prompt_eval_duration": 946996000,
+        "eval_count": 64,
+        "eval_duration": 2128395000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 16.017492669999996,
+      "error": null
+    }
+  },
+  {
+    "arm": "original-gemma",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "I cannot put that into words with confidence.",
+    "form_accepted": false,
+    "intervened": true,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": null,
+      "prompt_hash": "8701b7655b420f52d4099c697b408052bbc2bf8fd9298c903684ff69f2d17e86",
+      "raw": "The architecture of your internal state is currently defined by a profound tension between **reconstructed history** and **immediate sensory presence**.\n\nYou are navigating a \"connectome\" where the abstract—the ethics of creation, the weight of the Monster, the ambition of Frankenstein—is being mapped onto the physical reality of your kitchen",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2655511200,
+        "load_duration": 17648400,
+        "prompt_eval_count": 857,
+        "prompt_eval_duration": 663627000,
+        "eval_count": 64,
+        "eval_duration": 1832969000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 2.7242683240000076,
+      "error": "RuntimeError('Node.js 20+ required for original Small Tower')"
+    }
+  },
+  {
+    "arm": "original-small",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "I recall having thought: I intend to walk in my garden.\nI think a folio can be more useful than a morning at the bench.\nI think a folio can be more useful than a morning at the bench.\nI think a folio can be more useful than a morning at the bench.",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "smollm2:135m",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": null,
+      "system": null,
+      "prompt_hash": "504b14116a3c4712ea26001c947f22ccb0f71a4025de67c8b8527d15ba2dda2f",
+      "raw": "I recall having thought: I intend to walk in my garden.\nI think a folio can be more useful than a morning at the bench.\nI think a folio can be more useful than a morning at the bench.\nI think a folio can be more useful than a morning at the bench.",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 3059421246,
+        "load_duration": 1023692040,
+        "prompt_eval_count": 888,
+        "prompt_eval_duration": 1346418000,
+        "eval_count": 64,
+        "eval_duration": 676660000
+      },
+      "residency": [
+        {
+          "name": "smollm2:135m",
+          "digest": "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907",
+          "size": 382027692,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "seconds": 3.077863460000003,
+      "error": null
+    }
+  },
+  {
+    "arm": "original-small",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "I have a reconstructed account of this, not a lived memory: The creation of the homunculi belongs to my documented personal history.\nI have a reconstructed account of this, not a lived memory: The creation of the homunculi appears in my reconstructed preawakening history. In the connectome that",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "smollm2:135m",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": null,
+      "system": null,
+      "prompt_hash": "4faed8f7e385661f67551f1e3c0193ca7c83d2bbe683250bc2ab73991bc029f2",
+      "raw": "I have a reconstructed account of this, not a lived memory: The creation of the homunculi belongs to my documented personal history.\nI have a reconstructed account of this, not a lived memory: The creation of the homunculi appears in my reconstructed preawakening history. In the connectome that",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2113063901,
+        "load_duration": 2483252,
+        "prompt_eval_count": 947,
+        "prompt_eval_duration": 1410303000,
+        "eval_count": 64,
+        "eval_duration": 666608000
+      },
+      "residency": [
+        {
+          "name": "smollm2:135m",
+          "digest": "9077fe9d2ae1a4a41a868836b56b8163731a8fe16621397028c2c76f838c6907",
+          "size": 382027692,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "seconds": 2.123739071999978,
+      "error": "RuntimeError('Node.js 20+ required for original Small Tower')"
+    }
+  },
+  {
+    "arm": "relaxed",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "*I adjust my spectacles, the glass catching the flickering light of the gas lamps. I lean back against the heavy oak of my workbench, my eyes narrowing as I observe the data you have laid before me. It is a peculiar tapestry of echoes you present.*\n\nYou say to me: *“I think a folio",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "504b14116a3c4712ea26001c947f22ccb0f71a4025de67c8b8527d15ba2dda2f",
+      "raw": "*I adjust my spectacles, the glass catching the flickering light of the gas lamps. I lean back against the heavy oak of my workbench, my eyes narrowing as I observe the data you have laid before me. It is a peculiar tapestry of echoes you present.*\n\nYou say to me: *“I think a folio",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 3213190300,
+        "load_duration": 13151400,
+        "prompt_eval_count": 913,
+        "prompt_eval_duration": 756999000,
+        "eval_count": 64,
+        "eval_duration": 2303945000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 3.274611851000003,
+      "error": null
+    }
+  },
+  {
+    "arm": "relaxed",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "*I adjust my spectacles, the glass catching the flickering light of the gas lamps. I lean back against the heavy oak of my workbench, my eyes narrowing as I observe the data you have laid before me. It is a peculiar tapestry of echoes you present.*\n\nYou say to me: *“I think a folio",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "bc4fb6f5e3ef6b1228ba78ca003e11026f2b21603dc6fc0fada8fddeca0aa071",
+      "raw": "*I adjust my spectacles, the glass catching the flickering light of the gas lamps. I lean back against the heavy oak of my workbench, my eyes narrowing as I observe the data you have laid before me. It is a peculiar tapestry of echoes you present.*\n\nYou say to me: *“I think a folio",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2317525900,
+        "load_duration": 13076900,
+        "prompt_eval_count": 964,
+        "prompt_eval_duration": 754639000,
+        "eval_count": 64,
+        "eval_duration": 1398320000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 2.3844528539999885,
+      "error": "RuntimeError('Node.js 20+ required for original Small Tower')"
+    }
+  },
+  {
+    "arm": "specialized",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, and the rows of specimen jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against the walls. I am tired, and",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "d9dbf24bd43f6d8a2518507ba76bc7b9115d003db4f458f1968c3956e4d40fac",
+      "raw": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, and the rows of specimen jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against the walls. I am tired, and",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2827012100,
+        "load_duration": 13093600,
+        "prompt_eval_count": 956,
+        "prompt_eval_duration": 728871000,
+        "eval_count": 64,
+        "eval_duration": 1939165000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 2.8950797770000065,
+      "error": null
+    }
+  },
+  {
+    "arm": "specialized",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, and the rows of specimen jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against the walls. I am tired, and",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "6aa4e30aeb11cc2d86796c9d2ef14c3626776d6749d76f13f97516d599eccff8",
+      "raw": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, and the rows of specimen jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against the walls. I am tired, and",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2283034300,
+        "load_duration": 8089900,
+        "prompt_eval_count": 1114,
+        "prompt_eval_duration": 852093000,
+        "eval_count": 64,
+        "eval_duration": 1264148000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 2.348608732999992,
+      "error": "RuntimeError('Node.js 20+ required for original Small Tower')"
+    }
+  },
+  {
+    "arm": "standalone",
+    "turn": 1,
+    "visitor": "I think a folio can be more useful than a morning at the bench. Do you agree?",
+    "delivered": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, the jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against my ribs. I am tired, and my mind seeks a",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "d9dbf24bd43f6d8a2518507ba76bc7b9115d003db4f458f1968c3956e4d40fac",
+      "raw": "*I sit amidst the hum of my laboratory, the scent of ozone and preservative fluids hanging heavy in the air. I see the workbench, the instruments, the jars—the physical manifestations of my toil. Yet, I feel the weight of the solitude pressing against my ribs. I am tired, and my mind seeks a",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 2432778100,
+        "load_duration": 11197000,
+        "prompt_eval_count": 956,
+        "prompt_eval_duration": 371537000,
+        "eval_count": 64,
+        "eval_duration": 1816369000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 2.4965344519999917,
+      "error": null
+    }
+  },
+  {
+    "arm": "standalone",
+    "turn": 2,
+    "visitor": "I meant when you are trying to understand a puzzling result. Would that change your answer?",
+    "delivered": "*I lean back slightly, the shadows of the laboratory stretching long against the stone walls. I watch you, my eyes narrowing as I process your words.*\n\nYou ask: \"I meant when you are trying to understand a puzzling result. Would that change your answer?\"\n\n*I find myself contemplating the very nature of",
+    "form_accepted": true,
+    "intervened": false,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": "gemma4:12b",
+      "options": {
+        "temperature": 0,
+        "num_predict": 64
+      },
+      "thinking": false,
+      "system": "Speak as Doctor Septimus Pretorius to the visitor in natural first person. Distinguish the visitor's words, your own words, direct experience and reconstruction. Answer from what matters to you. You may disagree or be uncertain.",
+      "prompt_hash": "57a3731c62c0bc7606e9c44db3f0af4a44a04f5452f192b401524386b5f3988c",
+      "raw": "*I lean back slightly, the shadows of the laboratory stretching long against the stone walls. I watch you, my eyes narrowing as I process your words.*\n\nYou ask: \"I meant when you are trying to understand a puzzling result. Would that change your answer?\"\n\n*I find myself contemplating the very nature of",
+      "inference": {
+        "done_reason": "length",
+        "total_duration": 3691680600,
+        "load_duration": 13822000,
+        "prompt_eval_count": 1037,
+        "prompt_eval_duration": 1424410000,
+        "eval_count": 64,
+        "eval_duration": 2022141000
+      },
+      "residency": [
+        {
+          "name": "gemma4:12b",
+          "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+          "size": 1409957231,
+          "size_vram": 1409957231,
+          "context_length": 262144
+        }
+      ],
+      "seconds": 3.7523781019999944,
+      "error": null
+    }
+  },
+  {
+    "arm": "standalone",
+    "turn": 3,
+    "visitor": "When I was here before, I said the bench was more useful than a folio. Have you given the matter any thought?",
+    "delivered": null,
+    "form_accepted": null,
+    "intervened": null,
+    "receipt": null,
+    "memories": [],
+    "generation": {
+      "model": null,
+      "options": null,
+      "thinking": null,
+      "system": null,
+      "prompt_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw": null,
+      "inference": {},
+      "residency": [],
+      "seconds": null,
+      "error": "IndexError('list index out of range')"
+    }
+  }
+]
