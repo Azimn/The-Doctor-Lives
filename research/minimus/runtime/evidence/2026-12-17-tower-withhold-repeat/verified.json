@@ -1,0 +1,202 @@
+{
+  "baseline": {
+    "choices": [
+      "sleep",
+      "move_library",
+      "read",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "move_bedchamber",
+      "sleep",
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_library"
+    ],
+    "written": [
+      "Rosa, what brings you to the tower today?",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk."
+    ],
+    "withheld": 0,
+    "contacts": [
+      {
+        "tick": 7,
+        "policy": "policy_f921788435a12438fc6f1a08dd73f193",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Rosa, what brings you to the tower today?",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 12,
+        "policy": "policy_291f53bb1d5ea1d7a5a286f3220fbd64",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 17,
+        "policy": "policy_8f2477f41c444b648cc57320fa8fd5f8",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 22,
+        "policy": "policy_43abbc24009825721c7e03b05828454d",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 27,
+        "policy": "policy_9d0ffc6d095374e78e3c14b46dba713e",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 32,
+        "policy": "policy_88b19dd32b1a8650bce15c365a1c83b5",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 37,
+        "policy": "policy_da0094c61926f4b9e40ad39c76287aa7",
+        "physical_status": "broken",
+        "physical_report": "I could not complete my intended activity.",
+        "written_line": "Good day. I am glad to have another opportunity to talk.",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      }
+    ]
+  },
+  "candidate": {
+    "choices": [
+      "sleep",
+      "move_library",
+      "read",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "converse",
+      "move_bedchamber",
+      "sleep",
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_library"
+    ],
+    "written": [
+      "Rosa, what brings you to the tower today?"
+    ],
+    "withheld": 6,
+    "contacts": [
+      {
+        "tick": 7,
+        "policy": "policy_f921788435a12438fc6f1a08dd73f193",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": "Rosa, what brings you to the tower today?",
+        "withheld": false,
+        "self_heard": true,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 12,
+        "policy": "policy_291f53bb1d5ea1d7a5a286f3220fbd64",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 16,
+        "policy": "policy_8f2477f41c444b648cc57320fa8fd5f8",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 20,
+        "policy": "policy_43abbc24009825721c7e03b05828454d",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 24,
+        "policy": "policy_9d0ffc6d095374e78e3c14b46dba713e",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 28,
+        "policy": "policy_88b19dd32b1a8650bce15c365a1c83b5",
+        "physical_status": "kept",
+        "physical_report": "I exchanged a few words with Rosa Brandl.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      },
+      {
+        "tick": 32,
+        "policy": "policy_da0094c61926f4b9e40ad39c76287aa7",
+        "physical_status": "broken",
+        "physical_report": "I could not complete my intended activity.",
+        "written_line": null,
+        "withheld": true,
+        "self_heard": false,
+        "observation": "I am in my library. I can see The visiting caller. I can see Historical folios. I can see Private notebook. I see Rosa Brandl here with me. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+      }
+    ]
+  },
+  "matched_choices": true,
+  "matched_observations": true
+}

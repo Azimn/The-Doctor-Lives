@@ -104,9 +104,25 @@ def verify_assembly(db,native):
         assert table(db,"SELECT count(*) FROM conclave_readings WHERE context_key=?",(context,))[0][0]>0
         assert table(db,"SELECT count(*) FROM thoughts WHERE trigger=?",(context,))[0][0]==1
     conversations=table(db,"SELECT id FROM policy_decisions WHERE trigger='native_situated_source_choice' AND selected_action='converse'")
+    delivered=withheld=0
     for (pid,) in conversations:
         key="tower-conversation:"+pid
         assert "emissions" in tables
+        suppressed=table(db,"SELECT value FROM meta WHERE key=?",("expression:tower-withheld:"+pid,))
+        if suppressed:
+            audit=json.loads(suppressed[0][0])
+            (observation_id,body,tick)=table(db,"SELECT m.id,m.text,p.tick FROM policy_decisions p JOIN memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') WHERE p.id=?",(pid,))[0]
+            assert audit==dict(reason="no_new_grounded_content",observation_memory_id=observation_id,prior_public_tick=audit["prior_public_tick"])
+            assert 0<audit["prior_public_tick"]<tick
+            assert table(db,"SELECT 1 FROM emissions e JOIN memories m ON m.source='local-emission:'||e.delivery_key WHERE e.state='acknowledged' AND m.created_tick=? AND m.kind='confirmed_written_utterance' AND m.external=0",(audit["prior_public_tick"],))
+            assert not any(cue in body for cue in ("I feel worn out","I am getting tired.","I am painfully hungry.","I could do with something to eat."))
+            assert not table(db,"SELECT 1 FROM emissions WHERE delivery_key=?",(key,))
+            assert not table(db,"SELECT 1 FROM memories WHERE source=?",("local-emission:"+key,))
+            assert not table(db,"SELECT 1 FROM minimus_native_requests WHERE id=?",("tower-expression:"+pid,))
+            assert not pathlib.Path(str(db)+".written-transcript",pid+".txt").exists()
+            withheld+=1
+            continue
+        delivered+=1
         assert native("certified-speech-status",db,key)["state"]=="acknowledged"
         content,digest,sink,utc=table(db,"SELECT content,content_sha256,sink_id,emitted_utc FROM emissions WHERE delivery_key=?",(key,))[0]
         prior=table(db,"SELECT EXISTS(SELECT 1 FROM emissions p JOIN emissions c ON c.delivery_key=? JOIN memories m ON m.source='local-emission:'||p.delivery_key JOIN events e ON e.id=m.source_event_id JOIN minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<c.before_tick AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?||p.content||? AND p.content IN (?,?))",(key,"I see my words appear in the conversation: “","”","Good day. What brings you to the tower today?","Rosa, what brings you to the tower today?"))[0][0]
@@ -167,9 +183,10 @@ def verify_assembly(db,native):
         assert entry["content"][0]["organ"]=="Expression" and entry["content"][0]["mode"]=="self_perception"
         assert entry["memory_binding"]["id"]==memories[0][0]
     print(json.dumps(dict(assembly_conclave_read_completions=len(reads),
-                          assembly_expression_prepared=len(conversations),
-                          assembly_expression_acknowledged=len(conversations))),flush=True)
-    return len(reads),len(conversations)
+                          assembly_expression_prepared=delivered,
+                          assembly_expression_acknowledged=delivered,
+                          assembly_expression_withheld=withheld)),flush=True)
+    return len(reads),delivered
 
 def main(a):
     sys.path.insert(0,str(a.root))
@@ -271,6 +288,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
         assert_progress(native,db,provider,epoch)
         verify_life_outcomes(db,provider,epoch,choices)
+        verify_assembly(db,native)
         verify_lived_appraisals(db,provider,epoch)
         with sqlite3.connect(db) as conn:
             conn.row_factory=sqlite3.Row

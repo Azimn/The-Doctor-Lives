@@ -215,6 +215,12 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
  if((!exists&&!EXEC(expression_schema_sql))||!expression_schema(db))goto done;
+ /* No new source-backed thing to say. Reserve the physical encounter
+  * normally, but do not create an emission or a self-hearing event. */
+ if(asked&&!strcmp(intent,"greeting")){
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-withheld:'||p.id,json_object('reason','no_new_grounded_content','observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'prior_public_tick',?2) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,last_public)||!INT(3,wake)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  ok=1;goto done;
+ }
  hex_digest((const unsigned char*)text,strlen(text),hash);
  if(sqlite3_prepare_v2(db,"INSERT INTO main.emissions(delivery_key,content,content_sha256,state,before_tick,before_neural_tick) VALUES(?1,?2,?3,'prepared',?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||!INT(4,wake)||!INT(5,neural)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -261,11 +267,21 @@ static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,
  k=snprintf(key,100,"tower-conversation:%s",policy);if(k<0||k>=100)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE p.id=?1 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND json_extract(?2,'$.epoch')=?3 AND c.status IN ('open','overdue','kept','broken') AND EXISTS(SELECT 1 FROM main.memories m JOIN main.events e ON e.id=m.source_event_id WHERE m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') AND m.kind='virtual_world_observation' AND m.external=0 AND e.external=0 AND e.source=m.source AND e.tick=m.created_tick AND substr(m.source,1,length('virtual-world:small-tower:'||?3||':observation:'))='virtual-world:small-tower:'||?3||':observation:')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,b->world)||!TEXT(3,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE||!expression_schema(db))goto done;
  rc=min_speech_inspect_snapshot(db,(min_span){key,k},receipt);
+ /* A missing emission alone is an error, never permission to skip delivery. */
+ if(rc==0){
+  sqlite3_finalize(q);q=NULL;rc=-1;
+  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.meta t JOIN main.policy_decisions p ON t.key='expression:tower-withheld:'||p.id WHERE p.id=?1 AND json_extract(t.value,'$.reason')='no_new_grounded_content' AND json_extract(t.value,'$.observation_memory_id')=json_extract(p.state_pressure_json,'$.observation_memory_id') AND json_type(t.value,'$.prior_public_tick')='integer' AND json_extract(t.value,'$.prior_public_tick')<p.tick AND NOT EXISTS(SELECT 1 FROM main.meta WHERE key='expression:tower-intent:'||p.id)",-1,&q,NULL)==SQLITE_OK&&TEXT(1,policy)&&sqlite3_step(q)==SQLITE_ROW&&sqlite3_step(q)==SQLITE_DONE)rc=4;
+ }
  if((rc==1||rc==3)&&!co_expression_intention(db,policy,key,receipt,rc,NULL,NULL))rc=-1;
  done:sqlite3_finalize(q);return rc;
 }
 static int co_expression_preview(sqlite3 *db,const Boundary *b,const char *epoch,const char *policy){
  char key[100];min_receipt receipt;sqlite3_stmt *q=NULL;char *out=NULL;const char *v;int ok=0,rc=co_expression_lookup(db,b,epoch,policy,key,&receipt);
+ if(rc==4){
+  if(!EXEC("COMMIT"))goto done;
+  printf("{\"key\":\"%s\",\"state\":\"withheld\",\"reason\":\"no_new_grounded_content\"}\n",key);
+  ok=1;goto done;
+ }
  if(rc!=1&&rc!=3)goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_object('key',?1,'content',?2,'digest',?3,'state',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!hearing_text(q,2,(const unsigned char*)receipt.text,(size_t)receipt.text_n)||!TEXT(3,receipt.digest)||!TEXT(4,rc==1?"prepared":"acknowledged")||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(out=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;puts(out);ok=1;
