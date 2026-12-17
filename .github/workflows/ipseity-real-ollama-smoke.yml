@@ -21,6 +21,7 @@ on:
     paths:
       - tools/chip001_focused_renderer.py
       - tools/chip001_live_correction.py
+      - tools/chip003_spoken_pilot.py
       - .github/workflows/ipseity-real-ollama-smoke.yml
       - tools/ipseity_live_ollama_smoke.py
       - doctor_lives/chassis.py
@@ -34,7 +35,7 @@ permissions:
 jobs:
   actual-local-model:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 35
     env:
       OLLAMA_HOST: 127.0.0.1:11434
       OLLAMA_MODELS: /tmp/pretorius-ollama-models
@@ -101,6 +102,21 @@ jobs:
           path: |
             ${{ runner.temp }}/chip001-live-correction/turns.jsonl
             ${{ runner.temp }}/chip001-live-correction/summary.json
+          if-no-files-found: error
+      - name: Pull small instruction-tuned comparison model
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: timeout 400 ollama pull qwen2.5:0.5b-instruct
+      - name: Run paired spoken-dialogue quality pilot
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: python tools/chip003_spoken_pilot.py "$RUNNER_TEMP/chip003-spoken"
+      - name: Preserve spoken-dialogue pilot evidence
+        if: ${{ always() && github.head_ref == 'research/chip-001-speech-form' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip003-spoken-pilot
+          path: |
+            ${{ runner.temp }}/chip003-spoken/turns.jsonl
+            ${{ runner.temp }}/chip003-spoken/summary.json
           if-no-files-found: error
       - name: Record reproducibility and source state
         if: always()

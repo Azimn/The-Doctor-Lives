@@ -33,7 +33,8 @@ def focus_current_turn(admitted_text):
     return admitted_text
 
 
-def focused_renderer(model, *, transport=_local_post, timeout=180, max_output_tokens=64):
+def focused_renderer(model, *, transport=_local_post, timeout=180, max_output_tokens=64,
+                     system_instruction=SYSTEM):
     """Use the donor adapter; alter only the model request's dialogue framing."""
     def focused_post(body, seconds):
         request = json.loads(body)
@@ -41,7 +42,7 @@ def focused_renderer(model, *, transport=_local_post, timeout=180, max_output_to
         focused = focus_current_turn(original)
         if focused != original:
             request["prompt"] = focused
-            request["system"] = SYSTEM
+            request["system"] = system_instruction
         return transport(json.dumps(request, ensure_ascii=False).encode("utf-8"), seconds)
     return LocalOllamaRenderer(model, timeout=timeout,
                                max_output_tokens=max_output_tokens, transport=focused_post)
