@@ -264,7 +264,7 @@ static int co_lab_recall_reply(sqlite3 *db,const Boundary *b,const char *actor){
  " WHERE json_extract(cur.p,'$.status')='unresolved' AND json_extract(cur.p,'$.intent')='consider_reply'"
  " AND cur.question COLLATE NOCASE IN ('What did I ask you before?','What was my previous question?') AND json_extract(prev.p,'$.status')='superseded'"
  " AND prev.tick<cur.tick AND length(prev.question) BETWEEN 1 AND 240 AND instr(prev.question,char(10))=0"
- " UNION ALL SELECT pending_id,source_id,memory_id,'I said, '||words,key,words,digest FROM delivered"
+ " UNION ALL SELECT pending_id,source_id,memory_id,CASE WHEN substr(words,1,8)='I said, ' THEN words ELSE 'I said, '||words END,key,words,digest FROM delivered"
  " WHERE tick=(SELECT max(tick) FROM delivered) AND length(words) BETWEEN 1 AND 240 AND instr(words,char(10))=0),"
  " selected AS (SELECT * FROM candidate WHERE (SELECT count(*) FROM candidate)=1)"
  " SELECT json_object('scope','lab_recall_reply_proposal','actor',?1,'delivery_authority',json('false'),"

@@ -1214,7 +1214,7 @@ def run(a):
         proposal=json.loads(p.stdout)["proposal"]
         if expected_kind:
             assert proposal["source_event_id"]==following["receipt"]["event_id"]
-            assert proposal["text"]=="I said, "+(repeat_out/"spoken.txt").read_text()
+            assert proposal["text"]==(repeat_out/"spoken.txt").read_text()
         else:
             assert proposal is None,(actor,line,proposal)
         variants.append(dict(actor=actor,line=line,proposal=proposal))
@@ -1232,6 +1232,35 @@ def run(a):
     variants.append(dict(actor="Rosa Brandl",line="What was my previous question?",proposal=proposal))
     check("bounded previous question wording uses the speaker's own question",True)
     (a.out/"expression-console-phrasing.json").write_text(json.dumps(variants,indent=2,ensure_ascii=False)+"\n")
+    # Each accepted callback cites the newest actual receipt, not a cached
+    # first reply. Presentation must stabilize without altering the receipt.
+    fixed_text = (repeat_out/"spoken.txt").read_text()
+    previous = following["receipt"]
+    written_receipts = []
+    for idx, ask in enumerate(("Would you repeat what you just said to me?",
+                               "What did you just say to me?",
+                               "Would you repeat what you just said to me?")):
+        p = console("Henry Frankenstein", ask)
+        assert p.returncode == 0, p.stderr.decode()
+        row = json.loads(p.stdout)
+        proposal = row["proposal"]
+        assert proposal["source_event_id"] == previous["event_id"]
+        assert proposal["source_memory_id"] == previous["memory_id"]
+        assert proposal["text"] == fixed_text and fixed_text.startswith("I said, You asked")
+        dest = a.out/f"expression-stable-delivery-{idx}"
+        p = approve("Henry Frankenstein", proposal["question_event_id"], row["proposal_sha256"], dest)
+        assert p.returncode == 0, p.stderr.decode()
+        assert (dest/"spoken.txt").read_bytes() == fixed_text.encode()
+        assert call("certified-expression-opportunity", console_db, "Rosa Brandl") == rosa_waiting
+        previous = json.loads(p.stdout)["receipt"]
+        written_receipts.append(dict(ask=ask, proposal=proposal, receipt=previous))
+        check("delivered repetition preserves words and advances the source receipt: "+str(idx), True)
+    assert table(console_db,"SELECT count(*) FROM emissions")==[(5,)]
+    assert sha(out/"spoken.txt") == written and (repeat_out/"spoken.txt").read_text() == fixed_text
+    (a.out/"expression-console-stable-repeat.json").write_text(json.dumps(
+        dict(stable_text=fixed_text, initial_reply_receipt=following["receipt"], repeats=written_receipts,
+             other_speaker_pending=rosa_waiting["opportunity"]["event_id"], preserved_receipts=5),
+        indent=2,ensure_ascii=False)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]

@@ -1,0 +1,87 @@
+{
+  "stable_text": "I said, You asked, “Is the kettle cold?”",
+  "initial_reply_receipt": {
+    "scope": "acknowledged_self_perception_acquisition",
+    "event_id": "evt_23ac532877db6bd09ad11f727d718e19",
+    "memory_id": "mem_8744667b3da21cd06c5ef7aadd349cbb",
+    "waking_tick": 32,
+    "neural_tick": 30,
+    "checkpoint_sha256": "3ceb0437ff36474e2b5a109c74d06be0f19dfcf16c3eddf15d85418e56bbc17e",
+    "replayed": false,
+    "motor_authority": false,
+    "deliberation_performed": true
+  },
+  "repeats": [
+    {
+      "ask": "Would you repeat what you just said to me?",
+      "proposal": {
+        "question_event_id": "evt_e890be143c4d4a9c538e8a58ad43e72b",
+        "source_event_id": "evt_23ac532877db6bd09ad11f727d718e19",
+        "source_memory_id": "mem_8744667b3da21cd06c5ef7aadd349cbb",
+        "delivery_key": "lab-reply:evt_e890be143c4d4a9c538e8a58ad43e72b",
+        "text": "I said, You asked, “Is the kettle cold?”"
+      },
+      "receipt": {
+        "scope": "acknowledged_self_perception_acquisition",
+        "event_id": "evt_69df232fc435cb7857a483c7aa8cd419",
+        "memory_id": "mem_34e2ced69c10a6b3f7acbe2797404578",
+        "waking_tick": 34,
+        "neural_tick": 32,
+        "checkpoint_sha256": "0890274d9f06383e6dab27459c824387f3fcb1f9ecaf7c8201b209035bd8bb14",
+        "replayed": false,
+        "motor_authority": false,
+        "deliberation_performed": true
+      }
+    },
+    {
+      "ask": "What did you just say to me?",
+      "proposal": {
+        "question_event_id": "evt_e97d341b8f620eed98b817c800a93a93",
+        "source_event_id": "evt_69df232fc435cb7857a483c7aa8cd419",
+        "source_memory_id": "mem_34e2ced69c10a6b3f7acbe2797404578",
+        "delivery_key": "lab-reply:evt_e97d341b8f620eed98b817c800a93a93",
+        "text": "I said, You asked, “Is the kettle cold?”"
+      },
+      "receipt": {
+        "scope": "acknowledged_self_perception_acquisition",
+        "event_id": "evt_061325ca7b736eb689a77dec23ce227e",
+        "memory_id": "mem_5b276766e1b6961768ca27817c68f085",
+        "waking_tick": 36,
+        "neural_tick": 34,
+        "checkpoint_sha256": "99c5c36b8ca2ad7b2c52693bc7b9d7d03c1fea0a8c83ecc21b08ca617af53f33",
+        "replayed": false,
+        "motor_authority": false,
+        "deliberation_performed": true
+      }
+    },
+    {
+      "ask": "Would you repeat what you just said to me?",
+      "proposal": {
+        "question_event_id": "evt_5d9d49ee52da9eef0b758d43baa5e541",
+        "source_event_id": "evt_061325ca7b736eb689a77dec23ce227e",
+        "source_memory_id": "mem_5b276766e1b6961768ca27817c68f085",
+        "delivery_key": "lab-reply:evt_5d9d49ee52da9eef0b758d43baa5e541",
+        "text": "I said, You asked, “Is the kettle cold?”"
+      },
+      "receipt": {
+        "scope": "acknowledged_self_perception_acquisition",
+        "event_id": "evt_8878e232cdb5b49f9399b5bd133b65ff",
+        "memory_id": "mem_6fc67d7674cb947508b189d735afeac2",
+        "waking_tick": 38,
+        "neural_tick": 36,
+        "checkpoint_sha256": "cb47e7a290bf91a8d30f345185184c12d385c97ad120980166dfa2550c32bd42",
+        "replayed": false,
+        "motor_authority": false,
+        "deliberation_performed": true
+      }
+    }
+  ],
+  "other_speaker_pending": "evt_dfd4cb84a192d59aef8a54b61e3b5a5d",
+  "preserved_receipts": 5,
+  "checks_passed": 585,
+  "focused_checks": [
+    "delivered repetition preserves words and advances the source receipt: 0",
+    "delivered repetition preserves words and advances the source receipt: 1",
+    "delivered repetition preserves words and advances the source receipt: 2"
+  ]
+}
