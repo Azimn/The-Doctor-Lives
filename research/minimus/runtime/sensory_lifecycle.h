@@ -178,10 +178,26 @@ static int sensory_tower_silent_contact(sqlite3 *db,const char *policy){
  if(step==SQLITE_ROW&&sqlite3_step(q)==SQLITE_DONE)rc=1;
  done:sqlite3_finalize(q);return rc;
 }
+/* Exact named opening only: the authenticated sink and its self-perception
+ * prove I wrote, not that Rosa answered. Return no classification for other
+ * renderers or historical modes instead of inferring they used this sink. */
+static int sensory_tower_written_opening(sqlite3 *db,const char *policy){
+ sqlite3_stmt *q=NULL;int rc=-1,step;
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy))goto done;
+ step=sqlite3_step(q);
+ if(step==SQLITE_DONE){rc=0;goto done;}
+ if(step!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.meta t JOIN main.emissions e ON e.delivery_key='tower-conversation:'||?1 JOIN main.minimus_native_requests r ON r.id='tower-expression:'||?1 JOIN main.memories m ON m.id=json_extract(t.value,'$.self_heard_memory_id') JOIN main.events v ON v.id=m.source_event_id WHERE t.key='expression:tower-intent:'||?1 AND json_extract(t.value,'$.status')='resolved' AND json_extract(t.value,'$.observed_recipient')='Rosa Brandl' AND json_extract(t.value,'$.delivery_key')=e.delivery_key AND json_extract(t.value,'$.content_sha256')=e.content_sha256 AND e.state='acknowledged' AND e.sink_id='local-written-transcript' AND e.content='Rosa, what brings you to the tower today?' AND r.prior_tick=e.before_neural_tick AND r.final_tick=r.prior_tick+1 AND m.source='local-emission:'||e.delivery_key AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=e.before_tick+1 AND m.created_tick=json_extract(t.value,'$.resolved_tick') AND m.text=?2||e.content||?3 AND v.id=json_extract(t.value,'$.self_heard_event_id') AND v.source=m.source AND v.tick=m.created_tick AND v.external=0 AND v.kind=m.kind AND v.evidence_class=m.evidence_class AND json_extract(v.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end))goto done;
+ step=sqlite3_step(q);
+ if(step==SQLITE_DONE)rc=0;
+ else if(step==SQLITE_ROW&&sqlite3_step(q)==SQLITE_DONE)rc=1;
+ done:sqlite3_finalize(q);return rc;
+}
 static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,const char *world_policy,const char *world_hash,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){
  sqlite3_stmt *q=NULL;void *fp=NULL,*grants=NULL,*grant=NULL;char *source=NULL,*registry=NULL,*lab=NULL,*msg=NULL,*policy=NULL;
  char evt[37],mem[37],request[71],intent[65],hash[65],prior_digest[65],expected_token[65];
- const unsigned char *text=content->bytes;const char *key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0,closed=0,phrev=0,phentries=0,reflection=0,silent_contact=0,failed=world_policy&&!strcmp(type,"observation");Current next_c;
+ const unsigned char *text=content->bytes;const char *contact_projection=NULL,*key,*kind=actor?"social":"observation";size_t n=content->n;int ok=0,flags,unchanged,changed=0,thought=0,weather=0,closed=0,phrev=0,phentries=0,reflection=0,failed=world_policy&&!strcmp(type,"observation");Current next_c;
  sqlite3_int64 wake,rev,next,afterwake,afterrev;
  Boundary after={0};Bytes image={0},token={0};HearingTime stamp;double scalars[12]={0},neural_scalars[12];
  sqlite3_str *builder=NULL;
@@ -227,11 +243,13 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
  if(world_policy&&!failed&&!strcmp(world_op,"converse")){
   int withheld=sensory_tower_silent_contact(db,world_policy);
   if(withheld<0)goto done;
-  if(withheld){
+  int written=withheld?0:sensory_tower_written_opening(db,world_policy);
+  if(written<0)goto done;
+  if(withheld||written){
    const char *provider_line="I exchanged a few words with Rosa Brandl.";
-   const char *lived_line="I encountered Rosa Brandl without speaking.";
+   const char *lived_line=withheld?"I encountered Rosa Brandl without speaking.":"I wrote an opening addressed to Rosa Brandl.";
    if(n!=strlen(provider_line)||memcmp(text,provider_line,n))goto done;
-   silent_contact=1;text=(const unsigned char*)lived_line;n=strlen(lived_line);
+   contact_projection=withheld?"contact_without_local_speech":"written_opening_without_exchange_claim";text=(const unsigned char*)lived_line;n=strlen(lived_line);
   }
  }
  /* Legacy quiet scope remains restricted; certified input can provoke thought. */
@@ -276,8 +294,8 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('small-tower:native-verified-outcome:'||?1,json_object('source_sha256',?2,'event_id',?3,'operation',?4,'memory_id',?5,'status',?6))",-1,&q,NULL)!=SQLITE_OK||
      !TEXT(1,world_policy)||!TEXT(2,world_hash)||!TEXT(3,event)||!TEXT(4,world_op)||!TEXT(5,mem)||!TEXT(6,failed?"broken":"kept")||sqlite3_step(q)!=SQLITE_DONE)goto done;
   sqlite3_finalize(q);q=NULL;
-  if(silent_contact){
-   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('small-tower:contact-provenance:'||?1,json_object('provider_text',?2,'source_sha256',?3,'event_id',?4,'memory_id',?5,'projection','contact_without_local_speech'))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,world_policy)||sqlite3_bind_text(q,2,(const char*)content->bytes,(int)content->n,SQLITE_TRANSIENT)!=SQLITE_OK||!TEXT(3,world_hash)||!TEXT(4,event)||!TEXT(5,mem)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  if(contact_projection){
+   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('small-tower:contact-provenance:'||?1,json_object('provider_text',?2,'source_sha256',?3,'event_id',?4,'memory_id',?5,'projection',?6))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,world_policy)||sqlite3_bind_text(q,2,(const char*)content->bytes,(int)content->n,SQLITE_TRANSIENT)!=SQLITE_OK||!TEXT(3,world_hash)||!TEXT(4,event)||!TEXT(5,mem)||!TEXT(6,contact_projection)||sqlite3_step(q)!=SQLITE_DONE)goto done;
    sqlite3_finalize(q);q=NULL;
   }
   if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;

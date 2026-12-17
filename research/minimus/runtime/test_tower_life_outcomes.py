@@ -21,14 +21,22 @@ def verify_outcome_account(db, pid, event, receipt, outcome, memory_id):
                       ("small-tower:contact-provenance:"+pid,))
     if projection:
         assert event["kind"] == "completed" and event["operation"] == "converse"
-        assert outcome["outcome"] == outcome["text"] == "I encountered Rosa Brandl without speaking."
+        audit=json.loads(projection[0]["value"])
+        kind=audit["projection"]
         assert receipt.first_person == "I exchanged a few words with Rosa Brandl."
-        assert json.loads(projection[0]["value"]) == dict(
-            provider_text=receipt.first_person, source_sha256=event["sha256"],
-            event_id=receipt.event_id, memory_id=memory_id,
-            projection="contact_without_local_speech")
-        assert rows(db,"SELECT value FROM meta WHERE key=?",("expression:tower-withheld:"+pid,))
-        assert not rows(db,"SELECT 1 FROM emissions WHERE delivery_key=?",("tower-conversation:"+pid,))
+        assert audit == dict(provider_text=receipt.first_person, source_sha256=event["sha256"],
+                             event_id=receipt.event_id, memory_id=memory_id, projection=kind)
+        withheld=rows(db,"SELECT value FROM meta WHERE key=?",("expression:tower-withheld:"+pid,))
+        emission=rows(db,"SELECT state,sink_id,content FROM emissions WHERE delivery_key=?",
+                      ("tower-conversation:"+pid,))
+        if kind=="contact_without_local_speech":
+            assert withheld and not emission
+            assert outcome["outcome"] == outcome["text"] == "I encountered Rosa Brandl without speaking."
+        else:
+            assert kind=="written_opening_without_exchange_claim" and not withheld
+            assert emission==[dict(state="acknowledged",sink_id="local-written-transcript",
+                                   content="Rosa, what brings you to the tower today?")]
+            assert outcome["outcome"] == outcome["text"] == "I wrote an opening addressed to Rosa Brandl."
         history = rows(db, "SELECT value FROM meta WHERE key=?",
                        ("ipseity:tower-history:acquisition:"+memory_id,))
         assert json.loads(history[0]["value"])["content"][0]["text"] == outcome["text"]

@@ -1,0 +1,26 @@
+{
+  "first": {
+    "policy": "policy_f921788435a12438fc6f1a08dd73f193",
+    "written": "Rosa, what brings you to the tower today?",
+    "prior_lived": "I exchanged a few words with Rosa Brandl.",
+    "current_lived": "I wrote an opening addressed to Rosa Brandl.",
+    "raw_provenance": {
+      "provider_text": "I exchanged a few words with Rosa Brandl.",
+      "source_sha256": "2bd4a6f75a53bed9b21d68ed8796591ef08b8ba37126e09e3f6e7a9000267bc3",
+      "event_id": "L21-2bd4a6f75a53bed9b21d68ed8796591e",
+      "memory_id": "mem_2d9cb548811dc1495990b78c4eadff0e",
+      "projection": "written_opening_without_exchange_claim"
+    },
+    "self_hearing": "I see my words appear in the conversation: \u201cRosa, what brings you to the tower today?\u201d"
+  },
+  "unchanged_other_contacts": 6,
+  "matched_choices": 16,
+  "binding_negatives": [
+    "prepared_not_acknowledged",
+    "different_line",
+    "different_recipient",
+    "missing_request",
+    "unowned_memory",
+    "missing_hearing"
+  ]
+}
