@@ -148,6 +148,19 @@ def verify_assembly(db,native):
             proof=json.loads(proofs[0][0])
             assert proof["operation"]==audit["operation"] and proof["status"]=="kept"
             assert proof["source_sha256"][:32]==ms[-32:]
+        elif raw=="uncertainty_reply":
+            expected="I heard your question, but I cannot give you a reliable answer."
+            assert audit["activity_memory_id"] is None and audit["operation"] is None
+            candidate=audit["reply_candidate"]
+            incoming=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+candidate["event_id"],))[0][0])
+            assert incoming["status"]=="responded" and incoming["intent"]=="consider_reply"
+            for field in ("actor","memory_id","content_sha256","event_id"):
+                assert incoming[field]==candidate[field]
+            assert incoming["reply_delivery_key"]==key
+            assert incoming["resolved_tick"]==audit["resolved_tick"]
+            assert incoming["reply_memory_id"]==audit["self_heard_memory_id"]
+            assert incoming["reply_event_id"]==audit["self_heard_event_id"]
+            assert candidate["memory_id"]==table(db,"SELECT json_extract(state_pressure_json,'$.social_context.memory_id') FROM policy_decisions WHERE id=?",(pid,))[0][0]
         else:
             assert audit["activity_memory_id"] is None and audit["operation"] is None
             assert raw==("condition_report" if hungry or "I feel worn out" in observation or "I am getting tired." in observation else "greeting" if prior else "question")

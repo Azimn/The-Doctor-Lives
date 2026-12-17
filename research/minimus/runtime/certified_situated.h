@@ -169,6 +169,7 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
 /* Minimal native Expression participant: only a selected public conversation
  * may prepare a greeting. Never render private Noesis text or fabricate ACK.
  * The caller owns the canonical transaction and seals the same journal. */
+#include "certified_reply.h"
 static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
  sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL;
@@ -251,6 +252,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
  ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  /* PHASE141_REPLY_CANDIDATE_END */
+ if(sqlite3_changes(db)==1){sqlite3_finalize(q);q=NULL;if(!co_reply_realize(db,policy,key))goto done;}
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }
@@ -274,6 +276,7 @@ static int co_expression_intention(sqlite3 *db,const char *policy,const char *ke
  }
  if(sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
+ if(!co_reply_intention(db,policy,key,receipt,state,memory,event))goto done;
  if(state==1&&memory&&event){
   if(receipt->tick>=LLONG_MAX-1||sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.status','resolved','$.self_heard_memory_id',?2,'$.self_heard_event_id',?3,'$.resolved_tick',?4) WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,memory)||!TEXT(3,event)||!INT(4,receipt->tick+1)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  }
