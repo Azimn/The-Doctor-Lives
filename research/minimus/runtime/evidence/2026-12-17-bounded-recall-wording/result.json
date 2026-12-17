@@ -1,0 +1,72 @@
+{
+  "checks_passed": 582,
+  "cases": [
+    {
+      "actor": "Henry Frankenstein",
+      "line": "Would you repeat what you just said to me?",
+      "proposal": {
+        "question_event_id": "evt_de57154c551edd0c749c5c5b3284b872",
+        "source_event_id": "evt_44928442932678220fe93afff18a6d8e",
+        "source_memory_id": "mem_68bb8de4bc6e04977ab6e644a057e39c",
+        "delivery_key": "lab-reply:evt_de57154c551edd0c749c5c5b3284b872",
+        "text": "I said, I said, You asked, “Is the kettle cold?”"
+      }
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "line": "would you repeat what you just said to me?",
+      "proposal": {
+        "question_event_id": "evt_fd3723ed3ea6dcbc0e0ec1ee063d4396",
+        "source_event_id": "evt_44928442932678220fe93afff18a6d8e",
+        "source_memory_id": "mem_68bb8de4bc6e04977ab6e644a057e39c",
+        "delivery_key": "lab-reply:evt_fd3723ed3ea6dcbc0e0ec1ee063d4396",
+        "text": "I said, I said, You asked, “Is the kettle cold?”"
+      }
+    },
+    {
+      "actor": "Rosa Brandl",
+      "line": "Would you repeat what you just said to me?",
+      "proposal": null
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "line": "Would you repeat what you just said to Rosa?",
+      "proposal": null
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "line": "Rosa asked, “Would you repeat what you just said to me?”",
+      "proposal": null
+    },
+    {
+      "actor": "Rosa Brandl",
+      "line": "What was my previous question?",
+      "proposal": {
+        "question_event_id": "evt_9361145d538ac3efd551e07eda1b3d95",
+        "source_event_id": "evt_f05a4e38f4d0192581d5bc3413624446",
+        "source_memory_id": "mem_8346ead750df691e8ea059c8fdc28d1c",
+        "delivery_key": "lab-reply:evt_9361145d538ac3efd551e07eda1b3d95",
+        "text": "You asked, “Where is Edith’s flask?”"
+      }
+    }
+  ],
+  "approved_written_sample": {
+    "scope": "local_lab_written_reply",
+    "actor": "Henry Frankenstein",
+    "delivery_key": "lab-reply:evt_de57154c551edd0c749c5c5b3284b872",
+    "content_sha256": "a4cc50e532faedc1491fdb59b06e4a7c14172b51441eacd211aae73af92e562b",
+    "receipt": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_f9c7be8bfe1616ffc264e8055e488b23",
+      "memory_id": "mem_350c451e5a4f9111f37135abbdea2a47",
+      "waking_tick": 34,
+      "neural_tick": 32,
+      "checkpoint_sha256": "df8da683f639bf383e2e4f53173c7a8612717b29771c4af06a09207614c6a715",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    }
+  },
+  "written_text": "I said, I said, You asked, “Is the kettle cold?”",
+  "rosa_pending_unchanged": true
+}

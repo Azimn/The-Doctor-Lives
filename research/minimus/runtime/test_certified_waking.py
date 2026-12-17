@@ -1096,8 +1096,8 @@ def run(a):
     console_key=a.out/"expression-console.key"
     console_key.write_bytes(bytes.fromhex("22"*32))
     console_key.chmod(0o600)
-    def console(actor,words,key=console_key):
-        return subprocess.run([sys.executable, str(a.console_script), "--db",str(console_db),
+    def console(actor,words,key=console_key,*,db=console_db):
+        return subprocess.run([sys.executable, str(a.console_script), "--db",str(db),
             "--exe",str(a.exe),"--actor",actor,"--source","ear","--keyfile",str(key)],
             input=(words+"\n").encode(),capture_output=True,timeout=60)
     input_turns=[("Rosa Brandl","Where is Edith’s flask?"),("Henry Frankenstein","Is the kettle cold?"),
@@ -1196,6 +1196,42 @@ def run(a):
                   follow_up_delivery=following, follow_up_text=(repeat_out/"spoken.txt").read_text(),
                   other_speaker_pending=rosa_waiting["opportunity"]["event_id"])
     (a.out/"expression-console-follow-up.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
+    # Each phrasing starts from matched evidence. Politeness and ASCII case
+    # are allowed; quotation or asking what was said to somebody else is not.
+    cases = [
+        ("Henry Frankenstein", "Would you repeat what you just said to me?", "delivered"),
+        ("Henry Frankenstein", "would you repeat what you just said to me?", "delivered"),
+        ("Rosa Brandl", "Would you repeat what you just said to me?", None),
+        ("Henry Frankenstein", "Would you repeat what you just said to Rosa?", None),
+        ("Henry Frankenstein", "Rosa asked, “Would you repeat what you just said to me?”", None),
+    ]
+    variants = []
+    for idx,(actor,line,expected_kind) in enumerate(cases):
+        fork=a.out/f"expression-variant-{idx}.sqlite3"
+        shutil.copyfile(console_db,fork)
+        p=console(actor,line,db=fork)
+        assert p.returncode==0,p.stderr.decode()
+        proposal=json.loads(p.stdout)["proposal"]
+        if expected_kind:
+            assert proposal["source_event_id"]==following["receipt"]["event_id"]
+            assert proposal["text"]=="I said, "+(repeat_out/"spoken.txt").read_text()
+        else:
+            assert proposal is None,(actor,line,proposal)
+        variants.append(dict(actor=actor,line=line,proposal=proposal))
+        check("bounded delivered callback wording: "+str(idx),True)
+    own=a.out/"expression-variant-own.sqlite3"
+    shutil.copyfile(social_source,own)
+    p=console("Rosa Brandl","Where is Edith’s flask?",db=own)
+    assert p.returncode==0,p.stderr.decode()
+    prior_own=json.loads(p.stdout)["ingress"]["event_id"]
+    p=console("Rosa Brandl","What was my previous question?",db=own)
+    assert p.returncode==0,p.stderr.decode()
+    proposal=json.loads(p.stdout)["proposal"]
+    assert proposal["source_event_id"]==prior_own
+    assert proposal["text"]=="You asked, “Where is Edith’s flask?”"
+    variants.append(dict(actor="Rosa Brandl",line="What was my previous question?",proposal=proposal))
+    check("bounded previous question wording uses the speaker's own question",True)
+    (a.out/"expression-console-phrasing.json").write_text(json.dumps(variants,indent=2,ensure_ascii=False)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
