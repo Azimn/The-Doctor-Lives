@@ -955,6 +955,44 @@ def run(a):
         wrapper_results[label]=dict(raw=body,view=view,spans=row["spans"])
         check("certified question wrapper "+label,True)
     (a.out/"expression-wrapper.json").write_text(json.dumps(wrapper_results,indent=2,ensure_ascii=False)+"\n")
+    # Connect the actual written sink and certified self-hearing to a
+    # cartridge with two pending questions. This is deliberately a host
+    # supplied fixture reply, not native language realization.
+    reply_results={}
+    for label,words in (
+      ("unrelated","I shall return to the apparatus."),
+      ("addressed","Rosa, I cannot say whether I have seen Dr. Vale."),
+    ):
+        target=a.out/f"expression-reply-{label}.sqlite3"
+        shutil.copyfile(resume_db,target)
+        reply_dir=a.out/f"expression-reply-{label}"
+        reply_dir.mkdir()
+        transcript=reply_dir/"spoken.txt"
+        delivery=f"visitor-reply-{label}"
+        clocks=call("certified-quiet-inspect",target)
+        def reply_sink(text,key):
+            assert (text,key)==(words,delivery)
+            with transcript.open("xb") as f:
+                f.write(text.encode());f.flush();os.fsync(f.fileno())
+            return SpeechSinkAck(key,"trusted-local-test-sink",hashlib.sha256(transcript.read_bytes()).hexdigest())
+        with SpeechEmissionJournal(reply_dir) as journal:
+            journal.prepare(delivery,words,before_tick=clocks["waking_tick"],before_neural_tick=clocks["neural_tick"])
+            journal.emit_once(delivery,reply_sink)
+        jpath=reply_dir/"speech_emission.sqlite3"
+        digest=call("speech-source-digest",jpath)["journal_sha256"]
+        call("certified-speech-import",target,jpath,digest)
+        received=call("certified-hear-ack",target,delivery)
+        assert transcript.read_bytes()==words.encode()
+        cold=sha(target)
+        assert call("certified-hear-ack",target,delivery)==dict(received,replayed=True)
+        heard=table(target,"SELECT id,text FROM memories WHERE source=?",("local-emission:"+delivery,))
+        assert len(heard)==1 and heard[0][0]==received["memory_id"] and words in heard[0][1]
+        still={actor:call("certified-expression-opportunity",target,actor)["opportunity"] for actor in after}
+        assert still==after and sha(target)==cold
+        reply_results[label]=dict(durable_sink_text=words,delivery_key=delivery,
+            cold_replay_exact=True,owned_hearing=received,pending=still)
+        check("real sink receipt cannot resolve an unbound visitor question: "+label,True)
+    (a.out/"expression-reply-receipt.json").write_text(json.dumps(reply_results,indent=2)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]

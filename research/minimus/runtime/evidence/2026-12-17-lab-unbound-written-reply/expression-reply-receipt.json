@@ -1,0 +1,86 @@
+{
+  "unrelated": {
+    "durable_sink_text": "I shall return to the apparatus.",
+    "delivery_key": "visitor-reply-unrelated",
+    "cold_replay_exact": true,
+    "owned_hearing": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_3e8473dac0ab12754785c1602ccd55d5",
+      "memory_id": "mem_7a2297ad86e985d88b9d5ee4026c210e",
+      "waking_tick": 33,
+      "neural_tick": 28,
+      "checkpoint_sha256": "5410d878d899179c4ee0bf1685284645d41f4721e0e4aff184eeabcda14753bf",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    },
+    "pending": {
+      "Rosa Brandl": {
+        "event_id": "evt_cf5898a7e9bff2a3de9026bd54a2171d",
+        "memory_id": "mem_13bb21b80db238597640c3bd2a09cf9f",
+        "policy_id": "policy_528f6e65936c17fa96ff15892981be33",
+        "tick": 27,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-followup-title",
+        "content_sha256": "36bd6c0072adfaeca8569d03b536a673c105da6486032d911b12950630b2acf5",
+        "questions": [
+          "Have you seen Dr. Vale?"
+        ]
+      },
+      "Henry Frankenstein": {
+        "event_id": "evt_e5462939278fb0526333d6171fe37f06",
+        "memory_id": "mem_dd80b3c3aae48f04f77cc110a3861301",
+        "policy_id": "policy_1656002879363f29d17d86e916b4d1a7",
+        "tick": 32,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-resume-same-words",
+        "content_sha256": "722bc4a15d45fcb19f2c7277b14dad99510b81dbfbca658b04aae446f53c4778",
+        "questions": [
+          "Have you seen Dr. Vale?"
+        ]
+      }
+    }
+  },
+  "addressed": {
+    "durable_sink_text": "Rosa, I cannot say whether I have seen Dr. Vale.",
+    "delivery_key": "visitor-reply-addressed",
+    "cold_replay_exact": true,
+    "owned_hearing": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_19ce1be9fe9bd2d0910e93065864af7a",
+      "memory_id": "mem_736e344d8aa443cf8f240cf712e33499",
+      "waking_tick": 33,
+      "neural_tick": 28,
+      "checkpoint_sha256": "d10c87d9974988f46bf482dba51349bdcc7ef0a88bbd34d26cccaf5bd7e60c25",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    },
+    "pending": {
+      "Rosa Brandl": {
+        "event_id": "evt_cf5898a7e9bff2a3de9026bd54a2171d",
+        "memory_id": "mem_13bb21b80db238597640c3bd2a09cf9f",
+        "policy_id": "policy_528f6e65936c17fa96ff15892981be33",
+        "tick": 27,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-followup-title",
+        "content_sha256": "36bd6c0072adfaeca8569d03b536a673c105da6486032d911b12950630b2acf5",
+        "questions": [
+          "Have you seen Dr. Vale?"
+        ]
+      },
+      "Henry Frankenstein": {
+        "event_id": "evt_e5462939278fb0526333d6171fe37f06",
+        "memory_id": "mem_dd80b3c3aae48f04f77cc110a3861301",
+        "policy_id": "policy_1656002879363f29d17d86e916b4d1a7",
+        "tick": 32,
+        "intent": "consider_reply",
+        "source": "laboratory-home:sensory:auditory:ear:expression-resume-same-words",
+        "content_sha256": "722bc4a15d45fcb19f2c7277b14dad99510b81dbfbca658b04aae446f53c4778",
+        "questions": [
+          "Have you seen Dr. Vale?"
+        ]
+      }
+    }
+  }
+}
