@@ -1,0 +1,45 @@
+{
+  "checks_passed": 590,
+  "terminal_turns": 6,
+  "deliveries": [
+    {
+      "actor": "Henry Frankenstein",
+      "input": "What was my previous question?",
+      "written": "You asked, “Is the kettle cold?”",
+      "delivery_key": "lab-reply:evt_0472ceb0c75f7038c90065dbd11d9283",
+      "source": "evt_49d1e1e56ae344388436c3fa41f645d3",
+      "event_id": "evt_6e5765949b20826e1bb27124ca202a6e"
+    },
+    {
+      "actor": "Rosa Brandl",
+      "input": "What was my previous question?",
+      "written": "You asked, “Where is Edith’s flask?”",
+      "delivery_key": "lab-reply:evt_355f15686bda3f3556ef6a4b582eb135",
+      "source": "evt_38201aa7a621bc1a9c6058a2a548469c",
+      "event_id": "evt_d62993a5f53b8732b7b060976c10b472"
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "input": "Would you repeat what you just said to me?",
+      "written": "I said, You asked, “Is the kettle cold?”",
+      "delivery_key": "lab-reply:evt_7df2250094deb6b261c04159a8244a53",
+      "source": "evt_6e5765949b20826e1bb27124ca202a6e",
+      "event_id": "evt_843e73e397cae7047731698d1b328a87"
+    },
+    {
+      "actor": "Rosa Brandl",
+      "input": "Would you repeat what you just said to me?",
+      "written": "I said, You asked, “Where is Edith’s flask?”",
+      "delivery_key": "lab-reply:evt_f80a4da436187248b8028032df23a113",
+      "source": "evt_d62993a5f53b8732b7b060976c10b472",
+      "event_id": "evt_30b3300b880647f876ee0f36e79944f6"
+    }
+  ],
+  "focused": [
+    "paired visitor gets actual local reply to their own first question: Henry Frankenstein",
+    "paired visitor gets actual local reply to their own first question: Rosa Brandl",
+    "paired visitor repeats only their own delivery after the other speaker: Henry Frankenstein",
+    "paired visitor repeats only their own delivery after the other speaker: Rosa Brandl",
+    "shared cartridge retains all four paired reply receipts without leaving answered questions pending"
+  ]
+}

@@ -1125,9 +1125,9 @@ def run(a):
     # custody; a third actor has no sourced reply.
     chosen = console_rows[3]
     out = a.out / "explicit-terminal-delivery"
-    def approve(actor, event, digest, directory=out):
+    def approve(actor, event, digest, directory=out, *, db=console_db):
         return subprocess.run([sys.executable, str(a.delivery_script),
-            "--db", str(console_db), "--exe", str(a.exe), "--actor", actor,
+            "--db", str(db), "--exe", str(a.exe), "--actor", actor,
             "--event", event, "--sha256", digest, "--output", str(directory)],
             capture_output=True, timeout=60)
     event, expected = chosen["proposal"]["question_event_id"], chosen["proposal_sha256"]
@@ -1261,6 +1261,53 @@ def run(a):
         dict(stable_text=fixed_text, initial_reply_receipt=following["receipt"], repeats=written_receipts,
              other_speaker_pending=rosa_waiting["opportunity"]["event_id"], preserved_receipts=5),
         indent=2,ensure_ascii=False)+"\n")
+    # Paired evidence, not merely a positive speaker versus a silent control.
+    # Both independently get callbacks on the same saved cartridge.
+    paired_db = a.out/"expression-paired-conversation.sqlite3"
+    shutil.copyfile(social_source, paired_db)
+    speakers = {"Henry Frankenstein": "Is the kettle cold?",
+                "Rosa Brandl": "Where is Edith’s flask?"}
+    paired_log = []
+    def paired_input(actor, line):
+        r = console(actor, line, db=paired_db)
+        assert r.returncode == 0, r.stderr.decode()
+        row = json.loads(r.stdout)
+        paired_log.append(dict(actor=actor, input=line, event_id=row["ingress"]["event_id"],
+                               proposal=row["proposal"]))
+        return row
+    def paired_delivery(actor, row):
+        proposal = row["proposal"]
+        dest = a.out/f"expression-paired-output-{len(paired_log)}"
+        r = approve(actor, proposal["question_event_id"], row["proposal_sha256"], dest, db=paired_db)
+        assert r.returncode == 0, r.stderr.decode()
+        result = json.loads(r.stdout)
+        assert (dest/"spoken.txt").read_bytes() == proposal["text"].encode()
+        paired_log[-1].update(written=(dest/"spoken.txt").read_text(), delivery=result)
+        return result
+    originals = {actor: paired_input(actor, words)["ingress"]["event_id"]
+                 for actor,words in speakers.items()}
+    first = {}
+    for actor, words in speakers.items():
+        row = paired_input(actor, "What was my previous question?")
+        assert row["proposal"]["source_event_id"] == originals[actor]
+        assert row["proposal"]["text"] == f"You asked, “{words}”"
+        first[actor] = paired_delivery(actor, row)
+        check("paired visitor gets actual local reply to their own first question: "+actor,True)
+    for actor, words in speakers.items():
+        row = paired_input(actor, "Would you repeat what you just said to me?")
+        origin = first[actor]["receipt"]
+        assert row["proposal"]["source_event_id"] == origin["event_id"]
+        assert row["proposal"]["source_memory_id"] == origin["memory_id"]
+        assert row["proposal"]["text"] == f"I said, You asked, “{words}”"
+        paired_delivery(actor,row)
+        check("paired visitor repeats only their own delivery after the other speaker: "+actor,True)
+    assert table(paired_db,"SELECT delivery_key FROM emissions ORDER BY rowid")==[
+        (row["delivery"]["delivery_key"],) for row in paired_log if "delivery" in row]
+    assert all(call("certified-expression-opportunity",paired_db,actor)["opportunity"] is None
+               for actor in speakers)
+    check("shared cartridge retains all four paired reply receipts without leaving answered questions pending",True)
+    (a.out/"expression-paired-conversation.json").write_text(json.dumps(
+        paired_log,indent=2,ensure_ascii=False)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
