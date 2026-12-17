@@ -94,22 +94,39 @@ def first_person_line(text, *, diary_fragment=False):
     return require_subject_line(text, diary_fragment=diary_fragment)
 
 
-def admissible_output(text):
-    if not subject_line_form(text):
+def admissible_output(text, *, conversational_speech=False):
+    """Check linguistic form, not factual grounding or authority to act.
+
+    Only a trusted speech adapter may select conversational_speech.
+    Autobiographical inputs and the legacy output policy remain strict.
+    """
+    if type(conversational_speech) is not bool:
+        raise TypeError("conversational_speech must be boolean")
+    if conversational_speech:
+        if type(text) is not str or not text.strip() or not _safe(text):
+            return False
+        own = _QUOTES.sub(" ", text).strip()
+        if not re.search(r"\w", own):
+            return False
+        if _SELF_SUBJECT.search(own) or _SELF_ADDRESS.search(own):
+            return False
+    elif not subject_line_form(text):
         return False
     score = _GOVERNOR.check(text, _BINDINGS, _CONTEXT)
     return score.accepted
 
 
-def govern_renderer(render):
-    """One admitted narrative input, one first-person response or honest fallback."""
+def govern_renderer(render, *, conversational_speech=False):
+    """Keep admitted narrative strict; optionally permit natural spoken form."""
+    if type(conversational_speech) is not bool:
+        raise TypeError("conversational_speech must be boolean")
     def guarded(subject):
         narrative = "\n".join(first_person_line(line)
                               for line in subject.splitlines() if line.strip())
         if not narrative:
             narrative = "I have nothing definite to say."
         result = render(narrative)
-        return result if admissible_output(result) else _FALLBACK
+        return result if admissible_output(result, conversational_speech=conversational_speech) else _FALLBACK
     return guarded
 
 

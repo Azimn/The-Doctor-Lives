@@ -1,0 +1,63 @@
+name: ALC-C semantic reranking and context
+on:
+  push:
+    branches: [research/alc-c-conversation-engine]
+    paths:
+      - '.github/workflows/alc-c-rerank.yml'
+      - 'research/animus_br/alc_c_rerank.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semantic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      MODEL: nomic-embed-text
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/pretorius-2015
+          ref: ce85356e785ed6375ded632e6a7754957809db1b
+          path: donor-2015
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - name: Install compact local pair scoring dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.52.4
+      - name: Install previously verified Ollama runtime
+        run: |
+          if ! command -v zstd >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y -qq zstd; fi
+          curl -fsSL --retry 3 --max-time 480 https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
+          echo "ce6f8b671a699bf1ebafb28d60dbbabf4f37b30b499145fa308a8ba72de021d6  $RUNNER_TEMP/ollama.tar.zst" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ollama-dist"
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama-dist"
+          echo "$RUNNER_TEMP/ollama-dist/bin" >> "$GITHUB_PATH"
+      - name: Compare actual encoder with lexical and original controls
+        run: |
+          mkdir -p results/alc-c-rerank
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --noproxy '*' -fsS http://127.0.0.1:11434/api/version > results/alc-c-rerank/version.json; then break; fi
+            sleep 2
+          done
+          timeout 500 ollama pull "$MODEL"
+          curl --noproxy '*' -fsS http://127.0.0.1:11434/api/tags > results/alc-c-rerank/model.json
+          python -m research.animus_br.alc_c_rerank --donor donor-2015 --model "$MODEL" --out results/alc-c-rerank
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alc-c-rerank-${{ github.sha }}
+          path: results/alc-c-rerank/
+          if-no-files-found: warn
+          retention-days: 90
