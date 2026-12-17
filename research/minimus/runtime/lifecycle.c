@@ -309,7 +309,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"certified-heartbeat")&&argc==5){certified=1;mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
  else if((!strcmp(cmd,"certified-quiet-inspect")||!strcmp(cmd,"certified-quiet-export"))&&argc==3){certified=1;}
  else if(!strcmp(cmd,"heartbeat")&&argc==5){mutating=1;if(!request_id(argv[3])||!valid_int(argv[4],&expected))goto done;}
- else if(!strcmp(cmd,"certified-expression-opportunity")&&argc==4){certified=1;}
+ else if((!strcmp(cmd,"certified-expression-opportunity")||!strcmp(cmd,"certified-lab-recall-reply"))&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-tower-status")&&argc==4){certified=1;}
  else if(!strcmp(cmd,"certified-tower-progress")&&argc==5){certified=1;}
  else if(!strcmp(cmd,"certified-tower-cadence")&&argc==4){certified=1;}
@@ -379,6 +379,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
   printf("{\"scope\":\"lexical_preflight_only\",\"unchanged_subject\":%s,\"direct_output\":%s,\"state_sha256\":\"%s\",\"admission_authority\":false}\n",unchanged?"true":"false",(flags&64)?"true":"false",digest);ok=1;goto done;
  }
  if(!strcmp(cmd,"policy-bridge")){ok=bridge_read(db,&b);goto done;}
+ if(!strcmp(cmd,"certified-lab-recall-reply")){ok=co_lab_recall_reply(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-expression-opportunity")){ok=co_expression_opportunity(db,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-tower-status")){ok=co_tower_status(db,&b,argv[3]);goto done;}
  if(!strcmp(cmd,"certified-tower-progress")){ok=co_tower_progress(db,&b,argv[3],argv[4]);goto done;}

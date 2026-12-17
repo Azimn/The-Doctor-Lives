@@ -1013,6 +1013,61 @@ def run(a):
             cold_replay_exact=True,owned_hearing=received,pending=still,linked_delivery=closed)
         check("native written reply binding: "+label,True)
     (a.out/"expression-reply-receipt.json").write_text(json.dumps(reply_results,indent=2)+"\n")
+    # Two identical recall prompts starting from different sourced visitor
+    # questions must produce different words without mutating either state.
+    recall_results={}
+    for speaker,previous in (("Rosa Brandl","Have you seen Dr. Vale?"),
+                             ("Henry Frankenstein","Is it sealed?"),
+                             ("Edith Vale",None)):
+        target=a.out/f"expression-recall-{speaker.split()[0]}.sqlite3"
+        shutil.copyfile(dialogue_db,target)
+        assert call("certified-lab-recall-reply",target,speaker)["proposal"] is None
+        result=call(*packet(target,"ear","auditory",f"expression-recall-{speaker.split()[0]}",
+                            f"I hear {speaker} say: What did I ask you before?",
+                            appraisal={"social":.2},actor=speaker))
+        saved=sha(target)
+        got=call("certified-lab-recall-reply",target,speaker)
+        assert not got["delivery_authority"] and sha(target)==saved
+        if previous is None:
+            assert got["proposal"] is None
+        else:
+            proposal=got["proposal"]
+            assert proposal["text"]==f"You asked, “{previous}”"
+            assert proposal["question_event_id"]==result["event_id"]
+            assert proposal["delivery_key"]=="lab-reply:"+result["event_id"]
+            assert proposal["source_event_id"]==({"Rosa Brandl":rosa,"Henry Frankenstein":henry}[speaker]["event_id"])
+            for other in ("Rosa Brandl","Henry Frankenstein","Edith Vale"):
+                if other!=speaker:
+                    assert call("certified-lab-recall-reply",target,other)["proposal"] is None
+        assert sha(target)==saved
+        recall_results[speaker]=got
+        check("native reply reflects only the requesting speaker's sourced prior question: "+speaker,True)
+        if speaker=="Rosa Brandl":
+            output=a.out/"expression-native-reply"
+            output.mkdir()
+            written=output/"spoken.txt"
+            clocks=call("certified-quiet-inspect",target)
+            key,words=proposal["delivery_key"],proposal["text"]
+            def candidate_sink(text,delivery):
+                assert (text,delivery)==(words,key)
+                with written.open("xb") as f:
+                    f.write(text.encode());f.flush();os.fsync(f.fileno())
+                return SpeechSinkAck(key,"trusted-local-test-sink",hashlib.sha256(written.read_bytes()).hexdigest())
+            with SpeechEmissionJournal(output) as journal:
+                journal.prepare(key,words,before_tick=clocks["waking_tick"],before_neural_tick=clocks["neural_tick"])
+                journal.emit_once(key,candidate_sink)
+            jpath=output/"speech_emission.sqlite3"
+            call("certified-speech-import",target,jpath,call("speech-source-digest",jpath)["journal_sha256"])
+            ack=call("certified-hear-ack",target,key)
+            frozen=sha(target)
+            assert written.read_text()==words
+            assert call("certified-hear-ack",target,key)==dict(ack,replayed=True)
+            assert call("certified-expression-opportunity",target,"Rosa Brandl")["opportunity"] is None
+            assert call("certified-expression-opportunity",target,"Henry Frankenstein")["opportunity"]==henry
+            assert sha(target)==frozen
+            recall_results["sink"]=dict(text=words,receipt=ack,immutable_retry=True)
+            check("native sourced reply is delivered and linked on lab host authorization",True)
+    (a.out/"expression-recall-proposals.json").write_text(json.dumps(recall_results,indent=2)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
