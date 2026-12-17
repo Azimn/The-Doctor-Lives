@@ -1,0 +1,44 @@
+name: ALC-C outcome plasticity
+on:
+  push:
+    branches: [research/alc-c-conversation-engine]
+    paths:
+      - '.github/workflows/alc-c-outcome-plasticity.yml'
+      - 'research/animus_br/alc_c_outcome_plasticity.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plasticity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/pretorius-2015
+          ref: ce85356e785ed6375ded632e6a7754957809db1b
+          path: donor-2015
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install original ANIMUS brain and pinned donor
+        run: |
+          git clone --quiet https://github.com/Azimn/synthetic-ipseity.git "$RUNNER_TEMP/synthetic-ipseity"
+          git -C "$RUNNER_TEMP/synthetic-ipseity" checkout --detach e2d1dc3978c952e59d270a29e84704c8a1fe264a
+          python -m pip install -e "$RUNNER_TEMP/synthetic-ipseity" -e .
+      - name: Exercise actual delivery and outcome-conditioned selection
+        run: python -m research.animus_br.alc_c_outcome_plasticity --donor donor-2015 --out results/alc-c-outcome-plasticity
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alc-c-outcome-plasticity-${{ github.sha }}
+          path: results/alc-c-outcome-plasticity/
+          if-no-files-found: warn
+          retention-days: 90
