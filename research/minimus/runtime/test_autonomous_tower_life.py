@@ -155,7 +155,7 @@ def verify_assembly(db,native):
                 assert condition in (1,2)
                 if condition==2:
                     expected="Yes, I am hungry."
-                    assert observation.strip() in ("I am painfully hungry.","I could do with something to eat.")
+                    assert any(". "+cue+" " in ". "+observation.strip()+" " for cue in ("I am painfully hungry.","I could do with something to eat."))
                     questions=("Are you hungry?","Do you need food?")
                 else:
                     assert "I feel worn out" in observation or "I am getting tired." in observation

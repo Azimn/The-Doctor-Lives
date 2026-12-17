@@ -38,7 +38,8 @@ def exercise(initial, out, epoch, call, table, key):
     before_henry=intent(henry['event_id'])
     before_rosa=intent(rosa['event_id'])
     revision=hashlib.sha256(b'controlled-dialogue-observation').hexdigest()
-    body='I see Rosa Brandl. I feel worn out.'
+    # The production regulator requires a recognized room at the start.
+    body='I am in my laboratory. I see Rosa Brandl. I feel worn out.'
     tick,rev,cp,fp=state()
     token=signed('MINIMUS:AS004:tower-receipt:v1',epoch,'observation',revision[:48],int(tick)+1,rev,cp,fp,'',body)
     call('certified-tower-sense',db,epoch,'observation',revision[:48],int(tick)+1,'',file('observation',body),file('obs-token',token))
