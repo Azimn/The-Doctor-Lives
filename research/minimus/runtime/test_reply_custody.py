@@ -54,13 +54,13 @@ static void grounded_case(const char *label,const char *change,int expected){
  min_receipt r;sqlite3 *db=fixture(":memory:",&r);
  tired_fixture(db);if(change)sql(db,change);
  sql(db,"BEGIN");assert(co_reply_realize(db,"p","k"));sql(db,"COMMIT");
- check(label,yes(db,expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
+ check(label,yes(db,expected==2?"SELECT content='Yes, I am hungry.' FROM emissions":expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
  if(expected){
   sqlite3_stmt *q=NULL;
   assert(sqlite3_prepare_v2(db,"SELECT content_sha256 FROM emissions",-1,&q,NULL)==SQLITE_OK&&sqlite3_step(q)==SQLITE_ROW);
   memcpy(r.digest,col_text(q,0),65);sqlite3_finalize(q);
-  check("reply ACK resolves only Rosa (fatigue case)",ack(db,&r,1,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
-  check("reply ACK replay (fatigue case)",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
+  check("reply ACK resolves only Rosa (condition case)",ack(db,&r,1,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
+  check("reply ACK replay (condition case)",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
  }
  sqlite3_close(db);
 }
@@ -91,6 +91,13 @@ int main(int argc,char **argv){
  sqlite3_close(db);
 #ifdef CANDIDATE
  grounded_case("known current fatigue",NULL,1);
+ grounded_case("hunger","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry.') WHERE id='eo'",2);
+ grounded_case("appetite paraphrase","UPDATE memories SET text='I hear Rosa say: Do you need food?' WHERE id='mr';UPDATE memories SET text='I could do with something to eat.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I could do with something to eat.') WHERE id='eo'",2);
+ grounded_case("wrong condition","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I feel worn out' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out') WHERE id='eo'",0);
+ grounded_case("hunger alone is not fatigue","UPDATE memories SET text='I hear Rosa say: Are you tired?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry.') WHERE id='eo'",0);
+ grounded_case("reported appetite","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='Rosa said: I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I am painfully hungry.') WHERE id='eo'",0);
+ grounded_case("different speaker","UPDATE memories SET text='I hear Rosa say: Henry asks: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry.') WHERE id='eo'",0);
+ grounded_case("fatigue paraphrase","UPDATE memories SET text='I hear Rosa say: Are you worn out?' WHERE id='mr';UPDATE memories SET text='I am getting tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am getting tired.') WHERE id='eo'",1);
  grounded_case("other question","UPDATE memories SET text='I hear Rosa say: Is the flask sealed?' WHERE id='mr'",0);
  grounded_case("no fatigue evidence","UPDATE memories SET text='I feel well.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel well.') WHERE id='eo'",0);
  grounded_case("stale observation","UPDATE memories SET created_tick=9 WHERE id='obs';UPDATE events SET tick=9 WHERE id='eo'",0);

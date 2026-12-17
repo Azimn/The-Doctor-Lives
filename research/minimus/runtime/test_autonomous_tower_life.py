@@ -151,9 +151,17 @@ def verify_assembly(db,native):
         elif raw in ("uncertainty_reply","grounded_condition_reply"):
             expected="I heard your question, but I cannot give you a reliable answer." if raw=="uncertainty_reply" else "Yes, I am tired."
             if raw=="grounded_condition_reply":
-                assert "I feel worn out" in observation or "I am getting tired." in observation
+                condition=audit.get("reply_condition",1)
+                assert condition in (1,2)
+                if condition==2:
+                    expected="Yes, I am hungry."
+                    assert observation.strip() in ("I am painfully hungry.","I could do with something to eat.")
+                    questions=("Are you hungry?","Do you need food?")
+                else:
+                    assert "I feel worn out" in observation or "I am getting tired." in observation
+                    questions=("Are you tired?","Are you worn out?")
                 heard=table(db,"SELECT text FROM memories WHERE id=?",(audit["reply_candidate"]["memory_id"],))[0][0]
-                assert heard=="I hear "+audit["reply_candidate"]["actor"]+" say: Are you tired?"
+                assert heard in {"I hear "+audit["reply_candidate"]["actor"]+" say: "+question for question in questions}
             assert audit["activity_memory_id"] is None and audit["operation"] is None
             candidate=audit["reply_candidate"]
             incoming=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("expression:event-intent:"+candidate["event_id"],))[0][0])
