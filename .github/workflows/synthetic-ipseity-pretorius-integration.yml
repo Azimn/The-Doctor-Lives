@@ -17,6 +17,8 @@ on:
       - tests/test_memory_timecodes.py
       - tests/test_engineer_time.py
       - tests/test_speech_emission.py
+      - tools/chip001_replay.py
+      - research/chip001-paired-24583aa/paired.jsonl
       - doctor_lives/local_turn_journal.py
       - tests/test_local_turn_crash_recovery.py
       - tools/ipseity_entrypoint_gate.py
@@ -63,6 +65,18 @@ jobs:
           python -m unittest discover -s tests -p test_engineer_time.py -v
       - name: Run verified speech emission and self-perception contract
         run: python -m unittest discover -s tests -p test_speech_emission.py -v
+      - name: Replay all archived CHIP-001 Track B drafts on research branch
+        if: github.head_ref == 'research/chip-001-speech-form'
+        run: python tools/chip001_replay.py "$RUNNER_TEMP/chip001-replay"
+      - name: Preserve fixed-output replay evidence even on failure
+        if: always() && github.head_ref == 'research/chip-001-speech-form'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip001-track-b-fixed-output-replay
+          path: |
+            ${{ runner.temp }}/chip001-replay/summary.json
+            ${{ runner.temp }}/chip001-replay/turns.jsonl
+          if-no-files-found: error
       - name: Run real brain crash-window idempotency suite
         run: python -m unittest discover -s tests -p test_local_turn_crash_recovery.py -v
       - name: Run whole Doctor regression suite with donor installed
