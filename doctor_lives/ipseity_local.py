@@ -38,6 +38,7 @@ def local_turn(
     neural_config: dict[str, Any] | None = None,
     now_ms: int | None = None,
     governed: bool | None = None,
+    conversational_speech: bool = False,
 ) -> str:
     """Take exactly one renderer delivery from a persistent real Doctor.
 
@@ -65,9 +66,13 @@ def local_turn(
     )
     if governed is not None and type(governed) is not bool:
         raise TypeError("Explicit governor selection must be boolean")
+    if type(conversational_speech) is not bool:
+        raise TypeError("conversational_speech must be boolean")
+    if conversational_speech and (governed is not True or emit is None):
+        raise ValueError("Experimental conversational speech requires an enabled governor and a sink")
     if governed if governed is not None else renderer is None:
         from .first_person_governance import govern_renderer
-        actual_renderer = govern_renderer(actual_renderer)
+        actual_renderer = govern_renderer(actual_renderer, conversational_speech=conversational_speech)
     if emit is not None and not callable(emit):
         raise TypeError("emit must be a trusted output sink")
 
