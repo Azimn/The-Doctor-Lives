@@ -85,6 +85,32 @@ static int expression_import(sqlite3 *db,const char *path,const char *expected){
  printf("{\"scope\":\"expression_custody_only\",\"imported\":%lld,\"journal_sha256\":\"%s\",\"canonical_state_unchanged\":true,\"admission_authority\":false}\n",(long long)n,hash);
  return 1;
 }
+/* Operator lab file sink only. Retain earlier acknowledged rows so the
+ * next typed turn can still prove who received what. No cognitive admission
+ * on import; the separate authenticated hearing operation owns that. */
+static int expression_add_lab_receipt(sqlite3 *db,const Boundary *b,const Current *c,
+ const char *path,const char *expected,const char *key){
+ sqlite3 *source=NULL;sqlite3_stmt *read=NULL,*write=NULL;
+ char hash[65],before[65],after[65];sqlite3_int64 n,wake;int i,ok=0;min_receipt r;
+ if(strlen(key)!=46||strncmp(key,"lab-reply:evt_",14)||strspn(key+14,"0123456789abcdef")!=32||
+    !valid_int(b->wake,&wake)||sqlite3_open_v2(path,&source,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK||
+    sqlite3_exec(source,"BEGIN",NULL,NULL,NULL)!=SQLITE_OK||
+    !expression_snapshot(source,NULL,hash,&n)||n!=1||strcmp(hash,expected)||
+    min_speech_inspect_snapshot(source,(min_span){key,(int)strlen(key)},&r)!=3||
+    r.tick!=wake||r.neural_tick!=c->tick||!minimus_state_digest(db,before))goto done;
+ if(!expression_schema(db)&&(sqlite3_exec(db,expression_schema_sql,NULL,NULL,NULL)!=SQLITE_OK||
+    !expression_schema(db)))goto done;
+ if(sqlite3_prepare_v2(source,"SELECT delivery_key,content,content_sha256,state,sink_id,before_tick,before_neural_tick,emitted_utc,emitted_bmt_date,emitted_beat FROM main.emissions",-1,&read,NULL)!=SQLITE_OK||
+    sqlite3_step(read)!=SQLITE_ROW||!eq(read,4,"minimus-operator-lab-file")||
+    sqlite3_prepare_v2(db,"INSERT INTO main.emissions(delivery_key,content,content_sha256,state,sink_id,before_tick,before_neural_tick,emitted_utc,emitted_bmt_date,emitted_beat) VALUES(?,?,?,?,?,?,?,?,?,?)",-1,&write,NULL)!=SQLITE_OK)goto done;
+ for(i=0;i<10;i++)if(sqlite3_bind_value(write,i+1,sqlite3_column_value(read,i))!=SQLITE_OK)goto done;
+ if(sqlite3_step(write)!=SQLITE_DONE||sqlite3_step(read)!=SQLITE_DONE||
+    !minimus_state_digest(db,after)||strcmp(before,after)||!custody_write(db,0,NULL)||
+    !EXEC("COMMIT"))goto done;
+ printf("{\"scope\":\"lab_expression_custody_only\",\"imported\":1,\"journal_sha256\":\"%s\",\"canonical_state_unchanged\":true,\"admission_authority\":false}\n",hash);
+ ok=1;
+ done:sqlite3_finalize(read);sqlite3_finalize(write);sqlite3_close(source);return ok;
+}
 static int expression_status(sqlite3 *db,const Boundary *b,const Current *c,const char *key){
  min_receipt r;sqlite3_int64 wake;size_t n=strlen(key);int rc;
  if(!n||n>INT_MAX||!valid_int(b->wake,&wake)||!expression_schema(db))return 0;

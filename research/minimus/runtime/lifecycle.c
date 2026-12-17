@@ -324,6 +324,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  else if(!strcmp(cmd,"certified-live-run")&&argc==6){certified=1;mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if((!strcmp(cmd,"wake-run")||!strcmp(cmd,"live-run"))&&argc==6){mutating=1;if(!valid_int(argv[4],&expected)||!valid_int(argv[5],&count))goto done;}
  else if(!strcmp(cmd,"speech-import")&&argc==5){mutating=1;}
+ else if(!strcmp(cmd,"certified-lab-file-import")&&argc==6){certified=1;mutating=1;}
  else if(!strcmp(cmd,"certified-speech-import")&&argc==5){certified=1;mutating=1;}
  else if(!strcmp(cmd,"seal")&&argc==4){mutating=1;}
  else if(!strcmp(cmd,"custody-preflight")&&argc==3){}
@@ -396,6 +397,7 @@ int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Byt
  if(!strcmp(cmd,"think-tick")){ok=rt11_tick(db,&c,&b,argv[3],expected,1);goto done;}
  if(!strcmp(cmd,"fingerprint")||!strcmp(cmd,"certified-fingerprint")){ok=fingerprint(db,&c);goto done;}
  if(!strcmp(cmd,"speech-import")){ok=expression_import(db,argv[3],argv[4]);goto done;}
+ if(!strcmp(cmd,"certified-lab-file-import")){if(b.world&&!*b.world)ok=expression_add_lab_receipt(db,&b,&c,argv[3],argv[4],argv[5]);goto done;}
  if(!strcmp(cmd,"certified-speech-import")){if(b.world&&!*b.world)ok=expression_import(db,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"certified-tower-expression-preview")){ok=co_expression_preview(db,&b,argv[3],argv[4]);goto done;}
  if(!strcmp(cmd,"certified-tower-expression-ack")){ok=co_expression_ack(db,&c,&b,argv[3],argv[4],argv[5]);goto done;}

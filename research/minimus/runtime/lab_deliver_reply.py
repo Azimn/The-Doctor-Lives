@@ -68,7 +68,7 @@ def deliver(exe, db, actor, event, expected, output):
         journal.emit_once(key, sink)
     jpath = output / "speech_emission.sqlite3"
     digest = call("speech-source-digest", path=jpath)["journal_sha256"]
-    call("certified-speech-import", jpath, digest)
+    call("certified-lab-file-import", jpath, digest, key)
     receipt = call("certified-hear-ack", key)
     return dict(scope="local_lab_written_reply", actor=actor,
                 delivery_key=key, content_sha256=expected, receipt=receipt)

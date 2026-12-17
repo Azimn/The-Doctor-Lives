@@ -1,0 +1,64 @@
+{
+  "first_delivery": {
+    "scope": "local_lab_written_reply",
+    "actor": "Henry Frankenstein",
+    "delivery_key": "lab-reply:evt_a34a1167d8f9150fcd36dcd8463e95b4",
+    "content_sha256": "92a455b2d8926efdfd8b5c6c75f2aa5f924336ef901cbaca7a56dc24f1df96ed",
+    "receipt": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_e5bbdd0644b3efa864ceb2ea4efc9dc1",
+      "memory_id": "mem_415d8107f1d30ba5b084422ab554fb55",
+      "waking_tick": 29,
+      "neural_tick": 27,
+      "checkpoint_sha256": "3f15ee58266fe83fc373451988abe04f6b2e468a8041805c2f6f3a01c01813f6",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    }
+  },
+  "first_text": "You asked, “Is the kettle cold?”",
+  "queries": [
+    {
+      "actor": "Rosa Brandl",
+      "question": "evt_70a6533e80b116528496b520f876325d",
+      "proposal": null
+    },
+    {
+      "actor": "Henry Frankenstein",
+      "question": "evt_68a2bb5d3e998dc544d5cee40e7bf25b",
+      "proposal": {
+        "question_event_id": "evt_68a2bb5d3e998dc544d5cee40e7bf25b",
+        "source_event_id": "evt_e5bbdd0644b3efa864ceb2ea4efc9dc1",
+        "source_memory_id": "mem_415d8107f1d30ba5b084422ab554fb55",
+        "delivery_key": "lab-reply:evt_68a2bb5d3e998dc544d5cee40e7bf25b",
+        "text": "I said, You asked, “Is the kettle cold?”"
+      }
+    }
+  ],
+  "follow_up_delivery": {
+    "scope": "local_lab_written_reply",
+    "actor": "Henry Frankenstein",
+    "delivery_key": "lab-reply:evt_68a2bb5d3e998dc544d5cee40e7bf25b",
+    "content_sha256": "364e895f2d3324a94a849b8d4bb1565f081fb4c76e792ce93cfc1190730263d6",
+    "receipt": {
+      "scope": "acknowledged_self_perception_acquisition",
+      "event_id": "evt_7ce85f465a947198671a8a8d52abc6fa",
+      "memory_id": "mem_bab7573b1ddf61ef28cfd6691dc9b3da",
+      "waking_tick": 32,
+      "neural_tick": 30,
+      "checkpoint_sha256": "3ceb0437ff36474e2b5a109c74d06be0f19dfcf16c3eddf15d85418e56bbc17e",
+      "replayed": false,
+      "motor_authority": false,
+      "deliberation_performed": true
+    }
+  },
+  "follow_up_text": "I said, You asked, “Is the kettle cold?”",
+  "other_speaker_pending": "evt_70a6533e80b116528496b520f876325d",
+  "checks_passed": 576,
+  "control": {
+    "first_delivery_acknowledged": true,
+    "second_file_written": true,
+    "second_native_import_refused": true,
+    "stderr": "AssertionError: Native lab refused certified-speech-import. If output exists, do not retry; reconcile it locally."
+  }
+}

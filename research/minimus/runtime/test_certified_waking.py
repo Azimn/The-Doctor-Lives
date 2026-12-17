@@ -1155,6 +1155,47 @@ def run(a):
     assert sha(console_db) == frozen and sha(out/"spoken.txt") == written and not another.exists()
     check("cold reapproval neither rewrites nor creates second output", True)
     (a.out/"expression-console-approved.json").write_text(json.dumps(approved, indent=2)+"\n")
+    # One saved cartridge, an interleaved interruption, and two real local
+    # deliveries. Each command is a newly started process.
+    asks = {}
+    for actor in ("Rosa Brandl", "Henry Frankenstein"):
+        p = console(actor, "What did you just say to me?")
+        assert p.returncode == 0, p.stderr.decode()
+        asks[actor] = json.loads(p.stdout)
+    rosa = asks["Rosa Brandl"]
+    henry = asks["Henry Frankenstein"]
+    assert rosa["proposal"] is None and rosa["proposal_sha256"] is None
+    assert henry["proposal"]["source_event_id"] == approved["receipt"]["event_id"]
+    assert henry["proposal"]["source_memory_id"] == approved["receipt"]["memory_id"]
+    assert henry["proposal"]["text"] == "I said, " + (out/"spoken.txt").read_text()
+    assert henry["proposal"]["question_event_id"] == henry["ingress"]["event_id"]
+    check("cold identical follow-ups distinguish actual reply recipient after interruption", True)
+    rosa_waiting = call("certified-expression-opportunity", console_db, "Rosa Brandl")
+    assert rosa_waiting["opportunity"]["event_id"] == rosa["ingress"]["event_id"]
+    repeat_out = a.out/"explicit-terminal-follow-up"
+    p = approve("Henry Frankenstein", henry["proposal"]["question_event_id"],
+                henry["proposal_sha256"], repeat_out)
+    assert p.returncode == 0, p.stderr.decode()
+    following = json.loads(p.stdout)
+    assert (repeat_out/"spoken.txt").read_bytes() == henry["proposal"]["text"].encode()
+    assert sha(out/"spoken.txt") == written
+    assert following["receipt"]["event_id"] != approved["receipt"]["event_id"]
+    assert table(console_db,"SELECT delivery_key FROM emissions ORDER BY rowid")==[(approved["delivery_key"],),(following["delivery_key"],)]
+    assert call("certified-expression-opportunity", console_db, "Rosa Brandl") == rosa_waiting
+    assert call("certified-expression-opportunity", console_db, "Henry Frankenstein")["opportunity"] is None
+    check("second local delivery uses first spoken receipt without resolving wrong speaker", True)
+    frozen = sha(console_db)
+    second_journal = repeat_out/"speech_emission.sqlite3"
+    journal_digest = call("speech-source-digest", second_journal)["journal_sha256"]
+    call("certified-lab-file-import",console_db,second_journal,journal_digest,following["delivery_key"],code=2)
+    assert sha(console_db)==frozen
+    check("native lab import refuses a used receipt without rewriting the cartridge", True)
+    report = dict(first_delivery=approved, first_text=(out/"spoken.txt").read_text(),
+                  queries=[dict(actor=actor, question=asks[actor]["ingress"]["event_id"],
+                                proposal=asks[actor]["proposal"]) for actor in asks],
+                  follow_up_delivery=following, follow_up_text=(repeat_out/"spoken.txt").read_text(),
+                  other_speaker_pending=rosa_waiting["opportunity"]["event_id"])
+    (a.out/"expression-console-follow-up.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
     def compare_weather(path,mid,wt,actor,valence,*,reference=None,packet_override=None):
         model=reference if reference is not None else weather_ref
         source=table(path,"SELECT source FROM memories WHERE id=?",(mid,))[0][0]
