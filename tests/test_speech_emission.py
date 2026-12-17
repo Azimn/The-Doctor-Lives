@@ -228,5 +228,46 @@ class VerifiedSpeechTests(unittest.TestCase):
         self.assertEqual(self.visible, [])
 
 
+    def test_chip001_policy_survives_crash_before_render(self):
+        from doctor_lives.ipseity_integration import DoctorSyntheticIpseitySession
+        from doctor_lives.local_turn_journal import LocalTurnConflict
+        for mode in (False, True):
+            with self.subTest(mode=mode):
+                state = self.root / str(mode)
+                generated, delivered = [], []
+                def render(_):
+                    generated.append(1)
+                    return "Good evening. Do come in."
+                def sink(text, key):
+                    delivered.append((key, text))
+                    return self.SpeechSinkAck(key, "terminal-test", self.digest(text))
+                def take(**kwargs):
+                    return self.local_turn(
+                        state, renderer=render, emit=sink, governed=True,
+                        neural_config=small_config(), now_ms=60000, **kwargs)
+                with patch.object(DoctorSyntheticIpseitySession, "publish_current",
+                                  side_effect=RuntimeError("crash before render")):
+                    with self.assertRaisesRegex(RuntimeError, "crash before render"):
+                        take(user_text="Good evening, Doctor.", conversational_speech=mode)
+                with self.assertRaisesRegex(LocalTurnConflict, "Resume speech policy differs"):
+                    take(resume=True, conversational_speech=not mode)
+                self.assertEqual(generated, [])
+                self.assertEqual(delivered, [])
+                expected = ("Good evening. Do come in." if mode else
+                            "I cannot put that into words with confidence.")
+                self.assertEqual(take(resume=True, conversational_speech=mode), expected)
+                self.assertEqual(len(generated), 1)
+                self.assertEqual(len(delivered), 1)
+                self.assertEqual(delivered[0][1], expected)
+                from doctor_lives.chassis import PretoriusBrainPort
+                brain = PretoriusBrainPort(state, neural_config=small_config()).brain
+                self.assertEqual(len([m for m in brain.store.memories()
+                                      if m["source"].startswith("local-conversation:")]), 1)
+                echoes = [m for m in brain.store.memories()
+                          if m["source"].startswith("local-emission:")]
+                self.assertEqual(len(echoes), 1)
+                self.assertIn(expected, echoes[0]["text"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -112,6 +112,10 @@ def local_turn(
             pending = session.pending_count()
             record = journal.open_turn()
             if resume:
+                if record is not None and record.conversational_speech != conversational_speech:
+                    raise LocalTurnConflict("Resume speech policy differs from the prepared turn")
+                if record is None and conversational_speech:
+                    raise LocalTurnConflict("No journaled conversational speech policy to resume")
                 if record is None and pending == 0:
                     raise PendingSubjectDelivery("No pending subject experience to resume")
             else:
@@ -124,6 +128,7 @@ def local_turn(
                 record = journal.prepare(
                     user_text, brain.store.digest(),
                     brain.store.tick, brain.neural.tick,
+                    conversational_speech=conversational_speech,
                 )
 
             if record is not None:
