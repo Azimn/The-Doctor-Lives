@@ -216,6 +216,41 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   * emission, in the same owner transaction. It constrains receipt delivery,
   * but does not grant independent motor or subject-admission authority. */
  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ /* Bind only the exact owned encounter selected by the situated policy.
+  * This is a reply candidate, not a delivered reply or permission to consume it. */
+ sqlite3_finalize(q);q=NULL;
+ /* PHASE141_REPLY_CANDIDATE_BEGIN */
+ if(sqlite3_prepare_v2(db,
+  "WITH eligible AS ( "
+  " SELECT e.id event_id,m.id memory_id,json_extract(i.value,'$.actor') actor,json_extract(i.value,'$.content_sha256') digest "
+  " FROM main.policy_decisions p "
+  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
+  " JOIN temp.rt10_memory_owned o ON o.id=m.id "
+  " JOIN main.events e ON e.id=m.source_event_id "
+  " JOIN main.meta i ON i.key='expression:event-intent:'||e.id "
+  " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id "
+  " JOIN main.thoughts t ON t.id=json_extract(i.value,'$.thought_id') "
+  " JOIN main.policy_decisions d ON d.id=json_extract(i.value,'$.policy_id') "
+  " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' "
+  " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind "
+  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
+  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 "
+  " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')=json_extract(i.value,'$.actor') "
+  " AND json_extract(i.value,'$.event_id')=e.id AND json_extract(i.value,'$.memory_id')=m.id "
+  " AND json_extract(i.value,'$.source')=m.source AND json_extract(i.value,'$.tick')=m.created_tick "
+  " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply' "
+  " AND t.trigger='event' AND t.tick=e.tick AND t.generated_by='neural_policy:'||d.id AND d.tick=e.tick AND d.selected_action IN ('approach','cooperate') "
+  " AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.memory_id')=m.id "
+  " AND json_extract(h.value,'$.actor')=json_extract(i.value,'$.actor') AND json_extract(h.value,'$.source')=m.source "
+  " AND json_extract(h.value,'$.tick')=e.tick AND json_extract(h.value,'$.status')='segmented' "
+  " AND json_extract(h.value,'$.authority')='lexical_only' AND json_extract(h.value,'$.content_sha256')=json_extract(i.value,'$.content_sha256') "
+  " AND EXISTS(SELECT 1 FROM json_each(i.value,'$.question_spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0) "
+  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
+  ") "
+  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',(SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible)) "
+  " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
+ ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ /* PHASE141_REPLY_CANDIDATE_END */
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }

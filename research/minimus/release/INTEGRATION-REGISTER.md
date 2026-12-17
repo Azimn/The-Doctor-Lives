@@ -202,3 +202,8 @@ The isolated question-attribution candidate `6d119e6a3d2e01b293cf6a52ce25ce8daeb
 ## Expression/Telos delivery eligibility (2026-12-17)
 
 Scoped repair related to #135 delivered-response custody: prepared preview now rejects stale waking/neural clocks and terminal commitments, while acknowledged history stays inspectable. Focused native lookup with synthetic SQLite rows and stubbed receipt/schema/intent inspection: exact baseline 3/7, candidate 7/7 under each of GCC and Clang C99. Reproduce using `python research/minimus/runtime/test_expression_preview.py research/minimus/runtime/certified_situated.h --cc gcc` (or clang). Full-cartridge and world-host CI pending; no reply generation, actor-intent resolution or organ/release qualification claimed. Issue #135 remains open.
+
+
+## Phase #141: candidate binding (2026-12-17)
+
+#135 closed by owner-directed transition; outstanding gates carried forward in #141. Native Expression preparation now records a source-bound `reply_candidate` only when the exact situated social-context memory has an owned, unresolved, policy-eligible direct question. Prepublication SQL regression executed 12/12 synthetic SQLite controls (both actor selections, deferred/superseded/unowned/protected/quoted/no-context/non-converse/mismatched actor or digest/policy defer). Both incoming intent records unchanged. Query-level evidence only, not compiled full runtime or delivered response. No organ/release promotion. Next bind candidate to grounded realization and authenticated ACK resolution; preserve restart and actor separation.
