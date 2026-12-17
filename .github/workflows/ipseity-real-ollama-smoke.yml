@@ -19,6 +19,8 @@ on:
       - doctor_lives/speech_emission.py
   pull_request:
     paths:
+      - tools/chip001_focused_renderer.py
+      - tools/chip001_live_correction.py
       - .github/workflows/ipseity-real-ollama-smoke.yml
       - tools/ipseity_live_ollama_smoke.py
       - doctor_lives/chassis.py
@@ -87,6 +89,19 @@ jobs:
         run: |
           set -euo pipefail
           python tools/ipseity_live_ollama_smoke.py
+      - name: Paired real-inference visitor correction probe
+        if: github.head_ref == 'research/chip-001-speech-form'
+        shell: bash
+        run: python tools/chip001_live_correction.py "$RUNNER_TEMP/chip001-live-correction"
+      - name: Preserve live correction transcripts
+        if: always() && github.head_ref == 'research/chip-001-speech-form'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip001-live-correction
+          path: |
+            ${{ runner.temp }}/chip001-live-correction/turns.jsonl
+            ${{ runner.temp }}/chip001-live-correction/summary.json
+          if-no-files-found: error
       - name: Record reproducibility and source state
         if: always()
         shell: bash
