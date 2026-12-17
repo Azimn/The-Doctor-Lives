@@ -1,0 +1,12 @@
+{"assembly_conclave_read_completions": 0, "assembly_expression_prepared": 0, "assembly_expression_acknowledged": 0}
+{"assembly_conclave_read_completions": 0, "assembly_expression_prepared": 0, "assembly_expression_acknowledged": 0}
+{"assembly_conclave_read_completions": 1, "assembly_expression_prepared": 0, "assembly_expression_acknowledged": 0}
+{"assembly_conclave_read_completions": 1, "assembly_expression_prepared": 0, "assembly_expression_acknowledged": 0}
+{"assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read", "prior_choices": ["sleep", "move_library", "read"], "canonical_state_unchanged": true, "physical_history_unchanged": true}
+{"assembly_conclave_read_completions": 1, "assembly_expression_prepared": 1, "assembly_expression_acknowledged": 1}
+{"named_tower_contact": true, "policy": "policy_8142b72d05031a17e5e4bcac2fc80fea", "delivery": {"key": "tower-conversation:policy_8142b72d05031a17e5e4bcac2fc80fea", "content": "Rosa, what brings you to the tower today?", "digest": "91540a93e00e821424f927f63f87bf629ddc0edf5980c381e4e65da7f8ca6865", "state": "acknowledged"}, "exact_actor": "Rosa Brandl", "visitor_question_admitted": false}
+{"expression_actual_delivery": true, "forged_ack_refused": true, "cold_ack_replay_immutable": true, "owned_self_perception": true}
+{"assembly_conclave_read_completions": 1, "assembly_expression_prepared": 1, "assembly_expression_acknowledged": 1}
+{"assembly_conclave_read_completions": 1, "assembly_expression_prepared": 1, "assembly_expression_acknowledged": 1}
+{"actual_native_policy_appraisal_comparisons": 17, "actual_native_policies": 4, "genuine_terminal_outcomes": 4, "nonzero_developmental_contributions": 1, "nonzero_procedural_contributions": 0, "applied_supply_contributions": 0, "motor_authority": false}
+{"ten_organ_assembly_exercised": true, "one_cartridge": true, "choices": ["sleep", "move_library", "read", "converse"], "conclave_reads": 1, "expression_deliveries": 1, "owned_dream_recalls": 1, "history_entries": 67, "neural_steps": 11, "verified_sleep": 1, "native_dreams": 1, "dream_recollections": 1, "hypothetical_events": 1, "native_composition": true, "compact_candidate_only": true, "verified_terminal_outcomes": 4, "no_conversational_prompt": true, "private_situated_thoughts": 4, "private_thoughts_with_source_records": 4, "spontaneous_no_cue_thoughts_measured": false}

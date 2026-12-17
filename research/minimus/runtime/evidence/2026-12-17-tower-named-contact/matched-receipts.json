@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "policy_id": "policy_8142b72d05031a17e5e4bcac2fc80fea",
+    "observation_memory": "mem_e3534751ce86b3077f760ac83ff76794",
+    "observation_source": "virtual-world:small-tower:minimus-autonomous-life:observation:5087fc6097193036046fdc77d98110a117ee7e8516f1f9bc",
+    "observation_sha256": "3a5bd75d8198a04d5511708d97109c347142340a5df7697b14aa4c9ec596f8cc",
+    "observed_present": true,
+    "signed_offer": "I could speak with Rosa Brandl.",
+    "observed_recipient": null,
+    "content": "Good day. What brings you to the tower today?",
+    "digest": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+    "state": "acknowledged",
+    "self_heard_memory": "mem_08db8dc7e1b6bce21f4625656b69539c",
+    "verified_public_tick": 8,
+    "later_visitor_line": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+    "later_visitor_source": "virtual-world:small-tower:minimus-autonomous-life:observation:L19-1f9d30bbbcb307ca7c8e3c8a7adbb65d",
+    "later_visitor_tick": 9
+  },
+  "candidate": {
+    "policy_id": "policy_8142b72d05031a17e5e4bcac2fc80fea",
+    "observation_memory": "mem_67963faf888fdbde46b61933f9899787",
+    "observation_source": "virtual-world:small-tower:minimus-autonomous-life:observation:5087fc6097193036046fdc77d98110a117ee7e8516f1f9bc",
+    "observation_sha256": "3a5bd75d8198a04d5511708d97109c347142340a5df7697b14aa4c9ec596f8cc",
+    "observed_present": true,
+    "signed_offer": "I could speak with Rosa Brandl.",
+    "observed_recipient": "Rosa Brandl",
+    "content": "Rosa, what brings you to the tower today?",
+    "digest": "91540a93e00e821424f927f63f87bf629ddc0edf5980c381e4e65da7f8ca6865",
+    "state": "acknowledged",
+    "self_heard_memory": "mem_d2d2c812b2a52d756522b9d77d94a097",
+    "verified_public_tick": 8,
+    "later_visitor_line": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+    "later_visitor_source": "virtual-world:small-tower:minimus-autonomous-life:observation:L19-1f9d30bbbcb307ca7c8e3c8a7adbb65d",
+    "later_visitor_tick": 9
+  },
+  "matched_source": true
+}

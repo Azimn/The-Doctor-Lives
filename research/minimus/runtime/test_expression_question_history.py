@@ -9,6 +9,7 @@ body = source.split("static int expression_prepare_conversation(",1)[1]
 sql = body.split('sqlite3_prepare_v2(db,"SELECT coalesce(max(CASE',1)[1].split('",-1,&q,NULL)',1)[0]
 sql = "SELECT coalesce(max(CASE" + sql
 question = "Good day. What brings you to the tower today?"
+addressed = "Rosa, what brings you to the tower today?"
 prefix = "I see my words appear in the conversation: “"
 suffix = "”"
 
@@ -24,7 +25,7 @@ with sqlite3.connect(":memory:") as db:
     CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
     """)
     def asked():
-        return db.execute(sql,(20,prefix,suffix,question)).fetchone()[0]
+        return db.execute(sql,(20,prefix,suffix,question,addressed)).fetchone()[0]
     def add(content):
         key="tower-conversation:p"; src="local-emission:"+key
         text=prefix+content+suffix
@@ -43,7 +44,7 @@ with sqlite3.connect(":memory:") as db:
     assert asked()==0 # mismatched event
     db.execute("UPDATE events SET payload_json=?",(json.dumps({"text":text}),))
     assert asked()==1
-    assert db.execute(sql,(20,prefix,suffix,question)).fetchone()==(1,11)
+    assert db.execute(sql,(20,prefix,suffix,question,addressed)).fetchone()==(1,11)
     db.execute("DELETE FROM rt10_memory_owned")
     assert asked()==0
     db.execute("INSERT INTO rt10_memory_owned VALUES('m')")
@@ -65,4 +66,11 @@ with sqlite3.connect(":memory:") as db:
         assert asked()==0,bad
         db.execute(restore)
         assert asked()==1,restore
+    db.execute("DELETE FROM events")
+    db.execute("DELETE FROM memories")
+    db.execute("DELETE FROM emissions")
+    db.execute("DELETE FROM minimus_native_requests")
+    db.execute("DELETE FROM rt10_memory_owned")
+    add(addressed)
+    assert asked()==1  # an owned addressed question also inhibits repetition
 print("Expression question history: intact, lesion, sham, restoration and 8 receipt controls passed")

@@ -171,32 +171,38 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
  * The caller owns the canonical transaction and seals the same journal. */
 static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
- sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL;
+ sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL,*recipient=NULL;
  const char *intent="question",*text="Good day. What brings you to the tower today?";
+ const char *addressed="Rosa, what brings you to the tower today?";
  /* Initiate a public question on the first neutral conversational opportunity.
-  * Only an owned, acknowledged copy of this exact question inhibits repetition.
+  * Only an owned, acknowledged copy of either exact opener inhibits repetition.
   * Do not infer a reply, visitor identity, or disclose private thought. */
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
  exists=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;
  if(exists){
-  if(!expression_schema(db)||sqlite3_prepare_v2(db,"SELECT coalesce(max(CASE WHEN p.content=?4 THEN 1 ELSE 0 END),0),coalesce(max(m.created_tick),0) FROM main.emissions p JOIN main.memories m ON m.source='local-emission:'||p.delivery_key JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<?1 AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?2||p.content||?3",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end)||!TEXT(4,text)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  if(!expression_schema(db)||sqlite3_prepare_v2(db,"SELECT coalesce(max(CASE WHEN p.content IN (?4,?5) THEN 1 ELSE 0 END),0),coalesce(max(m.created_tick),0) FROM main.emissions p JOIN main.memories m ON m.source='local-emission:'||p.delivery_key JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1) WHERE p.state='acknowledged' AND p.sink_id='local-written-transcript' AND p.before_tick<?1 AND p.delivery_key LIKE 'tower-conversation:%' AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory' AND m.created_tick=p.before_tick+1 AND e.tick=m.created_tick AND e.source=m.source AND e.kind=m.kind AND e.external=0 AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1 AND m.text=?2||p.content||?3",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake)||!TEXT(2,hearing_prefix)||!TEXT(3,hearing_end)||!TEXT(4,text)||!TEXT(5,addressed)||sqlite3_step(q)!=SQLITE_ROW)goto done;
   asked=sqlite3_column_int(q,0);last_public=sqlite3_column_int64(q,1);
   if(asked){intent="greeting";text="Good day. I am glad to have another opportunity to talk.";}
   sqlite3_finalize(q);q=NULL;
  }
  /* A selected conversation can acknowledge the current authenticated
   * physical condition without disclosing private thoughts. */
- if(sqlite3_prepare_v2(db,"SELECT instr(m.text,'I feel worn out')>0,instr(m.text,'I am getting tired.')>0,instr(m.text,'I am painfully hungry.')>0,instr(m.text,'I could do with something to eat.')>0 FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND m.created_tick=?2 AND e.tick=?2 AND e.source=m.source AND e.external=0 AND e.kind=m.kind AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT instr(m.text,'I feel worn out')>0,instr(m.text,'I am getting tired.')>0,instr(m.text,'I am painfully hungry.')>0,instr(m.text,'I could do with something to eat.')>0, (instr(' '||m.text||' ',' I see Rosa Brandl here with me. ')>0 AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text')='I could speak with Rosa Brandl.') FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND m.created_tick=?2 AND e.tick=?2 AND e.source=m.source AND e.external=0 AND e.kind=m.kind AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  /* Corpus uses these same observed conditions in native regulation.
   * Express only an authenticated present condition, never inferred hunger
   * from a dream, prior memory, visitor identity or private thought. */
  {
   int worn=sqlite3_column_int(q,0),tired=sqlite3_column_int(q,1),urgent=sqlite3_column_int(q,2),hungry=sqlite3_column_int(q,3);
+  /* The pinned Tower exposes Rosa's presence in the current signed observation,
+   * and the selected signed offer names the same person. Neither stale social
+   * history nor an unfamiliar speaker's self-description can supply the name. */
+  if(sqlite3_column_int(q,4))recipient="Rosa Brandl";
   if(worn||tired||urgent||hungry)intent="condition_report";
   if(worn)text=(urgent||hungry)?"Good day. I am rather tired at present, and could do with something to eat.":"Good day. I am rather tired at present.";
   else if(tired)text=(urgent||hungry)?"Good day. I am getting rather tired, and could do with something to eat.":"Good day. I am getting rather tired.";
   else if(urgent)text="Good day. I am quite hungry at present.";
   else if(hungry)text="Good day. I could do with something to eat.";
+  else if(!asked&&recipient)text=addressed;
  }
  if(sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -215,7 +221,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
  /* Persist a source-bound public intention beside the existing prepared
   * emission, in the same owner transaction. It constrains receipt delivery,
   * but does not grant independent motor or subject-admission authority. */
- if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+ if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9,'observed_recipient',?10) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||sqlite3_bind_text(q,10,recipient,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  ok=1;
  done:sqlite3_finalize(q);return ok;
 }

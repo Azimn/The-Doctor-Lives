@@ -1,0 +1,48 @@
+{
+  "deliveries": [
+    {
+      "tick": 7,
+      "policy_id": "policy_f921788435a12438fc6f1a08dd73f193",
+      "words": "Rosa, what brings you to the tower today?",
+      "sha256": "91540a93e00e821424f927f63f87bf629ddc0edf5980c381e4e65da7f8ca6865"
+    },
+    {
+      "tick": 12,
+      "policy_id": "policy_291f53bb1d5ea1d7a5a286f3220fbd64",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    },
+    {
+      "tick": 17,
+      "policy_id": "policy_8f2477f41c444b648cc57320fa8fd5f8",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    },
+    {
+      "tick": 22,
+      "policy_id": "policy_43abbc24009825721c7e03b05828454d",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    },
+    {
+      "tick": 27,
+      "policy_id": "policy_9d0ffc6d095374e78e3c14b46dba713e",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    },
+    {
+      "tick": 32,
+      "policy_id": "policy_88b19dd32b1a8650bce15c365a1c83b5",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    },
+    {
+      "tick": 37,
+      "policy_id": "policy_da0094c61926f4b9e40ad39c76287aa7",
+      "words": "Good day. I am glad to have another opportunity to talk.",
+      "sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c"
+    }
+  ],
+  "named_openers": 1,
+  "generic_followups": 6
+}
