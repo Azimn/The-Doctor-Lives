@@ -35,6 +35,11 @@ def test(lib,archive=None):
         ('I read “a strange account.” Do you know it?',[2,1]),
         ('I heard a voice; then the door shut.',[0,0]),
         ('I saw a café. Have you been there?',[0,1]),
+        ('She said "It was sealed." Is the flask empty?',[2,1]),
+        ("She said “It was sealed.” Is Edith’s flask empty?",[2,1]),
+        ('She said "Is the flask empty?" I do not know.',[2]),
+        ('The flask is blue, but is the lid sealed?',[0,5]),
+        ('The flask is blue, but is the lid sealed.',[0]),
         ('Wait... Are you leaving?!',[0,1]),
         ('I see.  ',[0]),
     ]
