@@ -15,6 +15,29 @@ def rows(db, sql, args=()):
         return [dict(r) for r in conn.execute(sql, args)]
 
 
+def verify_outcome_account(db, pid, event, receipt, outcome, memory_id):
+    """Audit exact provider text or the one source-bound silent projection."""
+    projection = rows(db, "SELECT value FROM meta WHERE key=?",
+                      ("small-tower:contact-provenance:"+pid,))
+    if projection:
+        assert event["kind"] == "completed" and event["operation"] == "converse"
+        assert outcome["outcome"] == outcome["text"] == "I encountered Rosa Brandl without speaking."
+        assert receipt.first_person == "I exchanged a few words with Rosa Brandl."
+        assert json.loads(projection[0]["value"]) == dict(
+            provider_text=receipt.first_person, source_sha256=event["sha256"],
+            event_id=receipt.event_id, memory_id=memory_id,
+            projection="contact_without_local_speech")
+        assert rows(db,"SELECT value FROM meta WHERE key=?",("expression:tower-withheld:"+pid,))
+        assert not rows(db,"SELECT 1 FROM emissions WHERE delivery_key=?",("tower-conversation:"+pid,))
+        history = rows(db, "SELECT value FROM meta WHERE key=?",
+                       ("ipseity:tower-history:acquisition:"+memory_id,))
+        assert json.loads(history[0]["value"])["content"][0]["text"] == outcome["text"]
+    else:
+        assert outcome["outcome"] == outcome["text"] == receipt.first_person
+        if event["kind"] == "completed" and event["operation"] == "converse":
+            assert not rows(db,"SELECT value FROM meta WHERE key=?",("expression:tower-withheld:"+pid,))
+
+
 def verify_life_outcomes(db, provider, epoch, choices):
     prefix = "virtual-world:small-tower:" + epoch + ":"
     outcomes = rows(db, """
@@ -53,7 +76,7 @@ def verify_life_outcomes(db, provider, epoch, choices):
         assert provider.verify_receipt(receipt)
         source = prefix + receipt.kind + ":" + receipt.event_id
         assert outcome["source"] == source
-        assert outcome["outcome"] == outcome["text"] == receipt.first_person
+        verify_outcome_account(db, pid, event, receipt, outcome, outcome["mid"])
         assert (outcome["external"], outcome["evidence_class"]) == (0, "lived_runtime_memory")
         assert json.loads(outcome["proof"])["source_sha256"] == event["sha256"]
         success = event["kind"] == "completed"

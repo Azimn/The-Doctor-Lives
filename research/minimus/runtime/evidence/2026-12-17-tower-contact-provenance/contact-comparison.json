@@ -1,0 +1,105 @@
+{
+  "candidate": [
+    {
+      "policy": "policy_f921788435a12438fc6f1a08dd73f193",
+      "status": "kept",
+      "withheld": false,
+      "written": "Rosa, what brings you to the tower today?",
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I exchanged a few words with Rosa Brandl.",
+      "source_hash": "2bd4a6f75a53bed9b21d68ed8796591ef08b8ba37126e09e3f6e7a9000267bc3",
+      "raw_provenance": null
+    },
+    {
+      "policy": "policy_291f53bb1d5ea1d7a5a286f3220fbd64",
+      "status": "kept",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I encountered Rosa Brandl without speaking.",
+      "source_hash": "9fea87ed502ea6b77959f39fcd9db5c723ab91acda147d5c3215727d3a40b31a",
+      "raw_provenance": {
+        "provider_text": "I exchanged a few words with Rosa Brandl.",
+        "source_sha256": "9fea87ed502ea6b77959f39fcd9db5c723ab91acda147d5c3215727d3a40b31a",
+        "event_id": "L25-9fea87ed502ea6b77959f39fcd9db5c7",
+        "memory_id": "mem_4bb4b03ca299dc159b171fc8b8d84a65",
+        "projection": "contact_without_local_speech"
+      }
+    },
+    {
+      "policy": "policy_8f2477f41c444b648cc57320fa8fd5f8",
+      "status": "kept",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I encountered Rosa Brandl without speaking.",
+      "source_hash": "aa87f7319df7faca7eea4373b01a3cee60084e878db30d0a56e703ba8f821b9d",
+      "raw_provenance": {
+        "provider_text": "I exchanged a few words with Rosa Brandl.",
+        "source_sha256": "aa87f7319df7faca7eea4373b01a3cee60084e878db30d0a56e703ba8f821b9d",
+        "event_id": "L29-aa87f7319df7faca7eea4373b01a3cee",
+        "memory_id": "mem_32db619fcdbe02eca2951b6a743091bf",
+        "projection": "contact_without_local_speech"
+      }
+    },
+    {
+      "policy": "policy_43abbc24009825721c7e03b05828454d",
+      "status": "kept",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I encountered Rosa Brandl without speaking.",
+      "source_hash": "954e9931a14b14a05d778756ca1b35f77926c3053697965885f138be17572798",
+      "raw_provenance": {
+        "provider_text": "I exchanged a few words with Rosa Brandl.",
+        "source_sha256": "954e9931a14b14a05d778756ca1b35f77926c3053697965885f138be17572798",
+        "event_id": "L33-954e9931a14b14a05d778756ca1b35f7",
+        "memory_id": "mem_32ecbb6b6bae9b131a2f011b37c7124a",
+        "projection": "contact_without_local_speech"
+      }
+    },
+    {
+      "policy": "policy_9d0ffc6d095374e78e3c14b46dba713e",
+      "status": "kept",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I encountered Rosa Brandl without speaking.",
+      "source_hash": "629eb995475e91cdfff3af36e64d94210b804a292cbe66536644bbd7404aa1bc",
+      "raw_provenance": {
+        "provider_text": "I exchanged a few words with Rosa Brandl.",
+        "source_sha256": "629eb995475e91cdfff3af36e64d94210b804a292cbe66536644bbd7404aa1bc",
+        "event_id": "L39-629eb995475e91cdfff3af36e64d9421",
+        "memory_id": "mem_17602213cd52b650ae675bed08365a76",
+        "projection": "contact_without_local_speech"
+      }
+    },
+    {
+      "policy": "policy_88b19dd32b1a8650bce15c365a1c83b5",
+      "status": "kept",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I exchanged a few words with Rosa Brandl.",
+      "lived_text": "I encountered Rosa Brandl without speaking.",
+      "source_hash": "ade6ae3cc8da85fcd108aa1419d5ea4fd83046f3c99348c8ad2bd0ab54c84e8b",
+      "raw_provenance": {
+        "provider_text": "I exchanged a few words with Rosa Brandl.",
+        "source_sha256": "ade6ae3cc8da85fcd108aa1419d5ea4fd83046f3c99348c8ad2bd0ab54c84e8b",
+        "event_id": "L43-ade6ae3cc8da85fcd108aa1419d5ea4f",
+        "memory_id": "mem_d971c2575689206b923d31b09c41e386",
+        "projection": "contact_without_local_speech"
+      }
+    },
+    {
+      "policy": "policy_da0094c61926f4b9e40ad39c76287aa7",
+      "status": "broken",
+      "withheld": true,
+      "written": null,
+      "former_lived_text": "I could not complete my intended activity.",
+      "lived_text": "I could not complete my intended activity.",
+      "source_hash": "50b9694d506e1d85b8834e55be1bf6e30f2aea50b9d3549acf93dc01567ae3eb",
+      "raw_provenance": null
+    }
+  ],
+  "choices_match": true
+}

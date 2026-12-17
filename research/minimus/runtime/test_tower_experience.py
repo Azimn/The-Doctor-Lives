@@ -13,6 +13,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from test_tower_life_outcomes import verify_outcome_account
 
 HERE = pathlib.Path(__file__).resolve().parent
 ID = 101
@@ -398,7 +399,7 @@ def verify_lived_appraisals(db, provider, epoch):
         success = event["kind"] == "completed"
         assert provider.verify_receipt(receipt)
         assert r["source"] == prefix + receipt.kind + ":" + receipt.event_id
-        assert r["text"] == r["outcome"] == receipt.first_person
+        verify_outcome_account(db, r["id"], event, receipt, r, r["memory_id"])
         assert proof["source_sha256"] == event["sha256"]
         assert proof["event_id"] == receipt.event_id and proof["memory_id"] == r["memory_id"]
         assert proof["status"] == r["status"] == ("kept" if success else "broken")
