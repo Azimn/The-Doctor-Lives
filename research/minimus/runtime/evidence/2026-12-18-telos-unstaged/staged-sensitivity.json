@@ -1,0 +1,38 @@
+{
+  "decisions": 40,
+  "nonzero_prospective_ticks": [
+    42,
+    54,
+    56,
+    58,
+    70,
+    84,
+    86,
+    88,
+    92,
+    94,
+    98
+  ],
+  "arithmetic_winner_changes": [
+    {
+      "tick": 86,
+      "selected": "move_kitchen",
+      "alternative": "meet_carrier",
+      "observed_margin": 0.028234731080846294,
+      "margin_without_prospective": 0.0060995278790966015,
+      "selected_pressure": 0.0343342589599428,
+      "alternative_pressure": 0.0
+    },
+    {
+      "tick": 88,
+      "selected": "move_library",
+      "alternative": "tea",
+      "observed_margin": 0.004956970946720693,
+      "margin_without_prospective": 0.02937728801322209,
+      "selected_pressure": 0.0343342589599428,
+      "alternative_pressure": 0.0
+    }
+  ],
+  "ambiguous_ticks": [],
+  "actual_lesion_executed": false
+}
