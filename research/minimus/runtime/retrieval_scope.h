@@ -73,7 +73,9 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  "AND ((p.key=r.key AND pm.id=r.sleep_id) OR (p.key<>r.key AND pm.id<>r.sleep_id "
  "AND pm.created_tick<r.sleep_tick AND json_extract(p.value,'$.night')<json_extract(r.value,'$.night'))) "
 
- "AND r.recall_text='I recall a dream: '||json_extract(p.value,'$.report') "
+ /* ph_recall_text retains the first 700 Unicode code points, not bytes. */
+ "AND json_type(p.value,'$.report')='text' AND length(json_extract(p.value,'$.report'))>0 "
+ "AND r.recall_text='I recall a dream: '||substr(json_extract(p.value,'$.report'),1,700) "
  "AND json_extract(p.value,'$.operation')='sleep' AND json_extract(p.value,'$.night')=json_extract(r.value,'$.recalled_night') "
  "AND json_extract(p.value,'$.source_memory_id')=json_extract(r.value,'$.recalled_source_memory_id') "
  "AND json_type(p.value,'$.cue_ids')='array' AND json_array_length(p.value,'$.cue_ids')=2 "
