@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key):
+def exercise(initial, out, epoch, call, table, key, *, reported_fatigue=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -39,7 +39,8 @@ def exercise(initial, out, epoch, call, table, key):
     before_rosa=intent(rosa['event_id'])
     revision=hashlib.sha256(b'controlled-dialogue-observation').hexdigest()
     # The production regulator requires a recognized room at the start.
-    body='I am in my laboratory. I see Rosa Brandl. I feel worn out.'
+    body=('I am in my laboratory. I see Rosa Brandl. Rosa says: I am getting tired.'
+          if reported_fatigue else 'I am in my laboratory. I see Rosa Brandl. I feel worn out.')
     tick,rev,cp,fp=state()
     token=signed('MINIMUS:AS004:tower-receipt:v1',epoch,'observation',revision[:48],int(tick)+1,rev,cp,fp,'',body)
     call('certified-tower-sense',db,epoch,'observation',revision[:48],int(tick)+1,'',file('observation',body),file('obs-token',token))
@@ -53,7 +54,9 @@ def exercise(initial, out, epoch, call, table, key):
     assert preview['state']=='prepared'
     eligible=before_rosa['intent']=='consider_reply'
     if eligible:
-        assert preview['content']=='Yes, I am tired.',preview
+        expected=('I heard your question, but I cannot give you a reliable answer.'
+                  if reported_fatigue else 'Yes, I am tired.')
+        assert preview['content']==expected,preview
     else:
         assert preview['content']!='Yes, I am tired.',preview
     assert intent(rosa['event_id'])==before_rosa and intent(henry['event_id'])==before_henry
@@ -77,4 +80,4 @@ def exercise(initial, out, epoch, call, table, key):
     else:
         assert final_rosa==before_rosa
     assert len(table(db,'SELECT id FROM memories WHERE source=?',('local-emission:'+preview['key'],)))==1
-    print(json.dumps(dict(experiment='controlled_signed_two_speaker_native',rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible,henry_preserved=True,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)
+    print(json.dumps(dict(experiment='controlled_signed_two_speaker_native',reported_fatigue=reported_fatigue,rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible and not reported_fatigue,henry_preserved=True,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)
