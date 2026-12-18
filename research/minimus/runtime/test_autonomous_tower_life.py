@@ -197,6 +197,24 @@ def verify_assembly(db,native):
                           assembly_expression_acknowledged=len(conversations))),flush=True)
     return len(reads),len(conversations)
 
+def verify_native_p4(db):
+    """Verify actual policy-selected, older source-linked reconstructed thoughts."""
+    rows=table(db,"SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,t.text "
+               "FROM policy_decisions p JOIN thoughts t ON t.generated_by='neural_policy:'||p.id "
+               "WHERE json_type(p.state_pressure_json,'$.mnemosyne_p4')='object'")
+    for pid,tick,selected,raw,thought in rows:
+        audit=json.loads(raw)["mnemosyne_p4"]
+        mid=audit["memory_id"]
+        assert mid in json.loads(selected)[:2],pid
+        source=table(db,"SELECT created_tick,external,evidence_class,source_event_id FROM memories WHERE id=?",(mid,))
+        assert len(source)==1 and source[0][0]<tick and source[0][1:]==(0,"lived_runtime_memory",audit["source_event_id"]),pid
+        assert audit["candidate_text"] in thought and audit["world_fact_created"] is False,pid
+        assert audit["source_monitoring"]=="not_finalized" and 1<=audit["included_count"]<=3,pid
+        bindings=table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:acquisition:"+mid,))
+        assert len(bindings)==1 and json.loads(bindings[0][0])["memory_binding"]["fingerprint"]==audit["protected_fingerprint"],pid
+    assert rows,"No authentic earlier selected memory activated P4"
+    print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
+
 def main(a):
     sys.path.insert(0,str(a.root))
     from doctor_lives.small_tower import initialize_tower, SmallTowerSource
@@ -616,6 +634,7 @@ S.save(file,s);"""
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls
         run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
+        if a.mnemosyne_p4:verify_native_p4(db)
         # Independent arithmetic over the original verified save, not the
         # host's signed aggregate or event cursor.
         ledger_js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
@@ -1023,6 +1042,7 @@ if __name__=='__main__':
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
+    p.add_argument('--mnemosyne-p4',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--prospective-linked-failure',action='store_true')
@@ -1032,6 +1052,9 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.mnemosyne_p4:
+        if not a.natural:p.error('--mnemosyne-p4 requires --natural')
+        os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4']='1'
     if a.prospective_linked_failure and not a.prospective_life:p.error('--prospective-linked-failure requires --prospective-life')
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()

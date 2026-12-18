@@ -4,6 +4,7 @@
 static int rt11_space(uint32_t cp){
  return (cp>=9&&cp<=13)||(cp>=28&&cp<=32)||cp==133||cp==160||cp==5760||(cp>=8192&&cp<=8202)||cp==8232||cp==8233||cp==8239||cp==8287||cp==12288;
 }
+#include "mnemosyne_reconstruction.h"
 static char *rt11_render(void *fp,const char *text,const char *cls,const char *cat,int certified){
  size_t i=0,start=0,end=0,n=strlen(text),old;uint32_t cp;const char *prefix="";int seen=0,len;char *joined=NULL,*line=NULL;
  if(n>65536)return NULL;
@@ -23,7 +24,7 @@ static char *rt11_render(void *fp,const char *text,const char *cls,const char *c
 }
 static char *rt11_thought(sqlite3 *db,const char *selection,int certified){
  sqlite3_stmt *q=NULL;void *fp=minimus_fp_new();char *lead=NULL,*second=NULL,*text=NULL,*line;int rc,n=0;
- if(!fp||sqlite3_prepare_v2(db,"SELECT m.text,c.autobiographical_class,c.material_category FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
+ if(!fp||sqlite3_prepare_v2(db,"SELECT CASE WHEN j.key IN (0,1) AND m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') THEN json_extract(?1,'$.state_pressure.mnemosyne_p4.candidate_text') ELSE m.text END,c.autobiographical_class,c.material_category FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){const char *raw=col_text(q,0);if(!raw||!(line=rt11_render(fp,raw,col_text(q,1),col_text(q,2),certified)))goto done;if(n==0)lead=line;else if(n==1)second=line;else sqlite3_free(line);n++;}
  if(rc!=SQLITE_DONE||n>4)goto done;
  if(!lead)text=sqlite3_mprintf("I do not feel any particular thought holding my attention right now.");
@@ -84,7 +85,7 @@ static int rt11_tick_core(sqlite3 *db,Current *c,const Boundary *b,const char *i
  sqlite3_finalize(q);q=NULL;if(!update_needs(db,wake+1))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE commitments SET status='overdue',updated_tick=?1 WHERE status='open' AND due_tick IS NOT NULL AND due_tick<?1",-1,&q,NULL)!=SQLITE_OK||!INT(1,wake+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("think-tick-clock");
- if(!read_boundary(db,&mid)||!minimus_state_digest(db,digest)||!project_policy(db,&mid,&selection)||!minimus_state_digest(db,check)||strcmp(digest,check)||!(text=rt11_thought(db,selection,certified))||!hearing_time(db,&stamp))goto done;
+ if(!read_boundary(db,&mid)||!minimus_state_digest(db,digest)||!project_policy(db,&mid,&selection)||!minimus_state_digest(db,check)||strcmp(digest,check)||(certified&&!mn_project(db,&selection,"",wake+1,mn_enabled()))||!(text=rt11_thought(db,selection,certified))||!hearing_time(db,&stamp))goto done;
  if(!rt11_audit(db,aid,wake+1,selection,digest,stamp.utc,certified,""))goto done;
  if(!rt11_persist_thought(db,c,&mid,wake+1,gate==2?"spontaneous":"heartbeat",pid,tid,selection,text,&stamp,certified,append_entry))goto done;
  if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+3+certified)goto done;
