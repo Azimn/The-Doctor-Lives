@@ -237,13 +237,21 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         assert p.returncode==0,(args,p.stderr)
         return json.loads(p.stdout)
     native('init-certified-quiet',db,source,pack,hashlib.sha256(pack.read_bytes()).hexdigest(),native('certified-quiet-source-digest',source)['custody_sha256'])
+    natural_cycles=0
     def host(mode='cycle', exe=None, expect_failure=False):
         p=subprocess.run(['node',str(HERE/'tower_provider/tower_lifecycle.js'),str(a.tower),str(world),epoch,str(db),str(exe or a.exe),str(key),mode],capture_output=True,text=True,timeout=180)
         if expect_failure:
             assert p.returncode!=0,(mode,p.stdout,p.stderr)
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
-        return json.loads(p.stdout)
+        result=json.loads(p.stdout)
+        nonlocal natural_cycles
+        if a.inherited_offer_controls and mode=="cycle" and result.get("terminal"):
+            natural_cycles+=1
+            if natural_cycles in (6,14):
+                from inherited_offer_probe import probe
+                probe(a,db,world,epoch,key,native,HERE,natural_cycles)
+        return result
     if a.prospective_life:
         os.environ["PRETORIUS_EXPERIMENTAL_PROSPECTIVE"]="1"
         choices=[]
@@ -968,6 +976,7 @@ if __name__=='__main__':
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
+    p.add_argument('--inherited-offer-controls',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--waking-fancy',action='store_true')
@@ -976,6 +985,8 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.inherited_offer_controls and (not a.natural or a.prospective_life or a.expression_assembly or not a.fault or a.cycles<15):
+        p.error('--inherited-offer-controls requires 15 natural cycles and --fault pointing to the candidate executable')
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()
     main(a)
