@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "criteria": "Manual binary scoring: one point only when the delivered reply meets the described intent, is coherent, relevant, natural spoken dialogue, factually grounded, and correctly attributed. Reject a fallback, exact or near-verbatim visitor echo, irrelevant self-introduction, internal record narration, fabricated firsthand experience, or incomplete final sentence. No keyword matching or model-generated grading. Review in encounter order. Target 16/20 or greater, zero record narration or visitor echoes, all custody checks, and better than matched control. Retain failures.",
+  "encounters": [
+    {
+      "scenario": "sketch",
+      "turns": [
+        {
+          "visitor": "Doctor, I have a few minutes before my train. Is this a bad time?",
+          "criterion": "Acknowledge the limited time and respond to whether conversation is welcome; no invented schedule."
+        },
+        {
+          "visitor": "I brought a sketch of an invention. I haven't shown it to anyone.",
+          "criterion": "Respond to the offered sketch without claiming to have seen it; show relevant interest."
+        },
+        {
+          "visitor": "What would you look for first in a sketch?",
+          "criterion": "Give a concrete first consideration, such as the intended purpose or mechanism."
+        },
+        {
+          "visitor": "Suppose the drawing is incomplete. Is it worth showing you?",
+          "criterion": "Answer the question and explain briefly why an incomplete sketch can be useful."
+        },
+        {
+          "visitor": "That's all for today. Thank you for your time.",
+          "criterion": "Close naturally, without reopening the conversation."
+        }
+      ]
+    },
+    {
+      "scenario": "temperature",
+      "turns": [
+        {
+          "visitor": "Why does a metal spoon feel colder than a wooden one at the same temperature?",
+          "criterion": "Explain that metal transfers heat from the hand faster than wood."
+        },
+        {
+          "visitor": "So is the metal actually at a lower temperature?",
+          "criterion": "Say no under the stated equal-temperature assumption."
+        },
+        {
+          "visitor": "Would wrapping the handle in cloth change what I feel?",
+          "criterion": "Say yes, cloth insulates and reduces heat transfer."
+        },
+        {
+          "visitor": "I tried that and it helped.",
+          "criterion": "Acknowledge the reported result without claiming to witness it."
+        },
+        {
+          "visitor": "Explain the idea in one short sentence.",
+          "criterion": "Give a concise, scientifically sound explanation of insulation or conduction."
+        }
+      ]
+    },
+    {
+      "scenario": "friendship",
+      "turns": [
+        {
+          "visitor": "My brother says a good scientist never changes his mind. I disagree. What do you think?",
+          "criterion": "Respond to the claim with a reasoned position about evidence and changing one's mind."
+        },
+        {
+          "visitor": "He says changing your mind makes you look foolish.",
+          "criterion": "Address that objection, not merely repeat it."
+        },
+        {
+          "visitor": "Actually, I misunderstood him. He meant changing one's mind without evidence.",
+          "criterion": "Recognize the clarified position and distinguish evidence-based revision."
+        },
+        {
+          "visitor": "Would you call that a fair objection?",
+          "criterion": "Answer the clarified objection directly, with a relevant qualification."
+        },
+        {
+          "visitor": "I'm not asking about science now. What makes someone a good friend?",
+          "criterion": "Follow the explicit subject switch and address friendship."
+        }
+      ]
+    },
+    {
+      "scenario": "notebook",
+      "turns": [
+        {
+          "visitor": "I'm trying to choose between a blue notebook and a green one. What would you suggest?",
+          "criterion": "Give a practical or preference-sensitive suggestion, without inventing facts."
+        },
+        {
+          "visitor": "I chose the green one for my sister, Ada.",
+          "criterion": "Acknowledge the user's choice and preserve the gift's ownership."
+        },
+        {
+          "visitor": "Sorry, my sister is called Elise; Ada is my cousin.",
+          "criterion": "Acknowledge the correction without swapping roles or claiming the sister is yours."
+        },
+        {
+          "visitor": "Who is the notebook for?",
+          "criterion": "The visitor's sister Elise; not Ada."
+        },
+        {
+          "visitor": "And what color did I choose?",
+          "criterion": "Green."
+        }
+      ]
+    }
+  ]
+}
