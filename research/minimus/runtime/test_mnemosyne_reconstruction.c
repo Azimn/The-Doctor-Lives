@@ -12,12 +12,32 @@ static int truth(sqlite3 *db,const char *s){sqlite3_stmt *q=NULL;int result;asse
 static void scope(sqlite3 *db){void *fp=minimus_fp_new();assert(fp);sql(db,"DROP TABLE IF EXISTS temp.rt10_allowed;DROP TABLE IF EXISTS temp.rt10_scope;DROP TABLE IF EXISTS temp.rt10_memory_owned;");check(rt10_scope(db,fp,1),"authenticated ownership scope rebuilt");minimus_fp_free(fp);}
 static char *project(sqlite3 *db,const char *selection,const char *cue,int mode){char *s=sqlite3_mprintf("%s",selection);assert(s);check(mn_project(db,&s,cue,2,mode),"native selected-memory projection succeeds");return s;}
 static int has(const char *s,const char *part){return strstr(s,part)!=NULL;}
+/* Two independently bound current perceptions can occupy both original render slots. */
+static void current_percept(sqlite3 *db,const char *mid,const char *eid,const char *text){
+ Boundary b={0};char *statement=sqlite3_mprintf("INSERT INTO events VALUES(%Q,%Q,'observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES(%Q,%Q,%Q,'observation','lived_runtime_memory',0,%Q,.9,0,.6,'[]',1,2,2,0,NULL);INSERT INTO memory_classifications VALUES(%Q,'lived_runtime_memory',NULL);",eid,mid,text,mid,text,mid,eid,mid);
+ assert(statement);sql(db,statement);sqlite3_free(statement);
+ assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");
+ check(co_sensory_history(db,&b,(const unsigned char*)text,strlen(text),2,eid,mid),"current perception has protected source binding");
+ sqlite3_free(b.head);sqlite3_free(b.world);
+}
+#define LATE "{\"selected_record_ids\":[\"now1\",\"now2\",\"m\"],\"candidate_record_ids\":[\"now1\",\"now2\",\"m\"],\"selected_action\":\"explore\",\"base_action_scores\":{},\"state_pressure\":{},\"action_scores\":{}}"
+#define ABSENT "{\"selected_record_ids\":[\"now1\",\"now2\"],\"candidate_record_ids\":[\"now1\",\"now2\",\"m\"],\"selected_action\":\"explore\",\"base_action_scores\":{},\"state_pressure\":{},\"action_scores\":{}}"
+static void late_selection(sqlite3 *db){
+ char *s,*thought,*base;
+ sql(db,"BEGIN IMMEDIATE");current_percept(db,"now1","event1","I see an open window.");current_percept(db,"now2","event2","I hear rain.");scope(db);
+ check(truth(db,"SELECT count(*)=3 FROM rt10_memory_owned"),"all three selected memories are authenticated");
+ base=project(db,LATE,"brass telescope",0);check(!strcmp(base,LATE),"disabled late source leaves selection unchanged");sqlite3_free(base);
+ s=project(db,ABSENT,"brass telescope",1);check(!strcmp(s,ABSENT),"unselected older candidate is not promoted into thought");sqlite3_free(s);
+ s=project(db,LATE,"brass telescope",1);check(has(s,"protected_fingerprint")&&has(s,"source_event_id\":\"e\""),"actual third selected owned source activates P4");
+ thought=rt11_thought(db,s,1);check(thought&&has(thought,"open window")&&has(thought,"hear rain")&&has(thought,"I have a recollection of an experience")&&has(thought,"brass telescope"),"third selected recollection reaches genuine thought without displacing present perception");
+ sqlite3_free(thought);sqlite3_free(s);sql(db,"ROLLBACK");
+}
 static void fixture(sqlite3 *db){Boundary b={0};char *statement;
  sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);CREATE TABLE memories(id TEXT PRIMARY KEY,text TEXT,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,source_event_id TEXT,confidence REAL,authored INTEGER,base_salience REAL,tags_json TEXT,active INTEGER,created_tick INTEGER,updated_tick INTEGER,rehearsal_count INTEGER,last_rehearsed_tick INTEGER);CREATE TABLE events(id TEXT PRIMARY KEY,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,payload_json TEXT);CREATE TABLE conflict_resolutions(id TEXT,conflict_key TEXT,created_at TEXT,winner_memory_id TEXT,candidate_memory_ids_json TEXT);CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY,autobiographical_class TEXT,material_category TEXT);CREATE TABLE policy_decisions(id TEXT PRIMARY KEY,tick INTEGER,created_at TEXT,trigger TEXT,selected_action TEXT,base_action_scores_json TEXT,state_pressure_json TEXT,action_scores_json TEXT,candidate_record_ids_json TEXT,selected_record_ids_json TEXT,neural_tick INTEGER,neural_checkpoint_sha256 TEXT,policy_version TEXT);CREATE TABLE thoughts(id TEXT PRIMARY KEY,tick INTEGER,text TEXT,trigger TEXT,generated_by TEXT,source_record_ids_json TEXT,action_tendencies_json TEXT);INSERT INTO meta VALUES('state_version','0'),('" HEAD "','{\"sequence\":0,\"sha256\":null}'),('ipseity:laboratory-ownership-required:v1','1');");
  statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",RAW,RAW);assert(statement);sql(db,statement);sqlite3_free(statement);
  sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)RAW,strlen(RAW),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);
+int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);late_selection(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");

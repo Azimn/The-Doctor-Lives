@@ -90,18 +90,40 @@ static int cp_defer(sqlite3 *db,const char *prefix,sqlite3_int64 wake,const char
  done:sqlite3_free(garden);sqlite3_free(observed);return result;
 }
 static int cp_destination(const char *s){int i;if(!s)return -1;for(i=0;i<5;i++)if(!strcmp(s,cp_rooms[i]))return i;return -1;}
+/* Reuse only the verified terminal stream and an actual linked attempt
+ * made after this owned intention originated. The latest linked outcome
+ * governs retry pressure; unlinked failures, superseded receipts and hidden
+ * physical state cannot grant it. No completion or motor authority. */
+static int cp_retry(sqlite3 *db,const char *rid,const char *target,sqlite3_int64 wake,char **policy){
+ sqlite3_stmt *q=NULL;const char *id,*status;int rc,ok=0;
+ *policy=NULL;
+ if(sqlite3_prepare_v2(db,
+  "SELECT p.id,v.status FROM temp.cp_verified v JOIN main.policy_decisions p ON p.id=v.pid "
+  "JOIN main.commitments c ON c.id=?1 "
+  "WHERE p.trigger='native_situated_source_choice' AND p.selected_action=?2 "
+  "AND c.status='open' AND p.tick>=c.created_tick AND v.tick>=p.tick AND v.tick<?3 "
+  "AND json_type(p.state_pressure_json,'$.prospective_goals.links.'||?2)='array' "
+  "AND EXISTS(SELECT 1 FROM json_each(p.state_pressure_json,'$.prospective_goals.links.'||?2) j WHERE j.type='text' AND j.value=c.id) "
+  "ORDER BY v.tick DESC,p.id DESC LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!TEXT(2,target)||!INT(3,wake))goto done;
+ rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}
+ if(rc!=SQLITE_ROW||!(id=col_text(q,0))||!(status=col_text(q,1)))goto done;
+ if(!strcmp(status,"broken")){if(!(*policy=sqlite3_mprintf("%s",id)))goto done;}
+ else if(strcmp(status,"kept"))goto done;
+ ok=sqlite3_step(q)==SQLITE_DONE;
+ done:sqlite3_finalize(q);if(!ok){sqlite3_free(*policy);*policy=NULL;}return ok;
+}
 /* Build original prospective candidates and links after abstract Noesis,
  * before action-specific appraisal. Candidate formation does not change a
  * journey's score; only already-owned, non-deferred intentions add pressure. */
 static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,const char *abstract,const char *supply,const CoOffer *offers,int n,double scores[32],char **audit){
  const char *flag=getenv("PRETORIUS_EXPERIMENTAL_PROSPECTIVE"),*v,*rid,*target,*pid,*memory,*prior,*tendency,*label,*keys[32],*prior_text[128];
  const char *reasons[]={NULL,"appetite_satisfied","last_observed_supply_not_low","recently_observed_unavailable","currently_unavailable","awaiting_observed_replenishment"};
- sqlite3_stmt *q=NULL,*ins=NULL;char *prefix=NULL,*store=NULL,*history[128]={0};int count=0,active=0,rc,ok=0,i,dest,reason,step,current=cp_room(observation);double importance,strength;
+ sqlite3_stmt *q=NULL,*ins=NULL;char *prefix=NULL,*store=NULL,*retry_policy=NULL,*history[128]={0};int count=0,active=0,rc,ok=0,i,dest,reason,step,current=cp_room(observation);double importance,strength;
  if(!flag||strcmp(flag,"1"))return 1;
  if(current<0||!supply||!(prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch)))goto done;
  for(i=0;i<n;i++)keys[i]=offers[i].key;
  if(!cp_verified_outcomes(db,prefix,wake,observation))goto done;
- if(!EXEC("CREATE TEMP TABLE cp_active(id TEXT PRIMARY KEY,room TEXT,target TEXT,reason TEXT);CREATE TEMP TABLE cp_links(key TEXT,id TEXT,PRIMARY KEY(key,id));CREATE TEMP TABLE cp_candidates(key TEXT PRIMARY KEY,value TEXT,strength REAL);CREATE TEMP TABLE cp_scores(key TEXT PRIMARY KEY,score REAL)"))goto done;
+ if(!EXEC("CREATE TEMP TABLE cp_active(id TEXT PRIMARY KEY,room TEXT,target TEXT,reason TEXT,retry_policy TEXT);CREATE TEMP TABLE cp_links(key TEXT,id TEXT,PRIMARY KEY(key,id));CREATE TEMP TABLE cp_candidates(key TEXT PRIMARY KEY,value TEXT,strength REAL);CREATE TEMP TABLE cp_scores(key TEXT PRIMARY KEY,score REAL)"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT m.text FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id WHERE m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND substr(m.source,1,length(?1)+12)=?1||'observation:' AND m.created_tick<=?2 ORDER BY m.created_tick DESC,m.id DESC LIMIT 128",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   if(count>=128||!(v=col_text(q,0))||!(history[count]=sqlite3_mprintf("%s",v)))goto done;
@@ -114,11 +136,20 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
   if(++active>3||!(rid=col_text(q,0))||!(target=col_text(q,1))||!cp_action(target)||(dest=cp_destination(col_text(q,2)))<0)goto done;
   importance=sqlite3_column_double(q,3);if((sqlite3_column_type(q,3)!=SQLITE_INTEGER&&sqlite3_column_type(q,3)!=SQLITE_FLOAT)||!isfinite(importance)||importance<0||importance>1)goto done;
   reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,target);if(reason<0||reason>5)goto done;
-  if(sqlite3_prepare_v2(db,"INSERT INTO cp_active VALUES(?1,?2,?3,?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,reasons[reason],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
+  if(sqlite3_prepare_v2(db,"INSERT INTO cp_active(id,room,target,reason) VALUES(?1,?2,?3,?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,reasons[reason],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
   sqlite3_finalize(ins);ins=NULL;
   if(reason)continue;
   step=minimus_tower_prospective_step(observation,cp_rooms[dest],target,keys,(size_t)n,prior_text,(size_t)count);if(step< -1||step>=n)goto done;if(step<0)continue;
-  scores[step]=fmin(.065,scores[step]+.065*importance);
+  if(!cp_retry(db,rid,target,wake,&retry_policy))goto done;
+  /* A failed goal can use the existing maximum prospective pressure only
+   * after its next route/task is feasible. The unchanged cap keeps Noesis,
+   * Corpus, Affectus and competing commitments free to win appraisal. */
+  if(retry_policy){
+   if(sqlite3_prepare_v2(db,"UPDATE cp_active SET retry_policy=?1 WHERE id=?2",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,retry_policy,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+   sqlite3_finalize(ins);ins=NULL;
+  }
+  scores[step]=fmin(.065,scores[step]+(retry_policy?.065:.065*importance));
+  sqlite3_free(retry_policy);retry_policy=NULL;
   if(sqlite3_prepare_v2(db,"INSERT INTO cp_links VALUES(?1,?2)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,keys[step],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
   sqlite3_finalize(ins);ins=NULL;
  }
@@ -183,9 +214,9 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
  /* Remove only deferred goals from action-specific temporary access, not
   * their persistent ownership. The next abstract capture can see them. */
  if(!EXEC("DELETE FROM temp.rt10_owned WHERE id IN (SELECT id FROM cp_active WHERE reason IS NOT NULL)"))goto done;
- if(sqlite3_prepare_v2(db,"SELECT json_object('room',?1,'scores',json((SELECT json_group_object(key,score) FROM cp_scores)),'links',json((SELECT json_group_object(key,json((SELECT json_group_array(id) FROM cp_links l WHERE l.key=s.key))) FROM cp_scores s)),'candidates',json((SELECT json_group_object(key,json(value)) FROM cp_candidates)),'active_ids',json((SELECT json_group_array(id) FROM cp_active)),'deferred_owned_goals',json((SELECT json_group_object(id,reason) FROM cp_active WHERE reason IS NOT NULL)))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,cp_rooms[current])||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(*audit=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_object('room',?1,'scores',json((SELECT json_group_object(key,score) FROM cp_scores)),'links',json((SELECT json_group_object(key,json((SELECT json_group_array(id) FROM cp_links l WHERE l.key=s.key))) FROM cp_scores s)),'candidates',json((SELECT json_group_object(key,json(value)) FROM cp_candidates)),'active_ids',json((SELECT json_group_array(id) FROM cp_active)),'deferred_owned_goals',json((SELECT json_group_object(id,reason) FROM cp_active WHERE reason IS NOT NULL)),'retry_policy_ids',json((SELECT json_group_object(id,retry_policy) FROM cp_active WHERE retry_policy IS NOT NULL)))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,cp_rooms[current])||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(*audit=sqlite3_mprintf("%s",v)))goto done;
  ok=1;
- done:sqlite3_finalize(q);sqlite3_finalize(ins);sqlite3_free(prefix);sqlite3_free(store);for(i=0;i<count;i++)sqlite3_free(history[i]);return ok;
+ done:sqlite3_finalize(q);sqlite3_finalize(ins);sqlite3_free(prefix);sqlite3_free(store);sqlite3_free(retry_policy);for(i=0;i<count;i++)sqlite3_free(history[i]);return ok;
 }
 /* Selected journey creates the original durable goal, thought and owning
  * Telos admission via the existing PF-T01 writer. No separate commit. */

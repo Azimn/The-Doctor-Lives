@@ -73,19 +73,26 @@ static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const ch
  * Testimony, dreams and inherited accounts continue through existing framing.
  * No mutation of canonical evidence, new store, extra tick or fact admission. */
 static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64 tick,int enabled){
- sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,ok=0;
+ sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,slot=-1,ok=0;
  if(!enabled)return 1;
  if(sqlite3_get_autocommit(db))return 0;
- if(sqlite3_prepare_v2(db,"SELECT m.id,m.text,e.id FROM json_each(?1,'$.selected_record_ids') j JOIN main.memories m ON m.id=j.value JOIN rt10_memory_owned o ON o.id=m.id JOIN rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id LEFT JOIN main.memory_classifications c ON c.memory_id=m.id WHERE j.key IN (0,1) AND m.created_tick<?2 AND (c.autobiographical_class IS NULL OR c.autobiographical_class='lived_runtime_memory') AND (c.material_category IS NULL OR c.material_category NOT IN ('design_material','reference_only')) AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text ORDER BY CAST(j.key AS INTEGER) LIMIT 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!INT(2,tick))goto done;
- rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}
- if(rc!=SQLITE_ROW||!(id=col_text(q,0))||!(text=col_text(q,1))||!(event=col_text(q,2)))goto done;
- /* The supported donor root subset is bounded; skip oversized inputs rather
-  * than truncate evidence or fail the ordinary waking transaction. */
- if(strlen(text)>65536||strlen(cue)>4096){ok=1;goto done;}
- if(!co_memory_fingerprint(db,id,fingerprint))goto done;
- rc=mn_p4_candidate(db,text,cue,id,fingerprint,event,&receipt);if(rc==2){ok=1;goto done;}if(rc!=1)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT m.id,m.text,e.id,CAST(j.key AS INTEGER) FROM json_each(?1,'$.selected_record_ids') j JOIN main.memories m ON m.id=j.value JOIN rt10_memory_owned o ON o.id=m.id JOIN rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id LEFT JOIN main.memory_classifications c ON c.memory_id=m.id WHERE j.key IN (0,1,2,3) AND m.created_tick<?2 AND (c.autobiographical_class IS NULL OR c.autobiographical_class='lived_runtime_memory') AND (c.material_category IS NULL OR c.material_category NOT IN ('design_material','reference_only')) AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!INT(2,tick))goto done;
+ /* Recall may use any of the four records already selected by the policy.
+  * A later selected record is rendered as an additional recall, not promoted
+  * above a current perception or newly admitted from the candidate pool. */
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  if(!(id=col_text(q,0))||!(text=col_text(q,1))||!(event=col_text(q,2)))goto done;
+  if(strlen(cue)>4096){ok=1;goto done;}
+  if(strlen(text)>65536)continue;
+  if(!co_memory_fingerprint(db,id,fingerprint))goto done;
+  rc=mn_p4_candidate(db,text,cue,id,fingerprint,event,&receipt);
+  if(rc==2)continue;
+  if(rc!=1)goto done;
+  slot=sqlite3_column_int(q,3);break;
+ }
+ if(slot<0){if(rc==SQLITE_DONE)ok=1;goto done;}
  sqlite3_finalize(q);q=NULL;
- if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.mnemosyne_p4',json(?2))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!TEXT(2,receipt)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(?2,'$.selected_slot',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!TEXT(2,receipt)||!INT(3,slot)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
 }

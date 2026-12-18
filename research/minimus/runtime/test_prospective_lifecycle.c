@@ -61,14 +61,17 @@ static void episode(sqlite3 *db,int id,int tick,int kept){
   id,id,tick,id,TEST_OBS,tick,id,id,text,kind,id,tick+1,id,id,kind,id,tick+1,text,id,tick,tick+1,status,id,text,id,id,id,status,id,id,id,id,id,status);
  assert(statement);sql(db,statement);sqlite3_free(statement);
 }
-static char *assess(sqlite3 *db,const char *observation,const char *offer,int expect_ok,double *score){
+static char *assess_at(sqlite3 *db,sqlite3_int64 wake,const char *observation,const char *offer,int expect_ok,double *score){
  CoOffer offers[1]={{0}};double scores[32]={0.};char *audit=NULL;
  scratch(db);
  offers[0].key=(char *)offer;offers[0].text="I could act.";
- check(cp_assess(db,"epoch",100,observation,"{\"action_scores\":{\"explore\":0.4}}",
+ check(cp_assess(db,"epoch",wake,observation,"{\"action_scores\":{\"explore\":0.4}}",
  "{\"cadence_count\":0,\"cadence_elapsed\":0}",offers,1,scores,&audit)==expect_ok,
  expect_ok?"native Telos appraisal succeeds":"inconsistent active goal refuses");
  *score=scores[0];return audit;
+}
+static char *assess(sqlite3 *db,const char *observation,const char *offer,int expect_ok,double *score){
+ return assess_at(db,100,observation,offer,expect_ok,score);
 }
 static int audit_has(sqlite3 *db,const char *audit,const char *path,const char *expected){
  sqlite3_stmt *q=NULL;int yes;
@@ -153,6 +156,22 @@ int main(int argc,char **argv){
  audit=assess(db,TEST_OBS,"read",1,&score);
  check(fabs(score-(.065*.85))<1e-12&&audit_has(db,audit,"$.links.read[0]","telos_prospective_journey"),
        "restored eligible task regains its original bounded pressure and link");
+ /* An actually failed, verified attempt linked to this owned goal must
+  * retain retry pressure when an authentic offer makes it feasible again. */
+ sqlite3_free(audit);sql(db,"BEGIN IMMEDIATE");episode(db,5,101,0);
+ audit=assess_at(db,110,TEST_OBS,"read",1,&score);
+ check(fabs(score-.065*.85)<1e-12,"unlinked physical failure cannot confer retry pressure");sqlite3_free(audit);
+ sql(db,"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.prospective_goals.links.read',json_array('telos_prospective_journey')) WHERE id='p5'");
+ audit=assess_at(db,110,TEST_OBS,"read",1,&score);
+ check(fabs(score-.065)<1e-12&&audit_has(db,audit,"$.retry_policy_ids.telos_prospective_journey","p5"),
+       "verified currently feasible linked retry receives bounded maximum pressure");sqlite3_free(audit);
+ audit=assess_at(db,110,TEST_OBS,"rest",1,&score);
+ check(score==0.&&audit_has(db,audit,"$.deferred_owned_goals.telos_prospective_journey","currently_unavailable"),"retry never bypasses current unavailability");sqlite3_free(audit);
+ sql(db,"UPDATE memories SET active=0 WHERE id='m5'");
+ audit=assess_at(db,110,TEST_OBS,"read",1,&score);
+ check(fabs(score-.065*.85)<1e-12,"unowned failed outcome cannot raise retry pressure");sqlite3_free(audit);
+ sql(db,"ROLLBACK");
+ audit=assess(db,TEST_OBS,"read",1,&score);
  sql(db,"BEGIN IMMEDIATE");policy(db,"task_fail","read",audit);policy(db,"task","read",audit);sqlite3_free(audit);
  sql(db,"INSERT INTO commitments VALUES('telos_tower_task_fail',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task_fail',NULL),('telos_tower_task',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task',NULL);"
         "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"

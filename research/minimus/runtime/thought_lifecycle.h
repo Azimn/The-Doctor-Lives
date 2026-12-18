@@ -23,15 +23,16 @@ static char *rt11_render(void *fp,const char *text,const char *cls,const char *c
  done:sqlite3_free(joined);return line;
 }
 static char *rt11_thought(sqlite3 *db,const char *selection,int certified){
- sqlite3_stmt *q=NULL;void *fp=minimus_fp_new();char *lead=NULL,*second=NULL,*text=NULL,*line;int rc,n=0;
- if(!fp||sqlite3_prepare_v2(db,"SELECT CASE WHEN j.key IN (0,1) AND m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') THEN json_extract(?1,'$.state_pressure.mnemosyne_p4.candidate_text') ELSE m.text END,c.autobiographical_class,c.material_category FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
- while((rc=sqlite3_step(q))==SQLITE_ROW){const char *raw=col_text(q,0);if(!raw||!(line=rt11_render(fp,raw,col_text(q,1),col_text(q,2),certified)))goto done;if(n==0)lead=line;else if(n==1)second=line;else sqlite3_free(line);n++;}
+ sqlite3_stmt *q=NULL;void *fp=minimus_fp_new();char *lead=NULL,*second=NULL,*recall=NULL,*text=NULL,*line,*combined;int rc,n=0;
+ if(!fp||sqlite3_prepare_v2(db,"SELECT CASE WHEN j.key IN (0,1,2,3) AND m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') THEN json_extract(?1,'$.state_pressure.mnemosyne_p4.candidate_text') ELSE m.text END,c.autobiographical_class,c.material_category,coalesce(m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') AND CAST(j.key AS INTEGER)=json_extract(?1,'$.state_pressure.mnemosyne_p4.selected_slot'),0) FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){const char *raw=col_text(q,0);if(!raw||!(line=rt11_render(fp,raw,col_text(q,1),col_text(q,2),certified)))goto done;if(n==0)lead=line;else if(n==1)second=line;else if(sqlite3_column_int(q,3)&&!recall)recall=line;else sqlite3_free(line);n++;}
  if(rc!=SQLITE_DONE||n>4)goto done;
  if(!lead)text=sqlite3_mprintf("I do not feel any particular thought holding my attention right now.");
  else if(second&&strcmp(second,lead))text=sqlite3_mprintf("I keep coming back to this thought: %s Another thought pulls at me too: %s",lead,second);
  else text=sqlite3_mprintf("I keep coming back to this thought: %s",lead);
+ if(text&&recall){combined=sqlite3_mprintf("%s I also notice another thought: %s",text,recall);sqlite3_free(text);text=combined;}
  if(text&&(certified?minimus_fp_subject_v2(fp,(const unsigned char*)text,strlen(text),0):minimus_fp_unchanged(fp,(const unsigned char*)text,strlen(text)))!=1){sqlite3_free(text);text=NULL;}
- done:sqlite3_finalize(q);minimus_fp_free(fp);sqlite3_free(lead);sqlite3_free(second);return text;
+ done:sqlite3_finalize(q);minimus_fp_free(fp);sqlite3_free(lead);sqlite3_free(second);sqlite3_free(recall);return text;
 }
 static int rt11_audit(sqlite3 *db,const char *id,sqlite3_int64 tick,const char *selection,const char *digest,const char *stamp,int certified,const char *query){
  sqlite3_stmt *q=NULL;int ok=0;

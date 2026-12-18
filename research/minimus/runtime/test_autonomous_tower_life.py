@@ -205,13 +205,33 @@ def verify_native_p4(db):
     for pid,tick,selected,raw,thought in rows:
         audit=json.loads(raw)["mnemosyne_p4"]
         mid=audit["memory_id"]
-        assert mid in json.loads(selected)[:2],pid
+        selected_ids=json.loads(selected)
+        slot=audit["selected_slot"]
+        assert 0<=slot<min(4,len(selected_ids)) and selected_ids[slot]==mid,pid
         source=table(db,"SELECT created_tick,external,evidence_class,source_event_id FROM memories WHERE id=?",(mid,))
         assert len(source)==1 and source[0][0]<tick and source[0][1:]==(0,"lived_runtime_memory",audit["source_event_id"]),pid
         assert audit["candidate_text"] in thought and audit["world_fact_created"] is False,pid
         assert audit["source_monitoring"]=="not_finalized" and 1<=audit["included_count"]<=3,pid
         bindings=table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:acquisition:"+mid,))
         assert len(bindings)==1 and json.loads(bindings[0][0])["memory_binding"]["fingerprint"]==audit["protected_fingerprint"],pid
+    if not rows:
+        # Keep the acceptance assertion. Publish selection/eligibility evidence
+        # without dumping private thought text or modifying the sealed database.
+        diagnostics=table(db,"""SELECT p.id,p.tick,CAST(j.key AS INTEGER),m.id,
+            m.created_tick,m.active,m.external,m.evidence_class,c.autobiographical_class,
+            c.material_category,e.id,e.evidence_class,e.external,
+            coalesce(e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text,0),
+            EXISTS(SELECT 1 FROM meta h WHERE h.key='ipseity:tower-history:acquisition:'||m.id)
+            FROM policy_decisions p,json_each(p.selected_record_ids_json) j
+            LEFT JOIN memories m ON m.id=j.value
+            LEFT JOIN memory_classifications c ON c.memory_id=m.id
+            LEFT JOIN events e ON e.id=m.source_event_id
+            WHERE p.trigger='situated-context' ORDER BY p.tick,p.id,CAST(j.key AS INTEGER)""")
+        print(json.dumps(dict(p4_selection_diagnostic_columns=[
+            "policy","waking_tick","selected_slot","memory","memory_tick","active","external",
+            "evidence_class","classification","material_category","event","event_class",
+            "event_external","event_matches","protected_history_present"],
+            p4_selection_diagnostics=diagnostics)),flush=True)
     assert rows,"No authentic earlier selected memory activated P4"
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
 
@@ -301,7 +321,8 @@ S.save(file,s);"""
             assert pid not in seen
             seen.add(pid)
             (raw,)=table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(pid,))[0]
-            p=json.loads(raw)["prospective_goals"]
+            policy_audit=json.loads(raw)
+            p=policy_audit["prospective_goals"]
             assert set(p["active_ids"])==prior
             choice=pending["choice"]
             new_id="telos_prospective_"+pid
@@ -358,7 +379,10 @@ S.save(file,s);"""
             choices.append(choice)
             print(json.dumps(dict(prospective_cycle=len(choices),policy=pid,choice=choice,
                                   opened=sorted(new_expected),closed=sorted(expected_closed),
-                                  deferred=p["deferred_owned_goals"],remaining=sorted(open_goals()))),flush=True)
+                                  deferred=p["deferred_owned_goals"],remaining=sorted(open_goals()),
+                                  retry_policy_ids=p["retry_policy_ids"],links=p["links"],
+                                  prospective_scores=p["scores"],
+                                  final_scores={key:item["final_score"] for key,item in policy_audit["offer_appraisals"].items()})),flush=True)
         os.environ.pop("PRETORIUS_EXPERIMENTAL_PROSPECTIVE",None)
         assert_progress(native,db,provider,epoch)
         verify_life_outcomes(db,provider,epoch,choices)
@@ -404,6 +428,11 @@ S.save(file,s);"""
         lifetime={rid:(created,updated,status) for rid,created,updated,status in table(db,
             "SELECT id,created_tick,updated_tick,status FROM commitments WHERE source LIKE 'telos:native:tower-prospective:%'")}
         linked=deferred=persisted=0
+        # Independently derive retry eligibility from the original provider's
+        # actual signed terminal outcomes, plus the recorded goal links.
+        terminals={e["policyRef"]:e for e in provider.snapshot()["events"]
+                   if e["kind"] in ("completed","action_failed") and e["policyRef"]}
+        latest_linked_attempt={}
         for pid,tick,choice,raw in table(db,"SELECT id,tick,selected_action,state_pressure_json FROM policy_decisions WHERE trigger='native_situated_source_choice' ORDER BY tick,id"):
             audit=json.loads(raw)
             p=audit["prospective_goals"]
@@ -414,10 +443,17 @@ S.save(file,s);"""
             persisted+=bool(expected_active)
             assert set(p["deferred_owned_goals"])<=expected_active
             assert set(p["scores"])==set(p["links"])==set(audit["offer_appraisals"])
+            expected_retry={}
             for key,ids in p["links"].items():
                 assert len(ids)==len(set(ids))
                 assert set(ids)<=expected_active-set(p["deferred_owned_goals"])
-                assert abs(p["scores"][key]-min(.065,sum(.065*goal_by_id[rid]["importance"] for rid in ids)))<1e-13
+                for rid in ids:
+                    previous=latest_linked_attempt.get(rid)
+                    if previous and previous[1]=="action_failed":
+                        expected_retry[rid]=previous[0]
+                assert abs(p["scores"][key]-min(.065,sum(
+                    .065 if rid in expected_retry else .065*goal_by_id[rid]["importance"]
+                    for rid in ids)))<1e-13
                 if ids:
                     linked+=1
                 if key==choice and not ids and key in p["candidates"]:
@@ -425,6 +461,14 @@ S.save(file,s);"""
                 # Deferred commitments cannot leak into the local commitment family.
                 local=audit["offer_appraisals"][key]["state_pressure"]
                 assert not (set(local.get("source_ids",{}).get("commitments",[])) & set(p["deferred_owned_goals"]))
+            assert p["retry_policy_ids"]==expected_retry,(pid,p["retry_policy_ids"],expected_retry)
+            terminal=terminals.get(pid)
+            if terminal and not choice.startswith("move_"):
+                for rid in p["links"][choice]:
+                    if (goal_by_id[rid]["room"],goal_by_id[rid]["target"])==(p["room"],choice):
+                        receipt=provider.event_receipt(terminal)
+                        assert provider.verify_receipt(receipt) and terminal["operation"]==choice
+                        latest_linked_attempt[rid]=(pid,terminal["kind"])
             deferred+=len(p["deferred_owned_goals"])
         assert persisted>0 and linked>0,("No owned goal affected later appraisal",choices,goals)
         assert closed>0,("No verified prospective completion",choices,goals)
@@ -436,6 +480,7 @@ S.save(file,s);"""
                                   retried_failed_goals=sorted(retried_failed_goals),
                                   completed_failed_goals=sorted(completed_failed_goals),
                                   full_failed_goal_recovery_qualified=failed_goals==completed_failed_goals)),flush=True)
+            assert completed_failed_goals==failed_goals,"The restored goal must actually recover and close"
         print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history),
                               cold_reservation_replays=len(choices),unrelated_or_interrupted_outcomes=interruptions,
                               deferred_goal_count=len(deferred_seen),resumed_after_deferral=len(resumed_after_deferral),
