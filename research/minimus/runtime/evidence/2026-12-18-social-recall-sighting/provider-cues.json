@@ -1,0 +1,66 @@
+[
+  {
+    "tick": 36,
+    "selected_action": "walk",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_57dcf8ef25a94803d9d9ac6864413562",
+    "memory_tick": 34
+  },
+  {
+    "tick": 38,
+    "selected_action": "converse",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_57dcf8ef25a94803d9d9ac6864413562",
+    "memory_tick": 34
+  },
+  {
+    "tick": 43,
+    "selected_action": "walk",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_1e1b4da7b3d11960863ae216bb3ac4ae",
+    "memory_tick": 41
+  },
+  {
+    "tick": 45,
+    "selected_action": "converse",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_1e1b4da7b3d11960863ae216bb3ac4ae",
+    "memory_tick": 41
+  },
+  {
+    "tick": 50,
+    "selected_action": "walk",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_7587bcbf6f696983fada31aada2c09e3",
+    "memory_tick": 48
+  },
+  {
+    "tick": 52,
+    "selected_action": "converse",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_7587bcbf6f696983fada31aada2c09e3",
+    "memory_tick": 48
+  },
+  {
+    "tick": 57,
+    "selected_action": "walk",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_e497f5cca30e2b603d460f0be7acc720",
+    "memory_tick": 55
+  },
+  {
+    "tick": 59,
+    "selected_action": "converse",
+    "observation": "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth.",
+    "actor": "Rosa Brandl",
+    "memory_id": "mem_e497f5cca30e2b603d460f0be7acc720",
+    "memory_tick": 55
+  }
+]

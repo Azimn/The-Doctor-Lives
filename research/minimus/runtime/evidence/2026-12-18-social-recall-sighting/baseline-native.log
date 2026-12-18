@@ -1,0 +1,10 @@
+{"experiment": "controlled_signed_two_speaker_native", "direct_sighting": true, "recalled_rosa": true, "rosa_intent": "defer", "henry_intent": "consider_reply", "actual_delivered": "Good day. I am rather tired at present.", "grounded_reply_qualified": false, "henry_preserved": true, "cold_ack_replay": true, "authentic_provider_speech": false, "natural_selection": false}
+Traceback (most recent call last):
+  File "test_native_tower_acquisition.py", line 279, in <module>
+    run(a)
+  File "test_native_tower_acquisition.py", line 45, in run
+    exercise_two_speaker(initial,a.out/'two-speaker-no-sighting',epoch,call,table,KEY,seen=False)
+  File "test_tower_two_speaker.py", line 54, in exercise
+    assert context==[(rosa['memory_id'] if seen else None,)],context
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [('mem_d50daa02aa00e60b1dce42f2d9db6429',)]

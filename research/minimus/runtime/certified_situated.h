@@ -608,13 +608,12 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " AND json_type(e.payload_json,'$.actor')='text'"
  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
- " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
- " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
- " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
- " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
- " SELECT 1 FROM positions WHERE pos>0"
- " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
- " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
+ /* Only direct sightings in the pinned provider grammar license a
+  * co-situated recall cue. A name in reported or other text does not. */
+ " SELECT id,source,actor,created_tick FROM named"
+ " WHERE instr('. '||lower(trim(?3))||' ','. i see '||lower(actor)||'. ')>0"
+ " OR instr('. '||lower(trim(?3))||' ','. i see '||lower(actor)||' here with me. ')>0"
+ " OR instr('. '||lower(trim(?3))||' ','. i see '||lower(actor)||' at the garden path. ')>0"
  " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){

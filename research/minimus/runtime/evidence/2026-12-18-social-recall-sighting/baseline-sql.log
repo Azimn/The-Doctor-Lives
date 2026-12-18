@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "test_situated_social_recall.py", line 44, in <module>
+    assert ids("I cannot see Rosa Brandl.") == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

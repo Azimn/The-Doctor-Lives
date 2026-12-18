@@ -37,6 +37,15 @@ with sqlite3.connect(":memory:") as db:
     assert ids("I see Clara Mercerfield.") == []
     assert ids("I see XClara Mercer.") == []
     assert ids("I see CLARA MERCER.") == ["clara"]
+    encounter("rosa","Rosa Brandl",7)
+    encounter("carrier","Mr. McFeely",8)
+    assert ids("I am in my library. I see Rosa Brandl here with me. I am getting tired.") == ["rosa"]
+    assert ids("I see Mr. McFeely at the garden path.") == ["carrier"]
+    assert ids("I cannot see Rosa Brandl.") == []
+    assert ids("I see a note for Rosa Brandl.") == []
+    assert ids("I hear Edith Vale say: I see Rosa Brandl.") == []
+    assert ids("I see Rosa Brandl in a portrait.") == []
+    assert ids("Rosa Brandl is due to arrive later.") == []
     db.execute("UPDATE events SET payload_json=json_set(payload_json,'$.text','different') WHERE id='clara'")
     assert ids("I see Clara Mercer.") == []
 print("Situated social recall: actor matching, source ownership, chronology, privacy and source linkage passed")
