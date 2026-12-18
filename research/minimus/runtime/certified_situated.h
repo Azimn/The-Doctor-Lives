@@ -233,6 +233,11 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " JOIN main.thoughts t ON t.id=json_extract(i.value,'$.thought_id') "
   " JOIN main.policy_decisions d ON d.id=json_extract(i.value,'$.policy_id') "
   " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' "
+  /* A name in recalled context does not authorize answering that actor.
+   * Require the exact addressee on the authenticated winning offer. */
+  " AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text') IN ("
+  " 'I could speak with '||json_extract(i.value,'$.actor')||'.',"
+  " 'I could converse with '||json_extract(i.value,'$.actor')||'.') "
   " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind "
   " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
   " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 "

@@ -41,6 +41,8 @@ def run(a):
     call('init-certified-quiet',native,source,pack,sha(pack),call('certified-quiet-source-digest',source)['custody_sha256'])
     initial=a.out/'initial.sqlite3';shutil.copyfile(native,initial)
     from test_tower_two_speaker import exercise as exercise_two_speaker
+    exercise_two_speaker(initial,a.out/'named-correct-target',epoch,call,table,KEY,henry_fatigue=True,named=True)
+    exercise_two_speaker(initial,a.out/'named-wrong-target',epoch,call,table,KEY,hunger=True,reported=True,named=True)
     exercise_two_speaker(initial,a.out/'two-speaker',epoch,call,table,KEY)
     exercise_two_speaker(initial,a.out/'henry-own-fatigue',epoch,call,table,KEY,henry_fatigue=True)
     exercise_two_speaker(initial,a.out/'henry-reported-fatigue',epoch,call,table,KEY,henry_fatigue=True,reported=True)

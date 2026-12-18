@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False, regulation=False, hunger=False):
+def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False, regulation=False, hunger=False, named=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -44,14 +44,15 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     # The production regulator requires a recognized room at the start.
     cue='I hear Rosa Brandl say: I am getting tired.' if reported else 'I feel worn out.'
     if hunger:
-        speaker='Henry Frankenstein' if regulation else 'a visitor'
+        speaker='Henry Frankenstein' if regulation or named else 'a visitor'
         cue=f'I hear {speaker} say: I am painfully hungry.' if reported else 'I am painfully hungry.'
     body=f'I am in my laboratory. I see {target}. {cue}'
     tick,rev,cp,fp=state()
     token=signed('MINIMUS:AS004:tower-receipt:v1',epoch,'observation',revision[:48],int(tick)+1,rev,cp,fp,'',body)
     call('certified-tower-sense',db,epoch,'observation',revision[:48],int(tick)+1,'',file('observation',body),file('obs-token',token))
     tick,rev,cp,fp=state()
-    packet=json.dumps([dict(key='converse',text=f'I could converse with {target}.',tendency='approach',regulatory=0)],separators=(',',':'))
+    verb='speak' if named else 'converse'
+    packet=json.dumps([dict(key='converse',text=f'I could {verb} with {target}.',tendency='approach',regulatory=0)],separators=(',',':'))
     if regulation:
         packet=json.dumps(([
             dict(key='eat',text='I could eat.',tendency='approach',regulatory=0),
@@ -85,6 +86,13 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     eligible=before_chosen['intent']=='consider_reply'
     if henry_fatigue:
         assert eligible, before_chosen
+    if named:
+        row=table(db,'SELECT value FROM meta WHERE key=?',('expression:tower-intent:'+policy,))[0][0]
+        bound=json.loads(row).get('reply_candidate')
+        print(json.dumps(dict(experiment='named_reply_target',offer=target,
+              quoted='Henry Frankenstein' if hunger else None,
+              bound=bound['actor'] if bound else None,preview=preview['content'])),flush=True)
+        assert (bound['actor'] if bound else None)==('Henry Frankenstein' if henry_fatigue else None)
     if hunger:
         assert not eligible, before_chosen
         print(json.dumps(dict(experiment='hunger_fallback',reported=reported,preview=preview['content'])),flush=True)
