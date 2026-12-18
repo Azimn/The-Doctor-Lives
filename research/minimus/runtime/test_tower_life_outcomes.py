@@ -7,6 +7,7 @@ contract without implying original donor dynamics or complete organ parity.
 import hashlib
 import json
 import sqlite3
+from trajectory_audit import audit_trajectory
 
 
 def rows(db, sql, args=()):
@@ -228,6 +229,12 @@ def run_natural_life(a, db, provider, epoch, native, host, assert_progress, veri
     metrics = verify_life_outcomes(db, provider, epoch, choices)
     metrics.update(verify_unprompted_private_activity(db, choices))
     final = provider.observe().first_person
+    decisions = rows(db, """
+        SELECT id,tick,selected_action,action_scores_json,state_pressure_json
+        FROM policy_decisions WHERE trigger='native_situated_source_choice'
+        ORDER BY tick,id
+    """)
+    print(json.dumps(audit_trajectory(decisions, choices)), flush=True)
     print(json.dumps(dict(
         autonomous_completed_activities=kept, autonomous_failed_activities=broken,
         choices=choices, distinct_activities=len(set(choices)), host_processes=a.cycles,

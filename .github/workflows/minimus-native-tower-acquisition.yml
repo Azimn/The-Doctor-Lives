@@ -105,6 +105,9 @@ jobs:
           PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-prospective --prospective-life --cycles 40
 
+      - name: Natural life trajectory audit controls
+        run: python research/minimus/runtime/test_trajectory_audit.py
+
       - name: Sustained autonomous life from unmodified original founder
         env:
           OPENBLAS_NUM_THREADS: '1'
