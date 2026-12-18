@@ -91,6 +91,10 @@ int main(int argc,char **argv){
  sqlite3_close(db);
 #ifdef CANDIDATE
  grounded_case("known current fatigue",NULL,1);
+ grounded_case("fatigue boundary 1","UPDATE memories SET text='I am in my laboratory. I feel worn out. I see Rosa.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out. I see Rosa.') WHERE id='eo'",1);
+ grounded_case("fatigue boundary 2","UPDATE memories SET text='Rosa said: I feel worn out.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I feel worn out.') WHERE id='eo'",0);
+ grounded_case("fatigue boundary 3","UPDATE memories SET text='I feel worn out only in my dreams.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out only in my dreams.') WHERE id='eo'",0);
+ grounded_case("fatigue boundary 4","UPDATE memories SET text='I recall the phrase I am getting tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I recall the phrase I am getting tired.') WHERE id='eo'",0);
  grounded_case("hunger","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry.') WHERE id='eo'",2);
  grounded_case("appetite paraphrase","UPDATE memories SET text='I hear Rosa say: Do you need food?' WHERE id='mr';UPDATE memories SET text='I could do with something to eat.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I could do with something to eat.') WHERE id='eo'",2);
  grounded_case("combined room and hunger observation","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am in my laboratory. I am painfully hungry. I see Rosa Brandl.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I am painfully hungry. I see Rosa Brandl.') WHERE id='eo'",2);
