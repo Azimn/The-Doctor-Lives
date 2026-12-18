@@ -1,0 +1,68 @@
+{
+  "checks": 9,
+  "results": [
+    {
+      "fixture": "normal",
+      "old": 1,
+      "patched": 1,
+      "old_output_changed": true,
+      "patched_output_changed": true
+    },
+    {
+      "fixture": "unicode",
+      "old": 1,
+      "patched": 1,
+      "old_output_changed": true,
+      "patched_output_changed": true
+    },
+    {
+      "fixture": "unicode truncation",
+      "old": 1,
+      "patched": 1,
+      "old_output_changed": true,
+      "patched_output_changed": true
+    },
+    {
+      "fixture": "number",
+      "old": 1,
+      "patched": -1,
+      "old_output_changed": true,
+      "patched_output_changed": false
+    },
+    {
+      "fixture": "boolean",
+      "old": 1,
+      "patched": -1,
+      "old_output_changed": true,
+      "patched_output_changed": false
+    },
+    {
+      "fixture": "array",
+      "old": 1,
+      "patched": -1,
+      "old_output_changed": true,
+      "patched_output_changed": false
+    },
+    {
+      "fixture": "object",
+      "old": 1,
+      "patched": -1,
+      "old_output_changed": true,
+      "patched_output_changed": false
+    },
+    {
+      "fixture": "empty",
+      "old": 1,
+      "patched": -1,
+      "old_output_changed": true,
+      "patched_output_changed": false
+    },
+    {
+      "fixture": "null",
+      "old": -1,
+      "patched": -1,
+      "old_output_changed": false,
+      "patched_output_changed": false
+    }
+  ]
+}
