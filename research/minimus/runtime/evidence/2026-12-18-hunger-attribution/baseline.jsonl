@@ -1,0 +1,3 @@
+{"experiment": "signed_hunger_regulation", "reported": false, "regulatory": {"eat": 0.2, "cook": 0.1, "read": 0.0}, "selected": "eat", "motor_authority": false}
+{"experiment": "hunger_fallback", "reported": false, "preview": "Good day. I am quite hungry at present."}
+{"experiment": "signed_hunger_regulation", "reported": true, "regulatory": {"eat": 0.2, "cook": 0.1, "read": 0.0}, "selected": "eat", "motor_authority": false}

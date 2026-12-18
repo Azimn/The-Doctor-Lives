@@ -47,6 +47,10 @@ def run(a):
     exercise_two_speaker(initial,a.out/'rosa-reported-fatigue',epoch,call,table,KEY,reported=True)
     exercise_two_speaker(initial,a.out/'regulation-owned-fatigue',epoch,call,table,KEY,regulation=True)
     exercise_two_speaker(initial,a.out/'regulation-reported-fatigue',epoch,call,table,KEY,regulation=True,reported=True)
+    for reported in (False, True):
+        label='reported' if reported else 'owned'
+        exercise_two_speaker(initial,a.out/('hunger-regulation-'+label),epoch,call,table,KEY,hunger=True,regulation=True,reported=reported)
+        exercise_two_speaker(initial,a.out/('hunger-fallback-'+label),epoch,call,table,KEY,hunger=True,reported=reported)
     donor=load_reviewed_weather(a.root/'doctor_lives/data/affectus_donor')
     weather=donor.Affectus(donor.AffectusConfig(seed=1842))
     node_script="""const {TowerReadProvider}=require(process.argv[1]+'/tower_read_provider.js');

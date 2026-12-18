@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False, regulation=False):
+def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False, regulation=False, hunger=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -29,7 +29,7 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
         rows=table(db,'SELECT value FROM meta WHERE key=?',('expression:event-intent:'+event,))
         assert len(rows)==1,('Missing signed Tower question intention',event)
         return json.loads(rows[0][0])
-    rosa=social(1,'Rosa Brandl','Are you tired?')
+    rosa=social(1,'Rosa Brandl','Are you hungry?' if hunger else 'Are you tired?')
     henry=social(2,'Henry Frankenstein','Are you tired?' if henry_fatigue else 'Is the flask sealed?')
     for got,actor in ((rosa,'Rosa Brandl'),(henry,'Henry Frankenstein')):
         row=intent(got['event_id'])
@@ -43,6 +43,9 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     revision=hashlib.sha256(b'controlled-dialogue-observation').hexdigest()
     # The production regulator requires a recognized room at the start.
     cue='I hear Rosa Brandl say: I am getting tired.' if reported else 'I feel worn out.'
+    if hunger:
+        speaker='Henry Frankenstein' if regulation else 'a visitor'
+        cue=f'I hear {speaker} say: I am painfully hungry.' if reported else 'I am painfully hungry.'
     body=f'I am in my laboratory. I see {target}. {cue}'
     tick,rev,cp,fp=state()
     token=signed('MINIMUS:AS004:tower-receipt:v1',epoch,'observation',revision[:48],int(tick)+1,rev,cp,fp,'',body)
@@ -50,21 +53,28 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     tick,rev,cp,fp=state()
     packet=json.dumps([dict(key='converse',text=f'I could converse with {target}.',tendency='approach',regulatory=0)],separators=(',',':'))
     if regulation:
-        packet=json.dumps([
+        packet=json.dumps(([
+            dict(key='eat',text='I could eat.',tendency='approach',regulatory=0),
+            dict(key='cook',text='I could cook.',tendency='approach',regulatory=0),
+        ] if hunger else [
             dict(key='rest',text='I could rest for a while.',tendency='avoid',regulatory=0),
             dict(key='sleep',text='I could sleep.',tendency='avoid',regulatory=0),
-            dict(key='read',text='I could read.',tendency='explore',regulatory=0),
+        ]) + [dict(key='read',text='I could read.',tendency='explore',regulatory=0),
         ],separators=(',',':'))
     token=signed('MINIMUS:AS004:tower-situated:v1',epoch,'observation',revision,tick,rev,cp,fp,packet)
     selected=call('certified-tower-situated',db,epoch,'observation',revision,file('offers',packet),file('offer-token',token))
     if regulation:
         rows=selected['appraisal']['offer_appraisals']
-        scores={k:rows[k]['regulatory'] for k in ('rest','sleep','read')}
-        print(json.dumps(dict(experiment='signed_fatigue_regulation',reported=reported,
+        scores={k:rows[k]['regulatory'] for k in (('eat','cook','read') if hunger else ('rest','sleep','read'))}
+        print(json.dumps(dict(experiment='signed_hunger_regulation' if hunger else 'signed_fatigue_regulation',reported=reported,
               regulatory=scores,selected=selected['selected_action'],
               motor_authority=selected['motor_authority'])),flush=True)
-        assert scores==({'rest':0.,'sleep':0.,'read':0.} if reported else
-                       {'rest':.08,'sleep':.20,'read':0.}),scores
+        if hunger:
+            assert scores==({'eat':-.16,'cook':-.16,'read':0.} if reported else
+                            {'eat':.20,'cook':.10,'read':0.}),scores
+        else:
+            assert scores==({'rest':0.,'sleep':0.,'read':0.} if reported else
+                            {'rest':.08,'sleep':.20,'read':0.}),scores
         assert not selected['motor_authority']
         assert intent(rosa['event_id'])==before_rosa and intent(henry['event_id'])==before_henry
         return
@@ -75,6 +85,11 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     eligible=before_chosen['intent']=='consider_reply'
     if henry_fatigue:
         assert eligible, before_chosen
+    if hunger:
+        assert not eligible, before_chosen
+        print(json.dumps(dict(experiment='hunger_fallback',reported=reported,preview=preview['content'])),flush=True)
+        if not reported:
+            assert preview['content']=='Good day. I am quite hungry at present.',preview
     if eligible:
         assert preview['content']==('I heard your question, but I cannot give you a reliable answer.' if reported else 'Yes, I am tired.'),preview
     else:

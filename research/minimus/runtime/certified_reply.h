@@ -9,6 +9,8 @@ static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tire
   "(trim(m.text)='" phrase "' OR instr('. '||trim(m.text)||' ','. " phrase ". ')>0)"
 #define CO_TOWER_WORN CO_TOWER_SENTENCE("I feel worn out")
 #define CO_TOWER_TIRED CO_TOWER_SENTENCE("I am getting tired")
+#define CO_TOWER_URGENT_HUNGER CO_TOWER_SENTENCE("I am painfully hungry")
+#define CO_TOWER_HUNGER CO_TOWER_SENTENCE("I could do with something to eat")
 static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
  sqlite3_stmt *q=NULL;int ok=0;
  if(sqlite3_prepare_v2(db,
@@ -16,7 +18,7 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
   "AND (" CO_TOWER_WORN " OR " CO_TOWER_TIRED ") THEN 1 "
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you hungry?', 'I hear '||json_extract(i.value,'$.actor')||' say: Do you need food?') "
-  "AND (instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 OR instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0) THEN 2 END FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
+  "AND (" CO_TOWER_URGENT_HUNGER " OR " CO_TOWER_HUNGER ") THEN 2 END FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
   "JOIN main.memories heard ON heard.id=json_extract(p.value,'$.reply_candidate.memory_id') JOIN temp.rt10_memory_owned ho ON ho.id=heard.id "
   "JOIN main.memories m ON m.id=json_extract(p.value,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id "
   "WHERE p.key='expression:tower-intent:'||?1 AND json_array_length(i.value,'$.question_spans')=1 AND json_extract(i.value,'$.question_spans[0].flags')=1 "

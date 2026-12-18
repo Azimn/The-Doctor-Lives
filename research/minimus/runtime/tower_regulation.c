@@ -17,8 +17,8 @@ static void add(const char *const *offers,size_t n,double *scores,const char *ke
 static void route(const unsigned *graph,int start,int target,const char *const *offers,size_t n,double *scores,double value){int r=first(graph,start,target);size_t i;if(r<0)return;for(i=0;i<n;i++)if(move(offers[i])==r&&scores[i]<value)scores[i]=value;}
 static int bounded(const char *s,size_t max){size_t n=0;if(!s)return 0;while(n<=max&&s[n])n++;return n<=max;}
 /* Fixed provider clauses, not general natural-language parsing. Match
- * the same affirmative boundaries as native public fatigue expression. */
-static int fatigue_clause(const char *text,const char *phrase){
+ * the same affirmative boundaries as native public condition expression. */
+static int condition_clause(const char *text,const char *phrase){
  size_t n=strlen(phrase),len;const char *p;
  while(*text==' ')text++;
  len=strlen(text);while(len&&text[len-1]==' ')len--;
@@ -38,9 +38,9 @@ int minimus_tower_regulation(const char *current,const char *const *offers,size_
  for(i=0;i<n;i++){if(!bounded(offers[i],64)||!*offers[i])return -1;for(j=0;j<i;j++)if(!strcmp(offers[i],offers[j]))return -1;}
  for(i=0;i<nh;i++){if(!bounded(remembered[i],4096))return -1;k=room(remembered[i]);if(k>=0)for(j=0;j<ROOMS;j++)if(strstr(remembered[i],edge_text[j]))graph[k]|=1u<<j;}
  graph[r]=0;for(i=0;i<n;i++){k=move(offers[i]);if(k>=0)graph[r]|=1u<<k;}
- severe=fatigue_clause(current,"I feel worn out");tired=severe||fatigue_clause(current,"I am getting tired");
+ severe=condition_clause(current,"I feel worn out");tired=severe||condition_clause(current,"I am getting tired");
  if(tired){add(offers,n,scores,"rest",severe?.08:.045);add(offers,n,scores,"sleep",severe?.20:.16);if(!has(offers,n,"rest")&&!has(offers,n,"sleep"))route(graph,r,0,offers,n,scores,severe?.20:.16);}
- urgent=strstr(current,"I am painfully hungry.")!=NULL;hungry=urgent||strstr(current,"I could do with something to eat.")!=NULL;
+ urgent=condition_clause(current,"I am painfully hungry");hungry=urgent||condition_clause(current,"I could do with something to eat");
  if(hungry){add(offers,n,scores,"eat",urgent?.20:.16);add(offers,n,scores,"cook",urgent?.10:.075);if(!has(offers,n,"eat")&&!has(offers,n,"cook"))route(graph,r,2,offers,n,scores,urgent?.20:.14);}
  else for(i=0;i<n;i++)if(!strcmp(offers[i],"eat")||!strcmp(offers[i],"cook"))scores[i]=-.16;
  if(strstr(current,"I long for something to occupy my mind.")){
@@ -146,7 +146,7 @@ int minimus_tower_prospective_defer(const char *action,const char *destination,
     (!known&&(offered||elapsed||observed||rechecked))||
     garden_elapsed>UINT64_C(9007199254740991)||elapsed>UINT64_C(9007199254740991))return -1;
  if((!strcmp(action,"eat")||!strcmp(action,"cook"))&&
-    !strstr(current,"I am painfully hungry.")&&!strstr(current,"I could do with something to eat."))return 1;
+    !condition_clause(current,"I am painfully hungry")&&!condition_clause(current,"I could do with something to eat"))return 1;
  if(!strcmp(action,"gather_fuel"))cue="fuel is running low";
  else if(!strcmp(action,"draw_water"))cue="water is running low";
  else if(!strcmp(action,"tend"))cue="edible provisions are running low";
