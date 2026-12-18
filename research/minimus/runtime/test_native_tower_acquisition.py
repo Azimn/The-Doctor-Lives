@@ -42,6 +42,7 @@ def run(a):
     initial=a.out/'initial.sqlite3';shutil.copyfile(native,initial)
     from test_tower_two_speaker import exercise as exercise_two_speaker
     exercise_two_speaker(initial,a.out/'two-speaker',epoch,call,table,KEY)
+    exercise_two_speaker(initial,a.out/'provider-fatigue',epoch,call,table,KEY,provider_fatigue=True)
     donor=load_reviewed_weather(a.root/'doctor_lives/data/affectus_donor')
     weather=donor.Affectus(donor.AffectusConfig(seed=1842))
     node_script="""const {TowerReadProvider}=require(process.argv[1]+'/tower_read_provider.js');

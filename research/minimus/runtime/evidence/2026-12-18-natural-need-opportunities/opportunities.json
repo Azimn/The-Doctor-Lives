@@ -1,0 +1,134 @@
+{
+  "active_rows": [
+    {
+      "family": "hunger",
+      "offered": {},
+      "selected": "move_library",
+      "tick": 1
+    },
+    {
+      "family": "hunger",
+      "offered": {},
+      "selected": "move_kitchen",
+      "tick": 3
+    },
+    {
+      "family": "hunger",
+      "offered": {
+        "cook": 0.075,
+        "eat": 0.16
+      },
+      "selected": "eat",
+      "tick": 5
+    },
+    {
+      "family": "fatigue",
+      "offered": {},
+      "selected": "move_kitchen",
+      "tick": 78
+    },
+    {
+      "family": "fatigue",
+      "offered": {},
+      "selected": "move_library",
+      "tick": 80
+    },
+    {
+      "family": "fatigue",
+      "offered": {},
+      "selected": "move_bedchamber",
+      "tick": 82
+    },
+    {
+      "family": "fatigue",
+      "offered": {
+        "rest": 0.045,
+        "sleep": 0.16
+      },
+      "selected": "sleep",
+      "tick": 84
+    },
+    {
+      "family": "hunger",
+      "offered": {},
+      "selected": "move_library",
+      "tick": 86
+    },
+    {
+      "family": "intellectual_appetite",
+      "offered": {},
+      "selected": "move_library",
+      "tick": 86
+    },
+    {
+      "family": "hunger",
+      "offered": {},
+      "selected": "move_kitchen",
+      "tick": 88
+    },
+    {
+      "family": "intellectual_appetite",
+      "offered": {
+        "read": 0.09
+      },
+      "selected": "move_kitchen",
+      "tick": 88
+    },
+    {
+      "family": "hunger",
+      "offered": {
+        "cook": 0.075,
+        "eat": 0.16
+      },
+      "selected": "eat",
+      "tick": 90
+    },
+    {
+      "family": "intellectual_appetite",
+      "offered": {},
+      "selected": "eat",
+      "tick": 90
+    },
+    {
+      "family": "intellectual_appetite",
+      "offered": {},
+      "selected": "move_library",
+      "tick": 92
+    },
+    {
+      "family": "intellectual_appetite",
+      "offered": {
+        "read": 0.09
+      },
+      "selected": "read",
+      "tick": 94
+    }
+  ],
+  "decisions": 40,
+  "families": {
+    "fatigue": {
+      "active": 4,
+      "active_no_direct_offer": 3,
+      "active_offered": 1,
+      "active_selected": 1,
+      "offered": 3,
+      "selected": 1
+    },
+    "hunger": {
+      "active": 6,
+      "active_no_direct_offer": 4,
+      "active_offered": 2,
+      "active_selected": 2,
+      "offered": 5,
+      "selected": 2
+    },
+    "intellectual_appetite": {
+      "active": 5,
+      "active_no_direct_offer": 3,
+      "active_offered": 2,
+      "active_selected": 1,
+      "offered": 4,
+      "selected": 1
+    }
+  }
+}

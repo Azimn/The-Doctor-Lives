@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key):
+def exercise(initial, out, epoch, call, table, key, *, provider_fatigue=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -30,28 +30,34 @@ def exercise(initial, out, epoch, call, table, key):
         assert len(rows)==1,('Missing signed Tower question intention',event)
         return json.loads(rows[0][0])
     rosa=social(1,'Rosa Brandl','Are you tired?')
-    henry=social(2,'Henry Frankenstein','Is the flask sealed?')
+    henry=social(2,'Henry Frankenstein','Are you tired?' if provider_fatigue else 'Is the flask sealed?')
     for got,actor in ((rosa,'Rosa Brandl'),(henry,'Henry Frankenstein')):
         row=intent(got['event_id'])
         assert row['actor']==actor and row['memory_id']==got['memory_id'] and row['status']=='unresolved'
         assert row['intent'] in ('consider_reply','defer')
     before_henry=intent(henry['event_id'])
     before_rosa=intent(rosa['event_id'])
+    chosen,other=(henry,rosa) if provider_fatigue else (rosa,henry)
+    before_chosen,before_other=(before_henry,before_rosa) if provider_fatigue else (before_rosa,before_henry)
+    target='Henry Frankenstein' if provider_fatigue else 'Rosa Brandl'
     revision=hashlib.sha256(b'controlled-dialogue-observation').hexdigest()
     # The production regulator requires a recognized room at the start.
-    body='I am in my laboratory. I see Rosa Brandl. I feel worn out.'
+    cue='I feel worn out and find it hard to concentrate.' if provider_fatigue else 'I feel worn out.'
+    body=f'I am in my laboratory. I see {target}. {cue}'
     tick,rev,cp,fp=state()
     token=signed('MINIMUS:AS004:tower-receipt:v1',epoch,'observation',revision[:48],int(tick)+1,rev,cp,fp,'',body)
     call('certified-tower-sense',db,epoch,'observation',revision[:48],int(tick)+1,'',file('observation',body),file('obs-token',token))
     tick,rev,cp,fp=state()
-    packet=json.dumps([dict(key='converse',text='I could converse with Rosa Brandl.',tendency='approach',regulatory=0)],separators=(',',':'))
+    packet=json.dumps([dict(key='converse',text=f'I could speak with {target}.',tendency='approach',regulatory=0)],separators=(',',':'))
     token=signed('MINIMUS:AS004:tower-situated:v1',epoch,'observation',revision,tick,rev,cp,fp,packet)
     selected=call('certified-tower-situated',db,epoch,'observation',revision,file('offers',packet),file('offer-token',token))
     assert selected['selected_action']=='converse'
     policy=selected['policy_id']
     preview=call('certified-tower-expression-preview',db,epoch,policy)
     assert preview['state']=='prepared'
-    eligible=before_rosa['intent']=='consider_reply'
+    eligible=before_chosen['intent']=='consider_reply'
+    if provider_fatigue:
+        assert eligible, before_chosen
     if eligible:
         assert preview['content']=='Yes, I am tired.',preview
     else:
@@ -70,11 +76,11 @@ def exercise(initial, out, epoch, call, table, key):
     args=('certified-tower-expression-ack',db,epoch,policy,file('ack',ack_token))
     got=call(*args);assert got['acknowledged'] and not got['replayed']
     before=digest();replay=call(*args);assert replay['replayed'] and replay['memory_id']==got['memory_id'] and digest()==before
-    assert intent(henry['event_id'])==before_henry
-    final_rosa=intent(rosa['event_id'])
+    assert intent(other['event_id'])==before_other
+    final_chosen=intent(chosen['event_id'])
     if eligible:
-        assert final_rosa['status']=='responded' and final_rosa['reply_memory_id']==got['memory_id']
+        assert final_chosen['status']=='responded' and final_chosen['reply_memory_id']==got['memory_id']
     else:
-        assert final_rosa==before_rosa
+        assert final_chosen==before_chosen
     assert len(table(db,'SELECT id FROM memories WHERE source=?',('local-emission:'+preview['key'],)))==1
-    print(json.dumps(dict(experiment='controlled_signed_two_speaker_native',rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible,henry_preserved=True,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)
+    print(json.dumps(dict(experiment='controlled_signed_two_speaker_native',rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible,other_visitor_preserved=True,provider_fatigue=provider_fatigue,target=target,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)

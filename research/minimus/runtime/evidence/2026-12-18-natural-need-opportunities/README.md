@@ -1,0 +1,17 @@
+# Natural-life drive opportunities and a provider-to-Expression contract repair
+
+The unmodified baseline is campaign commit 5d60af88902a0bb99dca837447e293e7ff51e749, certified reference 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0, provider Azimn/Septimus---Web-Sim@2e2ffb0658dea77da4b6cece1b783ad236bf30ff. Build with strict GCC C99. Run the existing natural fixture with `--natural --cycles 40`, the pinned inputs, and separate output. The read-only audit weighs no actions and changes no persistent state:
+```sh
+python test_autonomous_tower_life.py --root CERTIFIED_REF --tower PINNED_TOWER --exe build/minimus-lifecycle --out /tmp/minimus-40 --natural --cycles 40
+python evidence/2026-12-18-natural-need-opportunities/opportunity_audit.py /tmp/minimus-40/native.sqlite3
+python evidence/2026-12-18-natural-need-opportunities/test_opportunity_audit.py
+```
+One trajectory from the existing founder is a horizon extension, not an independent replication. The audit counts direct food, rest and intellectual offers; a lack of direct offers does not rule out movement toward a resource. Clauses here are a fixed-provider observation diagnostic, not natural-language extraction or claims about hidden body state.
+
+While checking the exact provider's cues, found that severe fatigue is emitted as `I feel worn out and find it hard to concentrate.` in `src/doctor_world_port.js`. Corpus recognizes this; the campaign's narrowed Expression predicate did not. It returned uncertainty for the actual clause and the negative reply when the severe clause was followed by an explicit contradiction. Recognize the entire provider sentence, not a substring. Quoted testimony and contradictions remain indeterminate. Extracted strict C99 reply suite: 61/63 baseline, 63/63 candidate. The controlled signed integration fixture uses the provider wording and makes Henry the addressee: the baseline failed at the uncertainty preview; the candidate emits the direct answer, closes only Henry's question under signed ACK and survives cold replay. The fixture has controlled quotes and a sole converse offer; it is not live visitor speech or a natural model of dialogue.
+
+Source files: `certified_reply.h`, `test_reply_custody.py`, `test_tower_two_speaker.py`, and `test_native_tower_acquisition.py`. No new runtime dependency, changes to physiological weights, release gate waiver, or promotion of an organ.
+
+## Observed natural trajectory
+
+40/40 terminal activities completed without a staged visitor or fatigue setup. That window reached 9 distinct actions, 40 source-backed private thoughts, five acknowledged Expression entries, one Conclave read, and one verified sleep, dream, and dream recollection. Sleep first won at decision 35 (wake tick 84), after three fatigue-cued decisions with no direct rest or sleep offer. Rest and sleep were both feasible at decision 35; sleep led rest by 0.115, matching the recorded Corpus regulatory delta. This is score attribution, not a policy lesion. Hunger was observed on six decisions: two had direct food offers and both chose eat. Intellectual appetite was observed five times, twice with direct offers, and once selected read. Every decision had alternatives; 22 still chose walk, including an 11-walk run. The longer window shows natural activation, not a cure for repetition. All component and terminal observations come from the existing checks. See natural-40.jsonl and opportunities.json.

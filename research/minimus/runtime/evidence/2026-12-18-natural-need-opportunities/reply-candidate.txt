@@ -1,0 +1,64 @@
+reply replaces generic greeting: PASS
+preview leaves both pending: PASS
+rollback leaves both pending: PASS
+actor mismatch refused: PASS
+superseded question refused: PASS
+deferred question refused: PASS
+ACK resolves only Rosa: PASS
+resolution links exact self hearing: PASS
+cold acknowledged replay: PASS
+second prepared ACK refused: PASS
+mismatched historical receipt refused: PASS
+old greeting candidate never consumes incoming question: PASS
+known current fatigue: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+fatigue boundary 1: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+fatigue boundary 2: PASS
+fatigue boundary 3: PASS
+pinned provider severe fatigue: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+quoted provider fatigue: PASS
+contradictory provider fatigue: PASS
+fatigue boundary 4: PASS
+hunger: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+appetite paraphrase: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+combined room and hunger observation: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+combined room and appetite observation: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+embedded appetite claim: PASS
+explicit absence of fatigue: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+fatigue contradiction: PASS
+hunger contradiction: PASS
+independent negation: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+wrong condition: PASS
+hunger alone is not fatigue: PASS
+reported appetite: PASS
+different speaker: PASS
+fatigue paraphrase: PASS
+reply ACK resolves only Rosa (condition case): PASS
+reply ACK replay (condition case): PASS
+other question: PASS
+no fatigue evidence: PASS
+stale observation: PASS
+unowned observation: PASS
+unowned question: PASS
+protected observation: PASS
+quoted question: PASS
+contradictory event text: PASS
+dream not bodily observation: PASS
+63/63
