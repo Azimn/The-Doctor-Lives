@@ -237,13 +237,19 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         assert p.returncode==0,(args,p.stderr)
         return json.loads(p.stdout)
     native('init-certified-quiet',db,source,pack,hashlib.sha256(pack.read_bytes()).hexdigest(),native('certified-quiet-source-digest',source)['custody_sha256'])
+    natural_dream_receipts=[]
     def host(mode='cycle', exe=None, expect_failure=False):
         p=subprocess.run(['node',str(HERE/'tower_provider/tower_lifecycle.js'),str(a.tower),str(world),epoch,str(db),str(exe or a.exe),str(key),mode],capture_output=True,text=True,timeout=180)
         if expect_failure:
             assert p.returncode!=0,(mode,p.stdout,p.stderr)
             return p
         assert p.returncode==0,(mode,p.stdout,p.stderr)
-        return json.loads(p.stdout)
+        result=json.loads(p.stdout)
+        if (a.natural_dream_controls and result.get("completed") and result.get("selected")=="sleep"
+                and len(natural_dream_receipts)<2):
+            from dream_natural_probe import natural_dream_probe
+            natural_dream_probe(a,db,world,epoch,key,native,HERE,natural_dream_receipts)
+        return result
     if a.prospective_life:
         os.environ["PRETORIUS_EXPERIMENTAL_PROSPECTIVE"]="1"
         choices=[]
@@ -561,6 +567,8 @@ S.save(file,s);"""
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls
         run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
+        if a.natural_dream_controls:
+            assert natural_dream_receipts, "No remembered natural sleep in the observed window"
         # Independent arithmetic over the original verified save, not the
         # host's signed aggregate or event cursor.
         ledger_js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
@@ -968,6 +976,7 @@ if __name__=='__main__':
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
+    p.add_argument('--natural-dream-controls',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--waking-fancy',action='store_true')
@@ -976,6 +985,8 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.natural_dream_controls and (not a.natural or a.prospective_life or a.expression_assembly):
+        p.error('--natural-dream-controls requires ordinary unstaged life')
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()
     main(a)
