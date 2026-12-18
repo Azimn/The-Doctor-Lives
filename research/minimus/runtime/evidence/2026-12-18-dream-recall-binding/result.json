@@ -1,0 +1,61 @@
+{
+  "sqlite": "3.55.0",
+  "checks": 11,
+  "results": [
+    {
+      "case": "short",
+      "baseline_bonus": 0.1,
+      "patched_bonus": 0.1
+    },
+    {
+      "case": "700 exact",
+      "baseline_bonus": 0.1,
+      "patched_bonus": 0.1
+    },
+    {
+      "case": "701 native text",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.1
+    },
+    {
+      "case": "701 full text",
+      "baseline_bonus": 0.1,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "altered prefix",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "not a JSON string",
+      "baseline_bonus": 0.1,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "empty",
+      "baseline_bonus": 0.1,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "protected cue",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "expiry boundary",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.0
+    },
+    {
+      "case": "one tick before expiry",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.004166666666666663
+    },
+    {
+      "case": "cue lineage mismatch",
+      "baseline_bonus": 0.0,
+      "patched_bonus": 0.0
+    }
+  ]
+}
