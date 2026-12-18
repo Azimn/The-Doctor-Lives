@@ -38,6 +38,7 @@ def local_turn(
     neural_config: dict[str, Any] | None = None,
     now_ms: int | None = None,
     governed: bool | None = None,
+    conversational_speech: bool = False,
 ) -> str:
     """Take exactly one renderer delivery from a persistent real Doctor.
 
@@ -65,9 +66,15 @@ def local_turn(
     )
     if governed is not None and type(governed) is not bool:
         raise TypeError("Explicit governor selection must be boolean")
-    if governed if governed is not None else renderer is None:
+    if type(conversational_speech) is not bool:
+        raise TypeError("conversational_speech must be boolean")
+    if conversational_speech and (governed is not True or emit is None):
+        raise ValueError("Experimental conversational speech requires an enabled governor and a sink")
+    use_governor = governed if governed is not None else renderer is None
+    if use_governor:
         from .first_person_governance import govern_renderer
-        actual_renderer = govern_renderer(actual_renderer)
+        actual_renderer = govern_renderer(
+            actual_renderer, conversational_speech=conversational_speech, _framed=True)
     if emit is not None and not callable(emit):
         raise TypeError("emit must be a trusted output sink")
 
@@ -75,7 +82,7 @@ def local_turn(
     active_session = None
     active_speech = None
 
-    def recording_renderer(subject: str) -> str:
+    def recording_renderer(subject: str | tuple[str, ...]) -> str:
         # This callback runs BEFORE the organ ACKs subject delivery.
         # Save the exact generated text first so a crash does not force
         # another model inference on recovery.
@@ -101,12 +108,17 @@ def local_turn(
             state_dir,
             renderer=recording_renderer if emit is not None else actual_renderer,
             neural_config=neural_config,
+            _preserve_subject_items=use_governor,
         ) as session:
             active_session = session
             active_speech = speech
             pending = session.pending_count()
             record = journal.open_turn()
             if resume:
+                if record is not None and record.conversational_speech != conversational_speech:
+                    raise LocalTurnConflict("Resume speech policy differs from the prepared turn")
+                if record is None and conversational_speech:
+                    raise LocalTurnConflict("No journaled conversational speech policy to resume")
                 if record is None and pending == 0:
                     raise PendingSubjectDelivery("No pending subject experience to resume")
             else:
@@ -119,6 +131,7 @@ def local_turn(
                 record = journal.prepare(
                     user_text, brain.store.digest(),
                     brain.store.tick, brain.neural.tick,
+                    conversational_speech=conversational_speech,
                 )
 
             if record is not None:

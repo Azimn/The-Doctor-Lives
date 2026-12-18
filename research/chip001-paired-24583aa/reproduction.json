@@ -1,0 +1,21 @@
+{
+  "state": "/var/tmp/chip001-failure-ig505lqk/doctor",
+  "records": [
+    {
+      "turn": 1,
+      "renderer_calls": 1,
+      "visible": [
+        "The laboratory is heavy with the scent of ozone and preservative fluids, the silence of the room pressing against your ears until it becomes a physical weight. The workbench, cluttered with the tools of your ambition, feels less like a site of creation and more like a monument to the exhaustion of the pursuit.\n\nYou stand amidst the"
+      ]
+    },
+    {
+      "turn": 2,
+      "error": "Traceback (most recent call last):\n  File \"/mnt/c/Users/jratican/AppData/Local/Temp/chip001-paired-24583aa/reproduce.py\", line 29, in <module>\n    local_turn(state,user_text=r[\"visitor\"],renderer=renderer,emit=sink,governed=True,conversational_speech=True)\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/ipseity_local.py\", line 237, in local_turn\n    delivery = session.deliver_next(now_ms=now_ms)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/ipseity_integration.py\", line 285, in deliver_next\n    delivery = self._renderer.deliver_next(now_ms=now_ms, lease_ms=lease_ms)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/var/tmp/pretorius-v1-acceptance-v1-20261129-171915/venv/lib/python3.12/site-packages/synthetic_ipseity/renderer_port.py\", line 59, in deliver_next\n    response = self._renderer(subject_text)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/ipseity_integration.py\", line 279, in _render_admitted_text\n    return self._render_callback(text)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/ipseity_local.py\", line 92, in recording_renderer\n    rendered = actual_renderer(subject)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/first_person_governance.py\", line 124, in guarded\n    narrative = \"\\n\".join(first_person_line(line)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/first_person_governance.py\", line 124, in <genexpr>\n    narrative = \"\\n\".join(first_person_line(line)\n                          ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/first_person_governance.py\", line 94, in first_person_line\n    return require_subject_line(text, diary_fragment=diary_fragment)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/AppData/Local/Temp/chip001-paired-24583aa/reproduce.py\", line 10, in observe\n    try: return original(text,**kw)\n                ^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/c/Users/jratican/.codex/worktrees/animus-phase-ii/chip-001-verify/doctor_lives/first_person_governance.py\", line 70, in require_subject_line\n    raise PermissionError(\"Content lacks admissible first-person form\")\nPermissionError: Content lacks admissible first-person form\n",
+      "renderer_calls": 0,
+      "visible": [],
+      "refused_lines": [
+        "You stand amidst the\u201d"
+      ]
+    }
+  ]
+}

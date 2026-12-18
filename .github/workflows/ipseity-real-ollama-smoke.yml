@@ -19,6 +19,12 @@ on:
       - doctor_lives/speech_emission.py
   pull_request:
     paths:
+      - tools/chip001_focused_renderer.py
+      - tools/chip001_live_correction.py
+      - tools/chip003_spoken_pilot.py
+      - tools/chip004_chat_renderer.py
+      - tools/chip004_native_chat_pilot.py
+      - tools/test_chip004_chat_renderer.py
       - .github/workflows/ipseity-real-ollama-smoke.yml
       - tools/ipseity_live_ollama_smoke.py
       - doctor_lives/chassis.py
@@ -32,7 +38,7 @@ permissions:
 jobs:
   actual-local-model:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 35
     env:
       OLLAMA_HOST: 127.0.0.1:11434
       OLLAMA_MODELS: /tmp/pretorius-ollama-models
@@ -87,6 +93,52 @@ jobs:
         run: |
           set -euo pipefail
           python tools/ipseity_live_ollama_smoke.py
+      - name: Paired real-inference visitor correction probe
+        if: github.head_ref == 'research/chip-001-speech-form'
+        shell: bash
+        run: python tools/chip001_live_correction.py "$RUNNER_TEMP/chip001-live-correction"
+      - name: Preserve live correction transcripts
+        if: always() && github.head_ref == 'research/chip-001-speech-form'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip001-live-correction
+          path: |
+            ${{ runner.temp }}/chip001-live-correction/turns.jsonl
+            ${{ runner.temp }}/chip001-live-correction/summary.json
+          if-no-files-found: error
+      - name: Pull small instruction-tuned comparison model
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: timeout 400 ollama pull qwen2.5:0.5b-instruct
+      - name: Run paired spoken-dialogue quality pilot
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: python tools/chip003_spoken_pilot.py "$RUNNER_TEMP/chip003-spoken"
+      - name: Preserve spoken-dialogue pilot evidence
+        if: ${{ always() && github.head_ref == 'research/chip-001-speech-form' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip003-spoken-pilot
+          path: |
+            ${{ runner.temp }}/chip003-spoken/turns.jsonl
+            ${{ runner.temp }}/chip003-spoken/summary.json
+          if-no-files-found: error
+      - name: Test native chat framing
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: python tools/test_chip004_chat_renderer.py
+      - name: Acquire larger small instruction-tuned comparison model
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: timeout 400 ollama pull qwen2.5:1.5b-instruct
+      - name: Run native chat reference and governed speech comparison
+        if: ${{ !cancelled() && github.head_ref == 'research/chip-001-speech-form' }}
+        run: python tools/chip004_native_chat_pilot.py "$RUNNER_TEMP/chip004-native-chat"
+      - name: Preserve native chat transcripts
+        if: ${{ always() && github.head_ref == 'research/chip-001-speech-form' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip004-native-chat
+          path: |
+            ${{ runner.temp }}/chip004-native-chat/turns.jsonl
+            ${{ runner.temp }}/chip004-native-chat/summary.json
+          if-no-files-found: error
       - name: Record reproducibility and source state
         if: always()
         shell: bash
