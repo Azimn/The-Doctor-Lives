@@ -12,9 +12,10 @@ static const char *cp_labels[]={"I am in my bedchamber.","I am in my garden path
 static int cp_room(const char *text){
  int i;if(!text)return -1;for(i=0;i<5;i++)if(!strncmp(text,cp_labels[i],strlen(cp_labels[i])))return i;return -1;
 }
+static const char *const cp_tasks[]={"read","work","study","inspect","diary","tea","cook","eat","rest","sleep","tend","prepare","gather_fuel","draw_water","preserve"};
+#define CP_TASK_COUNT (sizeof cp_tasks/sizeof cp_tasks[0])
 static int cp_action(const char *action){
- static const char *const tasks[]={"read","work","study","inspect","diary","tea","cook","eat","rest","sleep","tend","prepare","gather_fuel","draw_water","preserve"};
- size_t i;if(!action)return 0;for(i=0;i<sizeof tasks/sizeof tasks[0];i++)if(!strcmp(action,tasks[i]))return 1;return 0;
+ size_t i;if(!action)return -1;for(i=0;i<CP_TASK_COUNT;i++)if(!strcmp(action,cp_tasks[i]))return (int)i;return -1;
 }
 static int cp_offer(const CoOffer *offers,int n,const char *key){
  int i;for(i=0;i<n;i++)if(!strcmp(offers[i].key,key))return i;return -1;
@@ -89,6 +90,16 @@ static int cp_defer(sqlite3 *db,const char *prefix,sqlite3_int64 wake,const char
  result=minimus_tower_prospective_defer(action,cp_rooms[dest],observation,store,cp_offer(offers,n,action)>=0,gk,go,ge,k,o,e,observed,r);
  done:sqlite3_free(garden);sqlite3_free(observed);return result;
 }
+/* All inputs and the verified receipt table are fixed within cp_assess.
+ * Memoize only the deferral predicate; retain receipt ordering, candidate
+ * arbitration and full evidence validation. Zero means not computed. */
+static int cp_defer_once(sqlite3 *db,const char *prefix,sqlite3_int64 wake,const char *observation,const char *store,const char *supply,const CoOffer *offers,int n,int dest,int task,unsigned char cache[5][CP_TASK_COUNT]){
+ int reason;
+ if(cache[dest][task])return (int)cache[dest][task]-1;
+ reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,cp_tasks[task]);
+ if(reason>=0&&reason<=5)cache[dest][task]=(unsigned char)(reason+1);
+ return reason;
+}
 static int cp_destination(const char *s){int i;if(!s)return -1;for(i=0;i<5;i++)if(!strcmp(s,cp_rooms[i]))return i;return -1;}
 /* Build original prospective candidates and links after abstract Noesis,
  * before action-specific appraisal. Candidate formation does not change a
@@ -96,7 +107,8 @@ static int cp_destination(const char *s){int i;if(!s)return -1;for(i=0;i<5;i++)i
 static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char *observation,const char *abstract,const char *supply,const CoOffer *offers,int n,double scores[32],char **audit){
  const char *flag=getenv("PRETORIUS_EXPERIMENTAL_PROSPECTIVE"),*v,*rid,*target,*pid,*memory,*prior,*tendency,*label,*keys[32],*prior_text[128];
  const char *reasons[]={NULL,"appetite_satisfied","last_observed_supply_not_low","recently_observed_unavailable","currently_unavailable","awaiting_observed_replenishment"};
- sqlite3_stmt *q=NULL,*ins=NULL;char *prefix=NULL,*store=NULL,*history[128]={0};int count=0,active=0,rc,ok=0,i,dest,reason,step,current=cp_room(observation);double importance,strength;
+ sqlite3_stmt *q=NULL,*ins=NULL;char *prefix=NULL,*store=NULL,*history[128]={0};int count=0,active=0,rc,ok=0,i,dest,task,reason,step,current=cp_room(observation);double importance,strength;
+ unsigned char defer_cache[5][CP_TASK_COUNT]={{0}};
  if(!flag||strcmp(flag,"1"))return 1;
  if(current<0||!supply||!(prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch)))goto done;
  for(i=0;i<n;i++)keys[i]=offers[i].key;
@@ -111,9 +123,9 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT c.id,json_extract(g.value,'$.target'),json_extract(g.value,'$.room'),c.importance FROM main.commitments c JOIN main.meta g ON g.key='telos:tower-prospective:'||c.id JOIN temp.rt10_owned o ON o.id=c.id JOIN main.meta h ON h.key='" PREFIX "prospective:'||c.id WHERE c.status='open' AND substr(c.source,1,length('telos:native:tower-prospective:'))='telos:native:tower-prospective:' AND json_extract(g.value,'$.epoch')=?1 AND json_extract(g.value,'$.id')=c.id AND c.source='telos:native:tower-prospective:'||json_extract(g.value,'$.origin_policy_id') AND c.description=json_extract(g.value,'$.description') AND c.importance=json_extract(g.value,'$.importance') AND c.outcome IS NULL AND json_extract(h.value,'$.phase')='intention' AND json_extract(h.value,'$.content[0].organ')='Telos' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=c.id AND json_extract(h.value,'$.content[0].attribution')='self_observed' AND json_type(h.value,'$.content[0].external')='false' AND json_extract(h.value,'$.content[0].source_refs[1]')=json_extract(g.value,'$.origin_policy_id') AND json_extract(h.value,'$.content[0].source_refs[3]')=json_extract(g.value,'$.prior_memory_id') AND json_extract(h.value,'$.content[0].text')='I intend to '||c.description||'.' ORDER BY c.created_tick,c.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,epoch))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
-  if(++active>3||!(rid=col_text(q,0))||!(target=col_text(q,1))||!cp_action(target)||(dest=cp_destination(col_text(q,2)))<0)goto done;
+  if(++active>3||!(rid=col_text(q,0))||!(target=col_text(q,1))||(task=cp_action(target))<0||(dest=cp_destination(col_text(q,2)))<0)goto done;
   importance=sqlite3_column_double(q,3);if((sqlite3_column_type(q,3)!=SQLITE_INTEGER&&sqlite3_column_type(q,3)!=SQLITE_FLOAT)||!isfinite(importance)||importance<0||importance>1)goto done;
-  reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,target);if(reason<0||reason>5)goto done;
+  reason=cp_defer_once(db,prefix,wake,observation,store,supply,offers,n,dest,task,defer_cache);if(reason<0||reason>5)goto done;
   if(sqlite3_prepare_v2(db,"INSERT INTO cp_active VALUES(?1,?2,?3,?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,rid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,reasons[reason],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE)goto done;
   sqlite3_finalize(ins);ins=NULL;
   if(reason)continue;
@@ -157,9 +169,9 @@ static int cp_assess(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const char
   while((rc=sqlite3_step(q))==SQLITE_ROW){
    char move_key[32];
    if(!(pid=col_text(q,0))||!(target=col_text(q,1))||!(memory=col_text(q,2))||!(prior=col_text(q,3)))goto done;
-   if(!cp_action(target)||(dest=cp_room(prior))<0||dest==current)continue;
+   if((task=cp_action(target))<0||(dest=cp_room(prior))<0||dest==current)continue;
    snprintf(move_key,sizeof move_key,"move_%s",cp_rooms[dest]);if(cp_offer(offers,n,move_key)<0)continue;
-   reason=cp_defer(db,prefix,wake,observation,store,supply,offers,n,dest,target);if(reason<0)goto done;if(reason)continue;
+   reason=cp_defer_once(db,prefix,wake,observation,store,supply,offers,n,dest,task,defer_cache);if(reason<0)goto done;if(reason)continue;
    tendency=col_text(q,4);label=col_text(q,5);if(!tendency||!label||strncmp(label,"I could ",8))goto done;
    if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?2),EXISTS(SELECT 1 FROM cp_active WHERE room=?3 AND target=?4)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,abstract,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,tendency,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,3,cp_rooms[dest],-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,4,target,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_ROW)goto done;
    /* Missing Noesis appraisal is not a neutral or negative judgment. */

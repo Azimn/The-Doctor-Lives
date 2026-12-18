@@ -3,6 +3,7 @@
 #define MINIMUS_CLI_ENTRY minimus_production_main
 #include "lifecycle.c"
 #include <assert.h>
+#include <time.h>
 int tt_reconcile(sqlite3 *,const char *,const char *,const char *,const char *,
                  const char *,const char *,const char *,sqlite3_int64);
 static unsigned checks;
@@ -82,12 +83,33 @@ static void policy(sqlite3 *db,const char *id,const char *action,const char *aud
  char *statement=sqlite3_mprintf("INSERT INTO policy_decisions VALUES(%Q,%Q,json_object('prospective_goals',json(%Q),'tower_revision','" TEST_DIGEST "'),100,'native_situated_source_choice')",id,action,audit);
  assert(statement);sql(db,statement);sqlite3_free(statement);
 }
+/* Synthetic repeated prior Tower actions, through the real deferral SQL and
+ * terminal source validation. Timing excludes setup and the SQLite open. */
+static int bench(sqlite3 *db,int count){
+ CoOffer offer={0};double scores[32]={0.};char *audit=NULL,expected[32];int i;
+ clock_t start,stop;
+ assert(count>0&&count<=4096);
+ fixture(db);sql(db,"BEGIN");
+ for(i=1;i<=count;i++)episode(db,i,i*2,1);
+ sql(db,"COMMIT");scratch(db);offer.key="move_library";offer.text="I could return to the library.";
+ start=clock();
+ assert(cp_assess(db,"epoch",count*2+2,"I am in my laboratory.",
+  "{\"action_scores\":{\"explore\":0.4}}","{\"cadence_count\":0,\"cadence_elapsed\":0}",
+  &offer,1,scores,&audit));
+ stop=clock();
+ snprintf(expected,sizeof expected,"m%d",count);
+ assert(audit_has(db,audit,"$.candidates.move_library.prior_memory_id",expected)&&scores[0]==0.);
+ printf("{\"episodes\":%d,\"cpu_ms\":%.3f,\"audit\":%s}\n",count,
+        1000.0*(double)(stop-start)/CLOCKS_PER_SEC,audit);
+ sqlite3_free(audit);return sqlite3_close(db)==SQLITE_OK?0:1;
+}
 int main(int argc,char **argv){
  sqlite3 *db=NULL;char *audit=NULL;double score;int added;
- assert(argc==2);
+ assert(argc==2||argc==3);
  {FILE *existing=fopen(argv[1],"rb");if(existing){fclose(existing);fprintf(stderr,"Refusing existing test database\n");return 1;}}
  assert(sqlite3_open(argv[1],&db)==SQLITE_OK);
  assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);
+ if(argc==3)return bench(db,atoi(argv[2]));
  fixture(db);episode(db,1,10,1);
  audit=assess(db,"I am in my laboratory.","move_library",1,&score);
  check(audit_has(db,audit,"$.candidates.move_library.prior_memory_id","m1")&&score==0.,
