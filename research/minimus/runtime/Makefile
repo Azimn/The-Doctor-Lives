@@ -60,3 +60,7 @@ prospective-controls: $(BUILD_DIR)/test-prospective-lifecycle
 
 $(BUILD_DIR)/test-prospective-lifecycle: $(SOURCES) test_prospective_lifecycle.c $(PCRE2_DEP) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_RUNTIME_SHA256 test_prospective_lifecycle.c $(filter-out lifecycle.c,$(LIFECYCLE_UNITS)) $(SQLITE_LIBS) $(PCRE2_LIBS) -lm -o "$@"
+
+# Diagnostic only; not a dependency of the running prototype.
+$(BUILD_DIR)/test-inherited-actor-anchor: test_inherited_actor_anchor.c $(SOURCES) $(PCRE2_DEP) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_RUNTIME_SHA256 test_inherited_actor_anchor.c $(filter-out lifecycle.c,$(LIFECYCLE_UNITS)) $(SQLITE_LIBS) $(PCRE2_LIBS) -lm -o "$@"
