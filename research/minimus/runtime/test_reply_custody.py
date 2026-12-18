@@ -54,7 +54,12 @@ static void grounded_case(const char *label,const char *change,int expected){
  min_receipt r;sqlite3 *db=fixture(":memory:",&r);
  tired_fixture(db);if(change)sql(db,change);
  sql(db,"BEGIN");assert(co_reply_realize(db,"p","k"));sql(db,"COMMIT");
- check(label,yes(db,expected==3?"SELECT content='No, I am not tired.' FROM emissions":expected==2?"SELECT content='Yes, I am hungry.' FROM emissions":expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
+ {static const char *answers[]={"I heard your question, but I cannot give you a reliable answer.",
+  "Yes, I am tired.","Yes, I am hungry.","No, I am not tired.","My laboratory.",
+  "My library.","My kitchen.","My bedchamber.","On the garden path."};
+  char *q=sqlite3_mprintf("SELECT content=%Q FROM emissions",answers[expected]);
+  assert(q);check(label,yes(db,q));sqlite3_free(q);
+ }
  if(expected){
   sqlite3_stmt *q=NULL;
   assert(sqlite3_prepare_v2(db,"SELECT content_sha256 FROM emissions",-1,&q,NULL)==SQLITE_OK&&sqlite3_step(q)==SQLITE_ROW);
@@ -63,6 +68,10 @@ static void grounded_case(const char *label,const char *change,int expected){
   check("reply ACK replay (condition case)",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
  }
  sqlite3_close(db);
+}
+static void location_case(const char *label,const char *heard,const char *body,const char *extra,int expected){
+ char *change=sqlite3_mprintf("UPDATE memories SET text=%Q WHERE id='mr';UPDATE memories SET text=%Q WHERE id='obs';UPDATE events SET payload_json=json_object('text',%Q) WHERE id='eo';%s",heard,body,body,extra);
+ assert(change);grounded_case(label,change,expected);sqlite3_free(change);
 }
 #endif
 int main(int argc,char **argv){
@@ -117,6 +126,18 @@ int main(int argc,char **argv){
  grounded_case("protected observation","UPDATE memories SET tags_json='[\"private_only\"]' WHERE id='obs'",0);
  grounded_case("quoted question","UPDATE meta SET value=json_set(value,'$.question_spans[0].flags',3) WHERE key='expression:event-intent:r'",0);
  grounded_case("contradictory event text","UPDATE events SET payload_json=json_object('text','I feel well.') WHERE id='eo'",0);
+ location_case("Current laboratory","I hear Rosa say: Where are we?","I am in my laboratory. I see Rosa Brandl.","",4);
+ location_case("Current library","I hear Rosa say: What room are we in?","I am in my library. I see Rosa Brandl.","",5);
+ location_case("Kitchen provider label","I hear Rosa say: Where are you?","I am in my kitchen and hearth.","",6);
+ location_case("Current bedchamber","I hear Rosa say: Where are we?","I am in my bedchamber.","",7);
+ location_case("Current garden","I hear Rosa say: Where are we?","I am in my garden path.","",8);
+ location_case("Quoted location is not lived location","I hear Rosa say: Where are we?","Henry said: I am in my library.","",0);
+ location_case("Another actor is not the questioner","I hear Rosa say: Henry asks: Where are we?","I am in my library.","",0);
+ location_case("Need not disclose private location","I hear Rosa say: Where are we?","I am in my library.","UPDATE memories SET tags_json='[\"private_only\"]' WHERE id='obs'",0);
+ location_case("Unowned location","I hear Rosa say: Where are we?","I am in my library.","DELETE FROM rt10_memory_owned WHERE id='obs'",0);
+ location_case("Conflicting location observation","I hear Rosa say: Where are we?","I am in my library. I am in my laboratory.","",0);
+ location_case("Unsupported place","I hear Rosa say: Where are we?","I am in my summer house.","",0);
+ location_case("Stale location","I hear Rosa say: Where are we?","I am in my library.","UPDATE memories SET created_tick=9 WHERE id='obs';UPDATE events SET tick=9 WHERE id='eo'",0);
  grounded_case("dream not bodily observation","UPDATE memories SET kind='dream' WHERE id='obs';UPDATE events SET kind='dream' WHERE id='eo'",0);
 #endif
  printf("%d/%d\n",passed,total);return passed==total?0:1;

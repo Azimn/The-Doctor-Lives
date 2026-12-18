@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key):
+def exercise(initial, out, epoch, call, table, key, *, locate=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -29,8 +29,12 @@ def exercise(initial, out, epoch, call, table, key):
         rows=table(db,'SELECT value FROM meta WHERE key=?',('expression:event-intent:'+event,))
         assert len(rows)==1,('Missing signed Tower question intention',event)
         return json.loads(rows[0][0])
-    rosa=social(1,'Rosa Brandl','Are you tired?')
-    henry=social(2,'Henry Frankenstein','Is the flask sealed?')
+    if locate:
+        henry=social(1,'Henry Frankenstein','Is the flask sealed?')
+        rosa=social(2,'Rosa Brandl','Where are we?')
+    else:
+        rosa=social(1,'Rosa Brandl','Are you tired?')
+        henry=social(2,'Henry Frankenstein','Is the flask sealed?')
     for got,actor in ((rosa,'Rosa Brandl'),(henry,'Henry Frankenstein')):
         row=intent(got['event_id'])
         assert row['actor']==actor and row['memory_id']==got['memory_id'] and row['status']=='unresolved'
@@ -52,10 +56,13 @@ def exercise(initial, out, epoch, call, table, key):
     preview=call('certified-tower-expression-preview',db,epoch,policy)
     assert preview['state']=='prepared'
     eligible=before_rosa['intent']=='consider_reply'
+    expected='My laboratory.' if locate else 'Yes, I am tired.'
+    if locate:
+        assert eligible, before_rosa
     if eligible:
-        assert preview['content']=='Yes, I am tired.',preview
+        assert preview['content']==expected,preview
     else:
-        assert preview['content']!='Yes, I am tired.',preview
+        assert preview['content']!=expected,preview
     assert intent(rosa['event_id'])==before_rosa and intent(henry['event_id'])==before_henry
     # Controlled durable sink, using actual emitted bytes and native ACK.
     content=preview['content'].encode('utf-8')
@@ -77,4 +84,4 @@ def exercise(initial, out, epoch, call, table, key):
     else:
         assert final_rosa==before_rosa
     assert len(table(db,'SELECT id FROM memories WHERE source=?',('local-emission:'+preview['key'],)))==1
-    print(json.dumps(dict(experiment='controlled_signed_two_speaker_native',rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible,henry_preserved=True,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)
+    print(json.dumps(dict(experiment='controlled_signed_two_speaker_location' if locate else 'controlled_signed_two_speaker_native',rosa_intent=before_rosa['intent'],henry_intent=before_henry['intent'],actual_delivered=preview['content'],grounded_reply_qualified=eligible,henry_preserved=True,cold_ack_replay=True,authentic_provider_speech=False,natural_selection=False)),flush=True)

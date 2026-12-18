@@ -1,12 +1,18 @@
 /* Match an owned question to a current Corpus condition. Unknown or
  * unsupported questions retain the uncertainty response. */
 static const char co_reply_uncertainty_text[]="I heard your question, but I cannot give you a reliable answer.";
-enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED };
-static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired."};
+enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED, CO_LAB, CO_LIBRARY, CO_KITCHEN, CO_BEDCHAMBER, CO_GARDEN };
+static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired.",
+ "My laboratory.", "My library.", "My kitchen.", "My bedchamber.", "On the garden path."};
 static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
  sqlite3_stmt *q=NULL;int ok=0;
  if(sqlite3_prepare_v2(db,
   "SELECT coalesce((SELECT CASE "
+  /* Route only an exact direct room question and a single, leading
+   * first-person room sentence from the current sealed observation. */
+  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Where are we?', 'I hear '||json_extract(i.value,'$.actor')||' say: Where are you?', 'I hear '||json_extract(i.value,'$.actor')||' say: What room are we in?') "
+  "AND instr(m.text,'.')>0 AND instr(substr(m.text,instr(m.text,'.')+1),'I am in my ')=0 THEN CASE substr(m.text,1,instr(m.text,'.')) "
+  "WHEN 'I am in my laboratory.' THEN 4 WHEN 'I am in my library.' THEN 5 WHEN 'I am in my kitchen and hearth.' THEN 6 WHEN 'I am in my bedchamber.' THEN 7 WHEN 'I am in my garden path.' THEN 8 END "
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
   "AND (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0 THEN 1 "
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
@@ -27,7 +33,7 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
 static int co_reply_realize(sqlite3 *db,const char *policy,const char *key){
  sqlite3_stmt *q=NULL;char hash[65];int ok=0,grounded=0;const char *text;
  if(!co_reply_condition(db,policy,&grounded))goto done;
- if(grounded<CO_UNKNOWN||grounded>CO_NOT_TIRED)goto done;
+ if(grounded<CO_UNKNOWN||grounded>CO_GARDEN)goto done;
  text=co_answers[grounded];
  hex_digest((const unsigned char*)text,strlen(text),hash);
  if(sqlite3_prepare_v2(db,"UPDATE main.emissions SET content=?2,content_sha256=?3 WHERE delivery_key=?1 AND state='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -43,7 +49,7 @@ static int co_reply_intention(sqlite3 *db,const char *policy,const char *key,con
  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.intent'),json_extract(value,'$.reply_condition') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(eq(q,0,"grounded_condition_reply")){
   if(sqlite3_column_type(q,1)==SQLITE_NULL)text=co_answers[CO_TIRED];
-  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)==CO_TIRED||sqlite3_column_int64(q,1)==CO_HUNGRY||sqlite3_column_int64(q,1)==CO_NOT_TIRED))text=co_answers[sqlite3_column_int(q,1)];
+  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&sqlite3_column_int64(q,1)>=CO_TIRED&&sqlite3_column_int64(q,1)<=CO_GARDEN)text=co_answers[sqlite3_column_int(q,1)];
   else goto done;
  }
  else if(eq(q,0,"uncertainty_reply"))text=co_reply_uncertainty_text;
