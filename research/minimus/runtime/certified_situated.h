@@ -752,7 +752,17 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   sqlite3_finalize(q);q=NULL;
   dream_attention=0.;
   if(tower&&!co_offer_dream_attention(db,offers[i].text+8,&dream_attention,&dream_attention_id))goto done;
+#ifdef RT_FAULT_TEST
+  /* Score-only experiment. Preserve native goal formation, links and audit. */
+  {const char *lesion=getenv("MINIMUS_TEST_LESION_PROSPECTIVE_SCORE");
+   if(lesion&&!strcmp(lesion,"1"))
+    score=base+offers[i].reg+specific+experiences[i].development+experiences[i].procedure+dream_attention;
+   else
+#endif
   score=base+offers[i].reg+specific+experiences[i].development+experiences[i].procedure+prospective_scores[i]+dream_attention;
+#ifdef RT_FAULT_TEST
+  }
+#endif
   if(!isfinite(base)||!isfinite(score))goto done;
   development_ids=co_tx_ids(db,experiences[i].development_ids,experiences[i].development_count);
   procedure_ids=co_tx_ids(db,experiences[i].procedure_ids,experiences[i].procedure_count);

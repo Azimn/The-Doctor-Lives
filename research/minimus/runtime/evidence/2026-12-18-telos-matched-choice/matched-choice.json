@@ -1,0 +1,79 @@
+{
+  "tick": 86,
+  "matched_observation": "9cfaebc706a637db1b50df61c53db1014d44ee481182089d",
+  "saved_state_sha256": "8c94bc50fab965915d14c93e1a0c4bf552e5b423a8d26e9802db9ea98217a27b",
+  "world_sha256": "24b2bd8b1535c2964ce906d4118c6f32a7796b3e762ce48d8761bdb1b523b822",
+  "matched_nonprospective_terms": true,
+  "seed_unchanged": true,
+  "dispatch": {
+    "intact": {
+      "policy": "policy_5035d263c03a8c0db385ac050c57359c",
+      "selected": "move_kitchen",
+      "status": "kept",
+      "operation": "doctor_move",
+      "source_sha256": "faa1d8801cdfd29ed0e88628ee3986267343a7ffb85bd19b51cbfeacec43dfac"
+    },
+    "sham": {
+      "policy": "policy_5035d263c03a8c0db385ac050c57359c",
+      "selected": "move_kitchen",
+      "status": "kept",
+      "operation": "doctor_move",
+      "source_sha256": "faa1d8801cdfd29ed0e88628ee3986267343a7ffb85bd19b51cbfeacec43dfac"
+    },
+    "lesion": {
+      "policy": "policy_5035d263c03a8c0db385ac050c57359c",
+      "selected": "meet_carrier",
+      "status": "kept",
+      "operation": "meet_carrier",
+      "source_sha256": "53f977fb841afd6fc5ce663f043324b0a397dbec5353b868de2f2804e8826de0"
+    },
+    "restored": {
+      "policy": "policy_5035d263c03a8c0db385ac050c57359c",
+      "selected": "move_kitchen",
+      "status": "kept",
+      "operation": "doctor_move",
+      "source_sha256": "faa1d8801cdfd29ed0e88628ee3986267343a7ffb85bd19b51cbfeacec43dfac"
+    }
+  },
+  "pressure": {
+    "move_kitchen": 0.0343342705075417
+  },
+  "scores": {
+    "intact": {
+      "check_mail": 0.0436495170044505,
+      "draw_water": 0.0466323668271887,
+      "gather_fuel": 0.0466323668271887,
+      "meet_carrier": 0.0527314354623201,
+      "move_kitchen": 0.0809666373347304,
+      "tend": 0.0466323668271887,
+      "walk": 0.0436495170044505
+    },
+    "sham": {
+      "check_mail": 0.0436495170044505,
+      "draw_water": 0.0466323668271887,
+      "gather_fuel": 0.0466323668271887,
+      "meet_carrier": 0.0527314354623201,
+      "move_kitchen": 0.0809666373347304,
+      "tend": 0.0466323668271887,
+      "walk": 0.0436495170044505
+    },
+    "lesion": {
+      "check_mail": 0.0436495170044505,
+      "draw_water": 0.0466323668271887,
+      "gather_fuel": 0.0466323668271887,
+      "meet_carrier": 0.0527314354623201,
+      "move_kitchen": 0.0466323668271887,
+      "tend": 0.0466323668271887,
+      "walk": 0.0436495170044505
+    },
+    "restored": {
+      "check_mail": 0.0436495170044505,
+      "draw_water": 0.0466323668271887,
+      "gather_fuel": 0.0466323668271887,
+      "meet_carrier": 0.0527314354623201,
+      "move_kitchen": 0.0809666373347304,
+      "tend": 0.0466323668271887,
+      "walk": 0.0436495170044505
+    }
+  }
+}
