@@ -116,7 +116,15 @@ int main(int argc,char **argv){
  check(truth(db,"SELECT count(*)=1 FROM commitments WHERE id='telos_prospective_journey' AND status='open'")&&
        truth(db,"SELECT count(*)=1 FROM thoughts WHERE id='thought_prospective_journey'")&&
        truth(db,"SELECT json_extract(value,'$.sequence')=1 FROM meta WHERE key='" HEAD "'"),"one owned intention and one history append");
- sql(db,"COMMIT");sqlite3_free(audit);
+ sql(db,"COMMIT");
+ /* A previous decision's candidate must not reserve a duplicate open
+  * target/room/epoch under a distinct policy identity. */
+ sql(db,"BEGIN IMMEDIATE");policy(db,"duplicate","move_library",audit);
+ check(!cp_reserve(db,"duplicate","move_library",audit,100,&added)&&added==0,
+       "stale candidate cannot reserve a duplicate open goal");
+ check(truth(db,"SELECT count(*)=0 FROM commitments WHERE id='telos_prospective_duplicate'")&&
+       truth(db,"SELECT json_extract(value,'$.sequence')=1 FROM meta WHERE key='" HEAD "'"),"duplicate refusal produces no intention or history");
+ sql(db,"ROLLBACK");sqlite3_free(audit);
  /* Independently reserve a competing eating intention from a distinct
   * verified prior task; it must survive the library goal's closure. */
  episode(db,4,40,1);
@@ -148,13 +156,49 @@ int main(int argc,char **argv){
  sql(db,"BEGIN IMMEDIATE");policy(db,"task_fail","read",audit);policy(db,"task","read",audit);sqlite3_free(audit);
  sql(db,"INSERT INTO commitments VALUES('telos_tower_task_fail',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task_fail',NULL),('telos_tower_task',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task',NULL);"
         "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"
-        "('actual','" TEST_DONE "',1,0,'lived_runtime_memory','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'finish','virtual_world_observation');");
+        "('actual','" TEST_DONE "',1,0,'lived_runtime_memory','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'finish','virtual_world_observation');"
+        "INSERT INTO events VALUES('finish','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'virtual_world_observation',0,'lived_runtime_memory',json_object('text','" TEST_DONE "'));");
  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==1,
        "physical failure closes immediate attempt but not prospective intention");
  check(truth(db,"SELECT count(*)=2 FROM commitments WHERE status='open' AND source LIKE 'telos:native:tower-prospective:%'"),"both prospective goals survive failed physical attempt");
  check(tt_reconcile(db,"task","completed","rest","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==-1,
        "wrong operation cannot complete owned task");
  check(truth(db,"SELECT status='open' FROM commitments WHERE id='telos_prospective_journey'"),"wrong operation leaves goal open");
+ /* Each corrupted authority boundary is isolated and rolled back; neither
+  * the immediate attempt nor the prospective goal may be consumed. */
+ {
+  const char *mutations[]={
+   "UPDATE events SET tick=99 WHERE id='finish'",
+   "UPDATE memories SET created_tick=99 WHERE id='actual';UPDATE events SET tick=99 WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text','I did something different.') WHERE id='finish'",
+   "UPDATE events SET external=1 WHERE id='finish'",
+   "UPDATE commitments SET importance=.1 WHERE id='telos_prospective_journey'",
+   "UPDATE meta SET value=json_set(value,'$.epoch','foreign') WHERE key='telos:tower-prospective:telos_prospective_journey'",
+   "UPDATE meta SET value=json_set(value,'$.prior_policy_id','unrelated') WHERE key='telos:tower-prospective:telos_prospective_journey'",
+   "UPDATE meta SET value=json_remove(value,'$.prior_policy_id') WHERE key='telos:tower-prospective:telos_prospective_journey'",
+   "UPDATE meta SET value=json_set(value,'$.content[0].source_refs[1]','unrelated') WHERE key='" PREFIX "prospective:telos_prospective_journey'",
+   "UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.prospective_goals.links.read',json_array('telos_prospective_journey','telos_prospective_other')) WHERE id='task'",
+   "UPDATE policy_decisions SET tick=99 WHERE id='task';UPDATE commitments SET created_tick=99 WHERE id='telos_tower_task'",
+   "DELETE FROM events WHERE id='finish'"
+  };
+  const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","external event refuses",
+       "changed goal importance refuses closure","foreign goal epoch refuses closure","changed sealed prior outcome refuses closure","missing sealed prior outcome refuses closure","lost owning intention reference refuses closure",
+       "mixed invalid link rolls entire closure back","decision predating commitment refuses closure","missing source event refuses closure"};
+  size_t i;
+  for(i=0;i<sizeof mutations/sizeof mutations[0];i++){
+   sql(db,"SAVEPOINT corruption");sql(db,mutations[i]);
+   check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==-1,labels[i]);
+   check(truth(db,"SELECT status='open' FROM commitments WHERE id='telos_tower_task'")&&
+         truth(db,"SELECT count(*)=2 FROM commitments WHERE status='open' AND source LIKE 'telos:native:tower-prospective:%'")&&
+         truth(db,"SELECT count(*)=0 FROM meta WHERE key LIKE 'telos:tower-prospective-completion:%'"),"failed transition leaves both goals and immediate attempt intact");
+   sql(db,"ROLLBACK TO corruption;RELEASE corruption");
+  }
+ }
+ sql(db,"SAVEPOINT imported_origin");
+ sql(db,"UPDATE policy_decisions SET trigger='noesis_world_affordance' WHERE id='journey'");
+ check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==1,
+       "historical reference origin remains eligible when its owning history and candidate agree");
+ sql(db,"ROLLBACK TO imported_origin;RELEASE imported_origin");
  sql(db,"SAVEPOINT interrupted_delivery");
  check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==1,
        "actual native Telos reconciliation closes linked prospective goal");

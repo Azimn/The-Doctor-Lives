@@ -253,6 +253,26 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
         interruptions=0
         resumed_after_deferral=set()
         deferred_seen=set()
+        failed_goals=set()
+        retried_failed_goals=set()
+        completed_failed_goals=set()
+        failure_policy=None
+        def alter_bed(restore):
+            # The same physical impairment as the existing failed-sleep arm.
+            # No cognitive row, policy or receipt is fabricated or selected by the test.
+            action="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(process.argv[3]==='restore'){
+  if(s.activity)throw Error('cannot restore bed before terminal failure');
+  delete s.worldLosses.bed;
+}else{
+  if(s.activity?.kind!=='sleep')throw Error('linked sleep not in progress');
+  if(s.worldLosses.bed>s.clock.centibeats)throw Error('bed already impaired');
+  s.worldLosses.bed=s.clock.centibeats+10000000;
+}
+S.save(file,s);"""
+            subprocess.run(['node','-e',action,str(a.tower),str(world),'restore' if restore else 'impair'],check=True)
         def open_goals():
             return {r[0] for r in table(db,"SELECT id FROM commitments WHERE source LIKE 'telos:native:tower-prospective:%' AND status='open'")}
         for _ in range(a.cycles):
@@ -279,8 +299,34 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             # a new process or a nonzero appraisal establishes resumption.
             deferred_seen.update(p["deferred_owned_goals"])
             resumed_after_deferral.update(set(p["links"][choice]) & deferred_seen)
+            retried_failed_goals.update(set(p["links"][choice]) & failed_goals)
+            # Intervene once, only after Noesis independently selects a
+            # sleep that serves an already owned prospective intention.
+            intervene=(a.prospective_linked_failure and failure_policy is None
+                       and choice=="sleep" and bool(p["links"][choice]))
+            if intervene:
+                failed_goals=set(p["links"][choice])
+                assert failed_goals<=prior
+                dispatched=host("dispatch")
+                assert dispatched["pending"]==pending and provider.snapshot()["busy"]
+                alter_bed(False)
             step=host()
             assert step["terminal"] and step["completed"]!=step["failed"]
+            if intervene:
+                assert step["failed"] and not step["completed"]
+                failure_policy=pid
+                actual=next(e for e in provider.snapshot()["events"]
+                            if e["kind"]=="action_failed" and e["policyRef"]==pid)
+                assert actual["operation"]=="sleep"
+                receipt=provider.event_receipt(actual)
+                assert provider.verify_receipt(receipt) and receipt.kind=="observation"
+                assert table(db,"SELECT status FROM commitments WHERE id=?",(pending["commitment_id"],))==[("broken",)]
+                assert failed_goals<=open_goals()
+                assert all(not table(db,"SELECT value FROM meta WHERE key=?",("telos:tower-prospective-completion:"+rid,)) for rid in failed_goals)
+                assert native("certified-tower-status",db,epoch)["pending"] is None
+                alter_bed(True)
+                print(json.dumps(dict(linked_physical_failure=pid,retained_goals=sorted(failed_goals),
+                                      original_provider_receipt_verified=True,bed_restored=True)),flush=True)
             assert step["policy"]==pid and step["selected"]==choice
             expected_closed=set()
             if step["completed"] and not choice.startswith("move_"):
@@ -289,6 +335,7 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
                     if (goal["room"],goal["target"])==(p["room"],choice):
                         expected_closed.add(rid)
             assert open_goals()==after_reserve-expected_closed,(pid,choice,after_reserve,expected_closed,open_goals())
+            completed_failed_goals.update(expected_closed & failed_goals)
             interruptions+=bool(prior-expected_closed)
             choices.append(choice)
             print(json.dumps(dict(prospective_cycle=len(choices),policy=pid,choice=choice,
@@ -363,6 +410,14 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
             deferred+=len(p["deferred_owned_goals"])
         assert persisted>0 and linked>0,("No owned goal affected later appraisal",choices,goals)
         assert closed>0,("No verified prospective completion",choices,goals)
+        if a.prospective_linked_failure:
+            assert failure_policy and failed_goals,"No naturally selected linked sleep was impaired"
+            # A lack of spontaneous retry or closure is a measured negative
+            # result, not permission to force a choice or invent a receipt.
+            print(json.dumps(dict(linked_failure_policy=failure_policy,failed_goals=sorted(failed_goals),
+                                  retried_failed_goals=sorted(retried_failed_goals),
+                                  completed_failed_goals=sorted(completed_failed_goals),
+                                  full_failed_goal_recovery_qualified=failed_goals==completed_failed_goals)),flush=True)
         print(json.dumps(dict(native_prospective_origins=len(goals),closed=closed,linked_offers=linked,deferred=deferred,persisted_decisions=persisted,choices=choices,history_entries=len(history),
                               cold_reservation_replays=len(choices),unrelated_or_interrupted_outcomes=interruptions,
                               deferred_goal_count=len(deferred_seen),resumed_after_deferral=len(resumed_after_deferral),
@@ -970,12 +1025,14 @@ if __name__=='__main__':
     p.add_argument('--natural',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
+    p.add_argument('--prospective-linked-failure',action='store_true')
     p.add_argument('--waking-fancy',action='store_true')
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.prospective_linked_failure and not a.prospective_life:p.error('--prospective-linked-failure requires --prospective-life')
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()
     main(a)
