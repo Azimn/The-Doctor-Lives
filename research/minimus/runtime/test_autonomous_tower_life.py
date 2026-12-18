@@ -216,6 +216,10 @@ if(s.activity||s.location!=='bedchamber')throw Error('unexpected founder');
 s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     if not a.natural or a.expression_assembly:
         subprocess.run(['node','-e',js,str(a.tower),str(world)],check=True)
+    if a.hungry_founder:
+        # Alternate starting pressure only; no seeded event or goal.
+        hungry_js = js.replace("s.needs.energy=12;s.needs.hunger=18;", "s.needs.hunger=72;")
+        subprocess.run(['node','-e',hungry_js,str(a.tower),str(world)],check=True)
     provider=SmallTowerSource(a.tower,world);snap=provider.snapshot()
     if not a.natural or a.expression_assembly:
         assert any(o['key']=='sleep' for o in snap['offers']),snap
@@ -974,8 +978,11 @@ if __name__=='__main__':
     p.add_argument('--conclave-parity',action='store_true')
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
-    p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
+    p.add_argument('--hungry-founder',action='store_true')
+    p.add_argument('--cycles',type=int,default=2,choices=range(2,65))
     a=p.parse_args()
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
     if a.fault is not None: a.fault=a.fault.resolve()
+    if a.hungry_founder and (not a.natural or a.expression_assembly):
+        p.error("--hungry-founder requires an otherwise unstaged natural lane")
     main(a)
