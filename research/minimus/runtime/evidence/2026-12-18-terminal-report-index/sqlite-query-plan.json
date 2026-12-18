@@ -1,0 +1,146 @@
+{
+  "sqlite_version": "3.55.0",
+  "exact_ordered_stream": true,
+  "cases": [
+    {
+      "wake": 258,
+      "latest_owner_excluded": false,
+      "identical_rows": 128,
+      "owned_rows": 128,
+      "candidate_plan": [
+        "SCAN e",
+        "SEARCH r USING INDEX tx_reports_event (event_ref=?) LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "baseline_plan": [
+        "MATERIALIZE reports",
+        "CO-ROUTINE ranked",
+        "CO-ROUTINE (subquery-6)",
+        "SCAN p",
+        "BLOOM FILTER ON c (source=?)",
+        "SEARCH c USING AUTOMATIC PARTIAL COVERING INDEX (source=?)",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-6)",
+        "SCAN r",
+        "SEARCH o USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SEARCH v USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SCAN e",
+        "SCAN r LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "wake": 258,
+      "latest_owner_excluded": true,
+      "identical_rows": 128,
+      "owned_rows": 127,
+      "candidate_plan": [
+        "SCAN e",
+        "SEARCH r USING INDEX tx_reports_event (event_ref=?) LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "baseline_plan": [
+        "MATERIALIZE reports",
+        "CO-ROUTINE ranked",
+        "CO-ROUTINE (subquery-6)",
+        "SCAN p",
+        "BLOOM FILTER ON c (source=?)",
+        "SEARCH c USING AUTOMATIC PARTIAL COVERING INDEX (source=?)",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-6)",
+        "SCAN r",
+        "SEARCH o USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SEARCH v USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SCAN e",
+        "SCAN r LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "wake": 129,
+      "latest_owner_excluded": false,
+      "identical_rows": 64,
+      "owned_rows": 64,
+      "candidate_plan": [
+        "SCAN e",
+        "SEARCH r USING INDEX tx_reports_event (event_ref=?) LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "baseline_plan": [
+        "MATERIALIZE reports",
+        "CO-ROUTINE ranked",
+        "CO-ROUTINE (subquery-6)",
+        "SCAN p",
+        "BLOOM FILTER ON c (source=?)",
+        "SEARCH c USING AUTOMATIC PARTIAL COVERING INDEX (source=?)",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-6)",
+        "SCAN r",
+        "SEARCH o USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SEARCH v USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SCAN e",
+        "SCAN r LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "wake": 0,
+      "latest_owner_excluded": false,
+      "identical_rows": 0,
+      "owned_rows": 0,
+      "candidate_plan": [
+        "SCAN e",
+        "SEARCH r USING INDEX tx_reports_event (event_ref=?) LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "baseline_plan": [
+        "MATERIALIZE reports",
+        "CO-ROUTINE ranked",
+        "CO-ROUTINE (subquery-6)",
+        "SCAN p",
+        "BLOOM FILTER ON c (source=?)",
+        "SEARCH c USING AUTOMATIC PARTIAL COVERING INDEX (source=?)",
+        "USE TEMP B-TREE FOR ORDER BY",
+        "SCAN (subquery-6)",
+        "SCAN r",
+        "SEARCH o USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SEARCH v USING INDEX sqlite_autoindex_meta_1 (key=?) LEFT-JOIN",
+        "SCAN e",
+        "SCAN r LEFT-JOIN",
+        "SEARCH m USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH own USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "SEARCH origin USING INDEX sqlite_autoindex_memories_1 (id=?) LEFT-JOIN",
+        "SEARCH oo USING COVERING INDEX sqlite_autoindex_rt10_memory_owned_1 (id=?) LEFT-JOIN",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    }
+  ]
+}

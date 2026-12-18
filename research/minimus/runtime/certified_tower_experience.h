@@ -32,20 +32,24 @@ static int tx_same_room(const char *a,const char *b){
  * Rank mirrors the donor's most recent 64 closed commitments.
  */
 static int co_tx_query(sqlite3 *db,sqlite3_stmt **q,const char *prefix,sqlite3_int64 wake){
- const char *sql=
+ /* An explicit connection-local index avoids comparing every terminal
+  * event with every materialized receipt. Always rebuild for this wake;
+  * it stores projections only, not certification or ownership. */
+ const char *load=
  "WITH ranked AS (SELECT p.id pid,p.selected_action action,p.tick policy_tick,"
  "c.id cid,c.status status,c.outcome outcome,c.updated_tick updated_tick,"
  "json_extract(p.state_pressure_json,'$.observation_memory_id') origin_id,"
  "row_number() OVER (ORDER BY c.updated_tick DESC,c.id DESC) rank "
  "FROM main.commitments c JOIN main.policy_decisions p ON c.source='telos:native:tower:'||p.id "
- "WHERE c.status IN ('kept','broken') AND c.updated_tick<=?2 "
- "AND p.trigger IN ('native_situated_source_choice','noesis_world_affordance')),"
- "reports AS (SELECT r.*,o.value outcome_json,v.value proof_json,"
+ "WHERE c.status IN ('kept','broken') AND c.updated_tick<=?1 "
+ "AND p.trigger IN ('native_situated_source_choice','noesis_world_affordance')) "
+ "INSERT INTO temp.tx_reports SELECT r.*,o.value,v.value,"
  "json_extract(o.value,'$.source_event_id') event_ref,"
  "json_extract(o.value,'$.source_memory_id') memory_ref "
  "FROM ranked r LEFT JOIN main.meta o ON o.key='telos:tower-outcome:'||r.pid "
- "LEFT JOIN main.meta v ON v.key='small-tower:native-verified-outcome:'||r.pid),"
- "terminal AS (SELECT e.*,substr(e.source,length(?1)+1) tag "
+ "LEFT JOIN main.meta v ON v.key='small-tower:native-verified-outcome:'||r.pid";
+ const char *sql=
+ "WITH terminal AS (SELECT e.*,substr(e.source,length(?1)+1) tag "
  "FROM main.events e WHERE substr(e.source,1,length(?1))=?1 AND e.tick<=?2 "
  "AND (substr(e.source,length(?1)+1,8)='action:L' OR "
  "(substr(e.source,length(?1)+1,13)='observation:L' AND "
@@ -77,13 +81,20 @@ static int co_tx_query(sqlite3 *db,sqlite3_stmt **q,const char *prefix,sqlite3_i
  "AND origin.evidence_class='lived_runtime_memory' AND origin.created_tick=r.policy_tick "
  "AND substr(origin.source,1,length(?1)+12)=?1||'observation:' "
  "THEN origin.text ELSE NULL END prior,t.tick,r.pid "
- "FROM ordered t LEFT JOIN reports r ON r.event_ref=t.id "
+ "FROM ordered t LEFT JOIN temp.tx_reports r ON r.event_ref=t.id "
  "LEFT JOIN main.memories m ON m.id=r.memory_ref "
  "LEFT JOIN rt10_memory_owned own ON own.id=m.id "
  "LEFT JOIN main.memories origin ON origin.id=r.origin_id "
  "LEFT JOIN rt10_memory_owned oo ON oo.id=origin.id "
  "ORDER BY t.seq,t.id";
- return sqlite3_prepare_v2(db,sql,-1,q,NULL)==SQLITE_OK&&
+ sqlite3_stmt *projection=NULL;
+ int ready;
+ if(!EXEC("CREATE TEMP TABLE IF NOT EXISTS tx_reports(pid,action,policy_tick,cid,status,outcome,updated_tick,origin_id,rank,outcome_json,proof_json,event_ref,memory_ref);"
+          "CREATE INDEX IF NOT EXISTS temp.tx_reports_event ON tx_reports(event_ref);DELETE FROM temp.tx_reports"))return 0;
+ ready=sqlite3_prepare_v2(db,load,-1,&projection,NULL)==SQLITE_OK&&
+       sqlite3_bind_int64(projection,1,wake)==SQLITE_OK&&sqlite3_step(projection)==SQLITE_DONE;
+ sqlite3_finalize(projection);
+ return ready&&sqlite3_prepare_v2(db,sql,-1,q,NULL)==SQLITE_OK&&
   sqlite3_bind_text(*q,1,prefix,-1,SQLITE_TRANSIENT)==SQLITE_OK&&
   sqlite3_bind_int64(*q,2,wake)==SQLITE_OK;
 }
