@@ -54,7 +54,7 @@ static void grounded_case(const char *label,const char *change,int expected){
  min_receipt r;sqlite3 *db=fixture(":memory:",&r);
  tired_fixture(db);if(change)sql(db,change);
  sql(db,"BEGIN");assert(co_reply_realize(db,"p","k"));sql(db,"COMMIT");
- check(label,yes(db,expected==2?"SELECT content='Yes, I am hungry.' FROM emissions":expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
+ check(label,yes(db,expected==3?"SELECT content='No, I am not tired.' FROM emissions":expected==2?"SELECT content='Yes, I am hungry.' FROM emissions":expected?"SELECT content='Yes, I am tired.' FROM emissions":"SELECT content='I heard your question, but I cannot give you a reliable answer.' FROM emissions"));
  if(expected){
   sqlite3_stmt *q=NULL;
   assert(sqlite3_prepare_v2(db,"SELECT content_sha256 FROM emissions",-1,&q,NULL)==SQLITE_OK&&sqlite3_step(q)==SQLITE_ROW);
@@ -100,6 +100,7 @@ int main(int argc,char **argv){
  grounded_case("combined room and hunger observation","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am in my laboratory. I am painfully hungry. I see Rosa Brandl.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I am painfully hungry. I see Rosa Brandl.') WHERE id='eo'",2);
  grounded_case("combined room and appetite observation","UPDATE memories SET text='I hear Rosa say: Do you need food?' WHERE id='mr';UPDATE memories SET text='I am in my laboratory. I could do with something to eat.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I could do with something to eat.') WHERE id='eo'",2);
  grounded_case("embedded appetite claim","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I recall the phrase I am painfully hungry. It was not my experience.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I recall the phrase I am painfully hungry. It was not my experience.') WHERE id='eo'",0);
+ grounded_case("explicit absence of fatigue","UPDATE memories SET text='I am in my laboratory. I am not tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I am not tired.') WHERE id='eo'",3);
  grounded_case("fatigue contradiction","UPDATE memories SET text='I hear Rosa say: Are you tired?' WHERE id='mr';UPDATE memories SET text='I feel worn out. I am not tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out. I am not tired.') WHERE id='eo'",0);
  grounded_case("hunger contradiction","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry. I am not hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry. I am not hungry.') WHERE id='eo'",0);
  grounded_case("independent negation","UPDATE memories SET text='I hear Rosa say: Are you tired?' WHERE id='mr';UPDATE memories SET text='I feel worn out. I am not hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out. I am not hungry.') WHERE id='eo'",1);

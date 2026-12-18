@@ -152,11 +152,15 @@ def verify_assembly(db,native):
             expected="I heard your question, but I cannot give you a reliable answer." if raw=="uncertainty_reply" else "Yes, I am tired."
             if raw=="grounded_condition_reply":
                 condition=audit.get("reply_condition",1)
-                assert condition in (1,2)
+                assert condition in (1,2,3)
                 if condition==2:
                     expected="Yes, I am hungry."
                     assert any(". "+cue+" " in ". "+observation.strip()+" " for cue in ("I am painfully hungry.","I could do with something to eat."))
                     questions=("Are you hungry?","Do you need food?")
+                elif condition==3:
+                    expected="No, I am not tired."
+                    assert ". I am not tired. " in ". "+observation.strip()+" "
+                    questions=("Are you tired?","Are you worn out?")
                 else:
                     assert "I feel worn out" in observation or "I am getting tired." in observation
                     questions=("Are you tired?","Are you worn out?")

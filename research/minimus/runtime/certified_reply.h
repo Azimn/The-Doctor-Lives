@@ -1,14 +1,16 @@
 /* Match an owned question to a current Corpus condition. Unknown or
  * unsupported questions retain the uncertainty response. */
 static const char co_reply_uncertainty_text[]="I heard your question, but I cannot give you a reliable answer.";
-enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY };
-static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry."};
+enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED };
+static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired."};
 static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
  sqlite3_stmt *q=NULL;int ok=0;
  if(sqlite3_prepare_v2(db,
   "SELECT coalesce((SELECT CASE "
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
   "AND (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0 THEN 1 "
+  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
+  "AND NOT (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')>0 THEN 3 "
   "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you hungry?', 'I hear '||json_extract(i.value,'$.actor')||' say: Do you need food?') "
   "AND (instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 OR instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0) AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0 THEN 2 END FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
   "JOIN main.memories heard ON heard.id=json_extract(p.value,'$.reply_candidate.memory_id') JOIN temp.rt10_memory_owned ho ON ho.id=heard.id "
@@ -25,7 +27,7 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
 static int co_reply_realize(sqlite3 *db,const char *policy,const char *key){
  sqlite3_stmt *q=NULL;char hash[65];int ok=0,grounded=0;const char *text;
  if(!co_reply_condition(db,policy,&grounded))goto done;
- if(grounded<CO_UNKNOWN||grounded>CO_HUNGRY)goto done;
+ if(grounded<CO_UNKNOWN||grounded>CO_NOT_TIRED)goto done;
  text=co_answers[grounded];
  hex_digest((const unsigned char*)text,strlen(text),hash);
  if(sqlite3_prepare_v2(db,"UPDATE main.emissions SET content=?2,content_sha256=?3 WHERE delivery_key=?1 AND state='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -41,7 +43,7 @@ static int co_reply_intention(sqlite3 *db,const char *policy,const char *key,con
  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.intent'),json_extract(value,'$.reply_condition') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(eq(q,0,"grounded_condition_reply")){
   if(sqlite3_column_type(q,1)==SQLITE_NULL)text=co_answers[CO_TIRED];
-  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)==CO_TIRED||sqlite3_column_int64(q,1)==CO_HUNGRY))text=co_answers[sqlite3_column_int(q,1)];
+  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)==CO_TIRED||sqlite3_column_int64(q,1)==CO_HUNGRY||sqlite3_column_int64(q,1)==CO_NOT_TIRED))text=co_answers[sqlite3_column_int(q,1)];
   else goto done;
  }
  else if(eq(q,0,"uncertainty_reply"))text=co_reply_uncertainty_text;
