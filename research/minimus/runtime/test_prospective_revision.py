@@ -22,6 +22,7 @@ class Revision(unittest.TestCase):
         CREATE TABLE meta(key,value);
         CREATE TABLE memories(id,text,active,external,evidence_class,source,created_tick,source_event_id);
         CREATE TEMP TABLE rt10_memory_owned(id);
+        CREATE TEMP TABLE cp_verified(pid,memory_id,status,tick);
         """)
     def add(self, i, tick, status, room="I am in my library.", owned=True):
         p, o, m = ("p"+str(i), "o"+str(i), "m"+str(i))
@@ -36,6 +37,8 @@ class Revision(unittest.TestCase):
             self.db.execute("INSERT INTO memories VALUES(?,?,?,?,?,?,?,?)",(ident,label,1,0,"lived_runtime_memory","epoch:"+kind+":"+"a"*32,t,ident))
             if owned:
                 self.db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(ident,))
+        if owned:
+            self.db.execute("INSERT INTO cp_verified VALUES(?,?,?,?)",(p,m,status,tick+1))
     def candidates(self, wake=100):
         return {r[0] for r in self.db.execute(query(),("epoch:",wake))}
     def test_suppression_and_recovery(self):
@@ -63,6 +66,7 @@ class Revision(unittest.TestCase):
         self.add(2,20,"broken")
         self.db.execute("UPDATE commitments SET updated_tick=25 WHERE id='p1'")
         self.db.execute("UPDATE memories SET created_tick=25 WHERE id='m1'")
+        self.db.execute("UPDATE cp_verified SET tick=25 WHERE pid='p1'")
         self.assertIn("p1",self.candidates())
     def test_missing_room_delimiter(self):
         self.add(1,10,"kept","Unknown room")

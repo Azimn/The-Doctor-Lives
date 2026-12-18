@@ -46,6 +46,10 @@ jobs:
 
       - name: Build canonical native runtime
         run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
+      - name: Native prospective lifecycle and scoped revision controls
+        run: |
+          make -C research/minimus/runtime CC=${{ matrix.cc }} prospective-controls
+          python research/minimus/runtime/test_prospective_revision.py
       - name: Authentic Tower acquisition, recurrent state and Affectus
         env:
           OPENBLAS_NUM_THREADS: '1'
