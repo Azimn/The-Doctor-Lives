@@ -1,0 +1,8 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+Situated dream SQL: empty history, immediate and earlier recall, chronology, epoch, ownership, factual promotion and report linkage passed
+Default dream association: temporal cue exclusion and restoration passed
+Situated policy: offer-specific lexical admission and dream lesion/restoration passed

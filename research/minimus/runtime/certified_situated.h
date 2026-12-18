@@ -747,8 +747,18 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
     assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,1);
    sqlite3_free(offer_context);if(!assessed)goto done;
   }
-  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3),json_extract(?2,'$.state_pressure.families.history.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL||sqlite3_column_type(q,2)==SQLITE_NULL)goto done;
   base=.20*sqlite3_column_double(q,0);specific=fmax(-.05,fmin(.05,sqlite3_column_double(q,1)));
+#ifdef RT_FAULT_TEST
+  {
+   /* Research control only: lesion context-history pressure at the final
+    * offer boundary, not the sealed observation, retrieval or memory. */
+   const char *probe=getenv("MINIMUS_TEST_TOWER_SPECIFIC_LESION");
+   if(probe&&!strcmp(probe,"history"))
+    specific=fmax(-.05,fmin(.05,sqlite3_column_double(q,1)-sqlite3_column_double(q,2)));
+   else if(probe&&!strcmp(probe,"all")) specific=0.;
+  }
+#endif
   sqlite3_finalize(q);q=NULL;
   dream_attention=0.;
   if(tower&&!co_offer_dream_attention(db,offers[i].text+8,&dream_attention,&dream_attention_id))goto done;
