@@ -76,7 +76,7 @@ static int co_tx_query(sqlite3 *db,sqlite3_stmt **q,const char *prefix,sqlite3_i
  "CASE WHEN origin.active=1 AND oo.id IS NOT NULL AND origin.external=0 "
  "AND origin.evidence_class='lived_runtime_memory' AND origin.created_tick=r.policy_tick "
  "AND substr(origin.source,1,length(?1)+12)=?1||'observation:' "
- "THEN origin.text ELSE NULL END prior,t.tick "
+ "THEN origin.text ELSE NULL END prior,t.tick,r.pid "
  "FROM ordered t LEFT JOIN reports r ON r.event_ref=t.id "
  "LEFT JOIN main.memories m ON m.id=r.memory_ref "
  "LEFT JOIN rt10_memory_owned own ON own.id=m.id "

@@ -53,3 +53,10 @@ $(BUILD_DIR)/first-person.so: ../m2/first_person.c ../m2/first_person.h ../m2/fp
 	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -shared -fPIC ../m2/first_person.c $(PCRE2_LIBS) -o "$@"
 $(BUILD_DIR)/first-person-cli: ../m2/first_person.c ../m2/first_person.h ../m2/fp_unicode.h $(PCRE2_DEP) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_FP_CLI ../m2/first_person.c $(PCRE2_LIBS) -o "$@"
+
+.PHONY: prospective-controls
+prospective-controls: $(BUILD_DIR)/test-prospective-lifecycle
+	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; PRETORIUS_EXPERIMENTAL_PROSPECTIVE=1 $(BUILD_DIR)/test-prospective-lifecycle "$$tmp/prospective-test.db"
+
+$(BUILD_DIR)/test-prospective-lifecycle: $(SOURCES) test_prospective_lifecycle.c $(PCRE2_DEP) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_RUNTIME_SHA256 test_prospective_lifecycle.c $(filter-out lifecycle.c,$(LIFECYCLE_UNITS)) $(SQLITE_LIBS) $(PCRE2_LIBS) -lm -o "$@"

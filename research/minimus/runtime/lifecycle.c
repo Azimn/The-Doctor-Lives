@@ -285,7 +285,10 @@ static int certified_query_file(const char *path,const char *file,const char *li
  ok=certified_retrieval_report(path,query,n,(sqlite3_int64)limit,1);
  done:if(f)fclose(f);free(query);return ok;
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0},appraisal={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i,certified=0;const char *cmd;
+#ifndef MINIMUS_CLI_ENTRY
+#define MINIMUS_CLI_ENTRY main
+#endif
+int MINIMUS_CLI_ENTRY(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Current c={0};Bytes input={0},appraisal={0};sqlite3_int64 expected=0,count=0;uint32_t endian=1;int mutating=0,ok=0,i,certified=0;const char *cmd;
  if(argc<3||sizeof(float)!=4||sizeof(double)!=8||FLT_RADIX!=2||*(unsigned char*)&endian!=1)goto usage;
  cmd=argv[1];
  if(!strcmp(cmd,"dialogue-moves")&&argc==3){
