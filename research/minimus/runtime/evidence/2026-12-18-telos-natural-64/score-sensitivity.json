@@ -1,0 +1,17 @@
+{
+  "decisions": 64,
+  "nonzero_prospective_ticks": [
+    114,
+    116,
+    120,
+    126,
+    128,
+    132,
+    134,
+    136,
+    140
+  ],
+  "arithmetic_winner_changes": [],
+  "ambiguous_ticks": [],
+  "actual_lesion_executed": false
+}
