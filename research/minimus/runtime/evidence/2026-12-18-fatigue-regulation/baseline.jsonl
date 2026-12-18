@@ -1,0 +1,2 @@
+{"experiment": "signed_fatigue_regulation", "reported": false, "regulatory": {"rest": 0.08, "sleep": 0.2, "read": 0.0}, "selected": "sleep", "motor_authority": false}
+{"experiment": "signed_fatigue_regulation", "reported": true, "regulatory": {"rest": 0.045, "sleep": 0.16, "read": 0.0}, "selected": "sleep", "motor_authority": false}

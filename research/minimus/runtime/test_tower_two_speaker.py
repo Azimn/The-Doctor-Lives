@@ -4,7 +4,7 @@ or substituted policy after initialization; real native acquisition and ACK.
 """
 import hashlib,hmac,json,pathlib,shutil
 
-def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False):
+def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, reported=False, regulation=False):
     out.mkdir()
     db=out/'dialogue.sqlite3';shutil.copyfile(initial,db)
     def digest():return hashlib.sha256(db.read_bytes()).hexdigest()
@@ -49,8 +49,25 @@ def exercise(initial, out, epoch, call, table, key, *, henry_fatigue=False, repo
     call('certified-tower-sense',db,epoch,'observation',revision[:48],int(tick)+1,'',file('observation',body),file('obs-token',token))
     tick,rev,cp,fp=state()
     packet=json.dumps([dict(key='converse',text=f'I could converse with {target}.',tendency='approach',regulatory=0)],separators=(',',':'))
+    if regulation:
+        packet=json.dumps([
+            dict(key='rest',text='I could rest for a while.',tendency='avoid',regulatory=0),
+            dict(key='sleep',text='I could sleep.',tendency='avoid',regulatory=0),
+            dict(key='read',text='I could read.',tendency='explore',regulatory=0),
+        ],separators=(',',':'))
     token=signed('MINIMUS:AS004:tower-situated:v1',epoch,'observation',revision,tick,rev,cp,fp,packet)
     selected=call('certified-tower-situated',db,epoch,'observation',revision,file('offers',packet),file('offer-token',token))
+    if regulation:
+        rows=selected['appraisal']['offer_appraisals']
+        scores={k:rows[k]['regulatory'] for k in ('rest','sleep','read')}
+        print(json.dumps(dict(experiment='signed_fatigue_regulation',reported=reported,
+              regulatory=scores,selected=selected['selected_action'],
+              motor_authority=selected['motor_authority'])),flush=True)
+        assert scores==({'rest':0.,'sleep':0.,'read':0.} if reported else
+                       {'rest':.08,'sleep':.20,'read':0.}),scores
+        assert not selected['motor_authority']
+        assert intent(rosa['event_id'])==before_rosa and intent(henry['event_id'])==before_henry
+        return
     assert selected['selected_action']=='converse'
     policy=selected['policy_id']
     preview=call('certified-tower-expression-preview',db,epoch,policy)

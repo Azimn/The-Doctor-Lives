@@ -1,0 +1,7 @@
+# Signed Tower regulation: owned versus reported fatigue
+
+Base: 1feae174d2765c07dd2c20d0b4ddf52c396cb071, which fixes the public reply but not action regulation. The added test runs inside test_native_tower_acquisition.py via test_tower_two_speaker.exercise(regulation=True). It uses independent copies of the same founder state, identical two-speaker intake and the same three signed offers: rest, sleep and read. Only the fatigue clause differs. This is an authored observation and offer fixture; no motor action or live visitor speech is exercised.
+
+Baseline: the visitor-attributed cue added 0.045 rest and 0.16 sleep pressure and selected sleep. The new regression failed as expected. Candidate: attributed fatigue added zero pressure and selected read. The genuine fatigue control still added 0.08 rest and 0.20 sleep pressure and selected sleep. Neither choice granted motor authority; neither pending question was consumed. The test locks the pressure differential rather than locking the overall winner, which could legitimately change if other appraisal factors change later.
+
+The C99 change in tower_regulation.c constrains fatigue interpretation to affirmative clauses in the fixed Tower observation format. It does not change the original pressure values or attempt to parse free-text quotations or negation. Hunger, intellectual appetite and supply handling are unchanged and are not qualified by this experiment. Conversation and parallel campaign branches remain untouched.
