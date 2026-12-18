@@ -170,7 +170,7 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
  * may prepare a greeting. Never render private Noesis text or fabricate ACK.
  * The caller owns the canonical transaction and seals the same journal. */
 #include "certified_reply.h"
-static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
+static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural,const char *addressed_memory){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
  sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL;
  const char *intent="question",*text="Good day. What brings you to the tower today?";
@@ -225,7 +225,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   "WITH eligible AS ( "
   " SELECT e.id event_id,m.id memory_id,json_extract(i.value,'$.actor') actor,json_extract(i.value,'$.content_sha256') digest "
   " FROM main.policy_decisions p "
-  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
+  " JOIN main.memories m ON m.id=?3 "
   " JOIN temp.rt10_memory_owned o ON o.id=m.id "
   " JOIN main.events e ON e.id=m.source_event_id "
   " JOIN main.meta i ON i.key='expression:event-intent:'||e.id "
@@ -255,7 +255,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   ") "
   "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',(SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible)) "
   " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
- ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_bind_text(q,3,addressed_memory,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
  /* PHASE141_REPLY_CANDIDATE_END */
  if(sqlite3_changes(db)==1){sqlite3_finalize(q);q=NULL;if(!co_reply_realize(db,policy,key))goto done;}
  ok=1;
@@ -600,7 +600,7 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
  * the current observation names that actor. This is private context, not
  * a claim that the actor is present or that any prior statement was true.
  * Keep the actual utterance out of the cue. */
-static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
+static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,const char *addressed_offer,char **cue,char **mid){
  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
@@ -613,14 +613,14 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " AND json_type(e.payload_json,'$.actor')='text'"
  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
- " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
+ " SELECT id,source,actor,created_tick FROM named WHERE (?4 IS NULL OR ?4 IN ('I could speak with '||actor||'.','I could converse with '||actor||'.')) AND EXISTS("
  " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
  " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
  " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
  " SELECT 1 FROM positions WHERE pos>0"
  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
+ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_text(q,4,addressed_offer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
@@ -660,7 +660,7 @@ static int co_offer_dream_attention(sqlite3 *db,const char *offer,double *pressu
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
- char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL,*dream_recall_id=NULL,*social_context=NULL,*social_recall_id=NULL,*dream_attention_id=NULL;
+ char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL,*dream_recall_id=NULL,*social_context=NULL,*social_recall_id=NULL,*addressed_cue=NULL,*addressed_memory=NULL,*dream_attention_id=NULL;
  double prospective_scores[32]={0};int prospective_added=0;
  char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,dream_attention=0.,best=0.;int n=0,i,winner=-1,ok=0;
@@ -696,7 +696,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  builder=sqlite3_str_new(db);if(!builder||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
  sqlite3_str_appendall(builder,observation);
  if(tower){
-  if(!co_situated_social_recall(db,id,observation,wake,&social_context,&social_recall_id))goto done;
+  if(!co_situated_social_recall(db,id,observation,wake,NULL,&social_context,&social_recall_id))goto done;
   if(social_context)sqlite3_str_appendall(builder,social_context);
  }
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
@@ -794,7 +794,12 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  sqlite3_finalize(q);q=NULL;
  if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||(tower&&tt_reserve(db,pid,offers[winner].key,wake)!=1)||(tower&&!cp_reserve(db,pid,offers[winner].key,prospective_audit,wake,&prospective_added))||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5+prospective_added)goto done;
  sqlite3_finalize(q);q=NULL;
- if(tower&&!strcmp(offers[winner].key,"converse")&&!expression_prepare_conversation(db,pid,id,wake,c->tick))goto done;
+ /* Private appraisal recall may name a different visitor. When preparing
+  * public speech, repeat the certified lookup for the winning addressee. */
+ if(tower&&!strcmp(offers[winner].key,"converse")){
+  if(!co_situated_social_recall(db,id,observation,wake,offers[winner].text,&addressed_cue,&addressed_memory)||
+     !expression_prepare_conversation(db,pid,id,wake,c->tick,addressed_memory))goto done;
+ }
  rt_fault("situated-decision");
  if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5+prospective_added||after.count!=b->count+3+prospective_added||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET revision=?1,history_head=?2,generation=?3 WHERE id=1 AND generation=?4 AND neural_tick=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.rev)||!TEXT(2,after.head)||!INT(3,c->generation+1)||!INT(4,c->generation)||!INT(5,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
@@ -806,6 +811,6 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  puts(result);ok=1;
  done:sqlite3_finalize(q);co_free_offers(offers);minimus_fp_free(fp);release_boundary(&mid);release_boundary(&after);release_bytes(&token);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
- sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);sqlite3_free(conclave_context);sqlite3_free(dream_recall_id);sqlite3_free(social_context);sqlite3_free(social_recall_id);sqlite3_free(dream_attention_id);return ok;
+ sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);sqlite3_free(conclave_context);sqlite3_free(dream_recall_id);sqlite3_free(social_context);sqlite3_free(social_recall_id);sqlite3_free(addressed_cue);sqlite3_free(addressed_memory);sqlite3_free(dream_attention_id);return ok;
 }
 #endif

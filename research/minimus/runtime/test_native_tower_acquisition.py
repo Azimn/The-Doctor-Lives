@@ -43,6 +43,7 @@ def run(a):
     from test_tower_two_speaker import exercise as exercise_two_speaker
     exercise_two_speaker(initial,a.out/'named-correct-target',epoch,call,table,KEY,henry_fatigue=True,named=True)
     exercise_two_speaker(initial,a.out/'named-wrong-target',epoch,call,table,KEY,hunger=True,reported=True,named=True)
+    exercise_two_speaker(initial,a.out/'interrupted-target',epoch,call,table,KEY,henry_fatigue=True,named=True,interrupted=True)
     exercise_two_speaker(initial,a.out/'two-speaker',epoch,call,table,KEY)
     exercise_two_speaker(initial,a.out/'henry-own-fatigue',epoch,call,table,KEY,henry_fatigue=True)
     exercise_two_speaker(initial,a.out/'henry-reported-fatigue',epoch,call,table,KEY,henry_fatigue=True,reported=True)

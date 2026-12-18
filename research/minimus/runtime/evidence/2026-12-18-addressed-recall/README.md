@@ -1,0 +1,7 @@
+# Resume an earlier visitor's question after a second visitor interrupts
+
+Parent: 51e52d3155c8869a31ccbcb0e3d139e395ae0f06, the isolated addressee guard. Parallel campaign tip inspected: 7f38646 (contradictory observations); the campaign was not changed.
+
+The signed two-speaker fixture admits Rosa's opening question, Henry's question about Pretorius's fatigue, and a newer Rosa question about the door. Both visitors are named in the observation, but the authenticated winning offer names Henry. Baseline: the addressee guard correctly prevents Rosa's question from being answered, but general social recall finds Rosa and Henry receives a generic condition report instead of an answer. Candidate: Expression repeats the certified encounter lookup filtered to the exact winning offer. It binds Henry's question, delivers "Yes, I am tired." and closes only Henry's question after signed ACK and cold replay. Rosa’s older record stays superseded and her newer, eligible question stays unresolved. The prior wrong-target and sole-target controls are retained.
+
+Private appraisal recall is left intact. The targeted lookup retains observation mention, epoch, provenance, protected-tag, and native receipt requirements; the existing question and ACK checks still govern public resolution. The lookup uses the latest verified encounter for the named actor, not arbitrary historical questions. A newer ineligible encounter from the same actor may still cause abstention. This is signed, controlled written dialogue, not unscripted conversational quality or live Tower delivery.

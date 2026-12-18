@@ -1,0 +1,5 @@
+{"experiment": "named_reply_target", "offer": "Henry Frankenstein", "quoted": null, "interrupted": false, "bound": "Henry Frankenstein", "preview": "Yes, I am tired."}
+{"experiment": "named_reply_target", "offer": "Rosa Brandl", "quoted": "Henry Frankenstein", "interrupted": false, "bound": null, "preview": "Good day. What brings you to the tower today?"}
+{"experiment": "named_reply_target", "offer": "Henry Frankenstein", "quoted": null, "interrupted": true, "bound": "Henry Frankenstein", "preview": "Yes, I am tired."}
+{"experiment": "controlled_signed_two_speaker_native", "rosa_intent": "defer", "henry_intent": "consider_reply", "target": "Henry Frankenstein", "reported": false, "actual_delivered": "Yes, I am tired.", "grounded_reply_qualified": true, "other_visitor_preserved": true, "interrupted": true, "cold_ack_replay": true, "authentic_provider_speech": false, "natural_selection": false}
+{"authentic_tower_acquisitions": 3, "neural_max_abs_error": 1.1920928955078125e-07, "weather_ticks": 3, "crash_controls": 3, "host_refusals": 4, "motor_authority": false}

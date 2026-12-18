@@ -1,0 +1,3 @@
+{"experiment": "named_reply_target", "offer": "Henry Frankenstein", "quoted": null, "interrupted": false, "bound": "Henry Frankenstein", "preview": "Yes, I am tired."}
+{"experiment": "named_reply_target", "offer": "Rosa Brandl", "quoted": "Henry Frankenstein", "interrupted": false, "bound": null, "preview": "Good day. What brings you to the tower today?"}
+{"experiment": "named_reply_target", "offer": "Henry Frankenstein", "quoted": null, "interrupted": true, "bound": null, "preview": "Good day. I am rather tired at present."}
