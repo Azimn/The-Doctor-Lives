@@ -26,13 +26,31 @@ static int mn_overlap(const char *cue,const char *detail,size_t len,uint32_t *co
   (*count)++;if(mn_contains(detail,len,cue+j,i-j))(*common)++;
  }return 1;
 }
+/* Apostrophes inside ASCII words are not quotation boundaries. Delimiters,
+ * including ambiguous apostrophes at word edges, still preserve attribution. */
+static int mn_has_quote(const char *text,size_t n){
+ size_t i,width;const unsigned char *p=(const unsigned char*)text;
+ for(i=0;i<n;i++){
+  width=0;
+  if(p[i]=='"')return 1;
+  if(p[i]=='\'')width=1;
+  else if(n-i>=3&&p[i]==0xe2&&p[i+1]==0x80){
+   if(p[i+2]==0x98||p[i+2]==0x9c||p[i+2]==0x9d)return 1;
+   if(p[i+2]==0x99)width=3;
+  }
+  if(!width)continue;
+  if(i==0||i+width>=n||!mn_ascii_letter(p[i-1])||!mn_ascii_letter(p[i+width]))return 1;
+  i+=width-1;
+ }
+ return 0;
+}
 /* Same extractive _root policy: split after sentence punctuation and Unicode
  * whitespace only before I/My followed by whitespace. Limit to eight details. */
 static size_t mn_parts(const char *text,const char **parts,size_t *lengths){
  size_t i=0,start=0,end,n=strlen(text),k=0,old,after;uint32_t cp;
  if(!n||n>65536)return 0;
  /* Quoted accounts stay whole rather than extracting a speaker-less claim. */
- if(strchr(text,'"')||strchr(text,'\'')||strstr(text,"\xe2\x80\x9c")||strstr(text,"\xe2\x80\x9d")||strstr(text,"\xe2\x80\x98")||strstr(text,"\xe2\x80\x99")){parts[0]=text;lengths[0]=n;return 1;}
+ if(mn_has_quote(text,n)){parts[0]=text;lengths[0]=n;return 1;}
  while(i<n){if(!sd_utf8((const unsigned char*)text,n,&i,&cp))return 0;
   if(cp!='.'&&cp!='!'&&cp!='?')continue;
   end=i;after=i;
