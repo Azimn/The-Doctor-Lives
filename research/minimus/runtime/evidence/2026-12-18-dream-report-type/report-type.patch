@@ -1,0 +1,17 @@
+--- a/research/minimus/runtime/tower_phanta_life.h
++++ b/research/minimus/runtime/tower_phanta_life.h
+@@ -90,8 +90,13 @@
+  if(sqlite3_prepare_v2(db,"INSERT INTO meta(key,value) VALUES(?1,json_object('version','minimus-compact-native-v1','source_memory_id',?2,'source_sha256',?3,'operation',?4,'night',?5,'rhythm',?6,'report',?7,'recall_strength',?8,'impact',CASE WHEN ?4='sleep' THEN ?11 ELSE NULL END,'recall_model',CASE WHEN ?4='sleep' THEN 'undertow-v2-beta-v05' ELSE 'compact-waking' END,'cue_ids',json_array(?9,?10),'epistemic_status',CASE WHEN ?4='sleep' THEN 'dreamed_not_lived' ELSE 'hypothetical_only' END,'factual_memory_eligible',json('false'),'world_authority',json('false'),'motor_authority',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,mid)||!TEXT(3,digest)||!TEXT(4,op)||!INT(5,night)||!INT(6,mode)||!TEXT(7,report)||sqlite3_bind_double(q,8,value)!=SQLITE_OK||!TEXT(9,ids[i])||!TEXT(10,ids[chosen])||sqlite3_bind_double(q,11,impact)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(sleep){
+-  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key,json_extract(value,'$.impact') FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
++  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.night'),json_extract(value,'$.recall_strength'),json_extract(value,'$.report'),key,json_extract(value,'$.impact'),json_type(value,'$.report') FROM meta WHERE substr(key,1,length('phantasmagorium:minimus-event:'))='phantasmagorium:minimus-event:' AND json_extract(value,'$.operation')='sleep' ORDER BY json_extract(value,'$.night') DESC LIMIT 90",-1,&q,NULL)!=SQLITE_OK)goto done;
+   while((rc=sqlite3_step(q))==SQLITE_ROW){
++   /* JSON scalars and containers can be coerced to C strings by SQLite.
++    * A nonempty, genuine report string is required before recall. */
++   if(sqlite3_column_type(q,5)!=SQLITE_TEXT||!(v=col_text(q,5))||strcmp(v,"text")||
++      sqlite3_column_type(q,2)!=SQLITE_TEXT||!(v=col_text(q,2))||!*v||
++      sqlite3_column_bytes(q,2)!=(int)strlen(v))goto done;
+    if(nn>=90||!(v=col_text(q,2))||!(journal[nn]=sqlite3_mprintf("%s",v))||!(v=col_text(q,3))||!(journal_key[nn]=sqlite3_mprintf("%s",v)))goto done;
+    /* Validate raw journal values before coercion, subtraction or decay. */
+    if(sqlite3_column_type(q,0)!=SQLITE_INTEGER||(sqlite3_column_type(q,1)!=SQLITE_FLOAT&&sqlite3_column_type(q,1)!=SQLITE_INTEGER))goto done;
