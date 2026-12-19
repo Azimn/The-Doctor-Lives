@@ -246,6 +246,70 @@ def verify_native_p4(db):
     assert rows,"No authentic earlier selected memory activated P4"
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
 
+def p4_checkpoint_probe(a, db, world, epoch, key, native):
+    """Fork only an authenticated private test-world snapshot; never dispatch an arm."""
+    def copy_pair(source_db, source_world, path):
+        path.mkdir()
+        d, w = path/"native.sqlite3", path/"world.json"
+        frozen_copy(source_db,d)
+        shutil.copyfile(source_world,w)
+        for suffix in (".snapshots",".events"):
+            sidecar=source_world.with_name(source_world.name+suffix)
+            if sidecar.is_dir():
+                shutil.copytree(sidecar,w.with_name(w.name+suffix))
+        return d,w
+    def run(d,w,mode,lesion):
+        env=dict(os.environ,PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4="1",
+                 PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(lesion))
+        result=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),mode],
+                env=env,capture_output=True,text=True,timeout=180,check=True)
+        return json.loads(result.stdout)
+    def digest(p):
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    original=(digest(db),digest(world))
+    seed_db,seed_world=copy_pair(db,world,a.out/"p4-matched-seed")
+    observed=run(seed_db,seed_world,"observe",0)
+    assert observed["observed_only"] and observed["pending"] is None
+    observation_source="virtual-world:small-tower:"+epoch+":observation:"+observed["observation_event_id"]
+    (observation_memory,observation_event),=table(seed_db,"SELECT id,source_event_id FROM memories WHERE source=? AND external=0",(observation_source,))
+    prior={pid for pid, in table(seed_db,"SELECT id FROM policy_decisions WHERE trigger='situated-context'")}
+    seed=(digest(seed_db),digest(seed_world))
+    fingerprint=native("certified-fingerprint",seed_db)["state_sha256"]
+    arms={}
+    for label,lesion in (("intact",0),("lesion",1),("sham",0),("restored",0)):
+        d,w=copy_pair(seed_db,seed_world,a.out/("p4-matched-"+label))
+        assert digest(w)==seed[1] and native("certified-fingerprint",d)["state_sha256"]==fingerprint
+        result=run(d,w,"reserve",lesion)
+        assert result["admitted"]==[] and result["reserved_only"]
+        pending=result["pending"]
+        raw,=table(d,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(pending["policy"],))[0]
+        situated=json.loads(raw)
+        assert situated["observation_memory_id"]==observation_memory
+        assert table(d,"SELECT source_event_id FROM memories WHERE id=?",(observation_memory,))==[(observation_event,)]
+        pid=situated["abstract_policy_id"]
+        assert pid not in prior
+        selected,pressure=table(d,"SELECT selected_record_ids_json,state_pressure_json FROM policy_decisions WHERE id=?",(pid,))[0]
+        abstract=json.loads(pressure)
+        recalled=abstract.get("mnemosyne_p4")
+        if recalled:
+            mid=recalled["memory_id"]
+            assert json.loads(selected)[recalled["selected_slot"]]==mid
+            bound,=table(d,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:acquisition:"+mid,))[0]
+            assert json.loads(bound)["memory_binding"]["fingerprint"]==recalled["protected_fingerprint"]
+        arms[label]=dict(query=abstract["raw_decision_text_sha256"],observation=situated["observation_memory_id"],
+                         selected=json.loads(selected),
+                         recalled_source=recalled["memory_id"] if recalled else None,
+                         choice=pending["choice"])
+    assert arms["intact"]==arms["sham"]==arms["restored"],arms
+    assert all(v["observation"]==arms["intact"]["observation"] and
+               v["query"]==arms["intact"]["query"] for v in arms.values()),arms
+    assert seed==(digest(seed_db),digest(seed_world))
+    assert original==(digest(db),digest(world))
+    print(json.dumps(dict(experiment="p4-matched-context-attention", arms=arms,
+                          changed_source=arms["intact"]["recalled_source"]!=arms["lesion"]["recalled_source"],
+                          exact_sham_restoration=True, dispatch=False)),flush=True)
+
 def main(a):
     sys.path.insert(0,str(a.root))
     from doctor_lives.small_tower import initialize_tower, SmallTowerSource
@@ -689,7 +753,14 @@ S.save(file,s);"""
         return
     if a.natural:
         assert not a.fail_sleep and not a.progress_controls
-        run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
+        wake_count=0
+        def checked_host():
+            nonlocal wake_count
+            if a.p4_matched_checkpoint and wake_count==a.p4_matched_checkpoint:
+                p4_checkpoint_probe(a,db,world,epoch,key,native)
+            wake_count+=1
+            return host()
+        run_natural_life(a,db,provider,epoch,native,checked_host,assert_progress,verify_lived_appraisals)
         if a.mnemosyne_p4:verify_native_p4(db)
         # Independent arithmetic over the original verified save, not the
         # host's signed aggregate or event cursor.
@@ -1099,6 +1170,7 @@ if __name__=='__main__':
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
     p.add_argument('--mnemosyne-p4',action='store_true')
+    p.add_argument('--p4-matched-checkpoint',type=int,default=0)
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--prospective-linked-failure',action='store_true')
@@ -1108,6 +1180,8 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.p4_matched_checkpoint and (not a.mnemosyne_p4 or not 1<=a.p4_matched_checkpoint<a.cycles):
+        p.error('--p4-matched-checkpoint requires --mnemosyne-p4 and a checkpoint before the last cycle')
     if a.mnemosyne_p4:
         if not a.natural:p.error('--mnemosyne-p4 requires --natural')
         os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4']='1'
