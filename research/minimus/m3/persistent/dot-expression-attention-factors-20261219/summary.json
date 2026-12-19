@@ -1,0 +1,200 @@
+[
+  {
+    "prior": [
+      "sleep",
+      "move_library"
+    ],
+    "branches": {
+      "off": {
+        "winner": "read",
+        "read": 0.0352940955076681,
+        "bedchamber": 0.0275595892740341,
+        "direct_changed_vs_off": 0,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "full": {
+        "winner": "move_bedchamber",
+        "read": 0.0237512707936906,
+        "bedchamber": 0.0270420525570568,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "identity_only": {
+        "winner": "move_bedchamber",
+        "read": 0.026132120949459,
+        "bedchamber": 0.0267620295679559,
+        "direct_changed_vs_off": 17,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "rehearsal_only": {
+        "winner": "read",
+        "read": 0.0316613831727801,
+        "bedchamber": 0.0279476839123994,
+        "direct_changed_vs_off": 8,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "both_removed": {
+        "winner": "read",
+        "read": 0.0352940955076681,
+        "bedchamber": 0.0275595892740341,
+        "direct_changed_vs_off": 0,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "sham": {
+        "winner": "move_bedchamber",
+        "read": 0.0237512707936906,
+        "bedchamber": 0.0270420525570568,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "restored": {
+        "winner": "move_bedchamber",
+        "read": 0.0237512707936906,
+        "bedchamber": 0.0270420525570568,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      }
+    }
+  },
+  {
+    "prior": [
+      "sleep",
+      "move_library"
+    ],
+    "branches": {
+      "off": {
+        "winner": "read",
+        "read": 0.0353035108538411,
+        "bedchamber": 0.0275601982561175,
+        "direct_changed_vs_off": 0,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "full": {
+        "winner": "move_bedchamber",
+        "read": 0.0237627804911831,
+        "bedchamber": 0.0270431143944054,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "identity_only": {
+        "winner": "move_bedchamber",
+        "read": 0.0261455076620434,
+        "bedchamber": 0.0267629306011238,
+        "direct_changed_vs_off": 17,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "rehearsal_only": {
+        "winner": "read",
+        "read": 0.0316694709730322,
+        "bedchamber": 0.027948391343078,
+        "direct_changed_vs_off": 8,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "both_removed": {
+        "winner": "read",
+        "read": 0.0353035108538411,
+        "bedchamber": 0.0275601982561175,
+        "direct_changed_vs_off": 0,
+        "ranking": [
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_bedchamber",
+          "move_kitchen"
+        ]
+      },
+      "sham": {
+        "winner": "move_bedchamber",
+        "read": 0.0237627804911831,
+        "bedchamber": 0.0270431143944054,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      },
+      "restored": {
+        "winner": "move_bedchamber",
+        "read": 0.0237627804911831,
+        "bedchamber": 0.0270431143944054,
+        "direct_changed_vs_off": 18,
+        "ranking": [
+          "move_bedchamber",
+          "read",
+          "diary",
+          "move_laboratory",
+          "move_kitchen"
+        ]
+      }
+    }
+  }
+]
