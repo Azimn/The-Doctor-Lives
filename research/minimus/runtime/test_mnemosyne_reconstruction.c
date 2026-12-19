@@ -58,7 +58,41 @@ static void fixture(sqlite3 *db){Boundary b={0};char *statement;
  statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",RAW,RAW);assert(statement);sql(db,statement);sqlite3_free(statement);
  sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)RAW,strlen(RAW),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);late_selection(db);contextual_attention(db);
+/* P5/P6 integrated via the same selected policy, private thought, and
+ * canonical history transaction. No new episode or evidence row. */
+static void p5_p6(sqlite3 **connection,const char *path){
+ sqlite3 *db=*connection;Current c={0};Boundary b={0};HearingTime stamp={0};char *s,*thought,*again,finger[65];MnTrace t;double cues[16]={0},scores[6];int source,certainty,p6=mn_p6_enabled();
+ check(mn_source_score(cues,scores,&source,&certainty)&&source==6&&certainty==0,"zero subjective cues remain unknown");
+ cues[15]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==5&&certainty==0,"dream signature independent of objective provenance");
+ cues[15]=0.;cues[12]=1.;cues[0]=1.;cues[5]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==1,"social cues favor told source");
+ cues[12]=0.;cues[13]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==2,"textual cues favor read source");
+ cues[13]=0.;cues[1]=1.;cues[2]=1.;cues[3]=1.;cues[4]=1.;cues[6]=1.;cues[7]=1.;cues[11]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==0&&certainty==3,"rich coherent cues favor lived with high certainty");
+ sql(db,"BEGIN IMMEDIATE");scope(db);check(co_memory_fingerprint(db,"m",finger),"protected root source");
+ s=project(db,SEL,"brass telescope",1);check(has(s,"mnemosyne_p5")&&has(s,"subjective_source\":\"unknown\"")&&has(s,"finalized_text"),"P5 finalizes actual selected P4 with fallible attribution");
+ check(has(s,"MN-N03:P6A")==p6,"P6 is independently lesionable");
+ thought=rt11_thought(db,s,1);check(thought&&has(thought,"I can call to mind the following:")&&has(thought,"brass telescope"),"finalized P5 text actually reaches private thought");
+ check(mn_trace_load(db,"m",finger,&t)&&t.version==0,"projection alone does not persist a trace");
+ strcpy(stamp.utc,"2026-12-18T00:00:00Z");c.tick=2;
+ check(rt11_persist_thought(db,&c,&b,2,"fixture","p5a","t5a",s,thought,&stamp,1,co_append_entry),"P5 admission and version receipt share native transaction");
+ check(mn_trace_load(db,"m",finger,&t)&&t.version==p6,"same transaction admits only eligible successor");
+ sql(db,"ROLLBACK");check(mn_trace_load(db,"m",finger,&t)&&t.version==0,"rollback removes version along with thought");
+ sql(db,"BEGIN IMMEDIATE");scope(db);again=project(db,SEL,"brass telescope",1);check(!strcmp(s,again),"restoration exact projection");
+ check(rt11_persist_thought(db,&c,&b,2,"fixture","p5a","t5a",again,thought,&stamp,1,co_append_entry),"replay after rollback admits one occurrence");sql(db,"COMMIT");sqlite3_free(again);
+ check(sqlite3_close(db)==SQLITE_OK,"close native store");db=NULL;assert(sqlite3_open(path,&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);*connection=db;
+ check(mn_trace_load(db,"m",finger,&t)&&t.version==p6,"cold reopen validates lineage");
+ check((t.quality[0]>.6)==p6,"donor strengthening changes only enabled trace");
+ sql(db,"BEGIN IMMEDIATE");scope(db);again=project(db,SEL,"brass telescope",1);check((strcmp(s,again)!=0)==p6,"next recall consumes persisted trace quality");
+ sqlite3_free(thought);thought=rt11_thought(db,again,1);check(thought!=NULL,"second recall renders");check(rt11_persist_thought(db,&c,&b,3,"fixture","p5b","t5b",again,thought,&stamp,1,co_append_entry),"second recall admits next version");
+ check(mn_trace_load(db,"m",finger,&t)&&t.version==2*p6,"second successor chains to exact parent");
+ check(!rt11_persist_thought(db,&c,&b,3,"fixture","p5b","t5b",again,thought,&stamp,1,co_append_entry),"duplicate occurrence refused");sql(db,"COMMIT");
+ if(p6){sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p6.parent','forged') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"forged lineage rejected");sql(db,"ROLLBACK");check(mn_trace_load(db,"m",finger,&t)&&t.version==2,"restored lineage validates");
+ sql(db,"BEGIN IMMEDIATE;DELETE FROM policy_decisions WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"missing successor cannot reset protected lineage");sql(db,"ROLLBACK");
+ sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p5.subjective_source','lived') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"changed subjective attribution breaks sealed receipt");sql(db,"ROLLBACK");}
+ check(truth(db,"SELECT count(*)=1 FROM memories")&&truth(db,"SELECT count(*)=1 FROM events"),"no extra memory, world event or fact created");
+ sql(db,"BEGIN");check(co_memory_fingerprint(db,"m",c.hash)&&!strcmp(c.hash,finger),"protected original bytes unchanged");sql(db,"ROLLBACK");
+ sqlite3_free(s);sqlite3_free(again);sqlite3_free(thought);
+}
+int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");

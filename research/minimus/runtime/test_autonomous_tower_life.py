@@ -197,6 +197,39 @@ def verify_assembly(db,native):
                           assembly_expression_acknowledged=len(conversations))),flush=True)
     return len(reads),len(conversations)
 
+def verify_native_p5_p6(db):
+    """Check actual finalized, selected recollection and protected successors."""
+    rows = table(db, """SELECT p.id,t.id,p.state_pressure_json,t.text,
+        json_extract(p.state_pressure_json,'$.mnemosyne_p5')
+        FROM policy_decisions p JOIN thoughts t ON t.generated_by='neural_policy:'||p.id
+        WHERE json_type(p.state_pressure_json,'$.mnemosyne_p4')='object'
+        ORDER BY p.tick,p.id""")
+    assert rows, "No actual P4 candidate reached P5/P6"
+    traces = {}
+    for pid, tid, raw, thought, p5raw in rows:
+        audit = json.loads(raw)
+        p4, p5, p6 = (audit[k] for k in ("mnemosyne_p4","mnemosyne_p5","mnemosyne_p6"))
+        assert p5["awareness"] == "conscious" and p5["finalized_text"] in thought, pid
+        assert p5["subjective_source"] in ("lived","told","read","imagined","inferred","dreamed","unknown"), pid
+        assert not p5["world_fact_created"] and not p6["world_fact_created"], pid
+        hist = table(db,"SELECT value FROM meta WHERE key=?",("ipseity:tower-history:thought:"+tid,))
+        assert len(hist)==1,pid
+        line = json.loads(hist[0][0])["content"][1]
+        assert line["mode"]=="recollection" and line["organ"]=="Mnemosyne",pid
+        assert line["text"]==p5["finalized_text"] and line["attribution"]==p5["subjective_source"],pid
+        assert line["source_refs"]==[p4["memory_id"],p4["source_event_id"],p5["candidate_sha256"],hashlib.sha256(p5raw.encode()).hexdigest(),p6["successor"]],pid
+        assert p5["candidate_sha256"]==p6["candidate_sha256"],pid
+        prev = traces.get(p4["memory_id"])
+        old = prev["quality"] if prev else [.6,.6,.5]
+        assert p6["version"]==(prev["version"]+1 if prev else 1),pid
+        if prev:
+            assert p6["parent"]==prev["successor"],pid
+        for before, after, cap in zip(old,p6["quality"],[.02,.04,.03]):
+            assert before <= after <= before+cap+1e-12,pid
+        traces[p4["memory_id"]] = p6
+    print(json.dumps(dict(native_p5_admissions=len(rows),native_p6_successors=len(rows),
+                          native_p6_distinct_lineages=len(traces),full_organ_qualified=False)),flush=True)
+
 def verify_native_p4(db):
     """Verify actual policy-selected, older source-linked reconstructed thoughts."""
     rows=table(db,"SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,t.text "
@@ -691,6 +724,7 @@ S.save(file,s);"""
         assert not a.fail_sleep and not a.progress_controls
         run_natural_life(a,db,provider,epoch,native,host,assert_progress,verify_lived_appraisals)
         if a.mnemosyne_p4:verify_native_p4(db)
+        if a.mnemosyne_p5_p6:verify_native_p5_p6(db)
         # Independent arithmetic over the original verified save, not the
         # host's signed aggregate or event cursor.
         ledger_js="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
@@ -1099,6 +1133,7 @@ if __name__=='__main__':
     p.add_argument('--fail-sleep',action='store_true')
     p.add_argument('--natural',action='store_true')
     p.add_argument('--mnemosyne-p4',action='store_true')
+    p.add_argument('--mnemosyne-p5-p6',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--prospective-linked-failure',action='store_true')
@@ -1108,6 +1143,10 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.mnemosyne_p5_p6:
+        a.mnemosyne_p4=True
+        os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P5']='1'
+        os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6']='1'
     if a.mnemosyne_p4:
         if not a.natural:p.error('--mnemosyne-p4 requires --natural')
         os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4']='1'

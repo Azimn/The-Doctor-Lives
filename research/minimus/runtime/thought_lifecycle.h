@@ -24,7 +24,7 @@ static char *rt11_render(void *fp,const char *text,const char *cls,const char *c
 }
 static char *rt11_thought(sqlite3 *db,const char *selection,int certified){
  sqlite3_stmt *q=NULL;void *fp=minimus_fp_new();char *lead=NULL,*second=NULL,*recall=NULL,*text=NULL,*line,*combined;int rc,n=0;
- if(!fp||sqlite3_prepare_v2(db,"SELECT CASE WHEN j.key IN (0,1,2,3) AND m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') THEN json_extract(?1,'$.state_pressure.mnemosyne_p4.candidate_text') ELSE m.text END,c.autobiographical_class,c.material_category,coalesce(m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') AND CAST(j.key AS INTEGER)=json_extract(?1,'$.state_pressure.mnemosyne_p4.selected_slot'),0) FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
+ if(!fp||sqlite3_prepare_v2(db,"SELECT CASE WHEN j.key IN (0,1,2,3) AND m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') THEN coalesce(json_extract(?1,'$.state_pressure.mnemosyne_p5.finalized_text'),json_extract(?1,'$.state_pressure.mnemosyne_p4.candidate_text')) ELSE m.text END,c.autobiographical_class,c.material_category,coalesce(m.id=json_extract(?1,'$.state_pressure.mnemosyne_p4.memory_id') AND CAST(j.key AS INTEGER)=json_extract(?1,'$.state_pressure.mnemosyne_p4.selected_slot'),0) FROM json_each(?1,'$.selected_record_ids') j JOIN memories m ON m.id=j.value LEFT JOIN memory_classifications c ON c.memory_id=m.id ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){const char *raw=col_text(q,0);if(!raw||!(line=rt11_render(fp,raw,col_text(q,1),col_text(q,2),certified)))goto done;if(n==0)lead=line;else if(n==1)second=line;else if(sqlite3_column_int(q,3)&&!recall)recall=line;else sqlite3_free(line);n++;}
  if(rc!=SQLITE_DONE||n>4)goto done;
  if(!lead)text=sqlite3_mprintf("I do not feel any particular thought holding my attention right now.");
@@ -52,7 +52,7 @@ static int rt11_persist_thought(sqlite3 *db,Current *c,const Boundary *mid,sqlit
  key=sqlite3_mprintf(PREFIX "thought:%s",tid);if(!key)goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','internal_thought','organ','Noesis','source_refs',json((SELECT json_group_array(value) FROM (SELECT ?1 value,0 ord UNION ALL SELECT ?2,1 UNION ALL SELECT value,CAST(key AS INTEGER)+2 FROM json_each(?3,'$.selected_record_ids') ORDER BY ord))),'text',?4))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tid)||!TEXT(2,pid)||!TEXT(3,selection)||!TEXT(4,text)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
- if(certified){if(!append_entry||!append_entry(db,key,"private_thought",content,NULL,tick))goto done;}
+ if(certified){if(!mn_history_recollection(db,selection,text,&content)||!append_entry||!append_entry(db,key,"private_thought",content,NULL,tick))goto done;}
  else if(sqlite3_prepare_v2(db,"SELECT minimus_pack_append(?1,'private_thought',?2,?3,?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,content)||!TEXT(3,mid->head)||!INT(4,tick)||sqlite3_step(q)!=SQLITE_ROW||!col_text(q,0))goto done;
  sqlite3_finalize(q);q=NULL;
 

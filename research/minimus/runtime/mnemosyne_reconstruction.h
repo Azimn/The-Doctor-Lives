@@ -49,9 +49,10 @@ static void mn_trim(const char **part,size_t *length){
  while(i<*length){old=i;if(!sd_utf8((const unsigned char*)*part,*length,&i,&cp))return;if(!rt11_space(cp)){if(!seen)start=old;end=i;seen=1;}}
  *part+=start;*length=end-start;while(*length&&(*part)[*length-1]=='.')(*length)--;
 }
-static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const char *mid,const char *finger,const char *event,char **receipt){
+#include "mnemosyne_source.h"
+static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const char *mid,const char *finger,const char *event,const MnTrace *trace,char **receipt){
  static const char *ids[]={"detail-0","detail-1","detail-2","detail-3","detail-4","detail-5","detail-6","detail-7"};
- static const double quality[]={.6,.6,.5};
+ const double *quality=trace->quality;
  const char *parts[8],*scene[4];size_t lengths[8],sizes[4],needed,n,i,j;MnInput in[8];MnOutput out[8];uint32_t selected[8],count=0;double confidence;int vivid,flags,ok=0;char *body=NULL,*details=NULL;sqlite3_stmt *q=NULL;sqlite3_str *json=NULL;void *fp=NULL;const char *v;
  *receipt=NULL;n=mn_parts(text,parts,lengths);if(!n)return 0;
  for(i=0;i<n;i++){in[i]=(MnInput){ids[i],0,0,0,{.6,1.,.6,1.,.5,1.,1.}};if(!mn_overlap(cue,parts[i],lengths[i],&in[i].common,&in[i].cues))goto done;}
@@ -69,11 +70,59 @@ static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const ch
  ok=1;
  done:sqlite3_finalize(q);minimus_fp_free(fp);sqlite3_free(body);sqlite3_free(details);if(json)sqlite3_free(sqlite3_str_finish(json));return ok;
 }
+/* Reference root cue terms use ASCII alphabetic runs of length >=4.
+ * No provenance class is supplied to source scoring. */
+static double mn_root_match(const char *cue,const char *text){
+ size_t i=0,j,k,z,n=strlen(cue);unsigned count=0,common=0;int found;
+ while(i<n){if(!mn_ascii_letter((unsigned char)cue[i])){i++;continue;}j=i;while(i<n&&mn_ascii_letter((unsigned char)cue[i]))i++;if(i-j<4)continue;
+  found=0;k=0;while(k<j){if(!mn_ascii_letter((unsigned char)cue[k])){k++;continue;}z=k;while(k<j&&mn_ascii_letter((unsigned char)cue[k]))k++;if(mn_same(cue+z,k-z,cue+j,i-j)){found=1;break;}}
+  if(!found){count++;if(mn_contains(text,strlen(text),cue+j,i-j))common++;}
+ }return count?(double)common/count:0.;
+}
+static int mn_finalize(sqlite3 *db,char **receipt,const char *text,const char *cue,const MnTrace *trace){
+ sqlite3_stmt *q=NULL;char *lower=NULL,*final=NULL,*p5=NULL,*combined=NULL,*p6=NULL;const char *scene,*finger,*v;char candidate[65],successor[65];double c[16]={0},scores[6],next[3],drive;size_t i;int source,certainty,ok=0;void *fp=NULL;
+ lower=sqlite3_mprintf("%s",text);if(!lower)goto done;for(i=0;lower[i];i++)lower[i]=(char)mn_lower((unsigned char)lower[i]);
+ c[0]=c[6]=trace->quality[1];c[5]=trace->quality[2];c[11]=mn_root_match(cue,lower);
+ c[13]=strstr(lower,"i read")||strstr(lower,"account")||strstr(lower,"text")||strstr(lower,"page")?.8:0.;
+ c[12]=strstr(lower,"told me")||strstr(lower,"said to me")||strstr(lower,"message from")?.8:0.;
+ c[15]=strstr(lower,"dream")?.8:0.;c[9]=strstr(lower,"reconstruct")?.7:0.;
+ if(!mn_source_score(c,scores,&source,&certainty))goto done;
+ hex_digest((const unsigned char*)*receipt,strlen(*receipt),candidate);
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.candidate_text'),json_extract(?1,'$.protected_fingerprint')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*receipt)||sqlite3_step(q)!=SQLITE_ROW||!(scene=col_text(q,0))||!(finger=col_text(q,1)))goto done;
+ final=sqlite3_mprintf("I can call to mind the following: %s",scene);if(!final||!(fp=minimus_fp_new())||minimus_fp_subject_v2(fp,(const unsigned char*)final,strlen(final),0)!=1)goto done;
+ /* Same donor neutral finalization and fixed selected-recall awareness
+  * inputs: .8 salience, .5 change, .4 novelty, .8 relevance, .5 persistence.
+  * Priority .53 clears conscious threshold .35, not focal .55. */
+ p5=sqlite3_mprintf("{\"mechanism\":\"P5:source_monitoring:v1\",\"candidate_sha256\":\"%s\",\"subjective_source\":\"%s\",\"source_certainty\":\"%s\",\"content_certainty\":\"moderate\",\"awareness\":\"conscious\",\"priority\":0.53,\"scores\":[%!.17g,%!.17g,%!.17g,%!.17g,%!.17g,%!.17g],\"cue_match\":%!.17g,\"world_fact_created\":false}",candidate,mn_sources[source],mn_certainty[certainty],scores[0],scores[1],scores[2],scores[3],scores[4],scores[5],c[11]);
+ if(!p5)goto done;
+ if(mn_p6_enabled()){
+  if(trace->version==LLONG_MAX||!mn_strengthen(trace->quality,c[11],next,&drive)||!mn_trace_hash(finger,trace->hash,candidate,trace->version+1,next,successor))goto done;
+  p6=sqlite3_mprintf("{\"mechanism\":\"MN-N03:P6A:v1\",\"version\":%lld,\"parent\":\"%s\",\"successor\":\"%s\",\"candidate_sha256\":\"%s\",\"quality\":[%!.17g,%!.17g,%!.17g],\"goal_relevance\":%!.17g,\"drive\":%!.17g,\"world_fact_created\":false}",(long long)(trace->version+1),trace->hash,successor,candidate,next[0],next[1],next[2],c[11],drive);
+  if(!p6)goto done;
+ }
+ sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.p5',json_set(?2,'$.finalized_text',?3),'$.p6',json(?4))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*receipt)||!TEXT(2,p5)||!TEXT(3,final)||sqlite3_bind_text(q,4,p6,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(combined=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_free(*receipt);*receipt=combined;combined=NULL;ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(lower);sqlite3_free(final);sqlite3_free(p5);sqlite3_free(p6);sqlite3_free(combined);minimus_fp_free(fp);return ok;
+}
+/* Admit the actual finalized recall in the existing protected thought
+ * envelope, without an extra clock step or a second factual memory. */
+static int mn_history_recollection(sqlite3 *db,const char *selection,const char *thought,char **content){
+ sqlite3_stmt *q=NULL;char *next=NULL;const char *p5,*final,*v;char digest[65];int ok=0;
+ if(!mn_p5_enabled())return 1;
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.state_pressure.mnemosyne_p5'),json_extract(?1,'$.state_pressure.mnemosyne_p5.finalized_text')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ p5=col_text(q,0);if(!p5){ok=1;goto done;}
+ if(!(final=col_text(q,1))||!strstr(thought,final))goto done;
+ hex_digest((const unsigned char*)p5,strlen(p5),digest);sqlite3_finalize(q);q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT json_insert(?1,'$[#]',json_object('attribution',json_extract(?2,'$.state_pressure.mnemosyne_p5.subjective_source'),'external',json('false'),'mode','recollection','organ','Mnemosyne','source_refs',json(CASE WHEN json_type(?2,'$.state_pressure.mnemosyne_p6')='object' THEN json_array(json_extract(?2,'$.state_pressure.mnemosyne_p4.memory_id'),json_extract(?2,'$.state_pressure.mnemosyne_p4.source_event_id'),json_extract(?2,'$.state_pressure.mnemosyne_p5.candidate_sha256'),?3,json_extract(?2,'$.state_pressure.mnemosyne_p6.successor')) ELSE json_array(json_extract(?2,'$.state_pressure.mnemosyne_p4.memory_id'),json_extract(?2,'$.state_pressure.mnemosyne_p4.source_event_id'),json_extract(?2,'$.state_pressure.mnemosyne_p5.candidate_sha256'),?3) END),'text',json_extract(?2,'$.state_pressure.mnemosyne_p5.finalized_text')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*content)||!TEXT(2,selection)||!TEXT(3,digest)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
+ sqlite3_free(*content);*content=next;next=NULL;ok=1;
+ done:sqlite3_finalize(q);sqlite3_free(next);return ok;
+}
 /* Only an earlier actual policy-selected, authenticated lived record is eligible.
  * Testimony, dreams and inherited accounts continue through existing framing.
  * No mutation of canonical evidence, new store, extra tick or fact admission. */
 static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64 tick,int enabled){
- sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,slot=-1,ok=0;
+ sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,slot=-1,ok=0;MnTrace trace;
  if(!enabled)return 1;
  if(sqlite3_get_autocommit(db))return 0;
  if(sqlite3_prepare_v2(db,"SELECT m.id,m.text,e.id,CAST(j.key AS INTEGER) FROM json_each(?1,'$.selected_record_ids') j JOIN main.memories m ON m.id=j.value JOIN rt10_memory_owned o ON o.id=m.id JOIN rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id LEFT JOIN main.memory_classifications c ON c.memory_id=m.id WHERE j.key IN (0,1,2,3) AND m.created_tick<?2 AND (c.autobiographical_class IS NULL OR c.autobiographical_class='lived_runtime_memory') AND (c.material_category IS NULL OR c.material_category NOT IN ('design_material','reference_only')) AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!INT(2,tick))goto done;
@@ -85,14 +134,17 @@ static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64
   if(strlen(cue)>4096){ok=1;goto done;}
   if(strlen(text)>65536)continue;
   if(!co_memory_fingerprint(db,id,fingerprint))goto done;
-  rc=mn_p4_candidate(db,text,cue,id,fingerprint,event,&receipt);
+  if(!mn_trace_load(db,id,fingerprint,&trace))goto done;
+  rc=mn_p4_candidate(db,text,cue,id,fingerprint,event,&trace,&receipt);
   if(rc==2)continue;
   if(rc!=1)goto done;
-  slot=sqlite3_column_int(q,3);break;
+  slot=sqlite3_column_int(q,3);
+  if(mn_p5_enabled()&&!mn_finalize(db,&receipt,text,cue,&trace))goto done;
+  break;
  }
  if(slot<0){if(rc==SQLITE_DONE)ok=1;goto done;}
  sqlite3_finalize(q);q=NULL;
- if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(?2,'$.selected_slot',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!TEXT(2,receipt)||!INT(3,slot)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT CASE WHEN json_type(?2,'$.p5')='object' THEN json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(json_remove(?2,'$.p5','$.p6'),'$.selected_slot',?3),'$.state_pressure.mnemosyne_p5',json_extract(?2,'$.p5'),'$.state_pressure.mnemosyne_p6',json_extract(?2,'$.p6')) ELSE json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(?2,'$.selected_slot',?3)) END",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!TEXT(2,receipt)||!INT(3,slot)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
 }

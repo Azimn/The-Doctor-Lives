@@ -186,3 +186,37 @@ jobs:
           OMP_NUM_THREADS: '1'
           PYTHONHASHSEED: '0'
         run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-mnemosyne-p4 --natural --mnemosyne-p4 --cycles 24
+
+  mnemosyne-p5-p6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0
+          path: certified-reference
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Septimus---Web-Sim
+          ref: 2e2ffb0658dea77da4b6cece1b783ad236bf30ff
+          path: original-tower
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Native memory controls and runtime build
+        run: make -C research/minimus/runtime CC=${{ matrix.cc }} all mnemosyne-controls
+      - name: Authentic natural life with finalized P5 and durable P6 recollection
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python research/minimus/runtime/test_autonomous_tower_life.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-mnemosyne-p5-p6 --natural --mnemosyne-p5-p6 --cycles 24
