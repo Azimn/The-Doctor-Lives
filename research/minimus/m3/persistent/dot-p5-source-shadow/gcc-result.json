@@ -1,0 +1,12 @@
+{
+  "authentic_p4_receipts": 23,
+  "basis_counts": {
+    "top_score_below_attribution_threshold": 23,
+    "winner_margin_below_attribution_threshold": 23
+  },
+  "canonical_events_created": 0,
+  "native_python_source_score_max_error": 0,
+  "shadow_source_labels": {
+    "unknown": 23
+  }
+}
