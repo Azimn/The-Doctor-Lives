@@ -1,0 +1,38 @@
+{
+  "29": {
+    "firstPerson": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "offers": [
+      "sleep",
+      "rest",
+      "converse",
+      "move_library"
+    ]
+  },
+  "30": {
+    "firstPerson": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am getting tired. I can make my way to my library.",
+    "offers": [
+      "sleep",
+      "rest",
+      "converse",
+      "move_library"
+    ]
+  },
+  "59": {
+    "firstPerson": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am getting tired. I can make my way to my library.",
+    "offers": [
+      "sleep",
+      "rest",
+      "converse",
+      "move_library"
+    ]
+  },
+  "60": {
+    "firstPerson": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I can make my way to my library.",
+    "offers": [
+      "sleep",
+      "rest",
+      "converse",
+      "move_library"
+    ]
+  }
+}
