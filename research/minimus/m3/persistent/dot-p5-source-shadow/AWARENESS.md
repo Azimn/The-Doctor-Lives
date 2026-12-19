@@ -1,0 +1,10 @@
+# P5 weak-source recollection: reference finalization and private awareness
+
+This extends [the read-only P5 shadow](README.md). It runs the existing native C99 scorer, reference P5 finalizer, original P3 awareness router and SubjectFrame renderer on protected recalls from an actual natural Tower run. It is not native P5 integration. See `gcc-awareness-result.json` for aggregate receipts. The 24-cycle run exited zero. All 23 authentic recalls passed all four checks: weak-source visibility under normal attention, exclusion under low attention, rendering invariance under audit-source change, and refusal of an incorrect evidence binding.
+
+- Source attribution remains unknown/low while content certainty remains independently moderate.
+- The latent event and its weak-attention routing are refused by the subject frame. The original selected-recollection attention settings route it to private conscious awareness; event identity and protected provenance stay intact.
+- The renderer receives neutral recollection text, not objective source IDs or an affirmative claim about where the memory came from. This does **not** add an explicit spoken hedge. A counterfactual audit source changes lineage but not the renderer's text. Using evidence IDs that do not bind to the candidate is rejected.
+- The test exercises the private **subject** renderer only. No recipient-facing Expression call, delivery, native admission, or canonical write is attempted. The external execution's database checksum remained identical. The next gate should test native persistence and then public Expression separately, not let a successful private recollection silently become public fact.
+
+Reproduce the 24-cycle natural run as in the parent evidence, then run `python3 p5_shadow.py PATH_TO_CAMPAIGN PATH_TO_FINAL_NATIVE_SQLITE` from this directory. GCC 14.2, SQLite 3.55.0, system PCRE2. Existing source-monitoring and awareness suites passed 26 and 10 checks, respectively. No Clang rerun of this extension, no production changes, no full-organ qualification.

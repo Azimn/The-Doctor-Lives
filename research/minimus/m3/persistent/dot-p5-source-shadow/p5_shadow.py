@@ -5,6 +5,7 @@ import ast
 from collections import Counter
 from contextlib import closing
 import ctypes as C
+from dataclasses import replace
 from dataclasses import fields
 from hashlib import sha256
 import json
@@ -29,6 +30,57 @@ def cue_mapper(path, cue_type):
         exec(mapped,args)
         return args["cues"]
     return cues
+
+def audit_awareness(donor, sm, candidate, decision, mem, row, pressure):
+    from doctor_lives.models import SubjectFrameError
+    from doctor_lives.phenomenology import CertaintyBand, PrivacyState, SubjectiveSourceKind
+    provenance=donor.ObjectiveProvenance(mem["evidence_class"],mem["source"],bool(mem["external"]),
+                  float(mem["confidence"]),candidate.protected_evidence_refs)
+    context=sm.RecollectionFinalizationContext(row["tick"],pressure["raw_decision_text_sha256"],provenance)
+    f=sm.finalize_recollection(candidate=candidate,decision=decision,context=context)
+    ev=f.event
+    assert ev.awareness==donor.AwarenessLevel.LATENT and ev.privacy==PrivacyState.PRIVATE
+    assert ev.subjective_source.kind==SubjectiveSourceKind.UNKNOWN
+    assert ev.subjective_source.certainty==CertaintyBand.LOW
+    assert ev.subjective_certainty==CertaintyBand.MODERATE
+    assert ev.objective_provenance==provenance
+    def hidden(event):
+        try:
+            donor.SubjectFrame.from_events((event,))
+        except SubjectFrameError:
+            return
+        raise AssertionError("nonconscious event leaked into subject frame")
+    hidden(ev)
+    low=donor.AwarenessRouter().route((donor.AwarenessCandidate(ev,salience=0),))[0]
+    hidden(low.event)
+    # Copy the original selected-recollection adapter's normal activation inputs.
+    def route(event):
+        return donor.AwarenessRouter().route((donor.AwarenessCandidate(
+            event,salience=.8,change=.5,novelty=.4,goal_relevance=.8,persistence=.5),))[0].event
+    visible=route(ev)
+    assert visible.awareness in (donor.AwarenessLevel.CONSCIOUS,donor.AwarenessLevel.FOCAL)
+    assert visible.event_id==ev.event_id and visible.objective_provenance==provenance
+    assert visible.subjective_source==ev.subjective_source and visible.privacy==PrivacyState.PRIVATE
+    text,=donor.SubjectRendererCapability.read(donor.SubjectFrame.from_events((visible,)))
+    assert text==ev.canonical_first_person
+    assert text.startswith("I can call to mind the following: ")
+    for marker in (mem["id"],provenance.source,ev.event_id,decision.decision_fingerprint):
+        assert marker not in text
+    # Change audit metadata on an explicitly counterfactual in-memory lane only.
+    other=replace(provenance,source="shadow-only-counterfactual")
+    other_event=sm.finalize_recollection(candidate=candidate,decision=decision,
+                                         context=replace(context,objective_provenance=other)).event
+    assert other_event.event_id!=ev.event_id and other_event.content_fingerprint==ev.content_fingerprint
+    assert donor.SubjectRendererCapability.read(donor.SubjectFrame.from_events((route(other_event),)))==(text,)
+    wrong=replace(provenance,record_ids=("shadow-wrong-record",))
+    try:
+        sm.finalize_recollection(candidate=candidate,decision=decision,
+                                context=replace(context,objective_provenance=wrong))
+    except ValueError as exc:
+        assert "record_ids" in str(exc)
+    else:
+        raise AssertionError("unbound evidence accepted")
+    return visible.awareness.value
 
 def run(root, database, cc):
     sys.path.insert(0,str(root))
@@ -60,6 +112,7 @@ def run(root, database, cc):
           ORDER BY p.tick,p.id""").fetchall()
         stats=Counter()
         basis=Counter()
+        awareness=Counter()
         max_error=0.0
         for row in rows:
             pressure=json.loads(row["pressure"])
@@ -101,9 +154,12 @@ def run(root, database, cc):
             assert max_error<=1e-12
             stats[ref.selected_source.value]+=1
             basis.update(ref.decision_basis)
+            awareness[audit_awareness(donor,sm,candidate,ref,mem,row,pressure)]+=1
         assert rows
         print(json.dumps(dict(authentic_p4_receipts=len(rows),native_python_source_score_max_error=max_error,
-             shadow_source_labels=dict(stats),basis_counts=dict(basis),canonical_events_created=0),sort_keys=True))
+             shadow_source_labels=dict(stats),basis_counts=dict(basis),persisted_events_created=0,
+             private_awareness_routes=dict(awareness),latent_blocked=len(rows),weak_attention_blocked=len(rows),
+             renderer_unchanged_under_audit_source_swap=len(rows),wrong_record_binding_refused=len(rows)),sort_keys=True))
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)

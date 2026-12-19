@@ -1,0 +1,19 @@
+{
+  "authentic_p4_receipts": 23,
+  "basis_counts": {
+    "top_score_below_attribution_threshold": 23,
+    "winner_margin_below_attribution_threshold": 23
+  },
+  "latent_blocked": 23,
+  "native_python_source_score_max_error": 0,
+  "persisted_events_created": 0,
+  "private_awareness_routes": {
+    "conscious": 23
+  },
+  "renderer_unchanged_under_audit_source_swap": 23,
+  "shadow_source_labels": {
+    "unknown": 23
+  },
+  "weak_attention_blocked": 23,
+  "wrong_record_binding_refused": 23
+}
