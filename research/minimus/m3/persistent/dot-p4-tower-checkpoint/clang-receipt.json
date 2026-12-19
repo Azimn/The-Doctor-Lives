@@ -1,0 +1,42 @@
+{
+  "continuation_cadence": true,
+  "continuation_choices": [
+    "move_library",
+    "move_kitchen",
+    "eat",
+    "move_garden",
+    "walk",
+    "draw_water",
+    "walk",
+    "draw_water",
+    "walk",
+    "gather_fuel",
+    "walk",
+    "gather_fuel",
+    "walk",
+    "move_kitchen",
+    "prepare",
+    "converse",
+    "move_library",
+    "move_bedchamber",
+    "sleep",
+    "sleep",
+    "move_library",
+    "move_kitchen",
+    "eat",
+    "move_library"
+  ],
+  "continuation_p4": 23,
+  "continuation_sources": 23,
+  "exact_sham_restoration": true,
+  "full_organ_qualified": false,
+  "lesion_excludes_source": true,
+  "matched_observation_and_query": true,
+  "reserved_action": "eat",
+  "verified_fork_receipts": {
+    "intact": 2,
+    "lesion": 1,
+    "restored": 2,
+    "sham": 2
+  }
+}
