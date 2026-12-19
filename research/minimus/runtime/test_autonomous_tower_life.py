@@ -247,7 +247,8 @@ def verify_native_p4(db):
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
 
 def p4_checkpoint_probe(a, db, world, epoch, key, native):
-    """Fork only an authenticated private test-world snapshot; never dispatch an arm."""
+    """Fork an authenticated test-world snapshot, with optional local written delivery."""
+    test_expression=a.p4_matched_expression
     def copy_pair(source_db, source_world, path):
         path.mkdir()
         d, w = path/"native.sqlite3", path/"world.json"
@@ -260,7 +261,8 @@ def p4_checkpoint_probe(a, db, world, epoch, key, native):
         return d,w
     def run(d,w,mode,lesion):
         env=dict(os.environ,PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4="1",
-                 PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(lesion))
+                 PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(0 if test_expression else lesion),
+                 PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION=str(lesion if test_expression else 0))
         result=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
                 str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),mode],
                 env=env,capture_output=True,text=True,timeout=180,check=True)
@@ -280,9 +282,25 @@ def p4_checkpoint_probe(a, db, world, epoch, key, native):
     for label,lesion in (("intact",0),("lesion",1),("sham",0),("restored",0)):
         d,w=copy_pair(seed_db,seed_world,a.out/("p4-matched-"+label))
         assert digest(w)==seed[1] and native("certified-fingerprint",d)["state_sha256"]==fingerprint
-        result=run(d,w,"reserve",lesion)
-        assert result["admitted"]==[] and result["reserved_only"]
-        pending=result["pending"]
+        speech=None
+        if test_expression:
+            result=run(d,w,"cycle",lesion)
+            assert result["completed"] and result["selected"]=="converse"
+            pending={"policy":result["policy"],"choice":result["selected"]}
+            key0="tower-conversation:"+result["policy"]
+            state=native("certified-speech-status",d,key0)
+            assert state["state"]=="acknowledged"
+            digest0,sink,utterance=table(d,"SELECT content_sha256,sink_id,content FROM emissions WHERE delivery_key=?",(key0,))[0]
+            unique=table(d,"SELECT count(*) FROM memories WHERE source=? AND kind='confirmed_written_utterance'",("local-emission:"+key0,))[0][0]
+            assert unique==1 and sink=="local-written-transcript"
+            spool=pathlib.Path(str(d)+".written-transcript")/(result["policy"]+".txt")
+            body=spool.read_bytes()
+            assert body==utterance.encode() and hashlib.sha256(body).hexdigest()==digest0
+            speech={"sha256":digest0,"sink":sink,"verified_self_hearing":unique}
+        else:
+            result=run(d,w,"reserve",lesion)
+            assert result["admitted"]==[] and result["reserved_only"]
+            pending=result["pending"]
         raw,=table(d,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(pending["policy"],))[0]
         situated=json.loads(raw)
         assert situated["observation_memory_id"]==observation_memory
@@ -301,14 +319,19 @@ def p4_checkpoint_probe(a, db, world, epoch, key, native):
                          selected=json.loads(selected),
                          recalled_source=recalled["memory_id"] if recalled else None,
                          choice=pending["choice"])
+        if test_expression: arms[label]["written_delivery"]=speech
     assert arms["intact"]==arms["sham"]==arms["restored"],arms
     assert all(v["observation"]==arms["intact"]["observation"] and
                v["query"]==arms["intact"]["query"] for v in arms.values()),arms
     assert seed==(digest(seed_db),digest(seed_world))
     assert original==(digest(db),digest(world))
-    print(json.dumps(dict(experiment="p4-matched-context-attention", arms=arms,
+    if test_expression:
+        assert arms["intact"]["recalled_source"] and arms["lesion"]["recalled_source"] is None
+        assert arms["lesion"]["selected"]==arms["intact"]["selected"]
+        assert all(v["written_delivery"]==arms["intact"]["written_delivery"] for v in arms.values())
+    print(json.dumps(dict(experiment="p4-matched-written-expression" if test_expression else "p4-matched-context-attention", arms=arms,
                           changed_source=arms["intact"]["recalled_source"]!=arms["lesion"]["recalled_source"],
-                          exact_sham_restoration=True, dispatch=False)),flush=True)
+                          exact_sham_restoration=True, dispatch=test_expression)),flush=True)
 
 def main(a):
     sys.path.insert(0,str(a.root))
@@ -1171,6 +1194,7 @@ if __name__=='__main__':
     p.add_argument('--natural',action='store_true')
     p.add_argument('--mnemosyne-p4',action='store_true')
     p.add_argument('--p4-matched-checkpoint',type=int,default=0)
+    p.add_argument('--p4-matched-expression',action='store_true')
     p.add_argument('--expression-assembly',action='store_true')
     p.add_argument('--prospective-life',action='store_true')
     p.add_argument('--prospective-linked-failure',action='store_true')
@@ -1180,6 +1204,8 @@ if __name__=='__main__':
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     a=p.parse_args()
+    if a.p4_matched_expression and not a.p4_matched_checkpoint:
+        p.error('--p4-matched-expression requires --p4-matched-checkpoint')
     if a.p4_matched_checkpoint and (not a.mnemosyne_p4 or not 1<=a.p4_matched_checkpoint<a.cycles):
         p.error('--p4-matched-checkpoint requires --mnemosyne-p4 and a checkpoint before the last cycle')
     if a.mnemosyne_p4:

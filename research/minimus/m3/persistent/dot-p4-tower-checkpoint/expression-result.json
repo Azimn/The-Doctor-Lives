@@ -1,0 +1,43 @@
+{
+  "same_observation_query": true,
+  "selected_ids_identical": true,
+  "arms": {
+    "intact": {
+      "choice": "converse",
+      "private_recall": true,
+      "written_delivery": {
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "sink": "local-written-transcript",
+        "verified_self_hearing": 1
+      }
+    },
+    "lesion": {
+      "choice": "converse",
+      "private_recall": false,
+      "written_delivery": {
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "sink": "local-written-transcript",
+        "verified_self_hearing": 1
+      }
+    },
+    "sham": {
+      "choice": "converse",
+      "private_recall": true,
+      "written_delivery": {
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "sink": "local-written-transcript",
+        "verified_self_hearing": 1
+      }
+    },
+    "restored": {
+      "choice": "converse",
+      "private_recall": true,
+      "written_delivery": {
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "sink": "local-written-transcript",
+        "verified_self_hearing": 1
+      }
+    }
+  },
+  "exact_sham_restoration": true
+}

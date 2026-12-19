@@ -1,0 +1,9 @@
+# Matched private P4 and written Expression
+
+At the unprompted Tower conversation after 15 original completed cycles, four isolated copies shared one authenticated new observation. They ran the same next native cycle with contextual attention still on. Only the lesion suppressed the P4 private reconstruction projection, through a compile-time-gated test toggle. The default build has no new environment behavior. No fixture visitor, seeded memory, alternative action, or external message was supplied.
+
+All four selected the same memory IDs and chose to converse. Intact, sham and restored produced the same protected recall; the lesion produced none for that turn. **The delivered written question was byte-identical in all four.** Each local written sink matched its own digest and acknowledgment, and had exactly one self-hearing record. Sham/restored matched intact exactly on the measured values. Forks did not alter the sealed seed or original state. The unchanged original 24-cycle continuation and all 68 native Mnemosyne controls passed on GCC.
+
+Reconstruct the [earlier authentic P4 setup](../dot-p4-tower-checkpoint/README.md). Add `-DMINIMUS_EXPERIMENT_P4_EXPRESSION` to the native build CPPFLAGS, and run the original natural P4 command with `--cycles 24 --p4-matched-checkpoint 15 --p4-matched-expression` in a fresh directory. The sanitizer is not used here; strict C99 GCC 14.2, system PCRE2, SQLite 3.55.0. The two modified files are test-only branch changes. No production or campaign changes.
+
+One matched observation gives a causal null on **this** written reply, not proof across recipients, other dialogue or voice. It does not implement P5 private admission or prove semantic privacy for arbitrary output. For the next candidate, exercise a naturally available expressive intention that actually needs memory rather than a first-contact question.
