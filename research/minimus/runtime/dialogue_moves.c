@@ -3,6 +3,14 @@
 #include <stdint.h>
 static int space(unsigned char c){return c==' '||c=='\t'||c=='\r'||c=='\n';}
 static int word(unsigned char c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c>=128;}
+/* Only curly closing quote glyphs are excluded from the existing byte
+ * word heuristic here. Keep the broader scanner's UTF-8 policy unchanged. */
+static int apostrophe_right_word(const char *s,size_t n,size_t i){
+ const unsigned char *p=(const unsigned char*)s;
+ if(i>=n)return 0;
+ if(n-i>=3&&p[i]==0xe2&&p[i+1]==0x80&&(p[i+2]==0x99||p[i+2]==0x9d))return 0;
+ return word(p[i]);
+}
 static unsigned char lower(unsigned char c){return c>='A'&&c<='Z'?c+32:c;}
 static int match(const char *s,size_t n,size_t i,const char *p){size_t j;for(j=0;p[j];j++)if(i+j>=n||lower((unsigned char)s[i+j])!=(unsigned char)p[j])return 0;return 1;}
 static int cp(const unsigned char *s,size_t n,size_t *i,uint32_t *v){unsigned a=s[(*i)++],k,min;uint32_t c;
@@ -34,7 +42,7 @@ static int interrogative_tail(const char *s,size_t n,size_t i){
  uint32_t c,quotes[8],close;size_t at,start=i;unsigned depth=0;
  while(i<n){at=i;if(!cp((const unsigned char*)s,n,&i,&c))return 0;
   if(c=='\''||c==0x2019){
-   if(at&&word((unsigned char)s[at-1])&&i<n&&word((unsigned char)s[i]))continue;
+   if(at&&word((unsigned char)s[at-1])&&apostrophe_right_word(s,n,i))continue;
    if(!(depth&&quotes[depth-1]==c)&&(c==0x2019||(at&&word((unsigned char)s[at-1]))))continue;
   }
   if(depth&&quotes[depth-1]==c){depth--;continue;}
@@ -50,20 +58,22 @@ static int interrogative_tail(const char *s,size_t n,size_t i){
 }
 static int emit(MdMove *a,size_t *count,size_t start,size_t end,unsigned flags){if(end<=start||*count>=MD_MAX_MOVES)return 0;a[*count]=(MdMove){start,end-start,flags};(*count)++;return 1;}
 int md_segment(const char *s,size_t n,MdMove out[MD_MAX_MOVES]){
- MdMove tmp[MD_MAX_MOVES];size_t i=0,start=0,count=0,j,p;uint32_t c,quotes[8],close;unsigned flags=0,depth=0;int visible=0;
+ MdMove tmp[MD_MAX_MOVES];size_t i=0,start=0,count=0,j,p,quoted_terminal_end=0;uint32_t c,quotes[8],close;unsigned flags=0,depth=0;int visible=0;
  if(!s||!out||!n||n>MD_MAX_BYTES)return -1;
  while(i<n){p=i;if(!cp((const unsigned char*)s,n,&i,&c)|| (c<32&&!space((unsigned char)c))||c==127)return -1;
   if(c>=128||!space((unsigned char)c))visible=1;
   if(c=='\''||c==0x2019){
    /* Internal apostrophes and unquoted trailing possessives are not quotation. */
-   if(p&&word((unsigned char)s[p-1])&&i<n&&word((unsigned char)s[i]))continue;
+   if(p&&word((unsigned char)s[p-1])&&apostrophe_right_word(s,n,i))continue;
    if(!(depth&&quotes[depth-1]==c)&&(c==0x2019||(p&&word((unsigned char)s[p-1]))))continue;
   }
   if(depth&&quotes[depth-1]==c){
+   int terminal=p&&((s[p-1]=='.'||s[p-1]=='?'||s[p-1]=='!')||quoted_terminal_end==p);
+   quoted_terminal_end=terminal?i:0;
    depth--;
    /* A quoted sentence followed by an explicit interrogative is distinct;
     * a possible attribution remains attached to its quotation. */
-   if(!depth&&p&&(s[p-1]=='.'||s[p-1]=='?'||s[p-1]=='!')){
+   if(!depth&&terminal){
     j=i;while(j<n&&space((unsigned char)s[j]))j++;
     if(j>i&&j<n&&question_head(s,n,j)){
      if(interrogative_tail(s,n,j)){if(!emit(tmp,&count,start,j,flags))return -1;start=j;i=j;flags=0;}
