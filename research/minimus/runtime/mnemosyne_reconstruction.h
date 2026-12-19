@@ -32,7 +32,16 @@ static size_t mn_parts(const char *text,const char **parts,size_t *lengths){
  size_t i=0,start=0,end,n=strlen(text),k=0,old,after;uint32_t cp;
  if(!n||n>65536)return 0;
  /* Quoted accounts stay whole rather than extracting a speaker-less claim. */
- if(strchr(text,'"')||strchr(text,'\'')||strstr(text,"\xe2\x80\x9c")||strstr(text,"\xe2\x80\x9d")||strstr(text,"\xe2\x80\x98")||strstr(text,"\xe2\x80\x99")){parts[0]=text;lengths[0]=n;return 1;}
+ if(strchr(text,'"')||strstr(text,"\xe2\x80\x9c")||strstr(text,"\xe2\x80\x9d")||strstr(text,"\xe2\x80\x98")){parts[0]=text;lengths[0]=n;return 1;}
+ for(i=0;i<n;i++){
+  size_t mark=text[i]=='\''?1:((unsigned char)text[i]==0xe2&&n-i>=3&&!memcmp(text+i,"\xe2\x80\x99",3)?3:0);
+  if(!mark)continue;
+  if(!i||i+mark>=n||!mn_ascii_letter((unsigned char)text[i-1])||!mn_ascii_letter((unsigned char)text[i+mark])){
+   parts[0]=text;lengths[0]=n;return 1;
+  }
+  i+=mark-1;
+ }
+ i=0;
  while(i<n){if(!sd_utf8((const unsigned char*)text,n,&i,&cp))return 0;
   if(cp!='.'&&cp!='!'&&cp!='?')continue;
   end=i;after=i;
