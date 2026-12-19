@@ -1,0 +1,117 @@
+{
+  "out-0.json": {
+    "prior_choices": [
+      "sleep",
+      "move_library"
+    ],
+    "physical_offers": [
+      "diary",
+      "move_bedchamber",
+      "move_kitchen",
+      "move_laboratory",
+      "read"
+    ],
+    "arms": {
+      "off": {
+        "winner": "read",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.035291101343427
+      },
+      "full": {
+        "winner": "move_bedchamber",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.0270417149009734
+      },
+      "identity_only": {
+        "winner": "move_bedchamber",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.0267617430559106
+      },
+      "rehearsal_only": {
+        "winner": "read",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.0316588111810002
+      },
+      "both_removed": {
+        "winner": "read",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.035291101343427
+      },
+      "sham": {
+        "winner": "move_bedchamber",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.0270417149009734
+      },
+      "restored": {
+        "winner": "move_bedchamber",
+        "converse_score": null,
+        "converse_rank": null,
+        "winner_score": 0.0270417149009734
+      }
+    }
+  },
+  "out-1.json": {
+    "prior_choices": [
+      "sleep",
+      "move_library"
+    ],
+    "physical_offers": [
+      "converse",
+      "diary",
+      "move_bedchamber",
+      "move_kitchen",
+      "move_laboratory",
+      "read"
+    ],
+    "arms": {
+      "off": {
+        "winner": "converse",
+        "converse_score": 0.0358423851023162,
+        "converse_rank": 1,
+        "winner_score": 0.0358423851023162
+      },
+      "full": {
+        "winner": "move_bedchamber",
+        "converse_score": 0.0230575081312966,
+        "converse_rank": 5,
+        "winner_score": 0.0270394472469446
+      },
+      "identity_only": {
+        "winner": "converse",
+        "converse_score": 0.0281083556657725,
+        "converse_rank": 1,
+        "winner_score": 0.0281083556657725
+      },
+      "rehearsal_only": {
+        "winner": "read",
+        "converse_score": 0.0281405969504624,
+        "converse_rank": 4,
+        "winner_score": 0.0316486695930979
+      },
+      "both_removed": {
+        "winner": "converse",
+        "converse_score": 0.0358423851023162,
+        "converse_rank": 1,
+        "winner_score": 0.0358423851023162
+      },
+      "sham": {
+        "winner": "move_bedchamber",
+        "converse_score": 0.0230575081312966,
+        "converse_rank": 5,
+        "winner_score": 0.0270394472469446
+      },
+      "restored": {
+        "winner": "move_bedchamber",
+        "converse_score": 0.0230575081312966,
+        "converse_rank": 5,
+        "winner_score": 0.0270394472469446
+      }
+    }
+  }
+}
