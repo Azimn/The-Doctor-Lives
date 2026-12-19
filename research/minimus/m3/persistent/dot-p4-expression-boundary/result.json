@@ -1,0 +1,10 @@
+{
+  "acknowledged_conversations": 1,
+  "exact_literal_candidate_leaks": 0,
+  "full_expression_qualified": false,
+  "native_cold_status_verified": true,
+  "public_intents": [
+    "question"
+  ],
+  "same_turn_private_p4_and_public_delivery": 1
+}
