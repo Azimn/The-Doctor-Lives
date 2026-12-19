@@ -225,7 +225,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   "WITH eligible AS ( "
   " SELECT e.id event_id,m.id memory_id,json_extract(i.value,'$.actor') actor,json_extract(i.value,'$.content_sha256') digest "
   " FROM main.policy_decisions p "
-  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
+  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.reply_context.memory_id') "
   " JOIN temp.rt10_memory_owned o ON o.id=m.id "
   " JOIN main.events e ON e.id=m.source_event_id "
   " JOIN main.meta i ON i.key='expression:event-intent:'||e.id "
@@ -233,6 +233,8 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " JOIN main.thoughts t ON t.id=json_extract(i.value,'$.thought_id') "
   " JOIN main.policy_decisions d ON d.id=json_extract(i.value,'$.policy_id') "
   " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' "
+  " AND EXISTS(SELECT 1 FROM json_each(p.selected_record_ids_json) WHERE value=m.id) "
+  " AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text')='I could converse with '||json_extract(i.value,'$.actor')||'.' "
   " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind "
   " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
   " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 "
@@ -248,7 +250,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " AND EXISTS(SELECT 1 FROM json_each(i.value,'$.question_spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0) "
   " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
   ") "
-  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',(SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible)) "
+  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',json((SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible))) "
   " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
  ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  /* PHASE141_REPLY_CANDIDATE_END */
@@ -595,7 +597,7 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
  * the current observation names that actor. This is private context, not
  * a claim that the actor is present or that any prior statement was true.
  * Keep the actual utterance out of the cue. */
-static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
+static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,const char *offer,char **cue,char **mid){
  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
@@ -608,14 +610,14 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " AND json_type(e.payload_json,'$.actor')='text'"
  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
- " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
+ " SELECT id,source,actor,created_tick FROM named WHERE (?4 IS NULL OR ?4='I could converse with '||actor||'.') AND EXISTS("
  " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
  " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
  " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
  " SELECT 1 FROM positions WHERE pos>0"
  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
+ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_text(q,4,offer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
@@ -691,7 +693,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  builder=sqlite3_str_new(db);if(!builder||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
  sqlite3_str_appendall(builder,observation);
  if(tower){
-  if(!co_situated_social_recall(db,id,observation,wake,&social_context,&social_recall_id))goto done;
+  if(!co_situated_social_recall(db,id,observation,wake,NULL,&social_context,&social_recall_id))goto done;
   if(social_context)sqlite3_str_appendall(builder,social_context);
  }
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
@@ -773,6 +775,22 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   char *updated=NULL;
   if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.social_context',json_object('memory_id',?2,'role','attributed_encounter_context','statement_truth_verified',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,audit_json)||!TEXT(2,social_recall_id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(updated=sqlite3_mprintf("%s",v)))goto done;
   sqlite3_finalize(q);q=NULL;sqlite3_free(audit_json);audit_json=updated;
+ }
+ /* Shared social appraisal may mention a different person. Only the winning
+  * named conversation offer may contribute its encounter to selected history. */
+ if(tower&&!strcmp(offers[winner].key,"converse")){
+  char *reply_cue=NULL,*reply_mid=NULL,*updated=NULL,*updated_selected=NULL,*updated_candidate=NULL;
+  int bound=co_situated_social_recall(db,id,observation,wake,offers[winner].text,&reply_cue,&reply_mid);
+  sqlite3_free(reply_cue);
+  if(bound&&reply_mid){
+   bound=sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.reply_context',json_object('memory_id',?2,'role','selected_named_encounter')),CASE WHEN EXISTS(SELECT 1 FROM json_each(?3) WHERE value=?2) THEN ?3 ELSE json_insert(?3,'$[#]',?2) END,CASE WHEN EXISTS(SELECT 1 FROM json_each(?4) WHERE value=?2) THEN ?4 ELSE json_insert(?4,'$[#]',?2) END",-1,&q,NULL)==SQLITE_OK&&TEXT(1,audit_json)&&TEXT(2,reply_mid)&&TEXT(3,selected)&&TEXT(4,candidate)&&sqlite3_step(q)==SQLITE_ROW;
+   if(bound)bound=(v=col_text(q,0))!=NULL&&(updated=sqlite3_mprintf("%s",v))!=NULL&&(v=col_text(q,1))!=NULL&&(updated_selected=sqlite3_mprintf("%s",v))!=NULL&&(v=col_text(q,2))!=NULL&&(updated_candidate=sqlite3_mprintf("%s",v))!=NULL;
+   sqlite3_finalize(q);q=NULL;
+   if(bound){sqlite3_free(audit_json);audit_json=updated;sqlite3_free(selected);selected=updated_selected;sqlite3_free(candidate);candidate=updated_candidate;}
+   else{sqlite3_free(updated);sqlite3_free(updated_selected);sqlite3_free(updated_candidate);}
+  }
+  sqlite3_free(reply_mid);
+  if(!bound)goto done;
  }
  if(prospective_audit){
   char *updated=NULL;

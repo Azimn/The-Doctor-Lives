@@ -1,0 +1,7 @@
+# Expression selected participant experiment
+
+Base aa1f8339d64a3c0b9e55517e6b69698a2ed5d955. The shared scene recall names the newest encountered actor. An offer to converse with another actor must not reuse that shared encounter as an answer target. Keep shared appraisal intact; use the existing owned encounter recall with exact named offer constraint after the winner has been selected; append its memory ID to the existing candidate and selected history and bind Expression preparation to that selected ID and addressee. No new memory store. Exact named offer grammar is bounded and unknown offers retain prior non-reply behavior.
+
+Local execution: actual extracted preparation SQL 3/17 baseline, 17/17 candidate; 6/6 selected encounter query controls, including participant switch and same-actor interruption. Existing extracted C99 delivery/ACK controls 58/58 GCC. Python test syntax checked. The revised signed two-speaker native fixture presents both participants in the scene while the selected offer addresses Rosa. Full native lifecycle build and signed fixture execution remain pending; no claim of general conversation, natural competition, or release qualification.
+
+Reproduce from runtime: python test_reply_candidate.py certified_situated.h; python test_reply_custody.py certified_situated.h --helper certified_reply.h --cc gcc. Native Tower CI must run before promotion. Next: exercise competing actual offers with observed winner, an interrupted then renewed question, and switch speakers through actual signed delivery; examine fresh transcript.

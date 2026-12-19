@@ -176,7 +176,7 @@ def verify_assembly(db,native):
             assert incoming["resolved_tick"]==audit["resolved_tick"]
             assert incoming["reply_memory_id"]==audit["self_heard_memory_id"]
             assert incoming["reply_event_id"]==audit["self_heard_event_id"]
-            assert candidate["memory_id"]==table(db,"SELECT json_extract(state_pressure_json,'$.social_context.memory_id') FROM policy_decisions WHERE id=?",(pid,))[0][0]
+            assert candidate["memory_id"]==table(db,"SELECT json_extract(state_pressure_json,'$.reply_context.memory_id') FROM policy_decisions WHERE id=?",(pid,))[0][0]
         else:
             assert audit["activity_memory_id"] is None and audit["operation"] is None
             assert raw==("condition_report" if hungry or "I feel worn out" in observation or "I am getting tired." in observation else "greeting" if prior else "question")
