@@ -232,6 +232,17 @@ def verify_native_p4(db):
             "evidence_class","classification","material_category","event","event_class",
             "event_external","event_matches","protected_history_present"],
             p4_selection_diagnostics=diagnostics)),flush=True)
+        ranked=table(db,"""SELECT p.id,p.tick,count(j.value),
+             sum(CASE WHEN m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory'
+                           AND m.created_tick<p.tick THEN 1 ELSE 0 END),
+             min(CASE WHEN m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory'
+                           AND m.created_tick<p.tick THEN CAST(j.key AS INTEGER) END)
+             FROM policy_decisions p,json_each(p.candidate_record_ids_json) j
+             LEFT JOIN memories m ON m.id=j.value WHERE p.trigger='situated-context'
+             GROUP BY p.id,p.tick ORDER BY p.tick,p.id""")
+        print(json.dumps(dict(p4_ranked_candidate_columns=["policy","tick","ranked_candidates",
+              "older_lived_candidates","best_older_lived_rank_zero_based"],
+              p4_ranked_candidate_summary=ranked)),flush=True)
     assert rows,"No authentic earlier selected memory activated P4"
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
 

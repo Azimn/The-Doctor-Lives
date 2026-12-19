@@ -63,7 +63,7 @@ $(BUILD_DIR)/test-prospective-lifecycle: $(SOURCES) test_prospective_lifecycle.c
 
 .PHONY: mnemosyne-controls
 mnemosyne-controls: $(BUILD_DIR)/test-mnemosyne-reconstruction
-	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; $(BUILD_DIR)/test-mnemosyne-reconstruction "$$tmp/mnemosyne.db"
+	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4=1 $(BUILD_DIR)/test-mnemosyne-reconstruction "$$tmp/mnemosyne.db"
 
 $(BUILD_DIR)/test-mnemosyne-reconstruction: $(SOURCES) test_mnemosyne_reconstruction.c $(PCRE2_DEP) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(PCRE2_CPPFLAGS) $(CFLAGS) $(NATIVE_FLAGS) -DMINIMUS_RUNTIME_SHA256 test_mnemosyne_reconstruction.c $(filter-out lifecycle.c,$(LIFECYCLE_UNITS)) $(SQLITE_LIBS) $(PCRE2_LIBS) -lm -o "$@"

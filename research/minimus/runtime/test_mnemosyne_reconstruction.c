@@ -32,12 +32,33 @@ static void late_selection(sqlite3 *db){
  thought=rt11_thought(db,s,1);check(thought&&has(thought,"open window")&&has(thought,"hear rain")&&has(thought,"I have a recollection of an experience")&&has(thought,"brass telescope"),"third selected recollection reaches genuine thought without displacing present perception");
  sqlite3_free(thought);sqlite3_free(s);sql(db,"ROLLBACK");
 }
+/* Controlled scratch ranking: repeatedly rehearsed founder accounts
+ * must not monopolize contextual attention against an actual recent source.
+ * Rows here are fixture scores, not authenticated provider observations. */
+static void contextual_attention(sqlite3 *db){
+ sql(db,"BEGIN IMMEDIATE");scope(db);
+ sql(db,"CREATE TEMP TABLE rt10_direct(id TEXT PRIMARY KEY,score REAL,access REAL,query_hits INTEGER,concern_hit INTEGER,tags_json TEXT);CREATE TEMP TABLE rt10_query(word TEXT PRIMARY KEY);INSERT INTO rt10_query VALUES('window'),('rain'),('garden'),('path');"
+ "INSERT INTO memories SELECT 'founder',text,source,kind,'reconstructed_preawakening_memory',0,NULL,confidence,1,base_salience,'[\"pinned\"]',1,0,50,30,50 FROM memories WHERE id='m';"
+ "INSERT INTO memories SELECT 'relevant',text,source,kind,'reconstructed_preawakening_memory',0,NULL,confidence,1,base_salience,'[\"pinned\"]',1,0,50,30,50 FROM memories WHERE id='m';"
+ "INSERT INTO memories SELECT 'unowned',text,source,kind,'reconstructed_preawakening_memory',0,NULL,confidence,1,base_salience,'[\"pinned\"]',1,0,50,30,50 FROM memories WHERE id='m';"
+ "INSERT INTO rt10_memory_owned VALUES('founder'),('relevant');"
+ "INSERT INTO rt10_direct VALUES('founder',1.75,1,0,0,'[\"pinned\"]'),('relevant',1.75,1,4,0,'[\"pinned\"]'),('m',1.2,1,3,0,'[]'),('unowned',1.75,1,0,0,'[\"pinned\"]');");
+ check(identity_balance_apply(db)&&habituation_apply(db,52),"existing scratch attention mechanisms accept contextual cues");
+ if(getenv("PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION"))
+  check(truth(db,"SELECT abs((SELECT score FROM rt10_direct WHERE id='founder')-1.75)<1e-12"),"context-attention lesion restores exact original ranking");
+ else
+  check(truth(db,"SELECT (SELECT score FROM rt10_direct WHERE id='founder')<(SELECT score FROM rt10_direct WHERE id='m')"),"unsupported repetitive founder material no longer outranks relevant lived record");
+ check(truth(db,"SELECT abs((SELECT score FROM rt10_direct WHERE id='relevant')-1.75)<1e-12"),"fully cue-matched founder account retains its original score");
+ check(truth(db,"SELECT abs((SELECT score FROM rt10_direct WHERE id='unowned')-1.75)<1e-12"),"unowned source receives no experimental attention modification");
+ check(truth(db,"SELECT abs((SELECT score FROM rt10_direct WHERE id='m')-1.2)<1e-12"),"unrehearsed lived memory retains original score");
+ sql(db,"ROLLBACK");
+}
 static void fixture(sqlite3 *db){Boundary b={0};char *statement;
  sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);CREATE TABLE memories(id TEXT PRIMARY KEY,text TEXT,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,source_event_id TEXT,confidence REAL,authored INTEGER,base_salience REAL,tags_json TEXT,active INTEGER,created_tick INTEGER,updated_tick INTEGER,rehearsal_count INTEGER,last_rehearsed_tick INTEGER);CREATE TABLE events(id TEXT PRIMARY KEY,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,payload_json TEXT);CREATE TABLE conflict_resolutions(id TEXT,conflict_key TEXT,created_at TEXT,winner_memory_id TEXT,candidate_memory_ids_json TEXT);CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY,autobiographical_class TEXT,material_category TEXT);CREATE TABLE policy_decisions(id TEXT PRIMARY KEY,tick INTEGER,created_at TEXT,trigger TEXT,selected_action TEXT,base_action_scores_json TEXT,state_pressure_json TEXT,action_scores_json TEXT,candidate_record_ids_json TEXT,selected_record_ids_json TEXT,neural_tick INTEGER,neural_checkpoint_sha256 TEXT,policy_version TEXT);CREATE TABLE thoughts(id TEXT PRIMARY KEY,tick INTEGER,text TEXT,trigger TEXT,generated_by TEXT,source_record_ids_json TEXT,action_tendencies_json TEXT);INSERT INTO meta VALUES('state_version','0'),('" HEAD "','{\"sequence\":0,\"sha256\":null}'),('ipseity:laboratory-ownership-required:v1','1');");
  statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",RAW,RAW);assert(statement);sql(db,statement);sqlite3_free(statement);
  sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)RAW,strlen(RAW),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);late_selection(db);
+int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);late_selection(db);contextual_attention(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");
