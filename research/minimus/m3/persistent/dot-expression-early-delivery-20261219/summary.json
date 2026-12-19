@@ -1,0 +1,95 @@
+{
+  "prior_actions": [
+    "sleep",
+    "move_library"
+  ],
+  "real_physical_offers": [
+    "converse",
+    "diary",
+    "move_bedchamber",
+    "move_kitchen",
+    "move_laboratory",
+    "read"
+  ],
+  "written_count": 3,
+  "arms": {
+    "off": {
+      "choice": "converse",
+      "converse_rank": 1,
+      "talk_score": 0.0358423851023162,
+      "same_reserved_action": true,
+      "written_transcript": "Good day. What brings you to the tower today?",
+      "acknowledged": true,
+      "owned_self_hearing": true,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "full": {
+      "choice": "move_bedchamber",
+      "converse_rank": 5,
+      "talk_score": 0.0230575081312966,
+      "same_reserved_action": true,
+      "written_transcript": null,
+      "acknowledged": false,
+      "owned_self_hearing": false,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "identity_only": {
+      "choice": "converse",
+      "converse_rank": 1,
+      "talk_score": 0.0281083556657725,
+      "same_reserved_action": true,
+      "written_transcript": "Good day. What brings you to the tower today?",
+      "acknowledged": true,
+      "owned_self_hearing": true,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "rehearsal_only": {
+      "choice": "read",
+      "converse_rank": 4,
+      "talk_score": 0.0281405969504624,
+      "same_reserved_action": true,
+      "written_transcript": null,
+      "acknowledged": false,
+      "owned_self_hearing": false,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "both_removed": {
+      "choice": "converse",
+      "converse_rank": 1,
+      "talk_score": 0.0358423851023162,
+      "same_reserved_action": true,
+      "written_transcript": "Good day. What brings you to the tower today?",
+      "acknowledged": true,
+      "owned_self_hearing": true,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "sham": {
+      "choice": "move_bedchamber",
+      "converse_rank": 5,
+      "talk_score": 0.0230575081312966,
+      "same_reserved_action": true,
+      "written_transcript": null,
+      "acknowledged": false,
+      "owned_self_hearing": false,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    },
+    "restored": {
+      "choice": "move_bedchamber",
+      "converse_rank": 5,
+      "talk_score": 0.0230575081312966,
+      "same_reserved_action": true,
+      "written_transcript": null,
+      "acknowledged": false,
+      "owned_self_hearing": false,
+      "cold_restart_duplicated_no_pulse_or_delivery": true,
+      "cold_restart_mode": "reconciled_terminal"
+    }
+  },
+  "held_out_human_qualification": false
+}

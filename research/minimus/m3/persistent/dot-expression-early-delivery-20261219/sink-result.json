@@ -1,0 +1,88 @@
+{
+  "production_scope": "verbatim host sink function; native process replaced with test double",
+  "source_sha256": "dbe8eeaaaa57765e97e129e92d55dc5b708ec90fe2b91eb2e4281ee0d876dd02",
+  "node": "v24.24.0",
+  "results": [
+    {
+      "name": "cold replay",
+      "arm": "normal",
+      "status": 0,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "cold replay",
+      "arm": "cold-after-commit",
+      "status": 0,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "process exit at delivery-to-ack seam",
+      "arm": "die-before-ack",
+      "status": 77,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "process exit at delivery-to-ack seam",
+      "arm": "normal",
+      "status": 0,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "native refusal",
+      "arm": "decline-ack",
+      "status": 2,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "native refusal",
+      "arm": "normal",
+      "status": 0,
+      "ack_boundary_called": true,
+      "sink_files": 1,
+      "verified_content": true,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "conflicting prior bytes",
+      "arm": "normal",
+      "status": 2,
+      "ack_boundary_called": false,
+      "sink_files": 1,
+      "verified_content": false,
+      "retained_conflicting_bytes": true
+    },
+    {
+      "name": "invalid preview",
+      "arm": "bad-digest",
+      "status": 2,
+      "ack_boundary_called": false,
+      "sink_files": 0,
+      "verified_content": false,
+      "retained_conflicting_bytes": false
+    },
+    {
+      "name": "invalid preview",
+      "arm": "bad-preview-key",
+      "status": 2,
+      "ack_boundary_called": false,
+      "sink_files": 0,
+      "verified_content": false,
+      "retained_conflicting_bytes": false
+    }
+  ]
+}

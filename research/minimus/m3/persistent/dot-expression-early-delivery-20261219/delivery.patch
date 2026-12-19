@@ -1,0 +1,189 @@
+diff --git a/research/minimus/runtime/attention_habituation.h b/research/minimus/runtime/attention_habituation.h
+index 19c671e..4bfcda9 100644
+--- a/research/minimus/runtime/attention_habituation.h
++++ b/research/minimus/runtime/attention_habituation.h
+@@ -14,9 +14,18 @@ static int contextual_attention_enabled(void){
+  const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION");
+  return flag&&!strcmp(flag,"1")&&(!lesion||strcmp(lesion,"1"));
+ }
++static int context_factor_enabled(const char *factor) {
++#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
++ const char *lesion=getenv(factor);
++ if(lesion&&!strcmp(lesion,"1"))return 0;
++#else
++ (void)factor;
++#endif
++ return contextual_attention_enabled();
++}
+ static int identity_balance_apply(sqlite3 *db){
+  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE");
+- if(contextual_attention_enabled()&&sqlite3_exec(db,
++ if(context_factor_enabled("MINIMUS_TEST_IDENTITY_FACTOR_OFF")&&sqlite3_exec(db,
+  "UPDATE temp.rt10_direct AS d SET score=score-.40*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0))) "
+  "WHERE d.concern_hit=0 AND EXISTS(SELECT 1 FROM temp.rt10_query) "
+  "AND (EXISTS(SELECT 1 FROM json_each(d.tags_json) WHERE value='pinned') "
+@@ -40,7 +49,7 @@ static int identity_balance_apply(sqlite3 *db){
+ static int habituation_apply(sqlite3 *db,sqlite3_int64 tick){
+  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_HABITUATION");
+  sqlite3_stmt *q=NULL;int ok=0;
+- if(contextual_attention_enabled()){
++ if(context_factor_enabled("MINIMUS_TEST_REHEARSAL_FACTOR_OFF")){
+   ok=sqlite3_prepare_v2(db,
+    "UPDATE temp.rt10_direct AS d SET score=max(0.,score-.60*(1.0-(?1-m.last_rehearsed_tick)/24.0)*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0)))) "
+    "FROM main.memories m WHERE d.id=m.id AND m.rehearsal_count>0 "
+diff --git a/research/minimus/runtime/mnemosyne_reconstruction.h b/research/minimus/runtime/mnemosyne_reconstruction.h
+index c638a02..03b47de 100644
+--- a/research/minimus/runtime/mnemosyne_reconstruction.h
++++ b/research/minimus/runtime/mnemosyne_reconstruction.h
+@@ -148,5 +148,10 @@ static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64
+  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
+  done:sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
+ }
+-static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");return v&&!strcmp(v,"1");}
++static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");
++#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
++ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION");
++ if(lesion&&!strcmp(lesion,"1"))return 0;
++#endif
++ return v&&!strcmp(v,"1");}
+ #endif
+diff --git a/research/minimus/runtime/test_autonomous_tower_life.py b/research/minimus/runtime/test_autonomous_tower_life.py
+index 20c4178..4b3df4d 100644
+--- a/research/minimus/runtime/test_autonomous_tower_life.py
++++ b/research/minimus/runtime/test_autonomous_tower_life.py
+@@ -622,6 +622,135 @@ S.save(file,s);"""
+         assert_progress(native,db,provider,epoch)
+         print(json.dumps(dict(waking_fancy_owned_contexts=used,compact_only=True,behavioral_superiority=False)))
+         return
++    if a.expression_assembly and os.environ.get("MINIMUS_MATCHED_CYCLE3")=="1":
++        prior=[host()["selected"] for _ in range(2)]
++        before=provider.snapshot()
++        raw_before=hashlib.sha256(db.read_bytes()).hexdigest()
++        native_before=native("certified-fingerprint",db)
++        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
++            visitor_setup="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
++const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
++const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
++if(s.activity||s.dead)throw Error('unexpected busy/deceased world');
++const p=s.people.visitor_01;
++p.present=true;p.room=s.location;p.arrivalTick=s.clock.centibeats;
++p.manuallyIntroduced=false;p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;
++S.save(file,s);"""
++            subprocess.run(['node','-e',visitor_setup,str(a.tower),str(world)],check=True)
++        after=provider.snapshot()
++        assert native("certified-fingerprint",db)==native_before
++        assert hashlib.sha256(db.read_bytes()).hexdigest()==raw_before
++        assert before["events"]==after["events"]
++        offers=sorted(o["key"] for o in after["offers"])
++        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
++            assert "converse" in offers,offers
++        else:
++            assert "converse" not in offers,offers
++        obs=host("observe")
++        assert obs["observed_only"] and obs["pending"] is None
++        fingerprint=native("certified-fingerprint",db)["state_sha256"]
++        immutable=hashlib.sha256(db.read_bytes()).hexdigest()
++        world_hash=hashlib.sha256(world.read_bytes()).hexdigest()
++        choices={}
++        for label,p4,attention_lesion,projection_lesion,identity_off,rehearsal_off in (
++            ("off",0,0,0,0,0),("full",1,0,0,0,0),("identity_only",1,0,0,0,1),
++            ("rehearsal_only",1,0,0,1,0),("both_removed",1,0,0,1,1),
++            ("sham",1,0,0,0,0),("restored",1,0,0,0,0)):
++            path=a.out/label;path.mkdir()
++            d,w=path/"native.sqlite3",path/"world.json"
++            frozen_copy(db,d);shutil.copyfile(world,w)
++            for suffix in (".snapshots",".events"):
++                folder=world.with_name(world.name+suffix)
++                if folder.is_dir():shutil.copytree(folder,w.with_name(w.name+suffix))
++            assert native("certified-fingerprint",d)["state_sha256"]==fingerprint
++            assert hashlib.sha256(w.read_bytes()).hexdigest()==world_hash
++            env=dict(os.environ,PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4=str(p4),
++                PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(attention_lesion),
++                PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION=str(projection_lesion),
++                MINIMUS_TEST_IDENTITY_FACTOR_OFF=str(identity_off),MINIMUS_TEST_REHEARSAL_FACTOR_OFF=str(rehearsal_off))
++            proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"reserve"],env=env,capture_output=True,text=True,timeout=180)
++            assert proc.returncode==0,proc.stderr
++            r=json.loads(proc.stdout);assert not r["admitted"] and r["pending"]
++            policy=r["pending"]["policy"]
++            audit=json.loads(table(d,"select state_pressure_json from policy_decisions where id=?",(policy,))[0][0])
++            mid=audit["observation_memory_id"]
++            event,text=table(d,"select source_event_id,text from memories where id=?",(mid,))[0]
++            assert table(db,"select source_event_id,text from memories where id=?",(mid,))==[(event,text)]
++            ap=audit["offer_appraisals"]
++            choices[label]=dict(arm_flags=[p4,attention_lesion,projection_lesion,identity_off,rehearsal_off],choice=r["pending"]["choice"],observation_memory=mid,observation_hash=hashlib.sha256(text.encode()).hexdigest(),scores={k:v["final_score"] for k,v in ap.items()},history={k:v["state_pressure"]["families"]["history"] for k,v in ap.items()})
++            choices[label]["retrieval"]={k:v for k,v in audit["shared_direct_memory_scores"]}
++            choices[label]["ranking"]=sorted(ap,key=lambda k:(-ap[k]["final_score"],k))
++            assert choices[label]["ranking"][0]==r["pending"]["choice"]
++            if os.environ.get("MINIMUS_TEST_EARLY_DELIVERY")=="1":
++                def dispatch():
++                    run=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
++                        str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"dispatch"],
++                        env=env,capture_output=True,text=True,timeout=180)
++                    assert run.returncode==0,(label,run.stderr)
++                    out=json.loads(run.stdout)
++                    if out.get("dispatched_only"):
++                        assert out["pending"]==r["pending"]
++                        assert out["pulse_receipt"]["requestId"]=="native_"+policy
++                    else:
++                        assert out.get("recovered") and out["terminal"]
++                        assert out["policy"]==policy and out["selected"]==r["pending"]["choice"]
++                    return out
++                pulse=dispatch()["pulse_receipt"]
++                assert pulse["replayed"] is False
++                sink=d.with_name(d.name+".written-transcript")
++                def record():
++                    if not table(d,"select 1 from sqlite_master where type='table' and name='emissions'"):
++                        return []
++                    return table(d,"select delivery_key,content,state,sink_id from emissions where delivery_key=?",
++                                 ("tower-conversation:"+policy,))
++                rows=record()
++                files=sorted(sink.glob("*.txt")) if sink.exists() else []
++                if r["pending"]["choice"]=="converse":
++                    assert len(files)==1 and len(rows)==1
++                    delivery,content,state,receiver=rows[0]
++                    assert files[0].read_text()==content and state=="acknowledged"
++                    assert receiver=="local-written-transcript"
++                    owned=table(d,"select text,external,evidence_class from memories where source=?",
++                                ("local-emission:"+delivery,))
++                    assert len(owned)==1 and content in owned[0][0]
++                    assert owned[0][1:]==(0,"lived_runtime_memory")
++                    transcript=content
++                else:
++                    assert not files and not rows
++                    transcript=None
++                before_repeat=native("certified-fingerprint",d)
++                def cadence():
++                    q=subprocess.run([str(a.exe),"certified-tower-cadence",str(d),epoch],
++                                     env=env,check=True,capture_output=True,text=True,timeout=120)
++                    return json.loads(q.stdout)
++                cadence_before=cadence()
++                replay=dispatch()
++                assert cadence()==cadence_before
++                if replay.get("dispatched_only"):
++                    q=replay["pulse_receipt"]
++                    assert q["replayed"] is True and q["cursor"]==pulse["cursor"]
++                    assert native("certified-fingerprint",d)==before_repeat
++                else:
++                    assert replay["completed"]!=replay["failed"]
++                if rows:
++                    assert table(d,"select text,external,evidence_class from memories where source=?",
++                                 ("local-emission:"+rows[0][0],))==owned
++                assert record()==rows
++                assert (sorted(sink.glob("*.txt")) if sink.exists() else [])==files
++                choices[label]["dispatch"]={"same_reserved_action":True,"written_transcript":transcript,
++                     "acknowledged":bool(rows),"owned_self_hearing":bool(rows),
++                     "cold_restart_duplicated_no_pulse_or_delivery":True,
++                     "cold_restart_mode":"reconciled_terminal" if replay.get("recovered") else "replayed_pending"}
++
++        for row in choices.values():
++            assert row["observation_memory"]==choices["off"]["observation_memory"]
++            assert row["scores"].keys()==choices["off"]["scores"].keys()
++        for label in ("sham","restored"):
++            assert choices[label]==choices["full"]
++        assert hashlib.sha256(db.read_bytes()).hexdigest()==immutable
++        assert hashlib.sha256(world.read_bytes()).hexdigest()==world_hash
++        print(json.dumps(dict(prior_choices=prior,physical_offers=offers,observation_event=obs["observation_event_id"],frozen_fingerprint=fingerprint,frozen_world=world_hash,arms=choices),indent=2))
++        return
+     if a.expression_assembly:
+         assert not a.fail_sleep and not a.progress_controls
+         conversation=None
