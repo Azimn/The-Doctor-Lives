@@ -232,16 +232,29 @@ def verify_native_p4(db):
             "evidence_class","classification","material_category","event","event_class",
             "event_external","event_matches","protected_history_present"],
             p4_selection_diagnostics=diagnostics)),flush=True)
-        ranked=table(db,"""SELECT p.id,p.tick,count(j.value),
-             sum(CASE WHEN m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory'
-                           AND m.created_tick<p.tick THEN 1 ELSE 0 END),
-             min(CASE WHEN m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory'
-                           AND m.created_tick<p.tick THEN CAST(j.key AS INTEGER) END)
-             FROM policy_decisions p,json_each(p.candidate_record_ids_json) j
-             LEFT JOIN memories m ON m.id=j.value WHERE p.trigger='situated-context'
-             GROUP BY p.id,p.tick ORDER BY p.tick,p.id""")
+        ranked=table(db,"""WITH candidate AS (
+             SELECT p.id,p.tick,j.key,j.type,
+               CASE WHEN j.type='text' AND m.active=1 AND m.external=0
+                 AND m.evidence_class='lived_runtime_memory' AND m.created_tick<p.tick
+                 THEN 1 ELSE 0 END older,
+               CASE WHEN e.external=0 AND e.evidence_class='lived_runtime_memory'
+                 AND e.source=m.source AND e.kind=m.kind
+                 AND json_extract(e.payload_json,'$.text')=m.text
+                 AND EXISTS(SELECT 1 FROM meta h
+                    WHERE h.key='ipseity:tower-history:acquisition:'||m.id)
+                 THEN 1 ELSE 0 END structured_source
+             FROM policy_decisions p LEFT JOIN json_each(p.candidate_record_ids_json) j ON 1
+             LEFT JOIN memories m ON j.type='text' AND m.id=j.value
+             LEFT JOIN events e ON e.id=m.source_event_id
+             WHERE p.trigger='situated-context')
+             SELECT id,tick,count(type),sum(older),
+               min(CASE WHEN older=1 THEN CAST(key AS INTEGER) END),
+               sum(CASE WHEN older=1 AND structured_source=1 THEN 1 ELSE 0 END),
+               min(CASE WHEN older=1 AND structured_source=1 THEN CAST(key AS INTEGER) END)
+             FROM candidate GROUP BY id,tick ORDER BY tick,id""")
         print(json.dumps(dict(p4_ranked_candidate_columns=["policy","tick","ranked_candidates",
-              "older_lived_candidates","best_older_lived_rank_zero_based"],
+              "older_lived_candidates","best_older_lived_rank_zero_based",
+              "structurally_sourced_older_candidates","best_structurally_sourced_rank_zero_based"],
               p4_ranked_candidate_summary=ranked)),flush=True)
     assert rows,"No authentic earlier selected memory activated P4"
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
