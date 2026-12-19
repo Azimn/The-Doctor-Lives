@@ -197,6 +197,31 @@ def verify_assembly(db,native):
                           assembly_expression_acknowledged=len(conversations))),flush=True)
     return len(reads),len(conversations)
 
+def p4_stage_counts(db):
+    """Read-only structural triage; this does not reverify ownership fingerprints."""
+    return table(db, """WITH sources AS (
+        SELECT m.id,m.created_tick FROM memories m
+        JOIN events e ON e.id=m.source_event_id
+        LEFT JOIN memory_classifications c ON c.memory_id=m.id
+        WHERE m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory'
+          AND e.external=0 AND e.evidence_class=m.evidence_class
+          AND e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text
+          AND (c.autobiographical_class IS NULL OR c.autobiographical_class='lived_runtime_memory')
+          AND (c.material_category IS NULL OR c.material_category NOT IN ('design_material','reference_only'))
+          AND EXISTS(SELECT 1 FROM meta h WHERE h.key='ipseity:tower-history:acquisition:'||m.id)
+    ), cycles AS (
+        SELECT p.id,p.tick,p.candidate_record_ids_json,p.selected_record_ids_json
+        FROM policy_decisions p WHERE p.trigger='situated-context'
+    )
+    SELECT p.id,p.tick,
+        (SELECT count(*) FROM sources m WHERE m.created_tick<p.tick),
+        (SELECT count(DISTINCT m.id) FROM json_each(p.candidate_record_ids_json) j
+           JOIN sources m ON m.id=j.value WHERE m.created_tick<p.tick),
+        (SELECT count(DISTINCT m.id) FROM json_each(p.selected_record_ids_json) j
+           JOIN sources m ON m.id=j.value WHERE m.created_tick<p.tick AND j.key IN (0,1,2,3))
+    FROM cycles p ORDER BY p.tick,p.id""")
+
+
 def verify_native_p4(db):
     """Verify actual policy-selected, older source-linked reconstructed thoughts."""
     rows=table(db,"SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,t.text "
@@ -232,6 +257,9 @@ def verify_native_p4(db):
             "evidence_class","classification","material_category","event","event_class",
             "event_external","event_matches","protected_history_present"],
             p4_selection_diagnostics=diagnostics)),flush=True)
+        print(json.dumps(dict(p4_stage_columns=[
+            "policy","waking_tick","structurally_bound_older","in_candidates","in_selected_first_four"],
+            p4_stage_counts=p4_stage_counts(db))),flush=True)
     assert rows,"No authentic earlier selected memory activated P4"
     print(json.dumps(dict(native_p4_thoughts=len(rows),distinct_protected_sources=len({json.loads(r[3])["mnemosyne_p4"]["memory_id"] for r in rows}),full_organ_qualified=False)),flush=True)
 
