@@ -1,0 +1,3014 @@
+{
+  "arms": {
+    "assembly-control": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0368097224107206,
+            "rest": 0.0995445199488518,
+            "sleep": 0.219544519948852
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0360209318684273,
+            "move_library": 0.0452944777347854,
+            "rest": 0.0196819211902353,
+            "sleep": 0.0346819211902353
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": []
+        },
+        {
+          "cycle": 3,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0294609906158561,
+            "move_bedchamber": 0.0275595892740341,
+            "move_kitchen": 0.0189933051288198,
+            "move_laboratory": 0.0294609906158561,
+            "read": 0.0352940955076681
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": []
+        },
+        {
+          "cycle": 4,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0283942134663051,
+            "diary": 0.0239560638382123,
+            "move_bedchamber": 0.0251788102307572,
+            "move_kitchen": 0.0195804282116903,
+            "move_laboratory": 0.0239560638382123
+          },
+          "observation_sha256": "3a5bd75d8198a04d5511708d97109c347142340a5df7697b14aa4c9ec596f8cc",
+          "private_stages": []
+        }
+      ],
+      "stage_counts": {},
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": null,
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    },
+    "p4": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0277536897679845,
+            "rest": 0.0987703584330868,
+            "sleep": 0.218770358433087
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0247867183715226,
+            "move_library": 0.0344210186131621,
+            "rest": 0.0189163305311283,
+            "sleep": 0.0339163305311283
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 3,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0232136701660125,
+            "move_bedchamber": 0.0270417149009734,
+            "move_kitchen": 0.0199416960643565,
+            "move_laboratory": 0.0232136701660125,
+            "read": 0.0237476106003661
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 4,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.028179133477073,
+            "rest": 0.0192672062612577,
+            "sleep": 0.0342672062612577
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 5,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.170063524439292,
+            "rest": 0.0196907552467979,
+            "sleep": 0.0421907552467979
+          },
+          "observation_sha256": "88421ed103a3ecfee0be4f2322b5ca8be7599a3c1827039b2099b43469c60ca2",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 6,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0274810179573328,
+            "move_bedchamber": 0.0278707092761051,
+            "move_kitchen": 0.167941653649398,
+            "move_laboratory": 0.0274810179573328,
+            "read": 0.026928878705332
+          },
+          "observation_sha256": "da53206b8db97db535ada7cf586188fd26305ad6809dc2db5bb17c06e64dae03",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 7,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0953104144030265,
+            "eat": 0.180616709366778,
+            "move_garden": 0.0187405192466186,
+            "move_library": 0.0251653665084134,
+            "preserve": 0.0203104144030265,
+            "tea": 0.0203104144030265
+          },
+          "observation_sha256": "5f8809e50a9aa5292824990c98de92d7458ba30477e2781de333221a25d2572f",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 8,
+          "action": "move_library",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.139823030607597,
+            "eat": -0.124090350708679,
+            "move_garden": 0.0186024257117609,
+            "move_library": 0.0238903631383649,
+            "preserve": 0.0201769693924026,
+            "tea": 0.0201769693924026
+          },
+          "observation_sha256": "0158981d0f6642682f4fb583ef32435c0d00c61b32ae22c51faab91f9e1f3fb1",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 9,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0233742306913391,
+            "move_bedchamber": 0.025578921625978,
+            "move_kitchen": 0.0244814161319195,
+            "move_laboratory": 0.0233742306913391,
+            "read": 0.0227523272699488
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 10,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.021558125194405,
+            "rest": 0.0220247834760808,
+            "sleep": 0.0445247834760807
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 11,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.117275022530583,
+            "rest": 0.0223886870428932,
+            "sleep": 0.0486386870428932
+          },
+          "observation_sha256": "d667363d6b7256fe7306523880cd15e291957aa327de54785535f0ece743686f",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 12,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.02006395623978,
+            "move_bedchamber": 0.0248486903155322,
+            "move_kitchen": 0.0275752220736556,
+            "move_laboratory": 0.02006395623978,
+            "read": 0.10950970279687
+          },
+          "observation_sha256": "36e0a061aa91fcc361acf06874bec221c3218b44647a7ebe4821b5e1078d4dd4",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 13,
+          "action": "move_laboratory",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0205391453300637,
+            "diary": 0.0193658259490815,
+            "move_bedchamber": 0.0245797767579938,
+            "move_kitchen": 0.0264050796227381,
+            "move_laboratory": 0.109365825949081
+          },
+          "observation_sha256": "597af5c8ad0702d0096eaf99b41213b9d26040f885e541c50f79d79a102fa93b",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 14,
+          "action": "work",
+          "offered": [
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "inspect": 0.107156123706246,
+            "move_library": 0.0223470465622426,
+            "study": 0.107156123706246,
+            "work": 0.107834565069457
+          },
+          "observation_sha256": "94683e7145846d4af8bca7fb898710987874f845953032a7699e62ec46896a00",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 15,
+          "action": "work",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0206859682719491,
+            "inspect": 0.0166710603842395,
+            "move_library": 0.0208620583869118,
+            "study": 0.0166710603842395,
+            "work": 0.0323786302203453
+          },
+          "observation_sha256": "d628683c450e3be11f8a43b1edf383d28249e7da440a0fcfd5f07e9418490796",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 16,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0207301500023497,
+            "inspect": 0.0163877435093521,
+            "move_library": 0.179711277222842,
+            "study": 0.0163877435093521,
+            "work": 0.0396202938504767
+          },
+          "observation_sha256": "f1e1f9b107884313c1a5f8594eecf6d8ce5abf6cd70f1ad882dc69fcbc598fa6",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 17,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0166790330083812,
+            "move_bedchamber": 0.184758682739801,
+            "move_kitchen": 0.0226443338103419,
+            "move_laboratory": 0.0166790330083812
+          },
+          "observation_sha256": "de861d007154f9a6b904283db83d096451e011202cd6a22e048d5d07a5395c16",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 18,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0160750687266416,
+            "rest": 0.069922508789266,
+            "sleep": 0.211172508789266
+          },
+          "observation_sha256": "1253509c7ac420d223b00df18440e4a8c465f72472c7275239a54074907cc02f",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 19,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0208377294656206,
+            "move_library": 0.155636245808719,
+            "rest": 0.0254834020822416,
+            "sleep": 0.0536084020822416
+          },
+          "observation_sha256": "a3fa2b2313849c55e24cba14bcdef0655d0cb8f37487c1cf7c66aedf2cb2b0e5",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 20,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0238818779766182,
+            "move_bedchamber": 0.0330245837564058,
+            "move_kitchen": 0.167385800434252,
+            "move_laboratory": 0.0238818779766182
+          },
+          "observation_sha256": "6b0172b77ae5b1717a8214b2f5d1056daecbe8dbbf7ea49fa5d864690a879f19",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 21,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0948663575200931,
+            "eat": 0.200851871964848,
+            "move_garden": 0.0154792101160663,
+            "move_library": 0.0159711711416563,
+            "prepare": 0.0198663575200931,
+            "preserve": 0.0198663575200931,
+            "tea": 0.0198663575200931
+          },
+          "observation_sha256": "c37be4dfd4bad40b439cb46a43c19c4cacfdb9bf5dc4e6c40e111b997a4e9874",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        },
+        {
+          "cycle": 22,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "tea"
+          ],
+          "scores": {
+            "converse": 0.0208433255323504,
+            "eat": -0.111351614665907,
+            "move_garden": 0.0151437851986218,
+            "move_library": 0.0152938365755189,
+            "prepare": 0.0198186713621698,
+            "tea": 0.0198186713621698
+          },
+          "observation_sha256": "fdc179adaad544055dc65327b41c564a89753d25d06347b75c319c63b56066a1",
+          "private_stages": [
+            "mnemosyne_p4"
+          ]
+        }
+      ],
+      "stage_counts": {
+        "mnemosyne_p4": 21
+      },
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "move_kitchen",
+          "eat",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": null,
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    },
+    "p45": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0277536897679845,
+            "rest": 0.0987703584330868,
+            "sleep": 0.218770358433087
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0247867183715226,
+            "move_library": 0.0344210186131621,
+            "rest": 0.0189163305311283,
+            "sleep": 0.0339163305311283
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 3,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0232260349853379,
+            "move_bedchamber": 0.0270431143944054,
+            "move_kitchen": 0.019940224922758,
+            "move_laboratory": 0.0232260349853379,
+            "read": 0.0237627804911831
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 4,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.028181392082242,
+            "rest": 0.0192670420472296,
+            "sleep": 0.0342670420472296
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 5,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.17006801497191,
+            "rest": 0.0196902398386384,
+            "sleep": 0.0421902398386384
+          },
+          "observation_sha256": "88421ed103a3ecfee0be4f2322b5ca8be7599a3c1827039b2099b43469c60ca2",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 6,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0274810179573328,
+            "move_bedchamber": 0.0278707092761051,
+            "move_kitchen": 0.167941653649398,
+            "move_laboratory": 0.0274810179573328,
+            "read": 0.026928878705332
+          },
+          "observation_sha256": "da53206b8db97db535ada7cf586188fd26305ad6809dc2db5bb17c06e64dae03",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 7,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0953107605591612,
+            "eat": 0.180617055662242,
+            "move_garden": 0.01874082902257,
+            "move_library": 0.0251656762843647,
+            "preserve": 0.0203107605591612,
+            "tea": 0.0203107605591612
+          },
+          "observation_sha256": "5f8809e50a9aa5292824990c98de92d7458ba30477e2781de333221a25d2572f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 8,
+          "action": "move_library",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.139823030607597,
+            "eat": -0.124090350708679,
+            "move_garden": 0.0186024257117609,
+            "move_library": 0.0238903631383649,
+            "preserve": 0.0201769693924026,
+            "tea": 0.0201769693924026
+          },
+          "observation_sha256": "0158981d0f6642682f4fb583ef32435c0d00c61b32ae22c51faab91f9e1f3fb1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 9,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.023374647597574,
+            "move_bedchamber": 0.0255793866999578,
+            "move_kitchen": 0.0244818676710396,
+            "move_laboratory": 0.023374647597574,
+            "read": 0.0227527201456646
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 10,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0215578829264441,
+            "rest": 0.0220244808066631,
+            "sleep": 0.044524480806663
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 11,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.117275022530583,
+            "rest": 0.0223886870428932,
+            "sleep": 0.0486386870428932
+          },
+          "observation_sha256": "d667363d6b7256fe7306523880cd15e291957aa327de54785535f0ece743686f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 12,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.020064282998995,
+            "move_bedchamber": 0.0248491036471532,
+            "move_kitchen": 0.0275755933251434,
+            "move_laboratory": 0.020064282998995,
+            "read": 0.109510008635457
+          },
+          "observation_sha256": "36e0a061aa91fcc361acf06874bec221c3218b44647a7ebe4821b5e1078d4dd4",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 13,
+          "action": "move_laboratory",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0205391453300637,
+            "diary": 0.0193658259490815,
+            "move_bedchamber": 0.0245797767579938,
+            "move_kitchen": 0.0264050796227381,
+            "move_laboratory": 0.109365825949081
+          },
+          "observation_sha256": "597af5c8ad0702d0096eaf99b41213b9d26040f885e541c50f79d79a102fa93b",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 14,
+          "action": "work",
+          "offered": [
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "inspect": 0.107156373130066,
+            "move_library": 0.0223472959860622,
+            "study": 0.107156373130066,
+            "work": 0.107834834127223
+          },
+          "observation_sha256": "94683e7145846d4af8bca7fb898710987874f845953032a7699e62ec46896a00",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 15,
+          "action": "work",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0206860345306849,
+            "inspect": 0.0166711115311561,
+            "move_library": 0.0208621095338284,
+            "study": 0.0166711115311561,
+            "work": 0.0323786858854248
+          },
+          "observation_sha256": "d628683c450e3be11f8a43b1edf383d28249e7da440a0fcfd5f07e9418490796",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 16,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0207300881286074,
+            "inspect": 0.0163876967962279,
+            "move_library": 0.179711230509718,
+            "study": 0.0163876967962279,
+            "work": 0.0396202427511527
+          },
+          "observation_sha256": "f1e1f9b107884313c1a5f8594eecf6d8ce5abf6cd70f1ad882dc69fcbc598fa6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 17,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0166792224419583,
+            "move_bedchamber": 0.184758963938707,
+            "move_kitchen": 0.0226445699356741,
+            "move_laboratory": 0.0166792224419583
+          },
+          "observation_sha256": "de861d007154f9a6b904283db83d096451e011202cd6a22e048d5d07a5395c16",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 18,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0160750687266416,
+            "rest": 0.069922508789266,
+            "sleep": 0.211172508789266
+          },
+          "observation_sha256": "1253509c7ac420d223b00df18440e4a8c465f72472c7275239a54074907cc02f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 19,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0208377294656206,
+            "move_library": 0.155636245808719,
+            "rest": 0.0254834020822416,
+            "sleep": 0.0536084020822416
+          },
+          "observation_sha256": "a3fa2b2313849c55e24cba14bcdef0655d0cb8f37487c1cf7c66aedf2cb2b0e5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 20,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0238818779766182,
+            "move_bedchamber": 0.0330245837564058,
+            "move_kitchen": 0.167385800434252,
+            "move_laboratory": 0.0238818779766182
+          },
+          "observation_sha256": "6b0172b77ae5b1717a8214b2f5d1056daecbe8dbbf7ea49fa5d864690a879f19",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 21,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0948663575200931,
+            "eat": 0.200851871964848,
+            "move_garden": 0.0154792101160663,
+            "move_library": 0.0159711711416563,
+            "prepare": 0.0198663575200931,
+            "preserve": 0.0198663575200931,
+            "tea": 0.0198663575200931
+          },
+          "observation_sha256": "c37be4dfd4bad40b439cb46a43c19c4cacfdb9bf5dc4e6c40e111b997a4e9874",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        },
+        {
+          "cycle": 22,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "tea"
+          ],
+          "scores": {
+            "converse": 0.0208433255323504,
+            "eat": -0.111351614665907,
+            "move_garden": 0.0151437851986218,
+            "move_library": 0.0152938365755189,
+            "prepare": 0.0198186713621698,
+            "tea": 0.0198186713621698
+          },
+          "observation_sha256": "fdc179adaad544055dc65327b41c564a89753d25d06347b75c319c63b56066a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5"
+          ]
+        }
+      ],
+      "stage_counts": {
+        "mnemosyne_p4": 21,
+        "mnemosyne_p5": 21
+      },
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "move_kitchen",
+          "eat",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": null,
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    },
+    "assembly": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0277536897679845,
+            "rest": 0.0987703584330868,
+            "sleep": 0.218770358433087
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0247867183715226,
+            "move_library": 0.0344210186131621,
+            "rest": 0.0189163305311283,
+            "sleep": 0.0339163305311283
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 3,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0232166535479015,
+            "move_bedchamber": 0.0270420525570568,
+            "move_kitchen": 0.0199413410890183,
+            "move_laboratory": 0.0232166535479015,
+            "read": 0.0237512707936906
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 4,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0281885198789235,
+            "rest": 0.0192665238317042,
+            "sleep": 0.0342665238317042
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 5,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.170064606492906,
+            "rest": 0.0196906310495932,
+            "sleep": 0.0421906310495932
+          },
+          "observation_sha256": "88421ed103a3ecfee0be4f2322b5ca8be7599a3c1827039b2099b43469c60ca2",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 6,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0274810179573328,
+            "move_bedchamber": 0.0278707092761051,
+            "move_kitchen": 0.167941653649398,
+            "move_laboratory": 0.0274810179573328,
+            "read": 0.026928878705332
+          },
+          "observation_sha256": "da53206b8db97db535ada7cf586188fd26305ad6809dc2db5bb17c06e64dae03",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 7,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0953107605591612,
+            "eat": 0.180617055662242,
+            "move_garden": 0.01874082902257,
+            "move_library": 0.0251656762843647,
+            "preserve": 0.0203107605591612,
+            "tea": 0.0203107605591612
+          },
+          "observation_sha256": "5f8809e50a9aa5292824990c98de92d7458ba30477e2781de333221a25d2572f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 8,
+          "action": "move_library",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.139823030607597,
+            "eat": -0.124090350708679,
+            "move_garden": 0.0186024257117609,
+            "move_library": 0.0238903631383649,
+            "preserve": 0.0201769693924026,
+            "tea": 0.0201769693924026
+          },
+          "observation_sha256": "0158981d0f6642682f4fb583ef32435c0d00c61b32ae22c51faab91f9e1f3fb1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 9,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0233742306913391,
+            "move_bedchamber": 0.025578921625978,
+            "move_kitchen": 0.0244814161319195,
+            "move_laboratory": 0.0233742306913391,
+            "read": 0.0227523272699488
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 10,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0215578829264441,
+            "rest": 0.0220244808066631,
+            "sleep": 0.044524480806663
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 11,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.117275022530583,
+            "rest": 0.0223886870428932,
+            "sleep": 0.0486386870428932
+          },
+          "observation_sha256": "d667363d6b7256fe7306523880cd15e291957aa327de54785535f0ece743686f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 12,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.02006395623978,
+            "move_bedchamber": 0.0248486903155322,
+            "move_kitchen": 0.0275752220736556,
+            "move_laboratory": 0.02006395623978,
+            "read": 0.10950970279687
+          },
+          "observation_sha256": "36e0a061aa91fcc361acf06874bec221c3218b44647a7ebe4821b5e1078d4dd4",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 13,
+          "action": "move_laboratory",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0205393352638318,
+            "diary": 0.019365991771085,
+            "move_bedchamber": 0.0245799907955052,
+            "move_kitchen": 0.0264052707078475,
+            "move_laboratory": 0.109365991771085
+          },
+          "observation_sha256": "597af5c8ad0702d0096eaf99b41213b9d26040f885e541c50f79d79a102fa93b",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 14,
+          "action": "work",
+          "offered": [
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "inspect": 0.107156373130066,
+            "move_library": 0.0223472959860622,
+            "study": 0.107156373130066,
+            "work": 0.107834834127223
+          },
+          "observation_sha256": "94683e7145846d4af8bca7fb898710987874f845953032a7699e62ec46896a00",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 15,
+          "action": "work",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0206859682719491,
+            "inspect": 0.0166710603842395,
+            "move_library": 0.0208620583869118,
+            "study": 0.0166710603842395,
+            "work": 0.0323786302203453
+          },
+          "observation_sha256": "d628683c450e3be11f8a43b1edf383d28249e7da440a0fcfd5f07e9418490796",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 16,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0207301500023497,
+            "inspect": 0.0163877435093521,
+            "move_library": 0.179711277222842,
+            "study": 0.0163877435093521,
+            "work": 0.0396202938504767
+          },
+          "observation_sha256": "f1e1f9b107884313c1a5f8594eecf6d8ce5abf6cd70f1ad882dc69fcbc598fa6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 17,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0166790330083812,
+            "move_bedchamber": 0.184758682739801,
+            "move_kitchen": 0.0226443338103419,
+            "move_laboratory": 0.0166790330083812
+          },
+          "observation_sha256": "de861d007154f9a6b904283db83d096451e011202cd6a22e048d5d07a5395c16",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 18,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0160750687266416,
+            "rest": 0.069922508789266,
+            "sleep": 0.211172508789266
+          },
+          "observation_sha256": "1253509c7ac420d223b00df18440e4a8c465f72472c7275239a54074907cc02f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 19,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0208377294656206,
+            "move_library": 0.155636245808719,
+            "rest": 0.0254834020822416,
+            "sleep": 0.0536084020822416
+          },
+          "observation_sha256": "a3fa2b2313849c55e24cba14bcdef0655d0cb8f37487c1cf7c66aedf2cb2b0e5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 20,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0238823146009298,
+            "move_bedchamber": 0.0330252655542681,
+            "move_kitchen": 0.167386354082822,
+            "move_laboratory": 0.0238823146009298
+          },
+          "observation_sha256": "6b0172b77ae5b1717a8214b2f5d1056daecbe8dbbf7ea49fa5d864690a879f19",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 21,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.09486648163758,
+            "eat": 0.200852026835685,
+            "move_garden": 0.0154792977433098,
+            "move_library": 0.0159712587688999,
+            "prepare": 0.01986648163758,
+            "preserve": 0.01986648163758,
+            "tea": 0.01986648163758
+          },
+          "observation_sha256": "c37be4dfd4bad40b439cb46a43c19c4cacfdb9bf5dc4e6c40e111b997a4e9874",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 22,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "tea"
+          ],
+          "scores": {
+            "converse": 0.0208435237837136,
+            "eat": -0.111351365955449,
+            "move_garden": 0.0151439209542678,
+            "move_library": 0.0152939723311648,
+            "prepare": 0.0198188681520508,
+            "tea": 0.0198188681520508
+          },
+          "observation_sha256": "fdc179adaad544055dc65327b41c564a89753d25d06347b75c319c63b56066a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        }
+      ],
+      "stage_counts": {
+        "mnemosyne_p4": 21,
+        "mnemosyne_p5": 21,
+        "mnemosyne_p6": 21
+      },
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "move_kitchen",
+          "eat",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": null,
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    },
+    "return-control": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0368147546606334,
+            "rest": 0.0995449592752533,
+            "sleep": 0.219544959275253
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.036015564964615,
+            "move_library": 0.0452881230171808,
+            "rest": 0.0196813744290486,
+            "sleep": 0.0346813744290486
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": []
+        },
+        {
+          "cycle": 3,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0294659494853335,
+            "move_bedchamber": 0.0275601982561175,
+            "move_kitchen": 0.0189923715299082,
+            "move_laboratory": 0.0294659494853335,
+            "read": 0.0353035108538411
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": []
+        },
+        {
+          "cycle": 4,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0283925639720768,
+            "diary": 0.0239556264855942,
+            "move_bedchamber": 0.0251795554153642,
+            "move_kitchen": 0.0195812169147914,
+            "move_laboratory": 0.0239556264855942
+          },
+          "observation_sha256": "3a5bd75d8198a04d5511708d97109c347142340a5df7697b14aa4c9ec596f8cc",
+          "private_stages": []
+        },
+        {
+          "cycle": 5,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.023207638223128,
+            "move_bedchamber": 0.0237476423282897,
+            "move_kitchen": 0.0197000987601445,
+            "move_laboratory": 0.023207638223128
+          },
+          "observation_sha256": "be7ed7c3b394c2dd6b3c53fbc2ff8312e92d89756d5ac59407aa065828ed8b48",
+          "private_stages": []
+        },
+        {
+          "cycle": 6,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0255426507608496,
+            "rest": 0.02022659674038,
+            "sleep": 0.03522659674038
+          },
+          "observation_sha256": "966552f9bb0e0cd339fd539330516ac3bb41fa7995a890e2ac0ec7df9699a4cd",
+          "private_stages": []
+        },
+        {
+          "cycle": 7,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0315986931192042,
+            "rest": 0.0207362008889015,
+            "sleep": 0.0207362008889015
+          },
+          "observation_sha256": "966552f9bb0e0cd339fd539330516ac3bb41fa7995a890e2ac0ec7df9699a4cd",
+          "private_stages": []
+        },
+        {
+          "cycle": 8,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0227294740424181,
+            "move_bedchamber": 0.0287562947121218,
+            "move_kitchen": 0.0196040614219149,
+            "move_laboratory": 0.0227294740424181
+          },
+          "observation_sha256": "3d0db5409ae00fb43be754e8735de5e3db95ad95cfbce8bf6607f874b37412fc",
+          "private_stages": []
+        },
+        {
+          "cycle": 9,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0284185711125393,
+            "rest": 0.0215685260719134,
+            "sleep": 0.0440685260719134
+          },
+          "observation_sha256": "966552f9bb0e0cd339fd539330516ac3bb41fa7995a890e2ac0ec7df9699a4cd",
+          "private_stages": []
+        },
+        {
+          "cycle": 10,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.17101752286483,
+            "rest": 0.0220094994460486,
+            "sleep": 0.0482594994460486
+          },
+          "observation_sha256": "098431eedbb4222a5993bb60c0b41c4fda40b492c49142d8cbda02b3d18b5146",
+          "private_stages": []
+        },
+        {
+          "cycle": 11,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0218206929404582,
+            "move_bedchamber": 0.0224261352130851,
+            "move_kitchen": 0.159228061916751,
+            "move_laboratory": 0.0218206929404582,
+            "read": 0.126336588340894
+          },
+          "observation_sha256": "f67ad1017006abdf9cdd3d634f5deb526c83c3bcc80c9f661346db3eb45a591f",
+          "private_stages": []
+        },
+        {
+          "cycle": 12,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0945388512016884,
+            "eat": 0.182699755098345,
+            "move_garden": 0.0211816541202038,
+            "move_library": 0.111181654120204,
+            "prepare": 0.0195388512016884,
+            "preserve": 0.0195388512016884,
+            "tea": 0.0195388512016884
+          },
+          "observation_sha256": "e90ab5ce3fe7e9b435920aebb333633464dd6a5445d292172e79e5e1146e6112",
+          "private_stages": []
+        },
+        {
+          "cycle": 13,
+          "action": "move_library",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140443520607987,
+            "eat": -0.121866773531616,
+            "move_garden": 0.0209345174204328,
+            "move_library": 0.110934517420433,
+            "prepare": 0.0195564793920128,
+            "preserve": 0.0195564793920128,
+            "tea": 0.0195564793920128
+          },
+          "observation_sha256": "e02dd6e7a67dea47d0f1507d9da6855b111956b005ad996d3a7ed562b8376734",
+          "private_stages": []
+        },
+        {
+          "cycle": 14,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0212466973494817,
+            "move_bedchamber": 0.0233268060385763,
+            "move_kitchen": 0.0193736605308005,
+            "move_laboratory": 0.0212466973494817,
+            "read": 0.125613074969672
+          },
+          "observation_sha256": "36e0a061aa91fcc361acf06874bec221c3218b44647a7ebe4821b5e1078d4dd4",
+          "private_stages": []
+        },
+        {
+          "cycle": 15,
+          "action": "move_laboratory",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0443712420041196,
+            "diary": 0.0208287516695922,
+            "move_bedchamber": 0.0237929266617143,
+            "move_kitchen": 0.0194539943496271,
+            "move_laboratory": 0.110828751669592
+          },
+          "observation_sha256": "597af5c8ad0702d0096eaf99b41213b9d26040f885e541c50f79d79a102fa93b",
+          "private_stages": []
+        },
+        {
+          "cycle": 16,
+          "action": "work",
+          "offered": [
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "inspect": 0.110039090986496,
+            "move_library": 0.0200390909864964,
+            "study": 0.110039090986496,
+            "work": 0.110781428736797
+          },
+          "observation_sha256": "94683e7145846d4af8bca7fb898710987874f845953032a7699e62ec46896a00",
+          "private_stages": []
+        },
+        {
+          "cycle": 17,
+          "action": "work",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0294076291229384,
+            "inspect": 0.0199754619092649,
+            "move_library": 0.0199754619092649,
+            "study": 0.0199754619092649,
+            "work": 0.0356728513699865
+          },
+          "observation_sha256": "d628683c450e3be11f8a43b1edf383d28249e7da440a0fcfd5f07e9418490796",
+          "private_stages": []
+        },
+        {
+          "cycle": 18,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0295111815512009,
+            "inspect": 0.019834599087899,
+            "move_library": 0.179834599087899,
+            "study": 0.019834599087899,
+            "work": 0.0430559786474202
+          },
+          "observation_sha256": "f1e1f9b107884313c1a5f8594eecf6d8ce5abf6cd70f1ad882dc69fcbc598fa6",
+          "private_stages": []
+        },
+        {
+          "cycle": 19,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0203359672290902,
+            "move_bedchamber": 0.184915766834487,
+            "move_kitchen": 0.0190465010633092,
+            "move_laboratory": 0.0203359672290902
+          },
+          "observation_sha256": "de861d007154f9a6b904283db83d096451e011202cd6a22e048d5d07a5395c16",
+          "private_stages": []
+        },
+        {
+          "cycle": 20,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0194712435759309,
+            "rest": 0.0702586474453139,
+            "sleep": 0.211508647445314
+          },
+          "observation_sha256": "1253509c7ac420d223b00df18440e4a8c465f72472c7275239a54074907cc02f",
+          "private_stages": []
+        },
+        {
+          "cycle": 21,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.029716190844543,
+            "move_library": 0.159332255722423,
+            "rest": 0.0252630355952603,
+            "sleep": 0.0533880355952603
+          },
+          "observation_sha256": "a3fa2b2313849c55e24cba14bcdef0655d0cb8f37487c1cf7c66aedf2cb2b0e5",
+          "private_stages": []
+        },
+        {
+          "cycle": 22,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0200388797355081,
+            "move_bedchamber": 0.0252063532830345,
+            "move_kitchen": 0.159188235855926,
+            "move_laboratory": 0.0200388797355081
+          },
+          "observation_sha256": "6b0172b77ae5b1717a8214b2f5d1056daecbe8dbbf7ea49fa5d864690a879f19",
+          "private_stages": []
+        }
+      ],
+      "stage_counts": {},
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": {
+        "return_acknowledged": false,
+        "reason": "no_selected_return_conversation",
+        "intervening_activity": "read"
+      },
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    },
+    "return": {
+      "choices": [
+        {
+          "cycle": 1,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0277536897679845,
+            "rest": 0.0987703584330868,
+            "sleep": 0.218770358433087
+          },
+          "observation_sha256": "296bcbe1e859b37383ad63175ef9fd6cd2d52c317675ac47f29805777549a1c7",
+          "private_stages": []
+        },
+        {
+          "cycle": 2,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0247737392833346,
+            "move_library": 0.0344066721297455,
+            "rest": 0.0189152127307168,
+            "sleep": 0.0339152127307168
+          },
+          "observation_sha256": "b1c48b57f1b0f14309c6ee2dcb298ee4d13b42c478e8c9012efd2d6f167d5259",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 3,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0232166535479015,
+            "move_bedchamber": 0.0270420525570568,
+            "move_kitchen": 0.0199413410890183,
+            "move_laboratory": 0.0232166535479015,
+            "read": 0.0237512707936906
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 4,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0281885198789235,
+            "rest": 0.0192665238317042,
+            "sleep": 0.0342665238317042
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 5,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.17006801497191,
+            "rest": 0.0196902398386384,
+            "sleep": 0.0421902398386384
+          },
+          "observation_sha256": "88421ed103a3ecfee0be4f2322b5ca8be7599a3c1827039b2099b43469c60ca2",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 6,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0274812872945988,
+            "move_bedchamber": 0.027870983924676,
+            "move_kitchen": 0.167941933312873,
+            "move_laboratory": 0.0274812872945988,
+            "read": 0.0269291364692391
+          },
+          "observation_sha256": "da53206b8db97db535ada7cf586188fd26305ad6809dc2db5bb17c06e64dae03",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 7,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0953109291652831,
+            "eat": 0.180617224336228,
+            "move_garden": 0.0187409799085909,
+            "move_library": 0.0251658271703856,
+            "preserve": 0.0203109291652831,
+            "tea": 0.0203109291652831
+          },
+          "observation_sha256": "5f8809e50a9aa5292824990c98de92d7458ba30477e2781de333221a25d2572f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 8,
+          "action": "move_library",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.139823030607597,
+            "eat": -0.124090350708679,
+            "move_garden": 0.0186024257117609,
+            "move_library": 0.0238903631383649,
+            "preserve": 0.0201769693924026,
+            "tea": 0.0201769693924026
+          },
+          "observation_sha256": "0158981d0f6642682f4fb583ef32435c0d00c61b32ae22c51faab91f9e1f3fb1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 9,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.0233742306913391,
+            "move_bedchamber": 0.025578921625978,
+            "move_kitchen": 0.0244814161319195,
+            "move_laboratory": 0.0233742306913391,
+            "read": 0.0227523272699488
+          },
+          "observation_sha256": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 10,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0215578829264441,
+            "rest": 0.0220244808066631,
+            "sleep": 0.044524480806663
+          },
+          "observation_sha256": "10e4d5e3ca93dcf134cac2b8aea40c1c2fb80fa9ada9c81d8348454e872b36b5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 11,
+          "action": "move_library",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.117275022530583,
+            "rest": 0.0223886870428932,
+            "sleep": 0.0486386870428932
+          },
+          "observation_sha256": "d667363d6b7256fe7306523880cd15e291957aa327de54785535f0ece743686f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 12,
+          "action": "read",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory",
+            "read"
+          ],
+          "scores": {
+            "diary": 0.02006395623978,
+            "move_bedchamber": 0.0248486903155322,
+            "move_kitchen": 0.0275752220736556,
+            "move_laboratory": 0.02006395623978,
+            "read": 0.10950970279687
+          },
+          "observation_sha256": "36e0a061aa91fcc361acf06874bec221c3218b44647a7ebe4821b5e1078d4dd4",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 13,
+          "action": "move_laboratory",
+          "offered": [
+            "converse",
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "converse": 0.0205393352638318,
+            "diary": 0.019365991771085,
+            "move_bedchamber": 0.0245799907955052,
+            "move_kitchen": 0.0264052707078475,
+            "move_laboratory": 0.109365991771085
+          },
+          "observation_sha256": "597af5c8ad0702d0096eaf99b41213b9d26040f885e541c50f79d79a102fa93b",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 14,
+          "action": "work",
+          "offered": [
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "inspect": 0.107156312414364,
+            "move_library": 0.0223472352703605,
+            "study": 0.107156312414364,
+            "work": 0.107834768632151
+          },
+          "observation_sha256": "94683e7145846d4af8bca7fb898710987874f845953032a7699e62ec46896a00",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 15,
+          "action": "work",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0206859682719491,
+            "inspect": 0.0166710603842395,
+            "move_library": 0.0208620583869118,
+            "study": 0.0166710603842395,
+            "work": 0.0323786302203453
+          },
+          "observation_sha256": "d628683c450e3be11f8a43b1edf383d28249e7da440a0fcfd5f07e9418490796",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 16,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "inspect",
+            "move_library",
+            "study",
+            "work"
+          ],
+          "scores": {
+            "converse": 0.0207300881286074,
+            "inspect": 0.0163876967962279,
+            "move_library": 0.179711230509718,
+            "study": 0.0163876967962279,
+            "work": 0.0396202427511527
+          },
+          "observation_sha256": "f1e1f9b107884313c1a5f8594eecf6d8ce5abf6cd70f1ad882dc69fcbc598fa6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 17,
+          "action": "move_bedchamber",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0166792224419583,
+            "move_bedchamber": 0.184758963938707,
+            "move_kitchen": 0.0226445699356741,
+            "move_laboratory": 0.0166792224419583
+          },
+          "observation_sha256": "de861d007154f9a6b904283db83d096451e011202cd6a22e048d5d07a5395c16",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 18,
+          "action": "sleep",
+          "offered": [
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "move_library": 0.0160746519269874,
+            "rest": 0.0699218289249869,
+            "sleep": 0.211171828924987
+          },
+          "observation_sha256": "1253509c7ac420d223b00df18440e4a8c465f72472c7275239a54074907cc02f",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 19,
+          "action": "move_library",
+          "offered": [
+            "converse",
+            "move_library",
+            "rest",
+            "sleep"
+          ],
+          "scores": {
+            "converse": 0.0208377294656206,
+            "move_library": 0.155636245808719,
+            "rest": 0.0254834020822416,
+            "sleep": 0.0536084020822416
+          },
+          "observation_sha256": "a3fa2b2313849c55e24cba14bcdef0655d0cb8f37487c1cf7c66aedf2cb2b0e5",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 20,
+          "action": "move_kitchen",
+          "offered": [
+            "diary",
+            "move_bedchamber",
+            "move_kitchen",
+            "move_laboratory"
+          ],
+          "scores": {
+            "diary": 0.0238818779766182,
+            "move_bedchamber": 0.0330245837564058,
+            "move_kitchen": 0.167385800434252,
+            "move_laboratory": 0.0238818779766182
+          },
+          "observation_sha256": "6b0172b77ae5b1717a8214b2f5d1056daecbe8dbbf7ea49fa5d864690a879f19",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 21,
+          "action": "eat",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": 0.0948663575200931,
+            "eat": 0.200851871964848,
+            "move_garden": 0.0154792101160663,
+            "move_library": 0.0159711711416563,
+            "prepare": 0.0198663575200931,
+            "preserve": 0.0198663575200931,
+            "tea": 0.0198663575200931
+          },
+          "observation_sha256": "c37be4dfd4bad40b439cb46a43c19c4cacfdb9bf5dc4e6c40e111b997a4e9874",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 22,
+          "action": "converse",
+          "offered": [
+            "converse",
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "tea"
+          ],
+          "scores": {
+            "converse": 0.0208435237837136,
+            "eat": -0.111351365955449,
+            "move_garden": 0.0151439209542678,
+            "move_library": 0.0152939723311648,
+            "prepare": 0.0198188681520508,
+            "tea": 0.0198188681520508
+          },
+          "observation_sha256": "fdc179adaad544055dc65327b41c564a89753d25d06347b75c319c63b56066a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 23,
+          "action": "prepare",
+          "offered": [
+            "eat",
+            "move_garden",
+            "move_library",
+            "prepare",
+            "tea"
+          ],
+          "scores": {
+            "eat": -0.111218411969844,
+            "move_garden": 0.015241767057261,
+            "move_library": 0.015241767057261,
+            "prepare": 0.0198507839962839,
+            "tea": 0.0198507839962839
+          },
+          "observation_sha256": "794722223384838eed136c9fef2ae0f096192998adfca80b3bddf577dfae57a8",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 24,
+          "action": "preserve",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "preserve",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140171638157504,
+            "eat": -0.111303381273391,
+            "move_garden": 0.0155126209643086,
+            "move_library": 0.0176712060090677,
+            "preserve": 0.0198283618424965,
+            "tea": 0.0198283618424965
+          },
+          "observation_sha256": "1859c19442bc95c2707ee75ec4b3fa37fd3821eaa319a1dc279515ed63b9f7a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 25,
+          "action": "tea",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140135636608029,
+            "eat": -0.111180515754839,
+            "move_garden": 0.0153405787523517,
+            "move_library": 0.0169125925430038,
+            "tea": 0.0198643633919711
+          },
+          "observation_sha256": "1859c19442bc95c2707ee75ec4b3fa37fd3821eaa319a1dc279515ed63b9f7a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 26,
+          "action": "tea",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140167592803062,
+            "eat": -0.111261099784755,
+            "move_garden": 0.015350195383847,
+            "move_library": 0.0164234797808414,
+            "tea": 0.0198324071969375
+          },
+          "observation_sha256": "1859c19442bc95c2707ee75ec4b3fa37fd3821eaa319a1dc279515ed63b9f7a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 27,
+          "action": "tea",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140161066062076,
+            "eat": -0.111181721304618,
+            "move_garden": 0.0153933341765852,
+            "move_library": 0.0160446936853922,
+            "tea": 0.0423389339379243
+          },
+          "observation_sha256": "42371985beaea60fda7a1f8a2f2c37406068db09d8adb917af9263c591a79d8e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 28,
+          "action": "move_garden",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.14033891228532,
+            "eat": -0.110976410104622,
+            "move_garden": 0.175403749541224,
+            "move_library": 0.0154037495412244,
+            "tea": 0.0459110877146802
+          },
+          "observation_sha256": "ae6a07eb9d786877f19e28a523e3c3836f662bca5baa4617a8c74e50d4281be7",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 29,
+          "action": "gather_fuel",
+          "offered": [
+            "check_mail",
+            "draw_water",
+            "gather_fuel",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.0156806710599753,
+            "draw_water": 0.01941758271728,
+            "gather_fuel": 0.17941758271728,
+            "move_kitchen": 0.01941758271728,
+            "tend": 0.01941758271728,
+            "walk": 0.0156806710599753
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 30,
+          "action": "trade",
+          "offered": [
+            "check_mail",
+            "converse",
+            "draw_water",
+            "gather_fuel",
+            "move_kitchen",
+            "tend",
+            "trade",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.0155083887318428,
+            "converse": 0.0211326802413967,
+            "draw_water": 0.0194695287169745,
+            "gather_fuel": 0.0344695287169745,
+            "move_kitchen": 0.0194695287169745,
+            "tend": 0.0194695287169745,
+            "trade": 0.160797025679455,
+            "walk": 0.0155083887318428
+          },
+          "observation_sha256": "40ec2574aad00dc74b3b2f90fe89d7dc22e1ac974921cb298cc6dfb0375f92a1",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 31,
+          "action": "gather_fuel",
+          "offered": [
+            "check_mail",
+            "draw_water",
+            "gather_fuel",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.0151883155025727,
+            "draw_water": 0.0198360971869232,
+            "gather_fuel": 0.0348360971869233,
+            "move_kitchen": 0.0198360971869232,
+            "tend": 0.0198360971869232,
+            "walk": 0.0151883155025727
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 32,
+          "action": "draw_water",
+          "offered": [
+            "check_mail",
+            "draw_water",
+            "gather_fuel",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.0153801677939511,
+            "draw_water": 0.0197879524062077,
+            "gather_fuel": 0.0197879524062077,
+            "move_kitchen": 0.0197879524062077,
+            "tend": 0.0197879524062077,
+            "walk": 0.0153801677939511
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 33,
+          "action": "gather_fuel",
+          "offered": [
+            "check_mail",
+            "draw_water",
+            "gather_fuel",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.015264149486431,
+            "draw_water": 0.0197199785288239,
+            "gather_fuel": 0.0422199785288239,
+            "move_kitchen": 0.0197199785288239,
+            "tend": 0.0197199785288239,
+            "walk": 0.015264149486431
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 34,
+          "action": "draw_water",
+          "offered": [
+            "check_mail",
+            "draw_water",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.015765764958108,
+            "draw_water": 0.0346044979249568,
+            "move_kitchen": 0.0196044979249568,
+            "tend": 0.0196044979249568,
+            "walk": 0.015765764958108
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 35,
+          "action": "move_kitchen",
+          "offered": [
+            "check_mail",
+            "move_kitchen",
+            "tend",
+            "walk"
+          ],
+          "scores": {
+            "check_mail": 0.0158343785525191,
+            "move_kitchen": 0.0193589045264879,
+            "tend": 0.0193589045264879,
+            "walk": 0.0158343785525191
+          },
+          "observation_sha256": "518ae512c8ca87960f96cbee8b046145d7d7ca7511fd1e0cb36749df4508c5e6",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        },
+        {
+          "cycle": 36,
+          "action": "tea",
+          "offered": [
+            "cook",
+            "eat",
+            "move_garden",
+            "move_library",
+            "tea"
+          ],
+          "scores": {
+            "cook": -0.140524447051012,
+            "eat": -0.110905730845221,
+            "move_garden": 0.0155938651302547,
+            "move_library": 0.0155938651302547,
+            "tea": 0.0457255529489884
+          },
+          "observation_sha256": "42371985beaea60fda7a1f8a2f2c37406068db09d8adb917af9263c591a79d8e",
+          "private_stages": [
+            "mnemosyne_p4",
+            "mnemosyne_p5",
+            "mnemosyne_p6"
+          ]
+        }
+      ],
+      "stage_counts": {
+        "mnemosyne_p4": 35,
+        "mnemosyne_p5": 35,
+        "mnemosyne_p6": 35
+      },
+      "staged_visitor": {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "move_kitchen",
+          "eat",
+          "move_library",
+          "move_bedchamber",
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      "return_trial": {
+        "return_acknowledged": false,
+        "reason": "no_selected_return_conversation",
+        "intervening_activity": "gather_fuel"
+      },
+      "verified_assembly": true,
+      "delivered": [
+        {
+          "text": "Good day. What brings you to the tower today?",
+          "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "receipts": 1
+        }
+      ],
+      "terminal_diagnostic": null
+    }
+  },
+  "first_action_divergences": {
+    "assembly-control": null,
+    "p4": {
+      "cycle": 3,
+      "control": "read",
+      "candidate": "move_bedchamber",
+      "same_offers": true,
+      "same_observation": true
+    },
+    "p45": {
+      "cycle": 3,
+      "control": "read",
+      "candidate": "move_bedchamber",
+      "same_offers": true,
+      "same_observation": true
+    },
+    "assembly": {
+      "cycle": 3,
+      "control": "read",
+      "candidate": "move_bedchamber",
+      "same_offers": true,
+      "same_observation": true
+    },
+    "return-control": null,
+    "return": {
+      "cycle": 3,
+      "control": "read",
+      "candidate": "move_bedchamber",
+      "same_offers": true,
+      "same_observation": true
+    }
+  }
+}

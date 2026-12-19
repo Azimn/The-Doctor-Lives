@@ -1,0 +1,71 @@
+diff --git a/research/minimus/runtime/test_autonomous_tower_life.py b/research/minimus/runtime/test_autonomous_tower_life.py
+index 20c4178..6bf6877 100644
+--- a/research/minimus/runtime/test_autonomous_tower_life.py
++++ b/research/minimus/runtime/test_autonomous_tower_life.py
+@@ -690,6 +690,57 @@ S.save(file,s);"""
+         assert len(request)==1 and request[0][1]==request[0][0]+1
+         print(json.dumps(dict(expression_actual_delivery=True,forged_ack_refused=True,
+                               cold_ack_replay_immutable=True,owned_self_perception=True)),flush=True)
++        if a.expression_return_check:
++            original_key="tower-conversation:"+pid
++            original_text=table(db,"SELECT content FROM emissions WHERE delivery_key=?",(original_key,))[0][0]
++            assert original_text=="Good day. What brings you to the tower today?",original_text
++            # Change only caller presence; no memory, clock or model injection.
++            leave_js=visitor_js.split("p.present=true",1)[0]+"p.present=false;S.save(file,s);"
++            original_fingerprint=native("certified-fingerprint",db)
++            subprocess.run(['node','-e',leave_js,str(a.tower),str(world)],check=True)
++            assert native("certified-fingerprint",db)==original_fingerprint
++            activity=None
++            for _ in range(a.cycles-len(choices)):
++                trial=host()
++                choices.append(trial["selected"])
++                assert trial["terminal"] and trial["completed"]!=trial["failed"]
++                if trial["completed"] and trial["selected"] in {"read","tend","gather_fuel","draw_water"}:
++                    activity=trial
++                    break
++            if activity:
++                fp=native("certified-fingerprint",db)
++                continuity=native("certified-tower-cadence",db,epoch)
++                prior_events=provider.snapshot()["events"]
++                subprocess.run(['node','-e',visitor_js,str(a.tower),str(world)],check=True)
++                assert native("certified-fingerprint",db)==fp
++                assert native("certified-tower-cadence",db,epoch)==continuity
++                assert provider.snapshot()["events"]==prior_events
++                assert any(o["key"]=="converse" for o in provider.snapshot()["offers"])
++                for _ in range(min(8,a.cycles-len(choices))):
++                    trial=host()
++                    choices.append(trial["selected"])
++                    if trial["selected"]!="converse":
++                        continue
++                    follow=trial["policy"]
++                    status=native("certified-speech-status",db,"tower-conversation:"+follow)
++                    assert status["state"]=="acknowledged"
++                    follow_intent=json.loads(table(db,"SELECT value FROM meta WHERE key=?",("expression:tower-intent:"+follow,))[0][0])
++                    body=table(db,"SELECT content FROM emissions WHERE delivery_key=?",("tower-conversation:"+follow,))[0][0]
++                    source=follow_intent["activity_memory_id"]
++                    readback={"return_acknowledged":True,"return_intent":follow_intent["intent"],
++                              "first_written":original_text,"return_written":body,"intervening_activity":activity["selected"],
++                              "source_bound":bool(source),"private_bulk_exported":False}
++                    if source:
++                        assert follow_intent["intent"]=="experience_report"
++                        kept_proof=table(db,"SELECT json_extract(value,'$.operation'),json_extract(value,'$.status') FROM meta WHERE key LIKE 'small-tower:native-verified-outcome:%' AND json_extract(value,'$.memory_id')=?",(source,))
++                        assert kept_proof==[(follow_intent["operation"],"kept")]
++                    print(json.dumps(readback),flush=True)
++                    break
++                else:
++                    print(json.dumps(dict(return_acknowledged=False,reason="no_selected_return_conversation",
++                                         intervening_activity=activity["selected"])),flush=True)
++            else:
++                print(json.dumps(dict(return_acknowledged=False,reason="no_eligible_activity_before_cycle_limit")),flush=True)
+         # Continue this exact cartridge and world, not a separately prepared
+         # dream/reading fixture. No new goals or selected actions supplied.
+         # Require actual sleep recall and Conclave reading on the same lifetime.
+@@ -1135,6 +1186,8 @@ if __name__=='__main__':
+     p.add_argument('--mnemosyne-p4',action='store_true')
+     p.add_argument('--mnemosyne-p5-p6',action='store_true')
+     p.add_argument('--expression-assembly',action='store_true')
++    p.add_argument('--expression-return-check',action='store_true')
++
+     p.add_argument('--prospective-life',action='store_true')
+     p.add_argument('--prospective-linked-failure',action='store_true')
+     p.add_argument('--waking-fancy',action='store_true')
