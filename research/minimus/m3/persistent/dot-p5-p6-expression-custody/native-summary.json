@@ -1,0 +1,95 @@
+{
+  "same_revision_p4_only": [
+    {
+      "actual_native_policy_appraisal_comparisons": 112,
+      "actual_native_policies": 24,
+      "genuine_terminal_outcomes": 24,
+      "nonzero_developmental_contributions": 15,
+      "nonzero_procedural_contributions": 0,
+      "applied_supply_contributions": 0,
+      "motor_authority": false
+    },
+    {
+      "native_p4_thoughts": 23,
+      "distinct_protected_sources": 23,
+      "full_organ_qualified": false
+    },
+    {
+      "assembly_conclave_read_completions": 0,
+      "assembly_expression_prepared": 1,
+      "assembly_expression_acknowledged": 1
+    },
+    {
+      "physical_receipt_count": 26,
+      "verified_elapsed_pulses": 732,
+      "physical_duration_matches_original": true,
+      "physical_duration_used_for_policy": true,
+      "actual_route_cadence_comparisons": 19,
+      "positive_route_elapsed": 19
+    }
+  ],
+  "same_revision_p5_p6": [
+    {
+      "actual_native_policy_appraisal_comparisons": 112,
+      "actual_native_policies": 24,
+      "genuine_terminal_outcomes": 24,
+      "nonzero_developmental_contributions": 15,
+      "nonzero_procedural_contributions": 0,
+      "applied_supply_contributions": 0,
+      "motor_authority": false
+    },
+    {
+      "native_p4_thoughts": 23,
+      "distinct_protected_sources": 23,
+      "full_organ_qualified": false
+    },
+    {
+      "native_p5_admissions": 23,
+      "native_p6_successors": 23,
+      "native_p6_distinct_lineages": 23,
+      "full_organ_qualified": false
+    },
+    {
+      "assembly_conclave_read_completions": 0,
+      "assembly_expression_prepared": 1,
+      "assembly_expression_acknowledged": 1
+    },
+    {
+      "physical_receipt_count": 26,
+      "verified_elapsed_pulses": 732,
+      "physical_duration_matches_original": true,
+      "physical_duration_used_for_policy": true,
+      "actual_route_cadence_comparisons": 19,
+      "positive_route_elapsed": 19
+    }
+  ],
+  "prior_p4_revision": [
+    {
+      "actual_native_policy_appraisal_comparisons": 112,
+      "actual_native_policies": 24,
+      "genuine_terminal_outcomes": 24,
+      "nonzero_developmental_contributions": 15,
+      "nonzero_procedural_contributions": 0,
+      "applied_supply_contributions": 0,
+      "motor_authority": false
+    },
+    {
+      "native_p4_thoughts": 23,
+      "distinct_protected_sources": 23,
+      "full_organ_qualified": false
+    },
+    {
+      "assembly_conclave_read_completions": 0,
+      "assembly_expression_prepared": 1,
+      "assembly_expression_acknowledged": 1
+    },
+    {
+      "physical_receipt_count": 26,
+      "verified_elapsed_pulses": 732,
+      "physical_duration_matches_original": true,
+      "physical_duration_used_for_policy": true,
+      "actual_route_cadence_comparisons": 19,
+      "positive_route_elapsed": 19
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "scope": "natural Tower C99, same revision, archived local written sink",
+  "control_p4_only": {
+    "actions": [
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_garden",
+      "walk",
+      "draw_water",
+      "walk",
+      "draw_water",
+      "walk",
+      "gather_fuel",
+      "walk",
+      "gather_fuel",
+      "walk",
+      "move_kitchen",
+      "prepare",
+      "converse",
+      "move_library",
+      "move_bedchamber",
+      "sleep",
+      "sleep",
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_library"
+    ],
+    "p4": 23,
+    "p5": 0,
+    "p6": 0,
+    "coincident_private_stages": {
+      "p4": 1,
+      "p5": 0,
+      "p6": 0
+    },
+    "direct_private_field_matches": 0,
+    "p5_attribution": {},
+    "acknowledged": [
+      {
+        "ordinal": 1,
+        "intent": "question",
+        "written": "Good day. What brings you to the tower today?",
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "one_bound_self_hearing": true
+      }
+    ]
+  },
+  "candidate_p4_p5_p6": {
+    "actions": [
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_garden",
+      "walk",
+      "draw_water",
+      "walk",
+      "draw_water",
+      "walk",
+      "gather_fuel",
+      "walk",
+      "gather_fuel",
+      "walk",
+      "move_kitchen",
+      "prepare",
+      "converse",
+      "move_library",
+      "move_bedchamber",
+      "sleep",
+      "sleep",
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_library"
+    ],
+    "p4": 23,
+    "p5": 23,
+    "p6": 23,
+    "coincident_private_stages": {
+      "p4": 1,
+      "p5": 1,
+      "p6": 1
+    },
+    "direct_private_field_matches": 0,
+    "p5_attribution": {
+      "unknown": 23
+    },
+    "acknowledged": [
+      {
+        "ordinal": 1,
+        "intent": "question",
+        "written": "Good day. What brings you to the tower today?",
+        "sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "one_bound_self_hearing": true
+      }
+    ]
+  },
+  "comparison": {
+    "same_actions": true,
+    "same_exact_deliveries": true,
+    "intents": {
+      "question": 1
+    }
+  },
+  "negative_controls": 6,
+  "full_organ_qualified": false
+}
