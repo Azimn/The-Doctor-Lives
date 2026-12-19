@@ -1,0 +1,2 @@
+/bin/sh: 1: clang: not found
+make: *** [Makefile:42: /tmp/m19.8L1ZjU/clang-build/minimus-lifecycle] Error 127

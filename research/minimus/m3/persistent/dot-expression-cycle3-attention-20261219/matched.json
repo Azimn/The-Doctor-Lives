@@ -1,0 +1,485 @@
+{
+  "prior_choices": [
+    "sleep",
+    "move_library"
+  ],
+  "observation_event": "35da3c60428c26ba5fb53ead6963b4b1e7f39aa7b3938f36",
+  "frozen_fingerprint": "b7c0a3b61fd7685f87a5c13d59d96f3023a3763644e8f12126b4b898ce214f5a",
+  "frozen_world": "561dbfaf48d54b2079a35ab5995a8f69a1621cd7a9431686382deea46669e8c0",
+  "arms": {
+    "off": {
+      "arm_flags": [
+        0,
+        0,
+        0
+      ],
+      "choice": "read",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0294609906158561,
+        "move_bedchamber": 0.0275595892740341,
+        "move_kitchen": 0.0189933051288198,
+        "move_laboratory": 0.0294609906158561,
+        "read": 0.0352940955076681
+      },
+      "history": {
+        "diary": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_bedchamber": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_kitchen": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_laboratory": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "read": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        }
+      }
+    },
+    "intact": {
+      "arm_flags": [
+        1,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0232166535479015,
+        "move_bedchamber": 0.0270420525570568,
+        "move_kitchen": 0.0199413410890183,
+        "move_laboratory": 0.0232166535479015,
+        "read": 0.0237512707936906
+      },
+      "history": {
+        "diary": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_bedchamber": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_kitchen": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_laboratory": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "read": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        }
+      }
+    },
+    "attention_only": {
+      "arm_flags": [
+        1,
+        0,
+        1
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0232166535479015,
+        "move_bedchamber": 0.0270420525570568,
+        "move_kitchen": 0.0199413410890183,
+        "move_laboratory": 0.0232166535479015,
+        "read": 0.0237512707936906
+      },
+      "history": {
+        "diary": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_bedchamber": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_kitchen": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_laboratory": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "read": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        }
+      }
+    },
+    "projection_only": {
+      "arm_flags": [
+        1,
+        1,
+        0
+      ],
+      "choice": "read",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0294609906158561,
+        "move_bedchamber": 0.0275595892740341,
+        "move_kitchen": 0.0189933051288198,
+        "move_laboratory": 0.0294609906158561,
+        "read": 0.0352940955076681
+      },
+      "history": {
+        "diary": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_bedchamber": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_kitchen": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "move_laboratory": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        },
+        "read": {
+          "explore": 0.013873057908471889,
+          "challenge": 0.0,
+          "approach": 0.014024893964501916,
+          "avoid": 0.0016826004259302327,
+          "cooperate": 0.010549860031611423,
+          "dominate": 0.006950067865780985,
+          "create": 0.008674045920681191,
+          "persist": 0.0,
+          "conceal": 0.004561205077093023,
+          "comply": 0.008674045920681191
+        }
+      }
+    },
+    "sham": {
+      "arm_flags": [
+        1,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0232166535479015,
+        "move_bedchamber": 0.0270420525570568,
+        "move_kitchen": 0.0199413410890183,
+        "move_laboratory": 0.0232166535479015,
+        "read": 0.0237512707936906
+      },
+      "history": {
+        "diary": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_bedchamber": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_kitchen": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_laboratory": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "read": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        }
+      }
+    },
+    "restored": {
+      "arm_flags": [
+        1,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_996e225b045b075a6e3943c22ba4d008",
+      "observation_hash": "499a471238b80a637d4408fe6669c21e6a02ac7eff0408d5caef407cad89d63e",
+      "scores": {
+        "diary": 0.0232166535479015,
+        "move_bedchamber": 0.0270420525570568,
+        "move_kitchen": 0.0199413410890183,
+        "move_laboratory": 0.0232166535479015,
+        "read": 0.0237512707936906
+      },
+      "history": {
+        "diary": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_bedchamber": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_kitchen": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "move_laboratory": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        },
+        "read": {
+          "explore": 0.003281744905813953,
+          "challenge": 0.0,
+          "approach": 0.0023306400522093017,
+          "avoid": 0.0004965539143023255,
+          "cooperate": 0.0023306400522093017,
+          "dominate": 0.0,
+          "create": 0.002542773821511627,
+          "persist": 0.0,
+          "conceal": 0.0019510878486635806,
+          "comply": 0.0016408724529069765
+        }
+      }
+    }
+  }
+}
