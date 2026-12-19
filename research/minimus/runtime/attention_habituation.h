@@ -41,8 +41,9 @@ static int habituation_apply(sqlite3 *db,sqlite3_int64 tick){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_HABITUATION");
  sqlite3_stmt *q=NULL;int ok=0;
  if(contextual_attention_enabled()){
+  /* A zero floor must not promote an already-negative incoming score. */
   ok=sqlite3_prepare_v2(db,
-   "UPDATE temp.rt10_direct AS d SET score=max(0.,score-.60*(1.0-(?1-m.last_rehearsed_tick)/24.0)*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0)))) "
+   "UPDATE temp.rt10_direct AS d SET score=max(min(0.,score),score-.60*(1.0-(?1-m.last_rehearsed_tick)/24.0)*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0)))) "
    "FROM main.memories m WHERE d.id=m.id AND m.rehearsal_count>0 "
    "AND m.last_rehearsed_tick<=?1 AND m.last_rehearsed_tick>?1-24 "
    "AND d.concern_hit=0 AND EXISTS(SELECT 1 FROM temp.rt10_query) "
