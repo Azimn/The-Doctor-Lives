@@ -28,16 +28,23 @@ static int question_head(const char *s,size_t n,size_t p){
 static int request_after(const char *s,size_t n,size_t p){
  return (match(s,n,p,"but ")||match(s,n,p,"and "))&&question_head(s,n,p+4);
 }
-/* Confirm a question mark outside any new quotation in this clause.
- * UTF-8 letters and internal apostrophes do not end a clause. */
+/* Confirm an outside question mark in the same clause. A balanced quoted
+ * object is allowed, but a quotation's own punctuation never asks a question. */
 static int interrogative_tail(const char *s,size_t n,size_t i){
- uint32_t c;size_t at,start=i;
+ uint32_t c,quotes[8],close;size_t at,start=i;unsigned depth=0;
  while(i<n){at=i;if(!cp((const unsigned char*)s,n,&i,&c))return 0;
+  if(c=='\''||c==0x2019){
+   if(at&&word((unsigned char)s[at-1])&&i<n&&word((unsigned char)s[i]))continue;
+   if(!(depth&&quotes[depth-1]==c)&&(c==0x2019||(at&&word((unsigned char)s[at-1]))))continue;
+  }
+  if(depth&&quotes[depth-1]==c){depth--;continue;}
+  close=0;
+  if(c=='"'||c=='\'')close=c;else if(c==0x201c)close=0x201d;else if(c==0x2018)close=0x2019;
+  if(close){if(depth==8)return 0;quotes[depth++]=close;continue;}
+  if(depth)continue;
   if(c=='?')return 1;
   if(c=='.'&&(abbreviation(s,start,at)||(at&&i<n&&s[at-1]>='0'&&s[at-1]<='9'&&s[i]>='0'&&s[i]<='9')))continue;
-  if(c=='.'||c=='!'||c==';'||c=='"'||c==0x201c||c==0x201d||c==0x2018)return 0;
-  if((c==0x27||c==0x2019)&&
-     !(at&&i<n&&word((unsigned char)s[at-1])&&word((unsigned char)s[i])))return 0;
+  if(c=='.'||c=='!'||c==';'||c==0x201d)return 0;
  }
  return 0;
 }
