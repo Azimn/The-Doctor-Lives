@@ -197,16 +197,17 @@ def verify_assembly(db,native):
                           assembly_expression_acknowledged=len(conversations))),flush=True)
     return len(reads),len(conversations)
 
-def verify_native_p5_p6(db):
+def verify_native_p5_p6(db, *, require_recall_chain=False):
     """Check actual finalized, selected recollection and protected successors."""
-    rows = table(db, """SELECT p.id,t.id,p.state_pressure_json,t.text,
+    rows = table(db, """SELECT p.id,t.id,p.tick,p.state_pressure_json,t.text,
         json_extract(p.state_pressure_json,'$.mnemosyne_p5')
         FROM policy_decisions p JOIN thoughts t ON t.generated_by='neural_policy:'||p.id
         WHERE json_type(p.state_pressure_json,'$.mnemosyne_p4')='object'
         ORDER BY p.tick,p.id""")
     assert rows, "No actual P4 candidate reached P5/P6"
     traces = {}
-    for pid, tid, raw, thought, p5raw in rows:
+    last_ticks = {}
+    for pid, tid, tick, raw, thought, p5raw in rows:
         audit = json.loads(raw)
         p4, p5, p6 = (audit[k] for k in ("mnemosyne_p4","mnemosyne_p5","mnemosyne_p6"))
         assert p5["awareness"] == "conscious" and p5["finalized_text"] in thought, pid
@@ -224,10 +225,17 @@ def verify_native_p5_p6(db):
         assert p6["version"]==(prev["version"]+1 if prev else 1),pid
         if prev:
             assert p6["parent"]==prev["successor"],pid
+            assert p6["successor"]!=p6["parent"],pid
+            assert tick > last_ticks[p4["memory_id"]],pid
+        last_ticks[p4["memory_id"]] = tick
+        assert len(p6["quality"]) == 3 and all(0 <= x <= 1 for x in p6["quality"]),pid
         for before, after, cap in zip(old,p6["quality"],[.02,.04,.03]):
             assert before <= after <= before+cap+1e-12,pid
         traces[p4["memory_id"]] = p6
-    print(json.dumps(dict(native_p5_admissions=len(rows),native_p6_successors=len(rows),
+    repeats = len(rows) - len(traces)
+    if require_recall_chain:
+        assert repeats > 0, "No selected memory produced a later linked successor"
+    print(json.dumps(dict(native_p6_later_recalls=repeats,native_p5_admissions=len(rows),native_p6_successors=len(rows),
                           native_p6_distinct_lineages=len(traces),full_organ_qualified=False)),flush=True)
 
 def verify_native_p4(db):
@@ -717,7 +725,7 @@ S.save(file,s);"""
         assert {"Sensus","Corpus","Affectus","Noesis","Expression","Phantasmagorium"}<=organs,organs
         if a.integrated_memory_assembly:
             verify_native_p4(db)
-            verify_native_p5_p6(db)
+            verify_native_p5_p6(db, require_recall_chain=True)
         print(json.dumps(dict(ten_organ_assembly_exercised=True,one_cartridge=True,
                               choices=choices,conclave_reads=reads,expression_deliveries=spoken,
                               owned_dream_recalls=recalls,history_entries=len(history),
