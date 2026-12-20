@@ -1,0 +1,1116 @@
+{
+  "prior_choices": [
+    "sleep",
+    "move_library"
+  ],
+  "physical_offers": [
+    "converse",
+    "diary",
+    "move_bedchamber",
+    "move_kitchen",
+    "move_laboratory",
+    "read"
+  ],
+  "observation_event": "7db0da2bde095f7ae3f6b546c2c31451b90469b4807c5275",
+  "frozen_fingerprint": "e269aa519cdfd06a70643a8e5a480d912b4502a31edec952db5311b1f7290e4f",
+  "frozen_world": "bc96d51f3c5f25c4b7a3ff65d3f2b50f40f232fafb2cdf9a54e561a477b341ef",
+  "arms": {
+    "off": {
+      "arm_flags": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "choice": "converse",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0358423851023162,
+        "diary": 0.0294526172122536,
+        "move_bedchamber": 0.027557663320505,
+        "move_kitchen": 0.0189928630997007,
+        "move_laboratory": 0.0294526172122536,
+        "read": 0.0352797929218385
+      },
+      "history": {
+        "converse": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "diary": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_bedchamber": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_kitchen": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_laboratory": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "read": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        }
+      },
+      "retrieval": {
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 1.2631776616671937,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 1.2055776616671936,
+        "mem_cef624b4f4724916909975918ac168a7": 1.1871776616671936,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 1.1578278484311977,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 1.1190522402006773,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 1.02007225,
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.9866666666666666,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.9454408319126983,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.9392665266666667,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.8714504285714285,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.6247545744444444,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.5632398933333334,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.5603500127777777,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.546349021111111,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.5451489361111109,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.5423487377777777,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.5296375133333332,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.5264372866666666
+      },
+      "ranking": [
+        "converse",
+        "read",
+        "diary",
+        "move_laboratory",
+        "move_bedchamber",
+        "move_kitchen"
+      ],
+      "generated_visitor_evidence": {
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "lexically_indexed": true,
+        "no_incoming_question": true,
+        "source_event_id": "evt_848c7b1732948b3944625b57a3f31385"
+      },
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": "Good day. What brings you to the tower today?",
+        "acknowledged": true,
+        "owned_self_hearing": true,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      },
+      "paired_continuation": {
+        "frozen_fingerprint": "a70c9f3eb8339de4af4b40fe075232d92a3fdf2ae0665a37bd6beb96439cb733",
+        "frozen_world": "b81ab6126c63b9203f8a56d93bde3e06e3fa8c6cdca2d187156d757a3361fa8d",
+        "arms": {
+          "off": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_0b96390b3e0e9235a5b0bb0c2dda9de9",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_848c7b1732948b3944625b57a3f31385"
+            }
+          ],
+          "on": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_95a6c33c2184f5cdbb39db471a5e008e",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_848c7b1732948b3944625b57a3f31385"
+            }
+          ],
+          "topic": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_95a6c33c2184f5cdbb39db471a5e008e",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "By weight, then, Mrs. Brandl. Ceremony is a remarkably poor substitute for a pair of scales.",
+              "intent": "attributed_rejoinder",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_848c7b1732948b3944625b57a3f31385"
+            }
+          ],
+          "topic-no-heard": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_0b96390b3e0e9235a5b0bb0c2dda9de9",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_848c7b1732948b3944625b57a3f31385"
+            }
+          ]
+        }
+      }
+    },
+    "full": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0230575081312966,
+        "diary": 0.0232027405328667,
+        "move_bedchamber": 0.0270394472469446,
+        "move_kitchen": 0.0199409537312345,
+        "move_laboratory": 0.0232027405328667,
+        "read": 0.0237343500324399
+      },
+      "history": {
+        "converse": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "diary": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_bedchamber": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_kitchen": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_laboratory": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "read": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        }
+      },
+      "retrieval": {
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 0.6200722499999999,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.5519880127462952,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.5392665266666666,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.5282554975002633,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.42158883083359666,
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 0.24737923353240587,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.22919901888888877,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 0.21905224020067726,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 0.18977760153240597,
+        "mem_cef624b4f4724916909975918ac168a7": 0.1713770801990726,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.16479445722222213,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.16323989333333333,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.15079346555555545,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.14959338055555532,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.1467931822222221,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 0.14551449375523218,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.12963751333333318,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.12643728666666654
+      },
+      "ranking": [
+        "move_bedchamber",
+        "read",
+        "diary",
+        "move_laboratory",
+        "converse",
+        "move_kitchen"
+      ],
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": null,
+        "acknowledged": false,
+        "owned_self_hearing": false,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      }
+    },
+    "identity_only": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "choice": "converse",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0281083556657725,
+        "diary": 0.0245072153392424,
+        "move_bedchamber": 0.0267596678948839,
+        "move_kitchen": 0.0196416821831897,
+        "move_laboratory": 0.0245072153392424,
+        "read": 0.0261129245144918
+      },
+      "history": {
+        "converse": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        },
+        "diary": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        },
+        "move_bedchamber": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        },
+        "move_kitchen": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        },
+        "move_laboratory": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        },
+        "read": {
+          "explore": 0.005555538528626924,
+          "challenge": 0.0,
+          "approach": 0.006895591638920518,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0046087747602935915,
+          "dominate": 0.004573633757253852,
+          "create": 0.0039211777036269255,
+          "persist": 0.0,
+          "conceal": 0.0035791498641674566,
+          "comply": 0.0039211777036269255
+        }
+      },
+      "retrieval": {
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 1.0719880127462953,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 1.0282554975002633,
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.8714504285714285,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 0.7973792335324058,
+        "mem_cef624b4f4724916909975918ac168a7": 0.7871776616671936,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 0.762272292875642,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 0.7397776015324059,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 0.7190522402006773,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 0.6200722499999999,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.5392665266666666,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.22919901888888877,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.16479445722222213,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.16323989333333333,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.15079346555555545,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.14959338055555532,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.1467931822222221,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.12963751333333318,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.12643728666666654
+      },
+      "ranking": [
+        "converse",
+        "move_bedchamber",
+        "read",
+        "diary",
+        "move_laboratory",
+        "move_kitchen"
+      ],
+      "generated_visitor_evidence": {
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "lexically_indexed": true,
+        "no_incoming_question": true,
+        "source_event_id": "evt_51ab0061fdf5ea73a51f272d11eaf60e"
+      },
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": "Good day. What brings you to the tower today?",
+        "acknowledged": true,
+        "owned_self_hearing": true,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      },
+      "paired_continuation": {
+        "frozen_fingerprint": "79523dc0ed76229195eb4ed76d3e060cd8df5ea805972291cf05f2affb7af529",
+        "frozen_world": "69933cc8b980d64f20ad8474a804db2f52da25020f6750849c0759b1faf94474",
+        "arms": {
+          "off": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_72b84ea3b2c5d674bc0a50ae31dbd0c8",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e"
+            }
+          ],
+          "on": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_8a97a517008220bb538f37d439a5a75d",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e"
+            }
+          ],
+          "topic": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_8a97a517008220bb538f37d439a5a75d",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "By weight, then, Mrs. Brandl. Ceremony is a remarkably poor substitute for a pair of scales.",
+              "intent": "attributed_rejoinder",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e"
+            }
+          ],
+          "topic-no-heard": [
+            {
+              "wake": 1,
+              "choice": "converse",
+              "completed": true,
+              "converse_offered": true,
+              "social_context": {
+                "memory_id": "mem_72b84ea3b2c5d674bc0a50ae31dbd0c8",
+                "role": "attributed_encounter_context",
+                "statement_truth_verified": false
+              },
+              "exact_written": "Good day. I am glad to have another opportunity to talk.",
+              "intent": "greeting",
+              "reply_candidate": null,
+              "original_visitor_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e"
+            }
+          ]
+        }
+      }
+    },
+    "rehearsal_only": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "choice": "read",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0281405969504624,
+        "diary": 0.029696765225609,
+        "move_bedchamber": 0.0279455753696588,
+        "move_kitchen": 0.0194028251427259,
+        "move_laboratory": 0.029696765225609,
+        "read": 0.0316486695930979
+      },
+      "history": {
+        "converse": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        },
+        "diary": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        },
+        "move_bedchamber": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        },
+        "move_kitchen": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        },
+        "move_laboratory": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        },
+        "read": {
+          "explore": 0.010388721649999998,
+          "challenge": 0.0,
+          "approach": 0.007068624548333333,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.007068624548333333,
+          "dominate": 0.0,
+          "create": 0.008465254441666665,
+          "persist": 0.0,
+          "conceal": 0.0016810500383333332,
+          "comply": 0.005194360824999999
+        }
+      },
+      "retrieval": {
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.9392665266666667,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.8714504285714285,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 0.6473792335324059,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.6247545744444444,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 0.6190522402006773,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 0.589777601532406,
+        "mem_cef624b4f4724916909975918ac168a7": 0.5713770801990726,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.5632398933333334,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 0.5615888308335969,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.5603500127777777,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.5519880127462952,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.546349021111111,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.5451489361111109,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.5423487377777777,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 0.5410700493107878,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.5296375133333332,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.5282554975002633,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.5264372866666666
+      },
+      "ranking": [
+        "read",
+        "diary",
+        "move_laboratory",
+        "converse",
+        "move_bedchamber",
+        "move_kitchen"
+      ],
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": null,
+        "acknowledged": false,
+        "owned_self_hearing": false,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      }
+    },
+    "both_removed": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "choice": "converse",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0358423851023162,
+        "diary": 0.0294526172122536,
+        "move_bedchamber": 0.027557663320505,
+        "move_kitchen": 0.0189928630997007,
+        "move_laboratory": 0.0294526172122536,
+        "read": 0.0352797929218385
+      },
+      "history": {
+        "converse": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "diary": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_bedchamber": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_kitchen": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "move_laboratory": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        },
+        "read": {
+          "explore": 0.013862205195293593,
+          "challenge": 0.0,
+          "approach": 0.014015591638920518,
+          "avoid": 0.0016810500383333332,
+          "cooperate": 0.010542108093626925,
+          "dominate": 0.006946967090587186,
+          "create": 0.008667844370293592,
+          "persist": 0.0,
+          "conceal": 0.004641050038333333,
+          "comply": 0.008667844370293592
+        }
+      },
+      "retrieval": {
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 1.2631776616671937,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 1.2055776616671936,
+        "mem_cef624b4f4724916909975918ac168a7": 1.1871776616671936,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 1.1578278484311977,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 1.1190522402006773,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 1.02007225,
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.9866666666666666,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.9454408319126983,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.9392665266666667,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.8714504285714285,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.6247545744444444,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.5632398933333334,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.5603500127777777,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.546349021111111,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.5451489361111109,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.5423487377777777,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.5296375133333332,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.5264372866666666
+      },
+      "ranking": [
+        "converse",
+        "read",
+        "diary",
+        "move_laboratory",
+        "move_bedchamber",
+        "move_kitchen"
+      ],
+      "generated_visitor_evidence": {
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "lexically_indexed": true,
+        "no_incoming_question": true,
+        "source_event_id": "evt_dfe58a760233a2796c5a806f37eeb657"
+      },
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": "Good day. What brings you to the tower today?",
+        "acknowledged": true,
+        "owned_self_hearing": true,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      }
+    },
+    "sham": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0230575081312966,
+        "diary": 0.0232027405328667,
+        "move_bedchamber": 0.0270394472469446,
+        "move_kitchen": 0.0199409537312345,
+        "move_laboratory": 0.0232027405328667,
+        "read": 0.0237343500324399
+      },
+      "history": {
+        "converse": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "diary": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_bedchamber": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_kitchen": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_laboratory": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "read": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        }
+      },
+      "retrieval": {
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 0.6200722499999999,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.5519880127462952,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.5392665266666666,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.5282554975002633,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.42158883083359666,
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 0.24737923353240587,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.22919901888888877,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 0.21905224020067726,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 0.18977760153240597,
+        "mem_cef624b4f4724916909975918ac168a7": 0.1713770801990726,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.16479445722222213,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.16323989333333333,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.15079346555555545,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.14959338055555532,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.1467931822222221,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 0.14551449375523218,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.12963751333333318,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.12643728666666654
+      },
+      "ranking": [
+        "move_bedchamber",
+        "read",
+        "diary",
+        "move_laboratory",
+        "converse",
+        "move_kitchen"
+      ],
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": null,
+        "acknowledged": false,
+        "owned_self_hearing": false,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      }
+    },
+    "restored": {
+      "arm_flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "choice": "move_bedchamber",
+      "observation_memory": "mem_c1f4092238d7c9f3e172e1737814a098",
+      "observation_hash": "214d997954de97ffa17b62d33ae38f9a2eaaec6ff0de170365ca07ba32876037",
+      "scores": {
+        "converse": 0.0230575081312966,
+        "diary": 0.0232027405328667,
+        "move_bedchamber": 0.0270394472469446,
+        "move_kitchen": 0.0199409537312345,
+        "move_laboratory": 0.0232027405328667,
+        "read": 0.0237343500324399
+      },
+      "history": {
+        "converse": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "diary": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_bedchamber": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_kitchen": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "move_laboratory": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        },
+        "read": {
+          "explore": 0.0032687216499999983,
+          "challenge": 0.0,
+          "approach": 0.0023219578816666654,
+          "avoid": 0.0004943833716666665,
+          "cooperate": 0.0023219578816666654,
+          "dominate": 0.0,
+          "create": 0.0025319211083333314,
+          "persist": 0.0,
+          "conceal": 0.0020791498641674565,
+          "comply": 0.0016343608249999992
+        }
+      },
+      "retrieval": {
+        "mem_6f35de1e637ca616d56b0c8cdfc4d608": 0.9962304581218863,
+        "mem_db71920caf47bc5ed82f9b5b7ef1d61b": 0.8049685111111111,
+        "mem_e4bd0c3dfe7235cab31a3d8177253598": 0.7520319599999999,
+        "mem_c9c4c87db840478fbbc18e66bc34c7b6": 0.6200722499999999,
+        "mem_0bacfbabe01d322fbe01bf2d187c5d96": 0.5519880127462952,
+        "mem_09252863833145d28e88fb944c93ea4b": 0.5392665266666666,
+        "mem_c1f4092238d7c9f3e172e1737814a098": 0.5282554975002633,
+        "mem_4213576c4931e8d1af97df707fa15db7": 0.42158883083359666,
+        "mem_4fb8c0c4d2594294bcb403eebb2400cf": 0.24737923353240587,
+        "mem_b6688f14dfd74d8f9fac4f7d750694fc": 0.22919901888888877,
+        "mem_5d40e2a3ad0444b9aff9af4c2beab7cd": 0.21905224020067726,
+        "mem_a9031cc5847a4923a8efd942959b1e38": 0.18977760153240597,
+        "mem_cef624b4f4724916909975918ac168a7": 0.1713770801990726,
+        "mem_674204ce7ced4c878515de1709c8793a": 0.16479445722222213,
+        "mem_d53d15ffb4df4b7e8a7684baf963cd3e": 0.16323989333333333,
+        "mem_f5871646ef9f431c91e1ec2d49b2d1aa": 0.15079346555555545,
+        "mem_fd9ef6713a3748749f8bdecd8ebd1591": 0.14959338055555532,
+        "mem_22ee3fea3a3a4c96a81472e9d20197c5": 0.1467931822222221,
+        "mem_b28261bd249146b8b7114fc6c4478f8a": 0.14551449375523218,
+        "mem_fd5fbc1199754679ba14a246a2ea2732": 0.12963751333333318,
+        "mem_9e0b35c570b5450d896ea3d3bbcbb18e": 0.12643728666666654
+      },
+      "ranking": [
+        "move_bedchamber",
+        "read",
+        "diary",
+        "move_laboratory",
+        "converse",
+        "move_kitchen"
+      ],
+      "dispatch": {
+        "same_reserved_action": true,
+        "written_transcript": null,
+        "acknowledged": false,
+        "owned_self_hearing": false,
+        "cold_restart_duplicated_no_pulse_or_delivery": true,
+        "cold_restart_mode": "reconciled_terminal"
+      }
+    }
+  }
+}

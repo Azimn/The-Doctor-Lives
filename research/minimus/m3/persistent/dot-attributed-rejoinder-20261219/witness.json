@@ -1,0 +1,70 @@
+{
+  "off": {
+    "frozen_fingerprint": "a70c9f3eb8339de4af4b40fe075232d92a3fdf2ae0665a37bd6beb96439cb733",
+    "frozen_world": "b81ab6126c63b9203f8a56d93bde3e06e3fa8c6cdca2d187156d757a3361fa8d",
+    "arms": {
+      "off": {
+        "source_text": "I spoke with Rosa Brandl.",
+        "source_event": "evt_63c634b436c450675ba67a22af773d75",
+        "source_tick": 8,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      },
+      "on": {
+        "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+        "source_event": "evt_848c7b1732948b3944625b57a3f31385",
+        "source_tick": 7,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      },
+      "topic": {
+        "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+        "source_event": "evt_848c7b1732948b3944625b57a3f31385",
+        "source_tick": 7,
+        "prior_public_tick": 6,
+        "actual_written_line": "By weight, then, Mrs. Brandl. Ceremony is a remarkably poor substitute for a pair of scales."
+      },
+      "topic-no-heard": {
+        "source_text": "I spoke with Rosa Brandl.",
+        "source_event": "evt_63c634b436c450675ba67a22af773d75",
+        "source_tick": 8,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      }
+    }
+  },
+  "identity_only": {
+    "frozen_fingerprint": "79523dc0ed76229195eb4ed76d3e060cd8df5ea805972291cf05f2affb7af529",
+    "frozen_world": "69933cc8b980d64f20ad8474a804db2f52da25020f6750849c0759b1faf94474",
+    "arms": {
+      "off": {
+        "source_text": "I spoke with Rosa Brandl.",
+        "source_event": "evt_e74d2b2478a6b04a3ed2acaefb8cc542",
+        "source_tick": 8,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      },
+      "on": {
+        "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+        "source_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e",
+        "source_tick": 7,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      },
+      "topic": {
+        "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+        "source_event": "evt_51ab0061fdf5ea73a51f272d11eaf60e",
+        "source_tick": 7,
+        "prior_public_tick": 6,
+        "actual_written_line": "By weight, then, Mrs. Brandl. Ceremony is a remarkably poor substitute for a pair of scales."
+      },
+      "topic-no-heard": {
+        "source_text": "I spoke with Rosa Brandl.",
+        "source_event": "evt_e74d2b2478a6b04a3ed2acaefb8cc542",
+        "source_tick": 8,
+        "prior_public_tick": 6,
+        "actual_written_line": "Good day. I am glad to have another opportunity to talk."
+      }
+    }
+  }
+}
