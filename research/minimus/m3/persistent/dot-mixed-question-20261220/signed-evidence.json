@@ -1,0 +1,34 @@
+{
+  "control": {
+    "quiet": false,
+    "initial_fingerprint": "12c0af909b912630ae079f722016852bbe7de40a78cbe7dd67c627c94c7ca681",
+    "written": "Good day. I am glad to have another opportunity to talk.",
+    "selected_repeat": "evt_10f81d392a171ede31485d28a3fa6b30",
+    "new_question": "evt_41ffcf55fb2a8fba02e3299c76f92fff",
+    "question_status": "unresolved",
+    "other_speaker_unchanged": true,
+    "replay_same": true,
+    "condition": null,
+    "question_intent": "defer"
+  },
+  "candidate": {
+    "quiet": true,
+    "initial_fingerprint": "12c0af909b912630ae079f722016852bbe7de40a78cbe7dd67c627c94c7ca681",
+    "written": null,
+    "selected_repeat": "evt_7b8ec6b0f26791089d4d60afbc1c62ba",
+    "new_question": "evt_ff95bac7ee831e2b66e0cccce1e048c8",
+    "question_status": "unresolved",
+    "question_intent": "defer",
+    "other_speaker_unchanged": true
+  },
+  "preceding_quiet_binary": {
+    "quiet": true,
+    "initial_fingerprint": "12c0af909b912630ae079f722016852bbe7de40a78cbe7dd67c627c94c7ca681",
+    "written": null,
+    "selected_repeat": "evt_398d3279cd714c215a53e2ca43c3c226",
+    "new_question": "evt_c44bf1b0890bdc2b3469a59711c90603",
+    "question_status": "unresolved",
+    "question_intent": "defer",
+    "other_speaker_unchanged": true
+  }
+}
