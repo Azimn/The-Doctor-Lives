@@ -1,0 +1,24 @@
+{
+  "matched_arms": 7,
+  "all_choices_and_first_deliveries_unchanged": true,
+  "conversational_arms": {
+    "off": {
+      "generated_visitor_text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "indexed_off": false,
+      "indexed_on": true,
+      "created_reply_intent": false
+    },
+    "identity_only": {
+      "generated_visitor_text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "indexed_off": false,
+      "indexed_on": true,
+      "created_reply_intent": false
+    },
+    "both_removed": {
+      "generated_visitor_text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+      "indexed_off": false,
+      "indexed_on": true,
+      "created_reply_intent": false
+    }
+  }
+}
