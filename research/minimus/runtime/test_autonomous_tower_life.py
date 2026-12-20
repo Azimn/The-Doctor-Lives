@@ -622,6 +622,272 @@ S.save(file,s);"""
         assert_progress(native,db,provider,epoch)
         print(json.dumps(dict(waking_fancy_owned_contexts=used,compact_only=True,behavioral_superiority=False)))
         return
+    if a.expression_assembly and os.environ.get("MINIMUS_MATCHED_CYCLE3")=="1":
+        prior=[host()["selected"] for _ in range(2)]
+        before=provider.snapshot()
+        raw_before=hashlib.sha256(db.read_bytes()).hexdigest()
+        native_before=native("certified-fingerprint",db)
+        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
+            visitor_setup="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(s.activity||s.dead)throw Error('unexpected busy/deceased world');
+const p=s.people.visitor_01;
+p.present=true;p.room=s.location;p.arrivalTick=s.clock.centibeats;
+p.manuallyIntroduced=false;p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;
+S.save(file,s);"""
+            subprocess.run(['node','-e',visitor_setup,str(a.tower),str(world)],check=True)
+        after=provider.snapshot()
+        assert native("certified-fingerprint",db)==native_before
+        assert hashlib.sha256(db.read_bytes()).hexdigest()==raw_before
+        assert before["events"]==after["events"]
+        offers=sorted(o["key"] for o in after["offers"])
+        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
+            assert "converse" in offers,offers
+        else:
+            assert "converse" not in offers,offers
+        obs=host("observe")
+        assert obs["observed_only"] and obs["pending"] is None
+        fingerprint=native("certified-fingerprint",db)["state_sha256"]
+        immutable=hashlib.sha256(db.read_bytes()).hexdigest()
+        world_hash=hashlib.sha256(world.read_bytes()).hexdigest()
+        choices={}
+        for label,p4,attention_lesion,projection_lesion,identity_off,rehearsal_off in (
+            ("off",0,0,0,0,0),("full",1,0,0,0,0),("identity_only",1,0,0,0,1),
+            ("rehearsal_only",1,0,0,1,0),("both_removed",1,0,0,1,1),
+            ("sham",1,0,0,0,0),("restored",1,0,0,0,0)):
+            path=a.out/label;path.mkdir()
+            d,w=path/"native.sqlite3",path/"world.json"
+            frozen_copy(db,d);shutil.copyfile(world,w)
+            for suffix in (".snapshots",".events"):
+                folder=world.with_name(world.name+suffix)
+                if folder.is_dir():shutil.copytree(folder,w.with_name(w.name+suffix))
+            assert native("certified-fingerprint",d)["state_sha256"]==fingerprint
+            assert hashlib.sha256(w.read_bytes()).hexdigest()==world_hash
+            env=dict(os.environ,PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4=str(p4),
+                PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(attention_lesion),
+                PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION=str(projection_lesion),
+                MINIMUS_TEST_IDENTITY_FACTOR_OFF=str(identity_off),MINIMUS_TEST_REHEARSAL_FACTOR_OFF=str(rehearsal_off))
+            proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"reserve"],env=env,capture_output=True,text=True,timeout=180)
+            assert proc.returncode==0,proc.stderr
+            r=json.loads(proc.stdout);assert not r["admitted"] and r["pending"]
+            policy=r["pending"]["policy"]
+            audit=json.loads(table(d,"select state_pressure_json from policy_decisions where id=?",(policy,))[0][0])
+            mid=audit["observation_memory_id"]
+            event,text=table(d,"select source_event_id,text from memories where id=?",(mid,))[0]
+            assert table(db,"select source_event_id,text from memories where id=?",(mid,))==[(event,text)]
+            ap=audit["offer_appraisals"]
+            choices[label]=dict(arm_flags=[p4,attention_lesion,projection_lesion,identity_off,rehearsal_off],choice=r["pending"]["choice"],observation_memory=mid,observation_hash=hashlib.sha256(text.encode()).hexdigest(),scores={k:v["final_score"] for k,v in ap.items()},history={k:v["state_pressure"]["families"]["history"] for k,v in ap.items()})
+            choices[label]["retrieval"]={k:v for k,v in audit["shared_direct_memory_scores"]}
+            choices[label]["ranking"]=sorted(ap,key=lambda k:(-ap[k]["final_score"],k))
+            assert choices[label]["ranking"][0]==r["pending"]["choice"]
+            if os.environ.get("MINIMUS_TEST_EARLY_DELIVERY")=="1":
+                def dispatch():
+                    run=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                        str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"dispatch"],
+                        env=env,capture_output=True,text=True,timeout=180)
+                    assert run.returncode==0,(label,run.stderr)
+                    out=json.loads(run.stdout)
+                    if out.get("dispatched_only"):
+                        assert out["pending"]==r["pending"]
+                        assert out["pulse_receipt"]["requestId"]=="native_"+policy
+                    else:
+                        assert out.get("recovered") and out["terminal"]
+                        assert out["policy"]==policy and out["selected"]==r["pending"]["choice"]
+                    return out
+                pulse=dispatch()["pulse_receipt"]
+                assert pulse["replayed"] is False
+                sink=d.with_name(d.name+".written-transcript")
+                def record():
+                    if not table(d,"select 1 from sqlite_master where type='table' and name='emissions'"):
+                        return []
+                    return table(d,"select delivery_key,content,state,sink_id from emissions where delivery_key=?",
+                                 ("tower-conversation:"+policy,))
+                rows=record()
+                files=sorted(sink.glob("*.txt")) if sink.exists() else []
+                if r["pending"]["choice"]=="converse":
+                    assert len(files)==1 and len(rows)==1
+                    delivery,content,state,receiver=rows[0]
+                    assert files[0].read_text()==content and state=="acknowledged"
+                    assert receiver=="local-written-transcript"
+                    owned=table(d,"select text,external,evidence_class from memories where source=?",
+                                ("local-emission:"+delivery,))
+                    assert len(owned)==1 and content in owned[0][0]
+                    assert owned[0][1:]==(0,"lived_runtime_memory")
+                    transcript=content
+                else:
+                    assert not files and not rows
+                    transcript=None
+                before_repeat=native("certified-fingerprint",d)
+                def cadence():
+                    q=subprocess.run([str(a.exe),"certified-tower-cadence",str(d),epoch],
+                                     env=env,check=True,capture_output=True,text=True,timeout=120)
+                    return json.loads(q.stdout)
+                cadence_before=cadence()
+                replay=dispatch()
+                assert cadence()==cadence_before
+                if replay.get("dispatched_only"):
+                    q=replay["pulse_receipt"]
+                    assert q["replayed"] is True and q["cursor"]==pulse["cursor"]
+                    assert native("certified-fingerprint",d)==before_repeat
+                else:
+                    assert replay["completed"]!=replay["failed"]
+                if rows:
+                    assert table(d,"select text,external,evidence_class from memories where source=?",
+                                 ("local-emission:"+rows[0][0],))==owned
+                assert record()==rows
+                if rows and os.environ.get("MINIMUS_TEST_VISITOR_LEXICAL")=="1":
+                    heard=table(d,"select id,source_event_id,text from memories where text like ?",
+                                ("I heard Rosa Brandl say, %",))
+                    assert len(heard)==1,(label,heard)
+                    mid,evt,body=heard[0]
+                    found=table(d,"select value from meta where key=?",("expression:heard-moves:"+mid,))
+                    expected=os.environ.get("MINIMUS_TEST_VISITOR_LEXICAL_EXPECT")=="1"
+                    assert bool(found)==expected,(label,body,found)
+                    if found:
+                        move=json.loads(found[0][0]);raw=body.encode()
+                        assert move["actor"]=="Rosa Brandl" and move["event_id"]==evt
+                        assert move["content_sha256"]==hashlib.sha256(raw).hexdigest()
+                        assert move["authority"]=="lexical_only"
+                        assert move["spans"] and not any(x["flags"]&1 for x in move["spans"])
+                        assert b"".join(raw[x["offset"]:x["offset"]+x["length"]] for x in move["spans"])==raw
+                    assert not table(d,"select value from meta where key=?",("expression:event-intent:"+evt,))
+                    choices[label]["generated_visitor_evidence"]={"text":body,"lexically_indexed":bool(found),
+                         "no_incoming_question":True,"source_event_id":evt}
+                assert (sorted(sink.glob("*.txt")) if sink.exists() else [])==files
+                choices[label]["dispatch"]={"same_reserved_action":True,"written_transcript":transcript,
+                     "acknowledged":bool(rows),"owned_self_hearing":bool(rows),
+                     "cold_restart_duplicated_no_pulse_or_delivery":True,
+                     "cold_restart_mode":"reconciled_terminal" if replay.get("recovered") else "replayed_pending"}
+                if rows and label in ("off","identity_only") and os.environ.get("MINIMUS_TEST_SECOND_VISIT")=="1":
+                    pairs={}
+                    common=native("certified-fingerprint",d)["state_sha256"]
+                    common_world=hashlib.sha256(w.read_bytes()).hexdigest()
+                    arms=[]
+                    for tag,retrieve,topic in (("off",0,0),("on",1,0),("topic",1,1),("topic-no-heard",0,1)):
+                        mirror=path/("same-input-"+tag);mirror.mkdir()
+                        db_copy,world_copy=mirror/d.name,mirror/w.name
+                        frozen_copy(d,db_copy);shutil.copyfile(w,world_copy)
+                        for suffix in (".snapshots",".events"):
+                            old=w.with_name(w.name+suffix)
+                            if old.is_dir():shutil.copytree(old,world_copy.with_name(world_copy.name+suffix))
+                        sink_copy=mirror/sink.name
+                        shutil.copytree(sink,sink_copy)
+                        assert native("certified-fingerprint",db_copy)["state_sha256"]==common
+                        assert hashlib.sha256(world_copy.read_bytes()).hexdigest()==common_world
+                        arms.append((tag,retrieve,topic,db_copy,world_copy,sink_copy))
+                    for tag,retrieve,topic,second_db,second_world,second_sink in arms:
+                        pair_env=dict(env,MINIMUS_EXPERIMENT_PREFER_HEARD_CONTEXT=str(retrieve),
+                            MINIMUS_EXPERIMENT_TOWER_TOPICAL_REPLY=str(topic))
+                        branch=SmallTowerSource(a.tower,second_world)
+                        later=[]
+                        initial_actor_event=choices[label]["generated_visitor_evidence"]["source_event_id"]
+                        for i in range(12):
+                            snap=branch.snapshot()
+                            proc2=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                                str(a.tower),str(second_world),epoch,str(second_db),str(a.exe),str(key),"cycle"],
+                                env=pair_env,capture_output=True,text=True,timeout=180)
+                            assert proc2.returncode==0,(label,i,proc2.stderr)
+                            cur=json.loads(proc2.stdout)
+                            assert cur["terminal"] and cur["completed"]!=cur["failed"]
+                            pid2=cur["policy"]
+                            row=table(second_db,"select state_pressure_json from policy_decisions where id=?",(pid2,))
+                            assert len(row)==1
+                            ctx=json.loads(row[0][0])
+                            follow=dict(wake=i+1,choice=cur["selected"],completed=cur["completed"],
+                                converse_offered=any(o["key"]=="converse" for o in snap["offers"]),
+                                social_context=ctx.get("social_context"))
+                            if cur["selected"]=="converse":
+                                key2="tower-conversation:"+pid2
+                                got=table(second_db,"select content,state,sink_id from emissions where delivery_key=?",(key2,))
+                                assert len(got)==1 and got[0][1:]==("acknowledged","local-written-transcript")
+                                line=got[0][0]
+                                assert (second_sink/(pid2+".txt")).read_text()==line
+                                audit2=json.loads(table(second_db,"select value from meta where key=?",
+                                                ("expression:tower-intent:"+pid2,))[0][0])
+                                follow.update(exact_written=line,intent=audit2.get("intent"),
+                                              reply_candidate=audit2.get("reply_candidate"),
+                                              original_visitor_event=initial_actor_event)
+                                latest=table(second_db,"select text from memories where source=?",("local-emission:"+key2,))
+                                assert len(latest)==1 and line in latest[0][0]
+                            later.append(follow)
+                            if cur["selected"]=="converse":
+                                break
+                        if tag=="topic" and os.environ.get("MINIMUS_TEST_REJOINDER_NEXT")=="1":
+                            initial=later[-1]
+                            assert initial["choice"]=="converse" and initial["intent"]=="attributed_rejoinder"
+                            records=table(second_db,"select value from meta where key=?",("expression:tower-intent:"+pid2,))
+                            assert len(records)==1
+                            witness=json.loads(records[0][0])["grounded_visitor"]
+                            assert witness["event_id"]==initial_actor_event and witness["authority"]=="lexical_only"
+                            assert witness["statement_truth_verified"] is False
+                            initial["receipt_evidence"]=witness
+                            # Match the exact acknowledged topical state before testing repetition.
+                            f3=native("certified-fingerprint",second_db)["state_sha256"]
+                            w3=hashlib.sha256(second_world.read_bytes()).hexdigest()
+                            continuations={}
+                            for label3,mask,quiet in (("unfiltered",0,0),("guarded",1,0),("quiet",1,1)):
+                                fork=second_db.parent/("same-delivered-"+label3);fork.mkdir()
+                                further_db,further_world=fork/second_db.name,fork/second_world.name
+                                further_sink=fork/second_sink.name
+                                frozen_copy(second_db,further_db);shutil.copyfile(second_world,further_world)
+                                for suffix in (".snapshots",".events"):
+                                    old=second_world.with_name(second_world.name+suffix)
+                                    if old.is_dir():shutil.copytree(old,further_world.with_name(further_world.name+suffix))
+                                shutil.copytree(second_sink,further_sink)
+                                assert native("certified-fingerprint",further_db)["state_sha256"]==f3
+                                assert hashlib.sha256(further_world.read_bytes()).hexdigest()==w3
+                                further_env=dict(pair_env,MINIMUS_EXPERIMENT_TOWER_REJOINDER_DEDUP=str(mask),
+                                                 MINIMUS_EXPERIMENT_TOWER_QUIET_REPEAT=str(quiet))
+                                after=[]
+                                for _ in range(4):
+                                    proc3=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
+                                        str(a.tower),str(further_world),epoch,str(further_db),str(a.exe),str(key),"cycle"],
+                                        env=further_env,capture_output=True,text=True,timeout=180)
+                                    assert proc3.returncode==0,proc3.stderr
+                                    step=json.loads(proc3.stdout)
+                                    assert step["terminal"] and step["completed"]!=step["failed"]
+                                    follow3={"choice":step["selected"],"completed":step["completed"]}
+                                    if step["selected"]=="converse":
+                                        pid3=step["policy"]
+                                        got=table(further_db,"select content,state,sink_id from emissions where delivery_key=?",("tower-conversation:"+pid3,))
+                                        if quiet:
+                                            assert step["completed"] and not got
+                                            assert not (further_sink/(pid3+".txt")).exists()
+                                            assert not table(further_db,"select id from memories where source=?",("local-emission:tower-conversation:"+pid3,))
+                                            marker=table(further_db,"select value from meta where key=?",("expression:tower-withheld:"+pid3,))
+                                            preview=native("certified-tower-expression-preview",further_db,epoch,pid3)
+                                            assert marker==[("already_acknowledged_testimony",)]
+                                            assert preview=={"state":"withheld","reason":"already_acknowledged_testimony"}
+                                            follow3.update(withheld=preview["reason"],emission=False,self_heard=False)
+                                            after.append(follow3)
+                                            continue
+                                        assert len(got)==1 and got[0][1:]==("acknowledged","local-written-transcript")
+                                        assert (further_sink/(pid3+".txt")).read_text()==got[0][0]
+                                        held=json.loads(table(further_db,"select value from meta where key=?",("expression:tower-intent:"+pid3,))[0][0])
+                                        packet=json.loads(table(further_db,"select state_pressure_json from policy_decisions where id=?",(pid3,))[0][0])
+                                        ctx3=packet.get("social_context")
+                                        selected3=table(further_db,"select text,source_event_id,created_tick from memories where id=?",(ctx3["memory_id"],)) if ctx3 else []
+                                        follow3.update(text=got[0][0],intent=held["intent"],prior_public_tick=held["prior_public_tick"],
+                                            selected_context=selected3,receipt_evidence=held.get("grounded_visitor"),same_bytes_as_rejoinder=got[0][0]==initial["exact_written"])
+                                    after.append(follow3)
+                                continuations[label3]=after
+                            initial["after_public_rejoinder"]=continuations["unfiltered"]
+                            initial["after_public_rejoinder_dedup"]=continuations["guarded"]
+                            initial["after_public_rejoinder_quiet"]=continuations["quiet"]
+                            initial["post_delivery_matched"]={"fingerprint":f3,"world":w3}
+                        pairs[tag]=later
+                    choices[label]["paired_continuation"]={"frozen_fingerprint":common,"frozen_world":common_world,"arms":pairs}
+
+        for row in choices.values():
+            assert row["observation_memory"]==choices["off"]["observation_memory"]
+            assert row["scores"].keys()==choices["off"]["scores"].keys()
+        for label in ("sham","restored"):
+            assert choices[label]==choices["full"]
+        assert hashlib.sha256(db.read_bytes()).hexdigest()==immutable
+        assert hashlib.sha256(world.read_bytes()).hexdigest()==world_hash
+        print(json.dumps(dict(prior_choices=prior,physical_offers=offers,observation_event=obs["observation_event_id"],frozen_fingerprint=fingerprint,frozen_world=world_hash,arms=choices),indent=2))
+        return
     if a.expression_assembly:
         assert not a.fail_sleep and not a.progress_controls
         conversation=None

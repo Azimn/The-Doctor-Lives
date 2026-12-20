@@ -1,0 +1,170 @@
+{
+  "after-negative": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "No, I am not tired.",
+    "answer_outcome": "established",
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": true,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": false,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I am not tired.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_7295043a432e652f591f6dab9f0db79f",
+    "reply_delivered": true,
+    "reply_kind": "grounded_condition_reply",
+    "selected_question": "evt_56bbc8003a4796f85c863e9d39830e54",
+    "self_heard_once": true
+  },
+  "after-positive": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "Yes, I am tired.",
+    "answer_outcome": "established",
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": true,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": false,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I feel worn out.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_5cee4b562acc72122b6ebf6c7cdb5922",
+    "reply_delivered": true,
+    "reply_kind": "grounded_condition_reply",
+    "selected_question": "evt_8f7d6643fc42f4a8ef9255983e9a0297",
+    "self_heard_once": true
+  },
+  "after-unknown": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "I heard your question, but I cannot give you a reliable answer.",
+    "answer_outcome": "not_established",
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": false,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": false,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I feel well.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_6b3a694ff8b86072cc5f517402b2a29e",
+    "reply_delivered": true,
+    "reply_kind": "uncertainty_reply",
+    "selected_question": "evt_18810eeb8ec81ebba15665347ddac277",
+    "self_heard_once": true
+  },
+  "before-negative": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "No, I am not tired.",
+    "answer_outcome": null,
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": true,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": true,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I am not tired.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_4e85662c8bec4f510a542f1eba586d03",
+    "reply_delivered": true,
+    "reply_kind": "grounded_condition_reply",
+    "selected_question": "evt_36a6c24b8c199c6f3c57e9721f57b612",
+    "self_heard_once": true
+  },
+  "before-positive": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "Yes, I am tired.",
+    "answer_outcome": null,
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": true,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": true,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I feel worn out.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_8b536c3951ebcb6da3dfd7b6dd808abe",
+    "reply_delivered": true,
+    "reply_kind": "grounded_condition_reply",
+    "selected_question": "evt_4ebd4318ef3a08c96a633165e7e2d00c",
+    "self_heard_once": true
+  },
+  "before-unknown": {
+    "actor": "Henry Frankenstein",
+    "actual_written": "I heard your question, but I cannot give you a reliable answer.",
+    "answer_outcome": null,
+    "cold_replay_same": true,
+    "exact_question_closed": true,
+    "factual_answer_delivered": false,
+    "forged_ack_refused": true,
+    "initial": "3930af2a9642d78a323de5b6eda8c7b8c54141ad22ef4f3a3d6bbb6324323038",
+    "legacy_receipt_replayed_on_upgrade": true,
+    "mode": "wrapper-on",
+    "observation": "I am in my laboratory. I see Henry Frankenstein. I feel well.",
+    "other_unchanged": true,
+    "projection": [
+      {
+        "flags": 1,
+        "length": 14,
+        "offset": 35
+      }
+    ],
+    "question": "Are you tired?",
+    "question_decision": "consider_reply",
+    "receipt_id": "mem_dc6e3ebedca3a946acf8306f1322d65c",
+    "reply_delivered": true,
+    "reply_kind": "uncertainty_reply",
+    "selected_question": "evt_cea4d4a3d68a75d0da14da71e938d2cf",
+    "self_heard_once": true
+  }
+}

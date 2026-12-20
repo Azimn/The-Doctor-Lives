@@ -148,5 +148,10 @@ static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64
  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
  done:sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
 }
-static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");return v&&!strcmp(v,"1");}
+static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");
+#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
+ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION");
+ if(lesion&&!strcmp(lesion,"1"))return 0;
+#endif
+ return v&&!strcmp(v,"1");}
 #endif

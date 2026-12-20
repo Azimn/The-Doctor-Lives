@@ -32,9 +32,33 @@ for name,setup,expected in cases:
     db=fixture()
     if setup: db.execute(setup)
     before=db.execute("SELECT key,value FROM meta WHERE key LIKE 'expression:event-intent:%' ORDER BY key").fetchall()
-    db.execute(query,('p',5))
+    db.execute(query,('p',5,0,0,'epoch'))
     got=json.loads(db.execute("SELECT value FROM meta WHERE key='expression:tower-intent:p'").fetchone()[0]).get('reply_candidate')
     assert (got and got['event_id'])==expected,(name,got,expected)
     assert db.execute("SELECT key,value FROM meta WHERE key LIKE 'expression:event-intent:%' ORDER BY key").fetchall()==before
     print(name+': PASS')
 print(f'{len(cases)}/{len(cases)} scoped SQLite controls passed')
+
+def mixed():
+    db=fixture()
+    src='virtual-world:small-tower:epoch:observation:repeat'
+    text='Coal by weight.'
+    db.execute('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?)',('repeat','rx',src,5,'social',1,0,'lived_runtime_memory',text,'[]'))
+    db.execute('INSERT INTO events VALUES(?,?,?,?,?,?,?)',('rx',src,5,'social',0,'lived_runtime_memory',J(dict(actor='Rosa Brandl',text=text))))
+    db.execute('INSERT INTO rt10_memory_owned VALUES(?)',('repeat',))
+    db.execute("UPDATE policy_decisions SET tick=6,state_pressure_json=? WHERE id='p'",(J(dict(social_context=dict(memory_id='repeat'))),))
+    return db
+for name,setup,enabled,seen,epoch,want in (
+    ('new same-actor question outranks repeat',None,1,3,'epoch','r'),
+    ('switch off preserves exact selection',None,0,3,'epoch',None),
+    ('outside active recent span',None,1,4,'epoch',None),
+    ('wrong epoch',None,1,3,'epo_h',None),
+    ('other speaker cannot claim answer',"DELETE FROM rt10_memory_owned WHERE id='mr'",1,3,'epoch',None),
+    ('defer is not a reply candidate',"UPDATE meta SET value=json_set(value,'$.intent','defer') WHERE key='expression:event-intent:r'",1,3,'epoch',None)):
+    db=mixed()
+    if setup: db.execute(setup)
+    db.execute(query,('p',6,enabled,seen,epoch))
+    got=json.loads(db.execute("SELECT value FROM meta WHERE key='expression:tower-intent:p'").fetchone()[0]).get('reply_candidate')
+    assert (got and got['event_id'])==want,(name,got,want)
+    print(name+': PASS')
+print('6/6 mixed-turn controls passed')

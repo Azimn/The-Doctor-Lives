@@ -1,0 +1,698 @@
+diff --git a/research/minimus/runtime/attention_habituation.h b/research/minimus/runtime/attention_habituation.h
+index 19c671ed..4bfcda97 100644
+--- a/research/minimus/runtime/attention_habituation.h
++++ b/research/minimus/runtime/attention_habituation.h
+@@ -14,9 +14,18 @@ static int contextual_attention_enabled(void){
+  const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION");
+  return flag&&!strcmp(flag,"1")&&(!lesion||strcmp(lesion,"1"));
+ }
++static int context_factor_enabled(const char *factor) {
++#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
++ const char *lesion=getenv(factor);
++ if(lesion&&!strcmp(lesion,"1"))return 0;
++#else
++ (void)factor;
++#endif
++ return contextual_attention_enabled();
++}
+ static int identity_balance_apply(sqlite3 *db){
+  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE");
+- if(contextual_attention_enabled()&&sqlite3_exec(db,
++ if(context_factor_enabled("MINIMUS_TEST_IDENTITY_FACTOR_OFF")&&sqlite3_exec(db,
+  "UPDATE temp.rt10_direct AS d SET score=score-.40*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0))) "
+  "WHERE d.concern_hit=0 AND EXISTS(SELECT 1 FROM temp.rt10_query) "
+  "AND (EXISTS(SELECT 1 FROM json_each(d.tags_json) WHERE value='pinned') "
+@@ -40,7 +49,7 @@ static int identity_balance_apply(sqlite3 *db){
+ static int habituation_apply(sqlite3 *db,sqlite3_int64 tick){
+  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_HABITUATION");
+  sqlite3_stmt *q=NULL;int ok=0;
+- if(contextual_attention_enabled()){
++ if(context_factor_enabled("MINIMUS_TEST_REHEARSAL_FACTOR_OFF")){
+   ok=sqlite3_prepare_v2(db,
+    "UPDATE temp.rt10_direct AS d SET score=max(0.,score-.60*(1.0-(?1-m.last_rehearsed_tick)/24.0)*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0)))) "
+    "FROM main.memories m WHERE d.id=m.id AND m.rehearsal_count>0 "
+diff --git a/research/minimus/runtime/certified_reply.h b/research/minimus/runtime/certified_reply.h
+index f288d3fc..51463ba0 100644
+--- a/research/minimus/runtime/certified_reply.h
++++ b/research/minimus/runtime/certified_reply.h
+@@ -7,11 +7,11 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
+  sqlite3_stmt *q=NULL;int ok=0;
+  if(sqlite3_prepare_v2(db,
+   "SELECT coalesce((SELECT CASE "
+-  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
++  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?', 'I heard '||json_extract(i.value,'$.actor')||' say, “Are you tired?”', 'I heard '||json_extract(i.value,'$.actor')||' say, “Are you worn out?”') "
+   "AND (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0 THEN 1 "
+-  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?') "
++  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you tired?', 'I hear '||json_extract(i.value,'$.actor')||' say: Are you worn out?', 'I heard '||json_extract(i.value,'$.actor')||' say, “Are you tired?”', 'I heard '||json_extract(i.value,'$.actor')||' say, “Are you worn out?”') "
+   "AND NOT (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')>0 THEN 3 "
+-  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you hungry?', 'I hear '||json_extract(i.value,'$.actor')||' say: Do you need food?') "
++  "WHEN heard.text IN ('I hear '||json_extract(i.value,'$.actor')||' say: Are you hungry?', 'I hear '||json_extract(i.value,'$.actor')||' say: Do you need food?', 'I heard '||json_extract(i.value,'$.actor')||' say, “Are you hungry?”', 'I heard '||json_extract(i.value,'$.actor')||' say, “Do you need food?”') "
+   "AND (instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 OR instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0) AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0 THEN 2 END FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
+   "JOIN main.memories heard ON heard.id=json_extract(p.value,'$.reply_candidate.memory_id') JOIN temp.rt10_memory_owned ho ON ho.id=heard.id "
+   "JOIN main.memories m ON m.id=json_extract(p.value,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id "
+diff --git a/research/minimus/runtime/certified_situated.h b/research/minimus/runtime/certified_situated.h
+index 4712e805..4a2ef6be 100644
+--- a/research/minimus/runtime/certified_situated.h
++++ b/research/minimus/runtime/certified_situated.h
+@@ -170,8 +170,64 @@ static int co_tower_regulate(sqlite3 *db,const char *epoch,sqlite3_int64 wake,co
+  * may prepare a greeting. Never render private Noesis text or fabricate ACK.
+  * The caller owns the canonical transaction and seals the same journal. */
+ #include "certified_reply.h"
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++/* One authored, attributed responder. No question, asserted world fact,
++ * visitor-memory promotion, or motion authorization comes from these words. */
++static int co_tower_topical(sqlite3 *db,const char *policy,sqlite3_int64 wake,sqlite3_int64 last_public,int *found){
++ sqlite3_stmt *q=NULL;int rc,ok=0;char hash[65];
++ const char *enabled=getenv("MINIMUS_EXPERIMENT_TOWER_TOPICAL_REPLY");
++ const char *expected="I heard Rosa Brandl say, \xe2\x80\x9c""Coal by weight, Doctor. The old account needs no ceremony.\xe2\x80\x9d";
++ const char *dedup=getenv("MINIMUS_EXPERIMENT_TOWER_REJOINDER_DEDUP");
++ *found=0;
++ if(!enabled||strcmp(enabled,"1"))return 1;
++ if(sqlite3_prepare_v2(db,
++  "SELECT m.text,json_extract(h.value,'$.content_sha256')"
++  ", (?4=1 AND EXISTS(SELECT 1 FROM main.emissions delivered"
++  " JOIN main.meta used ON used.key='expression:tower-intent:'||substr(delivered.delivery_key,length('tower-conversation:')+1)"
++  " JOIN main.memories said ON said.source='local-emission:'||delivered.delivery_key"
++  " JOIN temp.rt10_memory_owned owned_said ON owned_said.id=said.id"
++  " JOIN main.memories heard ON heard.id=json_extract(used.value,'$.grounded_visitor.memory_id')"
++  " JOIN temp.rt10_memory_owned owned_heard ON owned_heard.id=heard.id"
++  " WHERE delivered.delivery_key LIKE 'tower-conversation:%' AND delivered.state='acknowledged'"
++  " AND delivered.sink_id='local-written-transcript' AND delivered.before_tick BETWEEN ?2-24 AND ?2-1"
++  " AND said.active=1 AND said.external=0 AND said.kind='confirmed_written_utterance'"
++  " AND said.created_tick=delivered.before_tick+1 AND said.evidence_class='lived_runtime_memory'"
++  " AND json_extract(used.value,'$.intent')='attributed_rejoinder'"
++  " AND json_extract(used.value,'$.grounded_visitor.authority')='lexical_only'"
++  " AND json_extract(used.value,'$.grounded_visitor.event_id')=heard.source_event_id"
++  " AND heard.text=m.text))"
++  " FROM main.policy_decisions p"
++  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')"
++  " JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
++  " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id"
++  " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse'"
++  " AND json_extract(p.state_pressure_json,'$.social_context.statement_truth_verified')=0"
++  " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind"
++  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
++  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 AND m.created_tick>?3 AND m.created_tick>=?2-4"
++  " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')='Rosa Brandl'"
++  " AND json_extract(h.value,'$.actor')='Rosa Brandl' AND json_extract(h.value,'$.memory_id')=m.id"
++  " AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.source')=m.source"
++  " AND json_extract(h.value,'$.tick')=e.tick AND json_extract(h.value,'$.status')='segmented'"
++  " AND json_extract(h.value,'$.authority')='lexical_only'"
++
++  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))",
++  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||sqlite3_bind_int(q,4,dedup&&!strcmp(dedup,"1"))!=SQLITE_OK)goto done;
++ rc=sqlite3_step(q);
++ if(rc==SQLITE_ROW){
++  const char *body=col_text(q,0),*digest=col_text(q,1);
++  if(body&&digest&&!strcmp(body,expected)){
++   hex_digest((const unsigned char*)body,strlen(body),hash);
++   if(!strcmp(hash,digest))*found=sqlite3_column_int(q,2)?2:1;
++  }
++  rc=sqlite3_step(q);
++ }
++ ok=rc==SQLITE_DONE;
++ done:sqlite3_finalize(q);return ok;
++}
++#endif
+ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
+- sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
++ sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0,repeat_quiet=0;
+  sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL;
+  const char *intent="question",*text="Good day. What brings you to the tower today?";
+  /* Initiate a public question on the first neutral conversational opportunity.
+@@ -205,6 +261,20 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   if(!co_expression_activity(db,epoch,wake,last_public,&report,&activity))goto done;
+   if(report){intent="experience_report";text=report;}
+  }
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ if(asked&&!strcmp(intent,"greeting")){
++  int topical=0;
++  if(!co_tower_topical(db,policy,wake,last_public,&topical))goto done;
++  if(topical==2){
++   const char *quiet=getenv("MINIMUS_EXPERIMENT_TOWER_QUIET_REPEAT");
++   repeat_quiet=quiet&&!strcmp(quiet,"1");
++  }
++  if(topical==1){
++   intent="attributed_rejoinder";
++   text="By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.";
++  }
++ }
++#endif
+  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
+  if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+@@ -217,6 +287,21 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   * emission, in the same owner transaction. It constrains receipt delivery,
+   * but does not grant independent motor or subject-admission authority. */
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ /* This is evidence custody, not permission to admit the testimony as truth.
++  * Set it only for the responder that just verified this policy's source. */
++ if(!strcmp(intent,"attributed_rejoinder")){
++  sqlite3_finalize(q);q=NULL;
++  if(sqlite3_prepare_v2(db,
++   "UPDATE main.meta AS intent SET value=json_set(value,'$.grounded_visitor',"
++   " (SELECT json_object('memory_id',m.id,'event_id',m.source_event_id,'source_tick',m.created_tick,"
++   " 'authority','lexical_only','statement_truth_verified',json('false'))"
++   " FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')"
++   " WHERE p.id=?1 AND p.tick=?2)) WHERE key='expression:tower-intent:'||?1"
++   " AND json_extract(value,'$.status')='prepared' AND json_extract(value,'$.intent')='attributed_rejoinder'",
++   -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++ }
++#endif
+  /* Bind only the exact owned encounter selected by the situated policy.
+   * This is a reply candidate, not a delivered reply or permission to consume it. */
+  sqlite3_finalize(q);q=NULL;
+@@ -225,7 +310,8 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   "WITH eligible AS ( "
+   " SELECT e.id event_id,m.id memory_id,json_extract(i.value,'$.actor') actor,json_extract(i.value,'$.content_sha256') digest "
+   " FROM main.policy_decisions p "
+-  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
++  " JOIN main.memories m ON (m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
++  " OR (?3=1 AND m.kind='social' AND m.created_tick>?4 AND m.created_tick>=?2-4)) "
+   " JOIN temp.rt10_memory_owned o ON o.id=m.id "
+   " JOIN main.events e ON e.id=m.source_event_id "
+   " JOIN main.meta i ON i.key='expression:event-intent:'||e.id "
+@@ -240,6 +326,9 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   " AND json_extract(i.value,'$.event_id')=e.id AND json_extract(i.value,'$.memory_id')=m.id "
+   " AND json_extract(i.value,'$.source')=m.source AND json_extract(i.value,'$.tick')=m.created_tick "
+   " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply' "
++  " AND (?3=0 OR (substr(e.source,1,length('virtual-world:small-tower:'||?5||':'))='virtual-world:small-tower:'||?5||':' "
++  " AND json_extract(i.value,'$.actor')=(SELECT json_extract(se.payload_json,'$.actor') FROM main.memories sm "
++  " JOIN main.events se ON se.id=sm.source_event_id WHERE sm.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')))) "
+   " AND t.trigger='event' AND t.tick=e.tick AND t.generated_by='neural_policy:'||d.id AND d.tick=e.tick AND d.selected_action IN ('approach','cooperate') "
+   " AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.memory_id')=m.id "
+   " AND json_extract(h.value,'$.actor')=json_extract(i.value,'$.actor') AND json_extract(h.value,'$.source')=m.source "
+@@ -248,11 +337,26 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   " AND EXISTS(SELECT 1 FROM json_each(i.value,'$.question_spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0) "
+   " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
+   ") "
+-  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',(SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible)) "
++  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',json((SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible))) "
+   " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
+- ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
++ ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,repeat_quiet)||!INT(4,last_public)||!TEXT(5,epoch)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  /* PHASE141_REPLY_CANDIDATE_END */
+  if(sqlite3_changes(db)==1){sqlite3_finalize(q);q=NULL;if(!co_reply_realize(db,policy,key))goto done;}
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ else if(repeat_quiet){
++  sqlite3_finalize(q);q=NULL;
++  /* Drop the provisional, undelivered greeting inside the same transaction.
++   * The only observable result is the authenticated reason, never an ACK. */
++  if(sqlite3_prepare_v2(db,"DELETE FROM main.emissions WHERE delivery_key=?1 AND state='prepared'",-1,&q,NULL)!=SQLITE_OK||
++     !TEXT(1,key)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++  sqlite3_finalize(q);q=NULL;
++  if(sqlite3_prepare_v2(db,"DELETE FROM main.meta WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared'",-1,&q,NULL)!=SQLITE_OK||
++     !TEXT(1,policy)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++  sqlite3_finalize(q);q=NULL;
++  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('expression:tower-withheld:'||?1,'already_acknowledged_testimony')",-1,&q,NULL)!=SQLITE_OK||
++     !TEXT(1,policy)||sqlite3_step(q)!=SQLITE_DONE)goto done;
++ }
++#endif
+  ok=1;
+  done:sqlite3_finalize(q);return ok;
+ }
+@@ -293,6 +397,13 @@ static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,
+  k=snprintf(key,100,"tower-conversation:%s",policy);if(k<0||k>=100)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.commitments c ON c.source='telos:native:tower:'||p.id WHERE p.id=?1 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND json_extract(?2,'$.epoch')=?3 AND c.status IN ('open','overdue','kept','broken') AND EXISTS(SELECT 1 FROM main.memories m JOIN main.events e ON e.id=m.source_event_id WHERE m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') AND m.kind='virtual_world_observation' AND m.external=0 AND e.external=0 AND e.source=m.source AND e.tick=m.created_tick AND substr(m.source,1,length('virtual-world:small-tower:'||?3||':observation:'))='virtual-world:small-tower:'||?3||':observation:')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,b->world)||!TEXT(3,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE||!expression_schema(db))goto done;
+  rc=min_speech_inspect_snapshot(db,(min_span){key,k},receipt);
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ if(rc==0){
++  sqlite3_finalize(q);q=NULL;
++  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.meta WHERE key='expression:tower-withheld:'||?1 AND value='already_acknowledged_testimony'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)){rc=-1;goto done;}
++  if(sqlite3_step(q)==SQLITE_ROW&&sqlite3_step(q)==SQLITE_DONE)rc=4;
++ }
++#endif
+  /* Never offer a fresh delivery which the ACK path must reject. Historical
+   * acknowledged receipts remain inspectable at later clocks. */
+  if(rc==1){
+@@ -307,6 +418,12 @@ static int co_expression_lookup(sqlite3 *db,const Boundary *b,const char *epoch,
+ }
+ static int co_expression_preview(sqlite3 *db,const Boundary *b,const char *epoch,const char *policy){
+  char key[100];min_receipt receipt;sqlite3_stmt *q=NULL;char *out=NULL;const char *v;int ok=0,rc=co_expression_lookup(db,b,epoch,policy,key,&receipt);
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ if(rc==4){
++  if(!EXEC("COMMIT"))goto done;
++  puts("{\"state\":\"withheld\",\"reason\":\"already_acknowledged_testimony\"}");ok=1;goto done;
++ }
++#endif
+  if(rc!=1&&rc!=3)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT json_object('key',?1,'content',?2,'digest',?3,'state',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!hearing_text(q,2,(const unsigned char*)receipt.text,(size_t)receipt.text_n)||!TEXT(3,receipt.digest)||!TEXT(4,rc==1?"prepared":"acknowledged")||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(out=sqlite3_mprintf("%s",v)))goto done;
+  sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;puts(out);ok=1;
+@@ -597,9 +714,16 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
+  * Keep the actual utterance out of the cue. */
+ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
+  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ const char *switch_value=getenv("MINIMUS_EXPERIMENT_PREFER_HEARD_CONTEXT");
++ int prefer=switch_value&&!strcmp(switch_value,"1");
++ char selected_actor[81]="";sqlite3_int64 selected_tick=0;
++#else
++ int prefer=0;
++#endif
+  if(!prefix)goto done;
+  if(sqlite3_prepare_v2(db,
+- "WITH encounters AS (SELECT m.id,m.source,m.created_tick,json_extract(e.payload_json,'$.actor') actor"
++ "WITH encounters AS (SELECT m.id,m.source,m.created_tick,json_extract(e.payload_json,'$.actor') actor,m.text,e.id event_id"
+  " FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
+  " WHERE m.kind='social' AND e.kind=m.kind AND m.active=1 AND m.external=0 AND e.external=0"
+  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
+@@ -608,14 +732,19 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
+  " AND json_type(e.payload_json,'$.actor')='text'"
+  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
+  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
+- " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
++ " SELECT id,source,actor,created_tick,text,CASE WHEN ?4=1 THEN (SELECT json_extract(h.value,'$.content_sha256')"
++ " FROM main.meta h WHERE h.key='expression:heard-moves:'||named.id"
++ " AND json_extract(h.value,'$.memory_id')=named.id AND json_extract(h.value,'$.event_id')=named.event_id"
++ " AND json_extract(h.value,'$.source')=named.source AND json_extract(h.value,'$.actor')=named.actor"
++ " AND json_extract(h.value,'$.tick')=named.created_tick AND json_extract(h.value,'$.status')='segmented'"
++ " AND json_extract(h.value,'$.authority')='lexical_only') END FROM named WHERE EXISTS("
+  " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
+  " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
+  " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
+  " SELECT 1 FROM positions WHERE pos>0"
+  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
+  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
+- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
++ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_int(q,4,prefer)!=SQLITE_OK)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
+  while((rc=sqlite3_step(q))==SQLITE_ROW){
+   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
+@@ -623,7 +752,27 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
+   if(!id||!source||!actor||!sensory_actor(actor)||!sensory_request(source,request)||sqlite3_bind_text(r,1,request,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
+   rr=sqlite3_step(r);
+   if(rr==SQLITE_ROW){
+-   if(!(*cue=sqlite3_mprintf(" I recall an earlier social encounter with %s.",actor))||!(*mid=sqlite3_mprintf("%s",id)))goto done;
++   if(!*mid&&(!(*cue=sqlite3_mprintf(" I recall an earlier social encounter with %s.",actor))||!(*mid=sqlite3_mprintf("%s",id))))goto done;
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++   if(prefer){
++    sqlite3_int64 tick=sqlite3_column_int64(q,3);
++    const char *body=col_text(q,4),*digest=col_text(q,5);char hash[65];
++    /* The existing newest valid encounter selects the actor. Only replace
++     * its exact evidence pointer, not which person nor the policy cue. */
++    if(!selected_actor[0]){snprintf(selected_actor,sizeof selected_actor,"%s",actor);selected_tick=tick;}
++    if(tick<selected_tick-1){ok=1;goto done;}
++    if(!strcmp(selected_actor,actor)&&body&&digest){
++     hex_digest((const unsigned char*)body,strlen(body),hash);
++     if(!strcmp(hash,digest)){
++      char *heard=sqlite3_mprintf("%s",id);
++      if(!heard)goto done;
++      sqlite3_free(*mid);*mid=heard;ok=1;goto done;
++     }
++    }
++    if(sqlite3_reset(r)!=SQLITE_OK)goto done;
++    continue;
++   }
++#endif
+    ok=1;goto done;
+   }
+   if(rr!=SQLITE_DONE||sqlite3_reset(r)!=SQLITE_OK)goto done;
+diff --git a/research/minimus/runtime/mnemosyne_reconstruction.h b/research/minimus/runtime/mnemosyne_reconstruction.h
+index c638a028..03b47de0 100644
+--- a/research/minimus/runtime/mnemosyne_reconstruction.h
++++ b/research/minimus/runtime/mnemosyne_reconstruction.h
+@@ -148,5 +148,10 @@ static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64
+  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
+  done:sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
+ }
+-static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");return v&&!strcmp(v,"1");}
++static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");
++#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
++ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION");
++ if(lesion&&!strcmp(lesion,"1"))return 0;
++#endif
++ return v&&!strcmp(v,"1");}
+ #endif
+diff --git a/research/minimus/runtime/sensory_lifecycle.h b/research/minimus/runtime/sensory_lifecycle.h
+index cf0fc529..b5b7dda7 100644
+--- a/research/minimus/runtime/sensory_lifecycle.h
++++ b/research/minimus/runtime/sensory_lifecycle.h
+@@ -151,6 +151,25 @@ static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arous
+ static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *actor,const unsigned char *text,size_t n,const char *evt,const char *mem,sqlite3_int64 tick){
+  MdMove moves[MD_MAX_MOVES];int count=md_segment((const char*)text,n,moves),i,ok=0;
+  sqlite3_stmt *q=NULL;sqlite3_str *builder=sqlite3_str_new(db);char *spans=NULL,hash[65];
++
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ /* The provider's outer quote is attribution, not a quote spoken by the
++  * visitor. Only project a single clean question from its exact envelope.
++  * Leave nested quotations, compound clauses and statements unchanged. */
++ {
++  const char *mode=getenv("MINIMUS_EXPERIMENT_TOWER_DIRECT_QUOTE_QUESTION");
++  size_t a=strlen(actor), prefix=17+a;
++  if(mode&&!strcmp(mode,"1")&&!strncmp(source,"virtual-world:small-tower:",25)&&n>prefix+3&&
++     !memcmp(text,"I heard ",8)&&!memcmp(text+8,actor,a)&&
++     !memcmp(text+8+a," say, \xe2\x80\x9c",9)&&!memcmp(text+n-3,"\xe2\x80\x9d",3)){
++   MdMove inner[MD_MAX_MOVES];size_t len=n-prefix-3;
++   if(md_segment((const char*)text+prefix,len,inner)==1&&
++      inner[0].flags==MD_QUESTION&&inner[0].offset==0&&inner[0].length==len){
++    moves[0]=inner[0];moves[0].offset+=prefix;count=1;
++   }
++  }
++ }
++#endif
+  if(!builder)return 0;
+  sqlite3_str_appendchar(builder,1,'[');
+  for(i=0;i<count;i++)sqlite3_str_appendf(builder,"%s{\"offset\":%u,\"length\":%u,\"flags\":%u}",i?",":"",(unsigned)moves[i].offset,(unsigned)moves[i].length,moves[i].flags);
+@@ -170,6 +189,13 @@ static int sensory_dialogue_source(const char *actor,const char *type,const char
+  if(!world_op)return !strcmp(type,"auditory");
+  if(strcmp(type,"observation")||*world_op)return 0;
+  a=strlen(actor);
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ /* The provider quotes direct source dialogue. Retain the original bytes;
++  * the lexical projector decides whether the enclosed turn is a question. */
++ if(n>20&&a<n-20&&!memcmp(text,"I heard ",8)&&!memcmp(text+8,actor,a)&&
++    !memcmp(text+8+a," say, \xe2\x80\x9c",9)&&!memcmp(text+n-3,"\xe2\x80\x9d",3))
++  return 1;
++#endif
+  return n>=13&&a<=n-13&&!memcmp(text,"I hear ",7)&&!memcmp(text+7,actor,a)&&!memcmp(text+7+a," say: ",6);
+ }
+ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,const char *world_policy,const char *world_hash,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){
+diff --git a/research/minimus/runtime/test_autonomous_tower_life.py b/research/minimus/runtime/test_autonomous_tower_life.py
+index 20c4178d..77b563a7 100644
+--- a/research/minimus/runtime/test_autonomous_tower_life.py
++++ b/research/minimus/runtime/test_autonomous_tower_life.py
+@@ -622,6 +622,272 @@ S.save(file,s);"""
+         assert_progress(native,db,provider,epoch)
+         print(json.dumps(dict(waking_fancy_owned_contexts=used,compact_only=True,behavioral_superiority=False)))
+         return
++    if a.expression_assembly and os.environ.get("MINIMUS_MATCHED_CYCLE3")=="1":
++        prior=[host()["selected"] for _ in range(2)]
++        before=provider.snapshot()
++        raw_before=hashlib.sha256(db.read_bytes()).hexdigest()
++        native_before=native("certified-fingerprint",db)
++        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
++            visitor_setup="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
++const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
++const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
++if(s.activity||s.dead)throw Error('unexpected busy/deceased world');
++const p=s.people.visitor_01;
++p.present=true;p.room=s.location;p.arrivalTick=s.clock.centibeats;
++p.manuallyIntroduced=false;p.targetRoom=null;p.travelRemaining=0;p.lastVisitDay=s.clock.day;
++S.save(file,s);"""
++            subprocess.run(['node','-e',visitor_setup,str(a.tower),str(world)],check=True)
++        after=provider.snapshot()
++        assert native("certified-fingerprint",db)==native_before
++        assert hashlib.sha256(db.read_bytes()).hexdigest()==raw_before
++        assert before["events"]==after["events"]
++        offers=sorted(o["key"] for o in after["offers"])
++        if os.environ.get("MINIMUS_MATCHED_VISITOR")=="1":
++            assert "converse" in offers,offers
++        else:
++            assert "converse" not in offers,offers
++        obs=host("observe")
++        assert obs["observed_only"] and obs["pending"] is None
++        fingerprint=native("certified-fingerprint",db)["state_sha256"]
++        immutable=hashlib.sha256(db.read_bytes()).hexdigest()
++        world_hash=hashlib.sha256(world.read_bytes()).hexdigest()
++        choices={}
++        for label,p4,attention_lesion,projection_lesion,identity_off,rehearsal_off in (
++            ("off",0,0,0,0,0),("full",1,0,0,0,0),("identity_only",1,0,0,0,1),
++            ("rehearsal_only",1,0,0,1,0),("both_removed",1,0,0,1,1),
++            ("sham",1,0,0,0,0),("restored",1,0,0,0,0)):
++            path=a.out/label;path.mkdir()
++            d,w=path/"native.sqlite3",path/"world.json"
++            frozen_copy(db,d);shutil.copyfile(world,w)
++            for suffix in (".snapshots",".events"):
++                folder=world.with_name(world.name+suffix)
++                if folder.is_dir():shutil.copytree(folder,w.with_name(w.name+suffix))
++            assert native("certified-fingerprint",d)["state_sha256"]==fingerprint
++            assert hashlib.sha256(w.read_bytes()).hexdigest()==world_hash
++            env=dict(os.environ,PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4=str(p4),
++                PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION=str(attention_lesion),
++                PRETORIUS_EXPERIMENTAL_P4_PROJECTION_LESION=str(projection_lesion),
++                MINIMUS_TEST_IDENTITY_FACTOR_OFF=str(identity_off),MINIMUS_TEST_REHEARSAL_FACTOR_OFF=str(rehearsal_off))
++            proc=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"reserve"],env=env,capture_output=True,text=True,timeout=180)
++            assert proc.returncode==0,proc.stderr
++            r=json.loads(proc.stdout);assert not r["admitted"] and r["pending"]
++            policy=r["pending"]["policy"]
++            audit=json.loads(table(d,"select state_pressure_json from policy_decisions where id=?",(policy,))[0][0])
++            mid=audit["observation_memory_id"]
++            event,text=table(d,"select source_event_id,text from memories where id=?",(mid,))[0]
++            assert table(db,"select source_event_id,text from memories where id=?",(mid,))==[(event,text)]
++            ap=audit["offer_appraisals"]
++            choices[label]=dict(arm_flags=[p4,attention_lesion,projection_lesion,identity_off,rehearsal_off],choice=r["pending"]["choice"],observation_memory=mid,observation_hash=hashlib.sha256(text.encode()).hexdigest(),scores={k:v["final_score"] for k,v in ap.items()},history={k:v["state_pressure"]["families"]["history"] for k,v in ap.items()})
++            choices[label]["retrieval"]={k:v for k,v in audit["shared_direct_memory_scores"]}
++            choices[label]["ranking"]=sorted(ap,key=lambda k:(-ap[k]["final_score"],k))
++            assert choices[label]["ranking"][0]==r["pending"]["choice"]
++            if os.environ.get("MINIMUS_TEST_EARLY_DELIVERY")=="1":
++                def dispatch():
++                    run=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
++                        str(a.tower),str(w),epoch,str(d),str(a.exe),str(key),"dispatch"],
++                        env=env,capture_output=True,text=True,timeout=180)
++                    assert run.returncode==0,(label,run.stderr)
++                    out=json.loads(run.stdout)
++                    if out.get("dispatched_only"):
++                        assert out["pending"]==r["pending"]
++                        assert out["pulse_receipt"]["requestId"]=="native_"+policy
++                    else:
++                        assert out.get("recovered") and out["terminal"]
++                        assert out["policy"]==policy and out["selected"]==r["pending"]["choice"]
++                    return out
++                pulse=dispatch()["pulse_receipt"]
++                assert pulse["replayed"] is False
++                sink=d.with_name(d.name+".written-transcript")
++                def record():
++                    if not table(d,"select 1 from sqlite_master where type='table' and name='emissions'"):
++                        return []
++                    return table(d,"select delivery_key,content,state,sink_id from emissions where delivery_key=?",
++                                 ("tower-conversation:"+policy,))
++                rows=record()
++                files=sorted(sink.glob("*.txt")) if sink.exists() else []
++                if r["pending"]["choice"]=="converse":
++                    assert len(files)==1 and len(rows)==1
++                    delivery,content,state,receiver=rows[0]
++                    assert files[0].read_text()==content and state=="acknowledged"
++                    assert receiver=="local-written-transcript"
++                    owned=table(d,"select text,external,evidence_class from memories where source=?",
++                                ("local-emission:"+delivery,))
++                    assert len(owned)==1 and content in owned[0][0]
++                    assert owned[0][1:]==(0,"lived_runtime_memory")
++                    transcript=content
++                else:
++                    assert not files and not rows
++                    transcript=None
++                before_repeat=native("certified-fingerprint",d)
++                def cadence():
++                    q=subprocess.run([str(a.exe),"certified-tower-cadence",str(d),epoch],
++                                     env=env,check=True,capture_output=True,text=True,timeout=120)
++                    return json.loads(q.stdout)
++                cadence_before=cadence()
++                replay=dispatch()
++                assert cadence()==cadence_before
++                if replay.get("dispatched_only"):
++                    q=replay["pulse_receipt"]
++                    assert q["replayed"] is True and q["cursor"]==pulse["cursor"]
++                    assert native("certified-fingerprint",d)==before_repeat
++                else:
++                    assert replay["completed"]!=replay["failed"]
++                if rows:
++                    assert table(d,"select text,external,evidence_class from memories where source=?",
++                                 ("local-emission:"+rows[0][0],))==owned
++                assert record()==rows
++                if rows and os.environ.get("MINIMUS_TEST_VISITOR_LEXICAL")=="1":
++                    heard=table(d,"select id,source_event_id,text from memories where text like ?",
++                                ("I heard Rosa Brandl say, %",))
++                    assert len(heard)==1,(label,heard)
++                    mid,evt,body=heard[0]
++                    found=table(d,"select value from meta where key=?",("expression:heard-moves:"+mid,))
++                    expected=os.environ.get("MINIMUS_TEST_VISITOR_LEXICAL_EXPECT")=="1"
++                    assert bool(found)==expected,(label,body,found)
++                    if found:
++                        move=json.loads(found[0][0]);raw=body.encode()
++                        assert move["actor"]=="Rosa Brandl" and move["event_id"]==evt
++                        assert move["content_sha256"]==hashlib.sha256(raw).hexdigest()
++                        assert move["authority"]=="lexical_only"
++                        assert move["spans"] and not any(x["flags"]&1 for x in move["spans"])
++                        assert b"".join(raw[x["offset"]:x["offset"]+x["length"]] for x in move["spans"])==raw
++                    assert not table(d,"select value from meta where key=?",("expression:event-intent:"+evt,))
++                    choices[label]["generated_visitor_evidence"]={"text":body,"lexically_indexed":bool(found),
++                         "no_incoming_question":True,"source_event_id":evt}
++                assert (sorted(sink.glob("*.txt")) if sink.exists() else [])==files
++                choices[label]["dispatch"]={"same_reserved_action":True,"written_transcript":transcript,
++                     "acknowledged":bool(rows),"owned_self_hearing":bool(rows),
++                     "cold_restart_duplicated_no_pulse_or_delivery":True,
++                     "cold_restart_mode":"reconciled_terminal" if replay.get("recovered") else "replayed_pending"}
++                if rows and label in ("off","identity_only") and os.environ.get("MINIMUS_TEST_SECOND_VISIT")=="1":
++                    pairs={}
++                    common=native("certified-fingerprint",d)["state_sha256"]
++                    common_world=hashlib.sha256(w.read_bytes()).hexdigest()
++                    arms=[]
++                    for tag,retrieve,topic in (("off",0,0),("on",1,0),("topic",1,1),("topic-no-heard",0,1)):
++                        mirror=path/("same-input-"+tag);mirror.mkdir()
++                        db_copy,world_copy=mirror/d.name,mirror/w.name
++                        frozen_copy(d,db_copy);shutil.copyfile(w,world_copy)
++                        for suffix in (".snapshots",".events"):
++                            old=w.with_name(w.name+suffix)
++                            if old.is_dir():shutil.copytree(old,world_copy.with_name(world_copy.name+suffix))
++                        sink_copy=mirror/sink.name
++                        shutil.copytree(sink,sink_copy)
++                        assert native("certified-fingerprint",db_copy)["state_sha256"]==common
++                        assert hashlib.sha256(world_copy.read_bytes()).hexdigest()==common_world
++                        arms.append((tag,retrieve,topic,db_copy,world_copy,sink_copy))
++                    for tag,retrieve,topic,second_db,second_world,second_sink in arms:
++                        pair_env=dict(env,MINIMUS_EXPERIMENT_PREFER_HEARD_CONTEXT=str(retrieve),
++                            MINIMUS_EXPERIMENT_TOWER_TOPICAL_REPLY=str(topic))
++                        branch=SmallTowerSource(a.tower,second_world)
++                        later=[]
++                        initial_actor_event=choices[label]["generated_visitor_evidence"]["source_event_id"]
++                        for i in range(12):
++                            snap=branch.snapshot()
++                            proc2=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
++                                str(a.tower),str(second_world),epoch,str(second_db),str(a.exe),str(key),"cycle"],
++                                env=pair_env,capture_output=True,text=True,timeout=180)
++                            assert proc2.returncode==0,(label,i,proc2.stderr)
++                            cur=json.loads(proc2.stdout)
++                            assert cur["terminal"] and cur["completed"]!=cur["failed"]
++                            pid2=cur["policy"]
++                            row=table(second_db,"select state_pressure_json from policy_decisions where id=?",(pid2,))
++                            assert len(row)==1
++                            ctx=json.loads(row[0][0])
++                            follow=dict(wake=i+1,choice=cur["selected"],completed=cur["completed"],
++                                converse_offered=any(o["key"]=="converse" for o in snap["offers"]),
++                                social_context=ctx.get("social_context"))
++                            if cur["selected"]=="converse":
++                                key2="tower-conversation:"+pid2
++                                got=table(second_db,"select content,state,sink_id from emissions where delivery_key=?",(key2,))
++                                assert len(got)==1 and got[0][1:]==("acknowledged","local-written-transcript")
++                                line=got[0][0]
++                                assert (second_sink/(pid2+".txt")).read_text()==line
++                                audit2=json.loads(table(second_db,"select value from meta where key=?",
++                                                ("expression:tower-intent:"+pid2,))[0][0])
++                                follow.update(exact_written=line,intent=audit2.get("intent"),
++                                              reply_candidate=audit2.get("reply_candidate"),
++                                              original_visitor_event=initial_actor_event)
++                                latest=table(second_db,"select text from memories where source=?",("local-emission:"+key2,))
++                                assert len(latest)==1 and line in latest[0][0]
++                            later.append(follow)
++                            if cur["selected"]=="converse":
++                                break
++                        if tag=="topic" and os.environ.get("MINIMUS_TEST_REJOINDER_NEXT")=="1":
++                            initial=later[-1]
++                            assert initial["choice"]=="converse" and initial["intent"]=="attributed_rejoinder"
++                            records=table(second_db,"select value from meta where key=?",("expression:tower-intent:"+pid2,))
++                            assert len(records)==1
++                            witness=json.loads(records[0][0])["grounded_visitor"]
++                            assert witness["event_id"]==initial_actor_event and witness["authority"]=="lexical_only"
++                            assert witness["statement_truth_verified"] is False
++                            initial["receipt_evidence"]=witness
++                            # Match the exact acknowledged topical state before testing repetition.
++                            f3=native("certified-fingerprint",second_db)["state_sha256"]
++                            w3=hashlib.sha256(second_world.read_bytes()).hexdigest()
++                            continuations={}
++                            for label3,mask,quiet in (("unfiltered",0,0),("guarded",1,0),("quiet",1,1)):
++                                fork=second_db.parent/("same-delivered-"+label3);fork.mkdir()
++                                further_db,further_world=fork/second_db.name,fork/second_world.name
++                                further_sink=fork/second_sink.name
++                                frozen_copy(second_db,further_db);shutil.copyfile(second_world,further_world)
++                                for suffix in (".snapshots",".events"):
++                                    old=second_world.with_name(second_world.name+suffix)
++                                    if old.is_dir():shutil.copytree(old,further_world.with_name(further_world.name+suffix))
++                                shutil.copytree(second_sink,further_sink)
++                                assert native("certified-fingerprint",further_db)["state_sha256"]==f3
++                                assert hashlib.sha256(further_world.read_bytes()).hexdigest()==w3
++                                further_env=dict(pair_env,MINIMUS_EXPERIMENT_TOWER_REJOINDER_DEDUP=str(mask),
++                                                 MINIMUS_EXPERIMENT_TOWER_QUIET_REPEAT=str(quiet))
++                                after=[]
++                                for _ in range(4):
++                                    proc3=subprocess.run(["node",str(HERE/"tower_provider/tower_lifecycle.js"),
++                                        str(a.tower),str(further_world),epoch,str(further_db),str(a.exe),str(key),"cycle"],
++                                        env=further_env,capture_output=True,text=True,timeout=180)
++                                    assert proc3.returncode==0,proc3.stderr
++                                    step=json.loads(proc3.stdout)
++                                    assert step["terminal"] and step["completed"]!=step["failed"]
++                                    follow3={"choice":step["selected"],"completed":step["completed"]}
++                                    if step["selected"]=="converse":
++                                        pid3=step["policy"]
++                                        got=table(further_db,"select content,state,sink_id from emissions where delivery_key=?",("tower-conversation:"+pid3,))
++                                        if quiet:
++                                            assert step["completed"] and not got
++                                            assert not (further_sink/(pid3+".txt")).exists()
++                                            assert not table(further_db,"select id from memories where source=?",("local-emission:tower-conversation:"+pid3,))
++                                            marker=table(further_db,"select value from meta where key=?",("expression:tower-withheld:"+pid3,))
++                                            preview=native("certified-tower-expression-preview",further_db,epoch,pid3)
++                                            assert marker==[("already_acknowledged_testimony",)]
++                                            assert preview=={"state":"withheld","reason":"already_acknowledged_testimony"}
++                                            follow3.update(withheld=preview["reason"],emission=False,self_heard=False)
++                                            after.append(follow3)
++                                            continue
++                                        assert len(got)==1 and got[0][1:]==("acknowledged","local-written-transcript")
++                                        assert (further_sink/(pid3+".txt")).read_text()==got[0][0]
++                                        held=json.loads(table(further_db,"select value from meta where key=?",("expression:tower-intent:"+pid3,))[0][0])
++                                        packet=json.loads(table(further_db,"select state_pressure_json from policy_decisions where id=?",(pid3,))[0][0])
++                                        ctx3=packet.get("social_context")
++                                        selected3=table(further_db,"select text,source_event_id,created_tick from memories where id=?",(ctx3["memory_id"],)) if ctx3 else []
++                                        follow3.update(text=got[0][0],intent=held["intent"],prior_public_tick=held["prior_public_tick"],
++                                            selected_context=selected3,receipt_evidence=held.get("grounded_visitor"),same_bytes_as_rejoinder=got[0][0]==initial["exact_written"])
++                                    after.append(follow3)
++                                continuations[label3]=after
++                            initial["after_public_rejoinder"]=continuations["unfiltered"]
++                            initial["after_public_rejoinder_dedup"]=continuations["guarded"]
++                            initial["after_public_rejoinder_quiet"]=continuations["quiet"]
++                            initial["post_delivery_matched"]={"fingerprint":f3,"world":w3}
++                        pairs[tag]=later
++                    choices[label]["paired_continuation"]={"frozen_fingerprint":common,"frozen_world":common_world,"arms":pairs}
++
++        for row in choices.values():
++            assert row["observation_memory"]==choices["off"]["observation_memory"]
++            assert row["scores"].keys()==choices["off"]["scores"].keys()
++        for label in ("sham","restored"):
++            assert choices[label]==choices["full"]
++        assert hashlib.sha256(db.read_bytes()).hexdigest()==immutable
++        assert hashlib.sha256(world.read_bytes()).hexdigest()==world_hash
++        print(json.dumps(dict(prior_choices=prior,physical_offers=offers,observation_event=obs["observation_event_id"],frozen_fingerprint=fingerprint,frozen_world=world_hash,arms=choices),indent=2))
++        return
+     if a.expression_assembly:
+         assert not a.fail_sleep and not a.progress_controls
+         conversation=None
+diff --git a/research/minimus/runtime/test_reply_candidate.py b/research/minimus/runtime/test_reply_candidate.py
+index a0f2a2cc..65e62690 100644
+--- a/research/minimus/runtime/test_reply_candidate.py
++++ b/research/minimus/runtime/test_reply_candidate.py
+@@ -32,9 +32,33 @@ for name,setup,expected in cases:
+     db=fixture()
+     if setup: db.execute(setup)
+     before=db.execute("SELECT key,value FROM meta WHERE key LIKE 'expression:event-intent:%' ORDER BY key").fetchall()
+-    db.execute(query,('p',5))
++    db.execute(query,('p',5,0,0,'epoch'))
+     got=json.loads(db.execute("SELECT value FROM meta WHERE key='expression:tower-intent:p'").fetchone()[0]).get('reply_candidate')
+     assert (got and got['event_id'])==expected,(name,got,expected)
+     assert db.execute("SELECT key,value FROM meta WHERE key LIKE 'expression:event-intent:%' ORDER BY key").fetchall()==before
+     print(name+': PASS')
+ print(f'{len(cases)}/{len(cases)} scoped SQLite controls passed')
++
++def mixed():
++    db=fixture()
++    src='virtual-world:small-tower:epoch:observation:repeat'
++    text='Coal by weight.'
++    db.execute('INSERT INTO memories VALUES(?,?,?,?,?,?,?,?,?,?)',('repeat','rx',src,5,'social',1,0,'lived_runtime_memory',text,'[]'))
++    db.execute('INSERT INTO events VALUES(?,?,?,?,?,?,?)',('rx',src,5,'social',0,'lived_runtime_memory',J(dict(actor='Rosa Brandl',text=text))))
++    db.execute('INSERT INTO rt10_memory_owned VALUES(?)',('repeat',))
++    db.execute("UPDATE policy_decisions SET tick=6,state_pressure_json=? WHERE id='p'",(J(dict(social_context=dict(memory_id='repeat'))),))
++    return db
++for name,setup,enabled,seen,epoch,want in (
++    ('new same-actor question outranks repeat',None,1,3,'epoch','r'),
++    ('switch off preserves exact selection',None,0,3,'epoch',None),
++    ('outside active recent span',None,1,4,'epoch',None),
++    ('wrong epoch',None,1,3,'epo_h',None),
++    ('other speaker cannot claim answer',"DELETE FROM rt10_memory_owned WHERE id='mr'",1,3,'epoch',None),
++    ('defer is not a reply candidate',"UPDATE meta SET value=json_set(value,'$.intent','defer') WHERE key='expression:event-intent:r'",1,3,'epoch',None)):
++    db=mixed()
++    if setup: db.execute(setup)
++    db.execute(query,('p',6,enabled,seen,epoch))
++    got=json.loads(db.execute("SELECT value FROM meta WHERE key='expression:tower-intent:p'").fetchone()[0]).get('reply_candidate')
++    assert (got and got['event_id'])==want,(name,got,want)
++    print(name+': PASS')
++print('6/6 mixed-turn controls passed')
+diff --git a/research/minimus/runtime/tower_provider/tower_lifecycle.js b/research/minimus/runtime/tower_provider/tower_lifecycle.js
+index b6523400..a1d20fe1 100644
+--- a/research/minimus/runtime/tower_provider/tower_lifecycle.js
++++ b/research/minimus/runtime/tower_provider/tower_lifecycle.js
+@@ -95,6 +95,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
+  // A delivery key maps to one immutable file, allowing exact crash replay.
+  const deliverExpression=policy=>{
+   const r=native('certified-tower-expression-preview',epoch,policy);
++  if(r.state==='withheld'&&r.reason==='already_acknowledged_testimony')return {withheld:true};
+   if(r.key!=='tower-conversation:'+policy||!['prepared','acknowledged'].includes(r.state)||
+      typeof r.content!=='string'||crypto.createHash('sha256').update(r.content,'utf8').digest('hex')!==r.digest)
+    throw Error('Invalid native public expression');

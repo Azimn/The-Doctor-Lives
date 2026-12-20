@@ -151,6 +151,25 @@ static int co_social_neural_appraisal(sqlite3 *db,const char *actor,double arous
 static int sensory_dialogue_moves(sqlite3 *db,const char *source,const char *actor,const unsigned char *text,size_t n,const char *evt,const char *mem,sqlite3_int64 tick){
  MdMove moves[MD_MAX_MOVES];int count=md_segment((const char*)text,n,moves),i,ok=0;
  sqlite3_stmt *q=NULL;sqlite3_str *builder=sqlite3_str_new(db);char *spans=NULL,hash[65];
+
+#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
+ /* The provider's outer quote is attribution, not a quote spoken by the
+  * visitor. Only project a single clean question from its exact envelope.
+  * Leave nested quotations, compound clauses and statements unchanged. */
+ {
+  const char *mode=getenv("MINIMUS_EXPERIMENT_TOWER_DIRECT_QUOTE_QUESTION");
+  size_t a=strlen(actor), prefix=17+a;
+  if(mode&&!strcmp(mode,"1")&&!strncmp(source,"virtual-world:small-tower:",25)&&n>prefix+3&&
+     !memcmp(text,"I heard ",8)&&!memcmp(text+8,actor,a)&&
+     !memcmp(text+8+a," say, \xe2\x80\x9c",9)&&!memcmp(text+n-3,"\xe2\x80\x9d",3)){
+   MdMove inner[MD_MAX_MOVES];size_t len=n-prefix-3;
+   if(md_segment((const char*)text+prefix,len,inner)==1&&
+      inner[0].flags==MD_QUESTION&&inner[0].offset==0&&inner[0].length==len){
+    moves[0]=inner[0];moves[0].offset+=prefix;count=1;
+   }
+  }
+ }
+#endif
  if(!builder)return 0;
  sqlite3_str_appendchar(builder,1,'[');
  for(i=0;i<count;i++)sqlite3_str_appendf(builder,"%s{\"offset\":%u,\"length\":%u,\"flags\":%u}",i?",":"",(unsigned)moves[i].offset,(unsigned)moves[i].length,moves[i].flags);
@@ -170,6 +189,13 @@ static int sensory_dialogue_source(const char *actor,const char *type,const char
  if(!world_op)return !strcmp(type,"auditory");
  if(strcmp(type,"observation")||*world_op)return 0;
  a=strlen(actor);
+#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
+ /* The provider quotes direct source dialogue. Retain the original bytes;
+  * the lexical projector decides whether the enclosed turn is a question. */
+ if(n>20&&a<n-20&&!memcmp(text,"I heard ",8)&&!memcmp(text+8,actor,a)&&
+    !memcmp(text+8+a," say, \xe2\x80\x9c",9)&&!memcmp(text+n-3,"\xe2\x80\x9d",3))
+  return 1;
+#endif
  return n>=13&&a<=n-13&&!memcmp(text,"I hear ",7)&&!memcmp(text+7,actor,a)&&!memcmp(text+7+a," say: ",6);
 }
 static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const char *tick,const Bytes *content,const Bytes *appraisal,const char *actor,const char *token_path,int certified,const char *world_op,const char *world_policy,const char *world_hash,int (*read_boundary)(sqlite3*,Boundary*),int (*append_history)(sqlite3*,const Boundary*,const unsigned char*,size_t,sqlite3_int64,const char*,const char*),int (*update_needs)(sqlite3*,sqlite3_int64,const double*),int (*finish_cognition)(sqlite3*,Current*,sqlite3_int64,const unsigned char*,size_t,const double*,const char*,const char*,const char*,const HearingTime*,char**,int*,int*),int (*weather_apply)(sqlite3*,sqlite3_int64,const char*,int,int*,const char*)){

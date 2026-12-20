@@ -95,6 +95,7 @@ function cycle({root,world,epoch,db,exe,key},options={}){
  // A delivery key maps to one immutable file, allowing exact crash replay.
  const deliverExpression=policy=>{
   const r=native('certified-tower-expression-preview',epoch,policy);
+  if(r.state==='withheld'&&r.reason==='already_acknowledged_testimony')return {withheld:true};
   if(r.key!=='tower-conversation:'+policy||!['prepared','acknowledged'].includes(r.state)||
      typeof r.content!=='string'||crypto.createHash('sha256').update(r.content,'utf8').digest('hex')!==r.digest)
    throw Error('Invalid native public expression');

@@ -14,9 +14,18 @@ static int contextual_attention_enabled(void){
  const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_CONTEXT_ATTENTION_LESION");
  return flag&&!strcmp(flag,"1")&&(!lesion||strcmp(lesion,"1"));
 }
+static int context_factor_enabled(const char *factor) {
+#ifdef MINIMUS_EXPERIMENT_P4_EXPRESSION
+ const char *lesion=getenv(factor);
+ if(lesion&&!strcmp(lesion,"1"))return 0;
+#else
+ (void)factor;
+#endif
+ return contextual_attention_enabled();
+}
 static int identity_balance_apply(sqlite3 *db){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_IDENTITY_BALANCE");
- if(contextual_attention_enabled()&&sqlite3_exec(db,
+ if(context_factor_enabled("MINIMUS_TEST_IDENTITY_FACTOR_OFF")&&sqlite3_exec(db,
  "UPDATE temp.rt10_direct AS d SET score=score-.40*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0))) "
  "WHERE d.concern_hit=0 AND EXISTS(SELECT 1 FROM temp.rt10_query) "
  "AND (EXISTS(SELECT 1 FROM json_each(d.tags_json) WHERE value='pinned') "
@@ -40,7 +49,7 @@ static int identity_balance_apply(sqlite3 *db){
 static int habituation_apply(sqlite3 *db,sqlite3_int64 tick){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_HABITUATION");
  sqlite3_stmt *q=NULL;int ok=0;
- if(contextual_attention_enabled()){
+ if(context_factor_enabled("MINIMUS_TEST_REHEARSAL_FACTOR_OFF")){
   ok=sqlite3_prepare_v2(db,
    "UPDATE temp.rt10_direct AS d SET score=max(0.,score-.60*(1.0-(?1-m.last_rehearsed_tick)/24.0)*d.access*(1.0-min(1.0,1.0*d.query_hits/nullif((SELECT count(*) FROM temp.rt10_query),0)))) "
    "FROM main.memories m WHERE d.id=m.id AND m.rehearsal_count>0 "

@@ -61,6 +61,7 @@ static void grounded_case(const char *label,const char *change,int expected){
   memcpy(r.digest,col_text(q,0),65);sqlite3_finalize(q);
   check("reply ACK resolves only Rosa (condition case)",ack(db,&r,1,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
   check("reply ACK replay (condition case)",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
+  check("grounded condition establishes an answer",yes(db,"SELECT json_extract(value,'$.answer_outcome')='established' FROM meta WHERE key='expression:event-intent:r'"));
  }
  sqlite3_close(db);
 }
@@ -83,6 +84,18 @@ int main(int argc,char **argv){
  sqlite3_close(db);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);
  check("cold acknowledged replay",ack(db,&r,3,"self-m","self-e",1)&&yes(db,ROSA)&&yes(db,HENRY));
  check("second prepared ACK refused",!ack(db,&r,1,"self-m","self-e",1));
+#ifdef CANDIDATE
+ check("uncertainty did not establish an answer",yes(db,"SELECT json_extract(value,'$.answer_outcome')='not_established' FROM meta WHERE key='expression:event-intent:r'"));
+ sql(db,"UPDATE meta SET value=json_set(value,'$.answer_outcome','established') WHERE key='expression:event-intent:r'");
+ check("upgraded uncertainty does not replay as fact",!ack(db,&r,3,"self-m","self-e",1));
+ sql(db,"UPDATE meta SET value=json_remove(value,'$.answer_outcome') WHERE key='expression:event-intent:r'");
+ check("new receipt missing disposition rejected",!ack(db,&r,3,"self-m","self-e",1));
+ sql(db,"UPDATE meta SET value=json_set(value,'$.answer_outcome','not_established') WHERE key='expression:event-intent:r'");
+ sql(db,"UPDATE meta SET value=json_set(value,'$.reply_outcome_version',99) WHERE key='expression:tower-intent:p'");
+ check("unknown disposition version rejected",!ack(db,&r,3,"self-m","self-e",1));
+ sql(db,"UPDATE meta SET value=json_set(value,'$.reply_outcome_version',1) WHERE key='expression:tower-intent:p'");
+ check("correct disposition remains replayable",ack(db,&r,3,"self-m","self-e",1));
+#endif
  sql(db,"UPDATE meta SET value=json_set(value,'$.reply_event_id','wrong') WHERE key='expression:event-intent:r'");
  check("mismatched historical receipt refused",!ack(db,&r,3,"self-m","self-e",1));
  sqlite3_close(db);
