@@ -1,0 +1,130 @@
+{
+  "off": {
+    "exact_topical_reply": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "receipt_evidence": {
+      "memory_id": "mem_50782d947673ef6590353e28c23dd926",
+      "event_id": "evt_ff75cefc2098241ca97a4f0b41525d01",
+      "source_tick": 7,
+      "authority": "lexical_only",
+      "statement_truth_verified": false
+    },
+    "later": [
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 11,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_bd6ed858c0b979a2990e63964a7bb2a5",
+            12
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_372f788eed97173f7a36e3cce990d16b",
+          "event_id": "evt_bd6ed858c0b979a2990e63964a7bb2a5",
+          "source_tick": 12,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 16,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_4b364ad14740aa16cf7958bbdaba205f",
+            17
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_32f9c90790a1fbf5ca594c89ef3ae132",
+          "event_id": "evt_4b364ad14740aa16cf7958bbdaba205f",
+          "source_tick": 17,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 21,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_f9b4dcedf9afe140fddce6e2e0c4d14d",
+            22
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_00c6960cc76b521fc49fa631ae76c27b",
+          "event_id": "evt_f9b4dcedf9afe140fddce6e2e0c4d14d",
+          "source_tick": 22,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 26,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_2cba44ba809e8740bd8d365e534d3727",
+            27
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_a132f53d30c61899d0a709ebb4a142d9",
+          "event_id": "evt_2cba44ba809e8740bd8d365e534d3727",
+          "source_tick": 27,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      }
+    ]
+  },
+  "identity_only": {
+    "exact_topical_reply": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "receipt_evidence": {
+      "memory_id": "mem_3162b8d166b179ac0ff012138dc170f7",
+      "event_id": "evt_13a9a7685c9da16d01709c975100730f",
+      "source_tick": 7,
+      "authority": "lexical_only",
+      "statement_truth_verified": false
+    },
+    "later": [
+      {
+        "choice": "move_bedchamber",
+        "completed": true
+      },
+      {
+        "choice": "sleep",
+        "completed": true
+      },
+      {
+        "choice": "move_library",
+        "completed": true
+      },
+      {
+        "choice": "move_kitchen",
+        "completed": true
+      }
+    ]
+  }
+}

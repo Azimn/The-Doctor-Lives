@@ -1,0 +1,53 @@
+{
+  "off": {
+    "source": {
+      "memory_id": "mem_50782d947673ef6590353e28c23dd926",
+      "event_id": "evt_ff75cefc2098241ca97a4f0b41525d01",
+      "source_tick": 7,
+      "authority": "lexical_only",
+      "statement_truth_verified": false
+    },
+    "state": {
+      "fingerprint": "b8cfe02c8c195f3cafa156a909bf389bb975d435e0b6b94bc89c4041d2b10b33",
+      "world": "c9ebebf5c3b1da6dbe25a5dd06967ee69cb8dd5bbc5fb21cd4214c38a6587634"
+    },
+    "repeat_opportunities": 4,
+    "repeats_without_guard": 4,
+    "repeats_with_guard": 0,
+    "actions": [
+      "converse",
+      "converse",
+      "converse",
+      "converse"
+    ],
+    "guarded_written": [
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk.",
+      "Good day. I am glad to have another opportunity to talk."
+    ]
+  },
+  "identity_only": {
+    "source": {
+      "memory_id": "mem_3162b8d166b179ac0ff012138dc170f7",
+      "event_id": "evt_13a9a7685c9da16d01709c975100730f",
+      "source_tick": 7,
+      "authority": "lexical_only",
+      "statement_truth_verified": false
+    },
+    "state": {
+      "fingerprint": "4bdc29339d0d681be91bb8dd2e3c7b103ab0f434264dc1f1e1cca35335cae8e9",
+      "world": "8d1f3f77fd72d7da199c93ad71c3cd3261e0cd72fe2de15dea1a82dfe01031d2"
+    },
+    "repeat_opportunities": 0,
+    "repeats_without_guard": 0,
+    "repeats_with_guard": 0,
+    "actions": [
+      "move_bedchamber",
+      "sleep",
+      "move_library",
+      "move_kitchen"
+    ],
+    "guarded_written": []
+  }
+}
