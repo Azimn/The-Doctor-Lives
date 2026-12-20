@@ -40,9 +40,34 @@ static int rt11_audit(sqlite3 *db,const char *id,sqlite3_int64 tick,const char *
  if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)==SQLITE_OK&&TEXT(1,id)&&INT(2,tick)&&TEXT(3,selection)&&TEXT(4,digest)&&TEXT(5,stamp)&&INT(6,certified)&&TEXT(7,query)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
  sqlite3_finalize(q);return ok;
 }
+/* Recompute from the transaction's live evidence and current lineage before
+ * writing anything. A cached projection cannot authorize its own successor. */
+static int rt11_validate_recall(sqlite3 *db,const char *selection,const char *text,
+                                const char *cue,sqlite3_int64 tick){
+ sqlite3_stmt *q=NULL;
+ char *base=NULL,*rendered=NULL;
+ const char *raw,*canonical;
+ int ok=0;
+ if(!cue||!text||sqlite3_get_autocommit(db))return 0;
+ if(sqlite3_prepare_v2(db,"SELECT json_remove(?1,'$.state_pressure.mnemosyne_p4',"
+    "'$.state_pressure.mnemosyne_p5','$.state_pressure.mnemosyne_p6'),json(?1)",
+    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ raw=col_text(q,0);
+ canonical=col_text(q,1);
+ if(!raw||!canonical||!(base=sqlite3_mprintf("%s",raw)))goto done;
+ if(!mn_project(db,&base,cue,tick,1)||strcmp(base,canonical))goto done;
+ rendered=rt11_thought(db,base,1);
+ ok=rendered&&!strcmp(rendered,text);
+ done:
+ sqlite3_free(rendered);
+ sqlite3_free(base);
+ sqlite3_finalize(q);
+ return ok;
+}
 /* Shared durable thought participant, never opens or commits a second store. */
-static int rt11_persist_thought(sqlite3 *db,Current *c,const Boundary *mid,sqlite3_int64 tick,const char *trigger,const char *pid,const char *tid,const char *selection,const char *text,const HearingTime *stamp,int certified,int (*append_entry)(sqlite3*,const char*,const char*,const char*,const char*,sqlite3_int64)){
+static int rt11_persist_thought(sqlite3 *db,Current *c,const Boundary *mid,sqlite3_int64 tick,const char *trigger,const char *pid,const char *tid,const char *selection,const char *text,const HearingTime *stamp,int certified,const char *cue,int (*append_entry)(sqlite3*,const char*,const char*,const char*,const char*,sqlite3_int64)){
  sqlite3_stmt *q=NULL;char *key=NULL,*content=NULL;const char *v;int ok=0;
+ if(certified&&mn_enabled()&&mn_p5_enabled()&&!rt11_validate_recall(db,selection,text,cue,tick))return 0;
  if(sqlite3_prepare_v2(db,"INSERT INTO policy_decisions(id,tick,created_at,trigger,selected_action,base_action_scores_json,state_pressure_json,action_scores_json,candidate_record_ids_json,selected_record_ids_json,neural_tick,neural_checkpoint_sha256,policy_version) SELECT ?1,?2,?3,?7,json_extract(?4,'$.selected_action'),json_extract(?4,'$.base_action_scores'),json_extract(?4,'$.state_pressure'),json_extract(?4,'$.action_scores'),json_extract(?4,'$.candidate_record_ids'),json_extract(?4,'$.selected_record_ids'),?5,?6,'neural-cognitive-policy-v2-state-bridge'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,tick)||!TEXT(3,stamp->utc)||!TEXT(4,selection)||!INT(5,c->tick)||!TEXT(6,c->hash)||!TEXT(7,trigger)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO thoughts(id,tick,text,trigger,generated_by,source_record_ids_json,action_tendencies_json) SELECT ?1,?2,?3,?6,'neural_policy:'||?4,json_extract(?5,'$.selected_record_ids'),json_extract(?5,'$.action_scores')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tid)||!INT(2,tick)||!TEXT(3,text)||!TEXT(4,pid)||!TEXT(5,selection)||!TEXT(6,trigger)||sqlite3_step(q)!=SQLITE_DONE)goto done;
@@ -88,7 +113,7 @@ static int rt11_tick_core(sqlite3 *db,Current *c,const Boundary *b,const char *i
  sqlite3_finalize(q);q=NULL;rt_fault("think-tick-clock");
  if(!read_boundary(db,&mid)||!minimus_state_digest(db,digest)||!project_policy(db,&mid,&selection)||!minimus_state_digest(db,check)||strcmp(digest,check)||(certified&&!mn_project(db,&selection,"",wake+1,mn_enabled()))||!(text=rt11_thought(db,selection,certified))||!hearing_time(db,&stamp))goto done;
  if(!rt11_audit(db,aid,wake+1,selection,digest,stamp.utc,certified,""))goto done;
- if(!rt11_persist_thought(db,c,&mid,wake+1,gate==2?"spontaneous":"heartbeat",pid,tid,selection,text,&stamp,certified,append_entry))goto done;
+ if(!rt11_persist_thought(db,c,&mid,wake+1,gate==2?"spontaneous":"heartbeat",pid,tid,selection,text,&stamp,certified,"",append_entry))goto done;
  if(sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+3+certified)goto done;
  sqlite3_finalize(q);q=NULL;rt_fault("think-tick-thought");
  if(!read_boundary(db,&after)||!valid_int(after.rev,&newrev)||newrev!=rev+3+certified||after.count!=b->count+1+certified||strcmp(after.wake,mid.wake)||strcmp(after.world,b->world))goto done;

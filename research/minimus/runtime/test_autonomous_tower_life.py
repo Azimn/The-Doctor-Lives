@@ -715,6 +715,9 @@ S.save(file,s);"""
         assert checkpoint[0]>checkpoint[1] and receipts[0]==receipts[1]==checkpoint[2]
         organs={item.get("organ") for entry in history for item in entry["content"]}
         assert {"Sensus","Corpus","Affectus","Noesis","Expression","Phantasmagorium"}<=organs,organs
+        if a.integrated_memory_assembly:
+            verify_native_p4(db)
+            verify_native_p5_p6(db)
         print(json.dumps(dict(ten_organ_assembly_exercised=True,one_cartridge=True,
                               choices=choices,conclave_reads=reads,expression_deliveries=spoken,
                               owned_dream_recalls=recalls,history_entries=len(history),
@@ -1142,13 +1145,18 @@ if __name__=='__main__':
     p.add_argument('--progress-controls',action='store_true')
     p.add_argument('--fault',type=pathlib.Path)
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
+    p.add_argument('--integrated-memory-assembly',action='store_true')
     a=p.parse_args()
+    if a.integrated_memory_assembly:
+        if a.natural:p.error('assembly uses the staged Tower fixture')
+        a.expression_assembly=True
+        a.mnemosyne_p5_p6=True
     if a.mnemosyne_p5_p6:
         a.mnemosyne_p4=True
         os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P5']='1'
         os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6']='1'
     if a.mnemosyne_p4:
-        if not a.natural:p.error('--mnemosyne-p4 requires --natural')
+        if not (a.natural or a.integrated_memory_assembly):p.error('--mnemosyne-p4 requires --natural')
         os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4']='1'
     if a.prospective_linked_failure and not a.prospective_life:p.error('--prospective-linked-failure requires --prospective-life')
     for k in ('root','tower','exe','out'):setattr(a,k,getattr(a,k).resolve())
