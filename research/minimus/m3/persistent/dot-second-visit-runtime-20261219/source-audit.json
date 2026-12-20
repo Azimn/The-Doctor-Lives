@@ -1,0 +1,14 @@
+{
+  "off": {
+    "selected_attributed_text": "I spoke with Rosa Brandl.",
+    "selected_text_has_lexical_record": false,
+    "selected_text_treated_as_verified_truth": false,
+    "written": "Good day. I am glad to have another opportunity to talk."
+  },
+  "identity_only": {
+    "selected_attributed_text": "I spoke with Rosa Brandl.",
+    "selected_text_has_lexical_record": false,
+    "selected_text_treated_as_verified_truth": false,
+    "written": "Good day. I am glad to have another opportunity to talk."
+  }
+}

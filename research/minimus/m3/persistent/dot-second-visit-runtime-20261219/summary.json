@@ -1,0 +1,30 @@
+{
+  "off": {
+    "actions": [
+      "converse"
+    ],
+    "offered": [
+      1
+    ],
+    "first_line": "Good day. What brings you to the tower today?",
+    "provider_visitor_statement": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+    "second_line": "Good day. I am glad to have another opportunity to talk.",
+    "intent": "greeting",
+    "related_reply": false,
+    "authored_incoming_questions": 0
+  },
+  "identity_only": {
+    "actions": [
+      "converse"
+    ],
+    "offered": [
+      1
+    ],
+    "first_line": "Good day. What brings you to the tower today?",
+    "provider_visitor_statement": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+    "second_line": "Good day. I am glad to have another opportunity to talk.",
+    "intent": "greeting",
+    "related_reply": false,
+    "authored_incoming_questions": 0
+  }
+}
