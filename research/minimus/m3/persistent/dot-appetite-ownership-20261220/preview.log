@@ -1,0 +1,8 @@
+fresh prepared: PASS (got 1, expected 1)
+stale waking clock: PASS (got -1, expected -1)
+stale neural clock: PASS (got -1, expected -1)
+closed commitment: PASS (got -1, expected -1)
+broken commitment: PASS (got -1, expected -1)
+overdue still eligible: PASS (got 1, expected 1)
+historical ACK: PASS (got 3, expected 3)
+7/7

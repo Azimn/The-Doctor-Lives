@@ -1,0 +1,270 @@
+{
+  "off": {
+    "matched": {
+      "fingerprint": "df23b2842a861669608d4e39556ae761d89b07aca96cc4800e8ba43241d33309",
+      "world": "ece637517a56689c14c315c25d77123544b4e2f775d7a132ac4f0f872e22f825"
+    },
+    "initial_delivery": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "incoming_event_ids_without_guard": [
+      "evt_36011823511dcc4fe59d0b481935cec9",
+      "evt_85f6297bea1d4be18b216188a9973312",
+      "evt_836ae717e3f3bd003b2c2dab1ae2b4b4",
+      "evt_da59c0b1e6c3441186d31726ff9d9a1c"
+    ],
+    "quiet_selected_event_ids": [
+      "evt_36011823511dcc4fe59d0b481935cec9",
+      "evt_730056452c95824ed7e1187ae68746b2",
+      "evt_49533a5b05399ac9ba5d9d990e70ac5e",
+      "evt_0be8b9cb322386bd18853843689edad4"
+    ],
+    "unfiltered": [
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 11,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_36011823511dcc4fe59d0b481935cec9",
+            12
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_75caf852e119db38b24a28b8eb5a1977",
+          "event_id": "evt_36011823511dcc4fe59d0b481935cec9",
+          "source_tick": 12,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 16,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_85f6297bea1d4be18b216188a9973312",
+            17
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_da31a20c7069dcc198dbaa5ccd84b08b",
+          "event_id": "evt_85f6297bea1d4be18b216188a9973312",
+          "source_tick": 17,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 21,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_836ae717e3f3bd003b2c2dab1ae2b4b4",
+            22
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_808585919195e58b86ea36fea9cd9339",
+          "event_id": "evt_836ae717e3f3bd003b2c2dab1ae2b4b4",
+          "source_tick": 22,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+        "intent": "attributed_rejoinder",
+        "prior_public_tick": 26,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_da59c0b1e6c3441186d31726ff9d9a1c",
+            27
+          ]
+        ],
+        "receipt_evidence": {
+          "memory_id": "mem_d3c39d6a178b0ed7b424f921f8f0f9a4",
+          "event_id": "evt_da59c0b1e6c3441186d31726ff9d9a1c",
+          "source_tick": 27,
+          "authority": "lexical_only",
+          "statement_truth_verified": false
+        },
+        "same_bytes_as_rejoinder": true
+      }
+    ],
+    "guarded": [
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "intent": "greeting",
+        "prior_public_tick": 11,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_36011823511dcc4fe59d0b481935cec9",
+            12
+          ]
+        ],
+        "receipt_evidence": null,
+        "same_bytes_as_rejoinder": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "intent": "greeting",
+        "prior_public_tick": 16,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_35ea83b07ad5649e6f9c7181c81f5170",
+            17
+          ]
+        ],
+        "receipt_evidence": null,
+        "same_bytes_as_rejoinder": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "intent": "greeting",
+        "prior_public_tick": 21,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_2a7dd1a44037eb5c9bc394f3c414d16e",
+            22
+          ]
+        ],
+        "receipt_evidence": null,
+        "same_bytes_as_rejoinder": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "intent": "greeting",
+        "prior_public_tick": 26,
+        "selected_context": [
+          [
+            "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+            "evt_a9638291dea8cc8d4ef15ebd33997d77",
+            27
+          ]
+        ],
+        "receipt_evidence": null,
+        "same_bytes_as_rejoinder": false
+      }
+    ],
+    "quiet": [
+      {
+        "choice": "converse",
+        "completed": true,
+        "withheld": "already_acknowledged_testimony",
+        "emission": false,
+        "self_heard": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "withheld": "already_acknowledged_testimony",
+        "emission": false,
+        "self_heard": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "withheld": "already_acknowledged_testimony",
+        "emission": false,
+        "self_heard": false
+      },
+      {
+        "choice": "converse",
+        "completed": true,
+        "withheld": "already_acknowledged_testimony",
+        "emission": false,
+        "self_heard": false
+      }
+    ]
+  },
+  "identity_only": {
+    "matched": {
+      "fingerprint": "4f5446e10e4e0eb96fa63a60c9ca7929dd72bdbe2bf75f878c4b7a66b32880ee",
+      "world": "246ca661f77214623c4ebe3d04a9e7a0ad6b9cf26bf97f4329cdfa2bff572286"
+    },
+    "initial_delivery": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "incoming_event_ids_without_guard": [],
+    "quiet_selected_event_ids": [],
+    "unfiltered": [
+      {
+        "choice": "move_bedchamber",
+        "completed": true
+      },
+      {
+        "choice": "sleep",
+        "completed": true
+      },
+      {
+        "choice": "move_library",
+        "completed": true
+      },
+      {
+        "choice": "move_kitchen",
+        "completed": true
+      }
+    ],
+    "guarded": [
+      {
+        "choice": "move_bedchamber",
+        "completed": true
+      },
+      {
+        "choice": "sleep",
+        "completed": true
+      },
+      {
+        "choice": "move_library",
+        "completed": true
+      },
+      {
+        "choice": "move_kitchen",
+        "completed": true
+      }
+    ],
+    "quiet": [
+      {
+        "choice": "move_bedchamber",
+        "completed": true
+      },
+      {
+        "choice": "sleep",
+        "completed": true
+      },
+      {
+        "choice": "move_library",
+        "completed": true
+      },
+      {
+        "choice": "move_kitchen",
+        "completed": true
+      }
+    ]
+  }
+}

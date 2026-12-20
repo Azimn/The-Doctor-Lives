@@ -1,0 +1,188 @@
+{
+  "before": {
+    "arms": [
+      "off",
+      "full",
+      "identity_only",
+      "rehearsal_only",
+      "both_removed",
+      "sham",
+      "restored"
+    ],
+    "full_matches_sham_and_restored": true,
+    "initial_delivery": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "repeats": {
+      "guarded": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        }
+      ],
+      "quiet": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        }
+      ],
+      "unfiltered": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        }
+      ]
+    }
+  },
+  "after": {
+    "arms": [
+      "off",
+      "full",
+      "identity_only",
+      "rehearsal_only",
+      "both_removed",
+      "sham",
+      "restored"
+    ],
+    "full_matches_sham_and_restored": true,
+    "initial_delivery": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+    "repeats": {
+      "guarded": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "Good day. I am glad to have another opportunity to talk.",
+          "withheld": null
+        }
+      ],
+      "quiet": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": null,
+          "withheld": "already_acknowledged_testimony"
+        }
+      ],
+      "unfiltered": [
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        },
+        {
+          "choice": "converse",
+          "completed": true,
+          "text": "By weight, then. Ceremony is a remarkably poor substitute for a pair of scales.",
+          "withheld": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+eligible Rosa: PASS
+Henry selected: PASS
+deferred: PASS
+superseded: PASS
+unowned: PASS
+protected: PASS
+quoted only: PASS
+no social context: PASS
+non-conversation: PASS
+mismatched actor: PASS
+digest mismatch: PASS
+policy defer: PASS
+12/12 scoped SQLite controls passed
+new same-actor question outranks repeat: PASS
+switch off preserves exact selection: PASS
+outside active recent span: PASS
+wrong epoch: PASS
+other speaker cannot claim answer: PASS
+defer is not a reply candidate: PASS
+6/6 mixed-turn controls passed
