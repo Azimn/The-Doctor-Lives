@@ -1,0 +1,183 @@
+{
+  "wrapper": [
+    {
+      "mode": "compound",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "received": "I heard Henry Frankenstein say, “Are you tired? Are you hungry?”",
+      "question_intent_created": false,
+      "projection": [
+        {
+          "offset": 0,
+          "length": 68,
+          "flags": 2
+        }
+      ]
+    },
+    {
+      "mode": "nested",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "received": "I heard Henry Frankenstein say, “Rosa asked, ‘Are you tired?’”",
+      "question_intent_created": false,
+      "projection": [
+        {
+          "offset": 0,
+          "length": 70,
+          "flags": 2
+        }
+      ]
+    },
+    {
+      "mode": "wrapper-off",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "received": "I heard Henry Frankenstein say, “Are you tired?”",
+      "question_intent_created": false,
+      "projection": [
+        {
+          "offset": 0,
+          "length": 52,
+          "flags": 2
+        }
+      ]
+    },
+    {
+      "mode": "wrapper-on",
+      "actor": "Henry Frankenstein",
+      "question": "Are you tired?",
+      "projection": [
+        {
+          "offset": 35,
+          "length": 14,
+          "flags": 1
+        }
+      ],
+      "observation": "I am in my laboratory. I see Henry Frankenstein. I am not tired.",
+      "selected_question": "evt_caf21d2a712f78e90dfc4d8136edd039",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "question_decision": "consider_reply",
+      "actual_written": "No, I am not tired.",
+      "reply_kind": "grounded_condition_reply",
+      "factual_answer_delivered": true,
+      "reply_delivered": true,
+      "exact_question_closed": true,
+      "other_unchanged": true,
+      "forged_ack_refused": true,
+      "cold_replay_same": true,
+      "self_heard_once": true,
+      "receipt_id": "mem_6821d18a1ceda6af72583e91effe411a"
+    },
+    {
+      "mode": "wrong-actor",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "received": "I heard Rosa Brandl say, “Are you tired?”",
+      "authenticated_actor": "Henry Frankenstein",
+      "question_intent_created": false,
+      "projection": null
+    }
+  ],
+  "legacy": [
+    {
+      "mode": "legacy",
+      "actor": "Henry Frankenstein",
+      "question": "Is the flask sealed?",
+      "projection": [
+        {
+          "offset": 0,
+          "length": 51,
+          "flags": 1
+        }
+      ],
+      "observation": "I am in my laboratory. I see Henry Frankenstein. I am not tired.",
+      "selected_question": "evt_7e541aefdfbb7f57a3e3198f965fcc9f",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "question_decision": "consider_reply",
+      "actual_written": "I heard your question, but I cannot give you a reliable answer.",
+      "reply_kind": "uncertainty_reply",
+      "factual_answer_delivered": false,
+      "reply_delivered": true,
+      "exact_question_closed": true,
+      "other_unchanged": true,
+      "forged_ack_refused": true,
+      "cold_replay_same": true,
+      "self_heard_once": true,
+      "receipt_id": "mem_7861acba0ebc22b0e9081dfe5628dae5"
+    },
+    {
+      "mode": "legacy",
+      "actor": "Henry Frankenstein",
+      "question": "Are you tired?",
+      "projection": [
+        {
+          "offset": 0,
+          "length": 45,
+          "flags": 1
+        }
+      ],
+      "observation": "I am in my laboratory. I see Henry Frankenstein. I feel worn out.",
+      "selected_question": "evt_38b83028a065e48201ab94be0809ce76",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "question_decision": "consider_reply",
+      "actual_written": "Yes, I am tired.",
+      "reply_kind": "grounded_condition_reply",
+      "factual_answer_delivered": true,
+      "reply_delivered": true,
+      "exact_question_closed": true,
+      "other_unchanged": true,
+      "forged_ack_refused": true,
+      "cold_replay_same": true,
+      "self_heard_once": true,
+      "receipt_id": "mem_a2105dd545a8b055ba848ebcf7e06452"
+    },
+    {
+      "mode": "legacy",
+      "actor": "Henry Frankenstein",
+      "question": "Are you tired?",
+      "projection": [
+        {
+          "offset": 0,
+          "length": 45,
+          "flags": 1
+        }
+      ],
+      "observation": "I am in my laboratory. I see Henry Frankenstein. I am not tired.",
+      "selected_question": "evt_ee3fed698cd412a6e2c904233a3f4e74",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "question_decision": "consider_reply",
+      "actual_written": "No, I am not tired.",
+      "reply_kind": "grounded_condition_reply",
+      "factual_answer_delivered": true,
+      "reply_delivered": true,
+      "exact_question_closed": true,
+      "other_unchanged": true,
+      "forged_ack_refused": true,
+      "cold_replay_same": true,
+      "self_heard_once": true,
+      "receipt_id": "mem_c8f9aa8286b1bb07feba0a4977e4300d"
+    },
+    {
+      "mode": "legacy",
+      "actor": "Rosa Brandl",
+      "question": "Are you tired?",
+      "projection": [
+        {
+          "offset": 0,
+          "length": 38,
+          "flags": 1
+        }
+      ],
+      "observation": "I am in my laboratory. I see Rosa Brandl. I am not tired.",
+      "selected_question": "evt_d05c503b9639bfa95ade7ec4aa01a7a0",
+      "initial": "c8c65e278ab7e891f643ab8fa754d3f903a81e02bc23625dff9a6bef5451682c",
+      "question_decision": "defer",
+      "actual_written": "Good day. I am glad to have another opportunity to talk.",
+      "reply_kind": "greeting",
+      "factual_answer_delivered": false,
+      "reply_delivered": false,
+      "exact_question_closed": false,
+      "other_unchanged": true,
+      "forged_ack_refused": true,
+      "cold_replay_same": true,
+      "self_heard_once": true,
+      "receipt_id": "mem_63a531b50dc62b3d9060068f90dd9e2a"
+    }
+  ]
+}
