@@ -1,0 +1,38 @@
+{
+  "off": {
+    "input_state": "088cfb7f20033c862417443d9c3d6e5039fd2d30db753438120471959528b5a6",
+    "input_world": "3f377fea7fa0df3e1d11608dbbc5bf33a1cf9aa1492d4275817f5f83b7ce187c",
+    "off": {
+      "source_text": "I spoke with Rosa Brandl.",
+      "source_event_id": "evt_6fd46f75ee7009c033b134d48c884500",
+      "source_tick": 8,
+      "held_as_truth": false,
+      "spoken": "Good day. I am glad to have another opportunity to talk."
+    },
+    "on": {
+      "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+      "source_event_id": "evt_c7a666ebc78bf207e5c096f6792f8be8",
+      "source_tick": 7,
+      "held_as_truth": false,
+      "spoken": "Good day. I am glad to have another opportunity to talk."
+    }
+  },
+  "identity_only": {
+    "input_state": "7f49b65be9d4c0d2df571df1de78b9ddf68717906d1dede2bedf9a6b743a11d4",
+    "input_world": "a929498180e34f4c9a9d2ec6b131d803cba6fa94f4ac9815bc7847eef668bb5d",
+    "off": {
+      "source_text": "I spoke with Rosa Brandl.",
+      "source_event_id": "evt_b57ecfc4b74be60914b0e92fea52072a",
+      "source_tick": 8,
+      "held_as_truth": false,
+      "spoken": "Good day. I am glad to have another opportunity to talk."
+    },
+    "on": {
+      "source_text": "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”",
+      "source_event_id": "evt_2fa065840dcb7d3acbf43665253635bd",
+      "source_tick": 7,
+      "held_as_truth": false,
+      "spoken": "Good day. I am glad to have another opportunity to talk."
+    }
+  }
+}

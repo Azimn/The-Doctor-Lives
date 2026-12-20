@@ -1,0 +1,73 @@
+diff --git a/research/minimus/runtime/certified_situated.h b/research/minimus/runtime/certified_situated.h
+index 4712e805..ce3c2391 100644
+--- a/research/minimus/runtime/certified_situated.h
++++ b/research/minimus/runtime/certified_situated.h
+@@ -597,9 +597,16 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
+  * Keep the actual utterance out of the cue. */
+ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
+  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++ const char *switch_value=getenv("MINIMUS_EXPERIMENT_PREFER_HEARD_CONTEXT");
++ int prefer=switch_value&&!strcmp(switch_value,"1");
++ char selected_actor[81]="";sqlite3_int64 selected_tick=0;
++#else
++ int prefer=0;
++#endif
+  if(!prefix)goto done;
+  if(sqlite3_prepare_v2(db,
+- "WITH encounters AS (SELECT m.id,m.source,m.created_tick,json_extract(e.payload_json,'$.actor') actor"
++ "WITH encounters AS (SELECT m.id,m.source,m.created_tick,json_extract(e.payload_json,'$.actor') actor,m.text,e.id event_id"
+  " FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
+  " WHERE m.kind='social' AND e.kind=m.kind AND m.active=1 AND m.external=0 AND e.external=0"
+  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
+@@ -608,14 +615,19 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
+  " AND json_type(e.payload_json,'$.actor')='text'"
+  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
+  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
+- " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
++ " SELECT id,source,actor,created_tick,text,CASE WHEN ?4=1 THEN (SELECT json_extract(h.value,'$.content_sha256')"
++ " FROM main.meta h WHERE h.key='expression:heard-moves:'||named.id"
++ " AND json_extract(h.value,'$.memory_id')=named.id AND json_extract(h.value,'$.event_id')=named.event_id"
++ " AND json_extract(h.value,'$.source')=named.source AND json_extract(h.value,'$.actor')=named.actor"
++ " AND json_extract(h.value,'$.tick')=named.created_tick AND json_extract(h.value,'$.status')='segmented'"
++ " AND json_extract(h.value,'$.authority')='lexical_only') END FROM named WHERE EXISTS("
+  " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
+  " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
+  " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
+  " SELECT 1 FROM positions WHERE pos>0"
+  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
+  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
+- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
++ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_int(q,4,prefer)!=SQLITE_OK)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
+  while((rc=sqlite3_step(q))==SQLITE_ROW){
+   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
+@@ -623,7 +635,27 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
+   if(!id||!source||!actor||!sensory_actor(actor)||!sensory_request(source,request)||sqlite3_bind_text(r,1,request,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
+   rr=sqlite3_step(r);
+   if(rr==SQLITE_ROW){
+-   if(!(*cue=sqlite3_mprintf(" I recall an earlier social encounter with %s.",actor))||!(*mid=sqlite3_mprintf("%s",id)))goto done;
++   if(!*mid&&(!(*cue=sqlite3_mprintf(" I recall an earlier social encounter with %s.",actor))||!(*mid=sqlite3_mprintf("%s",id))))goto done;
++#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
++   if(prefer){
++    sqlite3_int64 tick=sqlite3_column_int64(q,3);
++    const char *body=col_text(q,4),*digest=col_text(q,5);char hash[65];
++    /* The existing newest valid encounter selects the actor. Only replace
++     * its exact evidence pointer, not which person nor the policy cue. */
++    if(!selected_actor[0]){snprintf(selected_actor,sizeof selected_actor,"%s",actor);selected_tick=tick;}
++    if(tick<selected_tick-1){ok=1;goto done;}
++    if(!strcmp(selected_actor,actor)&&body&&digest){
++     hex_digest((const unsigned char*)body,strlen(body),hash);
++     if(!strcmp(hash,digest)){
++      char *heard=sqlite3_mprintf("%s",id);
++      if(!heard)goto done;
++      sqlite3_free(*mid);*mid=heard;ok=1;goto done;
++     }
++    }
++    if(sqlite3_reset(r)!=SQLITE_OK)goto done;
++    continue;
++   }
++#endif
+    ok=1;goto done;
+   }
+   if(rr!=SQLITE_DONE||sqlite3_reset(r)!=SQLITE_OK)goto done;
