@@ -30,7 +30,7 @@ def read_reports(log):
     return reports
 
 
-def audit_arm(out, arm):
+def audit_arm(out, arm, episode_context=False, recall_arbitration=False):
     """Independently measure recurrence and transitions from the sealed store.
 
     Report only aggregate scientific metrics, never exact forgotten times.
@@ -59,6 +59,7 @@ def audit_arm(out, arm):
         opportunities = Counter()
         recalls = Counter()
         tested = contested = eligible = reached_threshold = 0
+        context_activations = 0
         transitions = []
         eligible_ticks = []
         later_generalized = 0
@@ -66,8 +67,14 @@ def audit_arm(out, arm):
         signature = []
         for tick, ids, raw in records:
             a = json.loads(raw)
+            if episode_context:
+                scores = a["episode_context_scores"]
+                assert all(0 < score <= .28 for _, score in scores)
+                context_activations += bool(scores)
             p4, p6 = a["mnemosyne_p4"], a["mnemosyne_p6"]
             mid, ep, st = p4["memory_id"], p4.get("episode_time"), p6["detail_state"]
+            if recall_arbitration:
+                assert p4["recall_arbitration"] == "donor-content-confidence-v1"
             selected = json.loads(ids)
             assert selected[p4["selected_slot"]] == mid
             for selected_id in selected[:4]:
@@ -125,6 +132,7 @@ def audit_arm(out, arm):
             later_generalized_recalls=later_generalized,
             axis_decreases=memory["native_p6_detail_axis_changes"],
             uncontested_controls=memory["native_p6_uncontested_controls"],
+            context_activations=context_activations,
             physical_elapsed_pulses=cadence["verified_elapsed_pulses"],
             transitions=transitions, eligible_recall_ticks=eligible_ticks,
         )
@@ -135,6 +143,10 @@ def run_arm(a, arm):
     env = {k: v for k, v in os.environ.items()
            if not k.startswith("PRETORIUS_EXPERIMENTAL_")}
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONHASHSEED="0")
+    if a.episode_context:
+        env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT"] = "1"
+    if a.recall_arbitration:
+        env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION"] = "1"
     if ARMS[arm] is not None:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"] = ARMS[arm]
     with (a.out / (arm + ".log")).open("x") as log:
@@ -149,6 +161,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("root", "tower", "exe", "out"):
         p.add_argument("--" + k, type=Path, required=True)
+    p.add_argument("--episode-context", action="store_true", help="Enable experimental authenticated preceding-context scoring in all four arms.")
+    p.add_argument("--recall-arbitration", action="store_true", help="Use donor confidence among actual selected roots in all four arms.")
     p.add_argument("--audit-existing", action="store_true",
                    help="Audit completed arm logs and databases, without rerunning.")
     p.add_argument("--observe-only", action="store_true",
@@ -163,7 +177,7 @@ def main():
         a.out.mkdir()
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(lambda arm: run_arm(a, arm), ARMS))
-    audited = {arm: audit_arm(a.out, arm) for arm in ARMS}
+    audited = {arm: audit_arm(a.out, arm, a.episode_context, a.recall_arbitration) for arm in ARMS}
     intact, lesion, sham, restored = (audited[arm] for arm in ARMS)
     # Cold founder runs, matched within arm by action sequence and source tick,
     # not by wall-clock time or generated IDs. No equivalence is presumed.
@@ -180,7 +194,7 @@ def main():
               and intact[0]["spontaneous_generalizations"] > 0
               and intact[0]["later_generalized_recalls"] > 0)
     report = dict(study="P6D natural Tower causal qualification v1",
-                  cycles_per_arm=CYCLES, reference_sha=REF, tower_sha=TOWER,
+                  cycles_per_arm=CYCLES, episode_context_enabled=a.episode_context, recall_arbitration_enabled=a.recall_arbitration, reference_sha=REF, tower_sha=TOWER,
                   executable_sha256=hashlib.sha256(a.exe.read_bytes()).hexdigest(),
                   arms={k: v[0] for k, v in audited.items()},
                   sham_restoration_equivalent=controls_equivalent,

@@ -102,6 +102,30 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)==SQLITE_OK&&sqlite3_bind_int64(q,1,tick)==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
  sqlite3_finalize(q);sqlite3_free(sql);return ok;
 }
+/* Episodic context association: the same cue matching and bounded spreading
+ * contribution used by native retrieval. Evidence must be in the same owned
+ * Tower family, and the nearest preceding observation is not copied into
+ * the action representation. Only alphabetic context terms contribute;
+ * a recording beat or date cannot be recovered through this association.
+ * This is a scratch score, not a recall grant or persistent replay. */
+static int rt10_episode_context(sqlite3 *db,sqlite3_int64 tick,int enabled){
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(!enabled)return 1;
+ if(sqlite3_prepare_v2(db,"SELECT required FROM rt10_scope",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW){sqlite3_finalize(q);return 0;}
+ ok=sqlite3_column_int(q,0);sqlite3_finalize(q);q=NULL;if(!ok)return 1;ok=0;
+ if(sqlite3_prepare_v2(db,
+ "WITH owned AS (SELECT m.id,m.source,m.created_tick,m.text,m.kind FROM main.memories m JOIN rt10_allowed a ON a.id=m.id JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND m.kind='virtual_world_observation' AND e.kind=m.kind AND e.source=m.source AND json_extract(e.payload_json,'$.text')=m.text AND m.created_tick=e.tick AND m.created_tick<?1),"
+ "actions AS (SELECT *,substr(source,1,instr(source,':action:')-1) family FROM owned WHERE source LIKE 'virtual-world:small-tower:%:action:%'),"
+ "links AS (SELECT r.id,(SELECT p.id FROM main.memories p WHERE substr(p.source,1,length(r.family)+13)=r.family||':observation:' AND p.created_tick<r.created_tick ORDER BY p.created_tick DESC,p.id LIMIT 1) prior FROM actions r),"
+ "hits AS (SELECT l.id,(SELECT count(*) FROM rt10_query t WHERE length(t.word)>=4 AND t.word NOT GLOB '*[^a-z]*' AND rt10_token_hit(coalesce(v.body,p.text),t.word) AND NOT rt10_token_hit(d.text,t.word) AND NOT EXISTS(SELECT 1 FROM json_each(d.tags_json) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),t.word))) additional,(SELECT count(*) FROM rt10_query) total FROM links l JOIN owned p ON p.id=l.prior JOIN rt10_direct d ON d.id=l.id LEFT JOIN mn_visible v ON v.id=p.id)"
+ "UPDATE rt10_direct AS d SET episode_context_bonus=min(0.28,0.28*1.0*h.additional/h.total)*d.access,score=score+min(0.28,0.28*1.0*h.additional/h.total)*d.access,query_hits=min(h.total,d.query_hits+h.additional) FROM hits h WHERE d.id=h.id AND h.additional>0 AND h.total>0",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ sqlite3_finalize(q);return ok;
+}
+static int rt10_episode_context_enabled(void){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT");
+ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT_LESION");
+ return mode&&!strcmp(mode,"1")&&(!lesion||strcmp(lesion,"1"));
+}
 /* Experimental lesion removes only compact dream-impact weighting from
  * the ordinary scratch ranking and accessibility calculation. No archive,
  * authority, or clock mutation; default retrieval is unchanged. */
@@ -109,8 +133,8 @@ static int rt10_direct_rows_mod(sqlite3 *db,sqlite3_int64 tick,const char *terms
  sqlite3_stmt *q=NULL;int ok=0;
  const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_DREAM_IMPACT_LESION");
  if(!rt10_query_terms(db,query,length))return 0;
- if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH hits AS (SELECT m.*,coalesce(v.body,m.text) visible_body, CASE WHEN ?4=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' AND substr(m.source,1,length('phantasmagorium:dream-recollection:'))='phantasmagorium:dream-recollection:' THEN 0.35 ELSE m.base_salience END AS effective_base_salience, (SELECT count(*) FROM rt10_query t WHERE rt10_token_hit(coalesce(v.body,m.text),t.word) OR v.body IS NULL AND EXISTS(SELECT 1 FROM json_each(m.tags_json) j WHERE rt10_tag_hit(CASE j.type WHEN 'true' THEN 'True' WHEN 'false' THEN 'False' WHEN 'null' THEN 'None' ELSE CAST(j.value AS TEXT) END,t.word))) query_hits FROM main.memories m JOIN rt10_allowed a ON a.id=m.id LEFT JOIN mn_visible v ON v.id=m.id), ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.visible_body AS text,m.tags_json,m.external,m.query_hits,rt10_exact_overlap(m.visible_body,?2) concern_hit,rt10_access(?1,m.created_tick,m.effective_base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.effective_base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt10_exact_overlap(m.visible_body,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class,coalesce(1.0*m.query_hits/nullif((SELECT count(*) FROM rt10_query),0),0.0),?3) score FROM hits m) SELECT *,0.0 AS dream_bonus FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_bind_double(q,3,decay)==SQLITE_OK&&sqlite3_bind_int(q,4,lesion&&!strcmp(lesion,"1"))==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
- sqlite3_finalize(q);return ok&&ec_apply(db,tick)&&identity_balance_apply(db)&&habituation_apply(db,tick)&&dream_association_apply(db,tick);
+ if(sqlite3_prepare_v2(db,"CREATE TEMP TABLE rt10_direct AS WITH hits AS (SELECT m.*,coalesce(v.body,m.text) visible_body, CASE WHEN ?4=1 AND m.kind='dream_recollection' AND m.evidence_class='dreamed_not_lived' AND substr(m.source,1,length('phantasmagorium:dream-recollection:'))='phantasmagorium:dream-recollection:' THEN 0.35 ELSE m.base_salience END AS effective_base_salience, (SELECT count(*) FROM rt10_query t WHERE rt10_token_hit(coalesce(v.body,m.text),t.word) OR v.body IS NULL AND EXISTS(SELECT 1 FROM json_each(m.tags_json) j WHERE rt10_tag_hit(CASE j.type WHEN 'true' THEN 'True' WHEN 'false' THEN 'False' WHEN 'null' THEN 'None' ELSE CAST(j.value AS TEXT) END,t.word))) query_hits FROM main.memories m JOIN rt10_allowed a ON a.id=m.id LEFT JOIN mn_visible v ON v.id=m.id), ranked AS (SELECT m.id,m.updated_tick,m.created_tick,m.kind,m.visible_body AS text,m.tags_json,m.external,m.query_hits,rt10_exact_overlap(m.visible_body,?2) concern_hit,rt10_access(?1,m.created_tick,m.effective_base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.kind,m.evidence_class) access,rt09_salience(?1,m.created_tick,m.updated_tick,m.effective_base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,rt10_exact_overlap(m.visible_body,?2),EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE value='pinned'),m.kind,m.evidence_class,coalesce(1.0*m.query_hits/nullif((SELECT count(*) FROM rt10_query),0),0.0),?3) score FROM hits m) SELECT *,0.0 AS dream_bonus,0.0 AS episode_context_bonus FROM ranked WHERE score IS NOT NULL",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&TEXT(2,terms)&&sqlite3_bind_double(q,3,decay)==SQLITE_OK&&sqlite3_bind_int(q,4,lesion&&!strcmp(lesion,"1"))==SQLITE_OK&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ sqlite3_finalize(q);return ok&&rt10_episode_context(db,tick,rt10_episode_context_enabled())&&ec_apply(db,tick)&&identity_balance_apply(db)&&habituation_apply(db,tick)&&dream_association_apply(db,tick);
 }
 static int rt10_direct_rows(sqlite3 *db,sqlite3_int64 tick,const char *terms,const unsigned char *query,size_t length){return rt10_direct_rows_mod(db,tick,terms,query,length,1.);}
 /* Original certified no-query open terms: only owned concerns and intentions

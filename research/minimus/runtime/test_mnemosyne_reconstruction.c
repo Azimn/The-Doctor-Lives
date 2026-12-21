@@ -79,6 +79,20 @@ static void episode_trial(int lesion,const char *basepath){
  episode_acquire(db,"o2","virtual-world:small-tower:trial:observation:two","I see a kettle and stove.",4,"2026-12-18T12:00:00Z","@541");
  episode_acquire(db,"a2","virtual-world:small-tower:trial:action:two","I reached the adjoining room.",5,"2026-12-18T12:00:00Z","@541");
  check(co_memory_fingerprint(db,"a1",finger),"source fingerprint for temporal slot");sql(db,"COMMIT");
+ /* Exact synthetic cue matching is separate from the autonomous result.
+  * The same actual predecessor can help retrieve its action without
+  * importing any timecode or substituting another root. */
+ sql(db,"BEGIN IMMEDIATE");scope(db);check(rt10_register_retrieval(db),"association uses existing token matcher");
+ sql(db,"CREATE TEMP TABLE rt10_direct AS SELECT id,text,tags_json,0.5 score,1.0 access,0 query_hits,0.0 episode_context_bonus FROM memories;CREATE TEMP TABLE rt10_query(word TEXT PRIMARY KEY);INSERT INTO rt10_query VALUES('brass'),('telescope'),('500')");
+ check(rt10_episode_context(db,6,0)&&truth(db,"SELECT count(*)=2 FROM rt10_direct WHERE id IN ('a1','a2') AND score=0.5"),"association lesion preserves original scores");
+ check(rt10_episode_context(db,6,1)&&truth(db,"SELECT score>0.5 AND score<=0.78 AND query_hits=2 AND episode_context_bonus>0 FROM rt10_direct WHERE id='a1'")&&truth(db,"SELECT score=0.5 AND query_hits=0 FROM rt10_direct WHERE id='a2'"),"actual preceding context distinguishes identical action roots without time cue");
+ sql(db,"UPDATE rt10_direct SET score=0.5,query_hits=0;DELETE FROM rt10_query;INSERT INTO rt10_query VALUES('500')");
+ check(rt10_episode_context(db,6,1)&&truth(db,"SELECT count(*)=2 FROM rt10_direct WHERE id IN ('a1','a2') AND score=0.5 AND query_hits=0"),"exact recording beat cannot contribute via context");
+ sql(db,"DELETE FROM rt10_query;INSERT INTO rt10_query VALUES('brass'),('telescope');DELETE FROM rt10_allowed WHERE id='o1'");
+ check(rt10_episode_context(db,6,1)&&truth(db,"SELECT score=0.5 AND query_hits=0 FROM rt10_direct WHERE id='a1'"),"excluded preceding source supplies no associative cue");
+ sql(db,"INSERT INTO rt10_allowed VALUES('o1');DELETE FROM rt10_allowed WHERE id='o2'");
+ check(rt10_episode_context(db,6,1)&&truth(db,"SELECT score=0.5 AND query_hits=0 FROM rt10_direct WHERE id='a2'"),"excluded immediate context cannot substitute an older observation");
+ sql(db,"ROLLBACK");
  strcpy(stamp.utc,"2026-12-18T13:00:00Z");
  for(i=0;i<11;i++){
   const char *cue=i<10?"garden":"500";c.tick=i+6;snprintf(id,sizeof id,"episode%d",i);
@@ -103,6 +117,14 @@ static void episode_trial(int lesion,const char *basepath){
   sqlite3_finalize(q);q=NULL;
  }
  sqlite3_free(s);
+ /* Both action roots actually appear in the policy selection. Donor
+  * confidence, not root ID or temporal threshold, arbitrates. */
+ {const char *both="{\"selected_record_ids\":[\"a2\",\"a1\"],\"candidate_record_ids\":[\"a2\",\"a1\"],\"selected_action\":\"explore\",\"base_action_scores\":{},\"state_pressure\":{},\"action_scores\":{}}";
+  s=sqlite3_mprintf("%s",both);
+  check(mn_project_mode(db,&s,"adjoining room",20,1,0)&&has(s,"\"memory_id\":\"a2\""),"arbitration lesion preserves selected rank order");sqlite3_free(s);
+  s=sqlite3_mprintf("%s",both);
+  check(mn_project_mode(db,&s,"adjoining room",20,1,1)&&has(s,"\"memory_id\":\"a1\"")&&has(s,"donor-content-confidence-v1"),"stronger actually selected trace wins donor confidence arbitration");sqlite3_free(s);
+ }
  check(truth(db,"SELECT recorded_beat='@500' FROM memory_timecodes WHERE memory_id='a1'"),"original Swatch acquisition record unchanged");
  sql(db,"UPDATE memory_timecodes SET recorded_beat='@501' WHERE memory_id='a1'");
  s=sqlite3_mprintf("%s",sel);check(!mn_project(db,&s,"500",20,1),"corrupt timecode cannot regain exact representation");sqlite3_free(s);

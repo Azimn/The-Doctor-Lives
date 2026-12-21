@@ -129,6 +129,10 @@ static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned 
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);
  sqlite3_str_appendf(out,",\"denominator\":%!.17g}",sum);
  if(weather)sqlite3_str_appendf(out,",\"lab_experiment_weather\":{\"modulation_consumed\":[\"exploration_bias\",\"decay_multiplier\"],\"exploration_delta\":%!.17g,\"relative_memory_retention\":%!.17g,\"not_subject_visible\":true}",delta,mod[3]);
+ if(deliberate==1&&rt10_episode_context_enabled()){
+  sqlite3_str_appendall(out,",\"episode_context_scores\":");
+  if(!rt_scores_json(db,out,"SELECT id,episode_context_bonus FROM rt10_direct WHERE episode_context_bonus>0 ORDER BY episode_context_bonus DESC,id LIMIT 48"))goto done;
+ }
  sqlite3_str_appendchar(out,1,'}');
  if(deliberate==1){
   sqlite3_str_appendf(out,",\"selected_action\":\"%s\"",names[winner]);

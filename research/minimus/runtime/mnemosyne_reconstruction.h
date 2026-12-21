@@ -157,8 +157,21 @@ static int mn_history_recollection(sqlite3 *db,const char *selection,const char 
 /* Only an earlier actual policy-selected, authenticated lived record is eligible.
  * Testimony, dreams and inherited accounts continue through existing framing.
  * No mutation of canonical evidence, new store, extra tick or fact admission. */
-static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64 tick,int enabled){
- sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,slot=-1,ok=0;MnTrace trace;double context[3];char *broad=NULL;MnEpisode ep={0};
+/* Original donor reconstruction confidence arbitrates between actual
+ * policy-selected earlier records. No candidate outside the selected
+ * set is considered. Tie order retains the original policy ranking. */
+static int mn_candidate_confidence(sqlite3 *db,const char *receipt,double *confidence){
+ sqlite3_stmt *q=NULL;int ok=0;
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.content_confidence')",-1,&q,NULL)==SQLITE_OK&&TEXT(1,receipt)&&sqlite3_step(q)==SQLITE_ROW&&sqlite3_column_type(q,0)!=SQLITE_NULL){
+  *confidence=sqlite3_column_double(q,0);ok=isfinite(*confidence)&&*confidence>=0.&&*confidence<=1.;
+ }
+ sqlite3_finalize(q);return ok;
+}
+static int mn_recall_arbitration(void){
+ return mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION")&&!mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION_LESION");
+}
+static int mn_project_mode(sqlite3 *db,char **selection,const char *cue,sqlite3_int64 tick,int enabled,int arbitration){
+ sqlite3_stmt *q=NULL;char fingerprint[65],*receipt=NULL,*next=NULL;const char *id,*text,*event,*v;int rc,slot=-1,ok=0;MnTrace trace;double context[3];char *broad=NULL,*best=NULL;MnEpisode ep={0};double best_conf=-1.,candidate_conf;
  if(!enabled)return 1;
  if(sqlite3_get_autocommit(db))return 0;
  if(sqlite3_prepare_v2(db,"SELECT m.id,m.text,e.id,CAST(j.key AS INTEGER) FROM json_each(?1,'$.selected_record_ids') j JOIN main.memories m ON m.id=j.value JOIN rt10_memory_owned o ON o.id=m.id JOIN rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id LEFT JOIN main.memory_classifications c ON c.memory_id=m.id WHERE j.key IN (0,1,2,3) AND m.created_tick<?2 AND (c.autobiographical_class IS NULL OR c.autobiographical_class='lived_runtime_memory') AND (c.material_category IS NULL OR c.material_category NOT IN ('design_material','reference_only')) AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.kind=m.kind AND json_extract(e.payload_json,'$.text')=m.text ORDER BY CAST(j.key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!INT(2,tick))goto done;
@@ -189,15 +202,26 @@ static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64
    if(!bound)goto done;
    sqlite3_free(receipt);receipt=bound;
   }
-  slot=sqlite3_column_int(q,3);
+  if(arbitration){
+   char *bound=sqlite3_mprintf("%.*s,\"recall_arbitration\":\"donor-content-confidence-v1\"}",(int)strlen(receipt)-1,receipt);
+   if(!bound)goto done;
+   sqlite3_free(receipt);receipt=bound;
+  }
   if(mn_p5_enabled()&&!mn_finalize(db,&receipt,text,cue,&trace,context))goto done;
-  break;
+  if(!arbitration){slot=sqlite3_column_int(q,3);break;}
+  if(!mn_candidate_confidence(db,receipt,&candidate_conf))goto done;
+  if(candidate_conf>best_conf){
+   sqlite3_free(best);best=receipt;receipt=NULL;best_conf=candidate_conf;slot=sqlite3_column_int(q,3);
+  }
+  sqlite3_free(receipt);receipt=NULL;
  }
  if(slot<0){if(rc==SQLITE_DONE)ok=1;goto done;}
+ if(arbitration){if(rc!=SQLITE_DONE||!best)goto done;receipt=best;best=NULL;}
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT CASE WHEN json_type(?2,'$.p5')='object' THEN json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(json_remove(?2,'$.p5','$.p6'),'$.selected_slot',?3),'$.state_pressure.mnemosyne_p5',json_extract(?2,'$.p5'),'$.state_pressure.mnemosyne_p6',json_extract(?2,'$.p6')) ELSE json_set(?1,'$.state_pressure.mnemosyne_p4',json_set(?2,'$.selected_slot',?3)) END",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*selection)||!TEXT(2,receipt)||!INT(3,slot)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(next=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_free(*selection);*selection=next;next=NULL;ok=1;
- done:mn_episode_free(&ep);sqlite3_free(broad);sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(next);return ok;
+ done:mn_episode_free(&ep);sqlite3_free(broad);sqlite3_finalize(q);sqlite3_free(receipt);sqlite3_free(best);sqlite3_free(next);return ok;
 }
+static int mn_project(sqlite3 *db,char **selection,const char *cue,sqlite3_int64 tick,int enabled){return mn_project_mode(db,selection,cue,tick,enabled,mn_recall_arbitration());}
 static int mn_enabled(void){const char *v=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4");return v&&!strcmp(v,"1");}
 #endif
