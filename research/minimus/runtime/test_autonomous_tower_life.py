@@ -3,6 +3,7 @@ processes. A deliberately fatigued original-world fixture creates a sleep
 opportunity, not a selected policy or seeded goal. No action supplied to host.
 """
 import argparse, pathlib, hashlib, hmac, json, os, random, sqlite3, subprocess, sys, shutil
+from datetime import datetime, timedelta, timezone
 from test_rt_n01 import envelope
 from test_rt_n06 import frozen_copy, table
 from test_tower_source_progress_native import assert_progress, run_progress_controls
@@ -207,6 +208,9 @@ def verify_native_p5_p6(db, *, require_recall_chain=False):
     assert rows, "No actual P4 candidate reached P5/P6"
     traces = {}
     last_ticks = {}
+    drift_counts = [0, 0, 0]
+    generalized = 0
+    sham = 0
     for pid, tid, tick, raw, thought, p5raw in rows:
         audit = json.loads(raw)
         p4, p5, p6 = (audit[k] for k in ("mnemosyne_p4","mnemosyne_p5","mnemosyne_p6"))
@@ -232,17 +236,59 @@ def verify_native_p5_p6(db, *, require_recall_chain=False):
         for before, after, cap in zip(old,p6["quality"],[.02,.04,.03]):
             assert before <= after <= before+cap+1e-12,pid
         detail_state = p6["detail_state"]
-        # Authentic ordinary-life donor context has no independently
-        # authenticated drift drivers. Do not confuse omissions with them.
-        assert detail_state["context"] == [0, 0, 0], pid
+        drivers = detail_state["context"]
+        episode = p4.get("episode_time")
+        expected = [0, 0, 0]
+        if episode and episode["competitor"]:
+            root, rival = [table(db, "SELECT text,source,created_tick,external,evidence_class FROM memories WHERE id=?", (mid,))[0]
+                           for mid in (p4["memory_id"], episode["competitor"])]
+            before, other = [table(db, "SELECT text,source,created_tick,external,evidence_class FROM memories WHERE id=?", (mid,))[0]
+                             for mid in (episode["preceding"], episode["competitor_preceding"])]
+            assert root[0] == rival[0] and root[2] != rival[2], pid
+            assert root[1].split(":action:")[0] == rival[1].split(":action:")[0], pid
+            assert before[2] < root[2] and other[2] < rival[2], pid
+            assert all(x[3:] == (0, "lived_runtime_memory") for x in (root,rival,before,other)), pid
+            expected = [1, 1, int(before[0] != other[0])]
+        assert drivers == expected, pid
+        sham += not any(drivers)
         assert len(detail_state["details"]) == len(p4["detail_metrics"]), pid
+        old_details = prev["detail_state"]["details"] if prev else []
         for index, (row, metric) in enumerate(zip(detail_state["details"], p4["detail_metrics"])):
-            assert row == [index, metric["omission_cause"], 1, 1, 1], pid
+            cause = metric["omission_cause"]
+            assert row[:2] == [index, cause], pid
+            for axis, (floor, cap) in enumerate(zip([.05,.2,.2],[.12,.10,.10])):
+                before = old_details[index][axis+2] if index<len(old_details) else 1.
+                expected = before
+                if cause and (not axis or cause != 1) and drivers[axis]>=.35:
+                    expected = max(0.,before-min(cap,max(0.,before-floor)*.25*drivers[axis]))
+                assert abs(row[axis+2]-expected)<1e-12, pid
+                drift_counts[axis] += row[axis+2] < before
+        if episode:
+            assert episode["basis"] == "acquisition_recording_bmt",pid
+            mid=p4["memory_id"]
+            (utc, recorded_date, recorded_beat, event_utc, rec_tick, mem_tick), = table(db, """SELECT t.recorded_utc,t.recorded_bmt_date,t.recorded_beat,e.created_at,t.recorded_tick,m.created_tick
+                     FROM memory_timecodes t JOIN memories m ON m.id=t.memory_id JOIN events e ON e.id=m.source_event_id WHERE m.id=?""", (mid,))
+            instant=datetime.fromisoformat(utc)
+            bmt=instant.astimezone(timezone(timedelta(hours=1)))
+            assert instant==datetime.fromisoformat(event_utc) and rec_tick==mem_tick,pid
+            assert recorded_date==bmt.date().isoformat() and recorded_beat==f"@{(bmt.hour*3600+bmt.minute*60+bmt.second)*1000//86400:03d}",pid
+            origin=hashlib.sha256(f"{p4['protected_fingerprint']}:{recorded_date}:{recorded_beat}".encode()).hexdigest()
+            assert episode["origin_sha256"]==origin,pid
+            if episode["form"]=="exact":
+                assert episode["representation"]==recorded_date+" "+recorded_beat,pid
+            if detail_state.get("episode_generalized") and not (prev and prev["detail_state"].get("episode_generalized")):
+                assert prev and prev["detail_state"]["details"][episode["slot"]][3]<=.35,pid
+                assert p4["detail_metrics"][episode["slot"]]["omission_cause"]==0,pid
+            if prev and prev["detail_state"].get("episode_generalized"):
+                assert episode["form"] == "generalized" and "@" not in episode["representation"],pid
+            generalized += bool(detail_state.get("episode_generalized") and not (prev and prev["detail_state"].get("episode_generalized")))
         traces[p4["memory_id"]] = p6
     repeats = len(rows) - len(traces)
     if require_recall_chain:
         assert repeats > 0, "No selected memory produced a later linked successor"
-    print(json.dumps(dict(native_p6_later_recalls=repeats,native_p5_admissions=len(rows),native_p6_successors=len(rows),
+    assert sham, "Missing ordinary uncontested control"
+    assert all(drift_counts), ("Ordinary-life P6B/C axes did not activate",drift_counts)
+    print(json.dumps(dict(native_p6_detail_axis_changes=drift_counts,native_p6_uncontested_controls=sham,native_p6_episode_generalizations=generalized,native_p6_later_recalls=repeats,native_p5_admissions=len(rows),native_p6_successors=len(rows),
                           native_p6_distinct_lineages=len(traces),full_organ_qualified=False)),flush=True)
 
 def verify_native_p4(db):

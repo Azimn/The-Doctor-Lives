@@ -30,7 +30,7 @@ int mn_p6_eligibility(const double*,const double*,int,int,int,int,int,int,unsign
 int mn_p6_detail(double,double,double,double,double,int,int,int,int,double*);
 #include "mn_time.h"
 #define MN_DETAIL_MAX 8
-typedef struct {sqlite3_int64 version;double quality[3];char hash[65];double detail[MN_DETAIL_MAX][3];int broad;} MnTrace;
+typedef struct {sqlite3_int64 version;double quality[3];char hash[65];double detail[MN_DETAIL_MAX][3];int broad,episode_slot,episode_broad;char episode_origin[65];} MnTrace;
 /* Typed detail axes: accessibility, temporal confidence, association.
  * Retention and the protected source remain immutable. The caller owns
  * authorization of the three independent context signals. */
@@ -38,7 +38,7 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
  sqlite3_stmt *q=NULL;sqlite3_str *j=NULL;int rc,ok=0,k,axis,cause,seen=0;double v;
  const double floors[]={.05,.20,.20},caps[]={.12,.10,.10};
  *audit=NULL;*next=*old;
- if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause'),json_extract(?1,'$.clock_slot') FROM json_each(?1,'$.detail_metrics') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause'),json_extract(?1,'$.clock_slot'),json_extract(?1,'$.episode_time.slot'),json_extract(?1,'$.episode_time.allow_generalization'),json_extract(?1,'$.episode_time.origin_sha256') FROM json_each(?1,'$.detail_metrics') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
  j=sqlite3_str_new(db);if(!j)goto done;
  for(axis=0;axis<3;axis++)if(!isfinite(context[axis])||context[axis]<0.||context[axis]>1.)goto done;
  sqlite3_str_appendf(j,"{\"context\":[%!.17g,%!.17g,%!.17g],\"details\":[",context[0],context[1],context[2]);
@@ -46,6 +46,14 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
   k=sqlite3_column_int(q,0);cause=sqlite3_column_int(q,1);
   if(k!=seen||k>=MN_DETAIL_MAX||sqlite3_column_type(q,1)!=SQLITE_INTEGER||cause<0||cause>3)goto done;
   if(sqlite3_column_int(q,2)&&!k&&!cause&&old->detail[0][1]<=.35)next->broad=1;
+  if(sqlite3_column_type(q,3)==SQLITE_INTEGER){
+   int slot=sqlite3_column_int(q,3);
+   if(slot<1||slot>=MN_DETAIL_MAX)goto done;
+   const char *origin=col_text(q,5);
+   if(!origin||strlen(origin)!=64||(old->episode_slot&&(slot!=old->episode_slot||strcmp(origin,old->episode_origin))))goto done;
+   next->episode_slot=slot;memcpy(next->episode_origin,origin,65);
+   if(k==slot&&!cause&&sqlite3_column_int(q,4)&&old->detail[k][1]<=.35)next->episode_broad=1;
+  }
   if(seen++)sqlite3_str_appendchar(j,1,',');
   sqlite3_str_appendf(j,"[%d,%d",k,cause);
   for(axis=0;axis<3;axis++){
@@ -54,8 +62,11 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
   }
   sqlite3_str_appendchar(j,1,']');
  }
- if(rc!=SQLITE_DONE||!seen)goto done;
- sqlite3_str_appendall(j,next->broad?"],\"generalized\":true}":"]}");*audit=sqlite3_str_finish(j);j=NULL;ok=*audit!=NULL;
+ if(rc!=SQLITE_DONE||!seen||(next->episode_slot&&next->episode_slot>=seen))goto done;
+ sqlite3_str_appendchar(j,1,']');
+ if(next->broad)sqlite3_str_appendall(j,",\"generalized\":true");
+ if(next->episode_slot)sqlite3_str_appendf(j,",\"episode_slot\":%d,\"episode_generalized\":%s",next->episode_slot,next->episode_broad?"true":"false");
+ sqlite3_str_appendchar(j,1,'}');*audit=sqlite3_str_finish(j);j=NULL;ok=*audit!=NULL;
  done:sqlite3_finalize(q);if(j)sqlite3_free(sqlite3_str_finish(j));return ok;
 }
 /* Neutral defaults until owned competing observations are verified. */
@@ -92,7 +103,7 @@ static int mn_strengthen(const double old[3],double overlap,double next[3],doubl
  * Every successor is checked against its prior version and donor operation. */
 static int mn_trace_load(sqlite3 *db,const char *mid,const char *finger,MnTrace *t){
  sqlite3_stmt *q=NULL;int rc,ok=0,i,k,has_detail=0;double next[3],drive,context[3];char hash[65],sealed_hash[65];MnTrace detail_next;char *audit=NULL;
- *t=(MnTrace){0,{.6,.6,.5},{0},{{0}},0};
+ *t=(MnTrace){0,{.6,.6,.5},{0},{{0}},0,0,0,{0}};
  for(k=0;k<MN_DETAIL_MAX;k++)for(i=0;i<3;i++)t->detail[k][i]=1.;
  if(!mn_trace_hash(finger,"root","",0,t->quality,t->hash))return 0;
 
@@ -107,7 +118,7 @@ static int mn_trace_load(sqlite3 *db,const char *mid,const char *finger,MnTrace 
    const char *stored=col_text(q,14);
    for(i=0;i<3;i++){int type=sqlite3_column_type(q,15+i);if(type!=SQLITE_FLOAT&&type!=SQLITE_INTEGER)goto done;context[i]=sqlite3_column_double(q,15+i);}
    if(!stored||!mn_detail_step(db,p4,t,context,&detail_next,&audit)||strcmp(stored,audit)||!mn_detail_seal(hash,audit,sealed_hash)||strcmp(sealed_hash,successor))goto done;
-   t->broad=detail_next.broad;memcpy(t->detail,detail_next.detail,sizeof t->detail);memcpy(hash,sealed_hash,sizeof hash);has_detail=1;
+   t->broad=detail_next.broad;t->episode_slot=detail_next.episode_slot;t->episode_broad=detail_next.episode_broad;memcpy(t->episode_origin,detail_next.episode_origin,65);memcpy(t->detail,detail_next.detail,sizeof t->detail);memcpy(hash,sealed_hash,sizeof hash);has_detail=1;
    sqlite3_free(audit);audit=NULL;
   }else if(has_detail||strcmp(hash,successor))goto done;
   t->version++;memcpy(t->quality,next,sizeof next);memcpy(t->hash,hash,sizeof hash);
