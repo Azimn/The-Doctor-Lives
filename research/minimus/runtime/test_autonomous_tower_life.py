@@ -306,6 +306,13 @@ s.needs.energy=12;s.needs.hunger=18;S.save(file,s);"""
     with sqlite3.connect(source) as db:
         db.execute("CREATE TABLE minimus_native_sources(source_id TEXT PRIMARY KEY NOT NULL,source_type TEXT NOT NULL,key_hex TEXT NOT NULL)")
         db.execute("INSERT INTO minimus_native_sources VALUES('small-tower','world',?)",(KEY,))
+        if os.environ.get("MINIMUS_TEST_AUTHORED_VISITOR")=="1":
+            import secrets
+            visitor_key=secrets.token_hex(32)
+            db.execute("INSERT INTO minimus_native_sources VALUES('local-visitor','authored-visitor',?)",(visitor_key,))
+            visitor_key_path=a.out/'visitor.key'
+            visitor_key_path.write_text(visitor_key)
+            visitor_key_path.chmod(0o600)
     pack=a.out/'start.minp';pack.write_bytes(envelope(brain.neural,brain.neural_path.read_bytes(),ACTIONS))
     db=a.out/'native.sqlite3';key=a.out/'source.key';key.write_text(KEY);key.chmod(0o600)
     def native(*args,dream_association=None,dream_impact_lesion=False):
@@ -646,6 +653,10 @@ S.save(file,s);"""
             assert "converse" in offers,offers
         else:
             assert "converse" not in offers,offers
+        if os.environ.get("MINIMUS_TEST_FREE_AUTHORED_SEED")=="1":
+            assert not native("certified-tower-progress",db,epoch,"observation:"+after["revision"][:48])["seen"]
+            print(json.dumps(dict(prior_choices=prior, physical_offers=offers, snapshot=provider.observe().first_person, frozen_fingerprint=native_before["state_sha256"], physical_history_unchanged=True, source_epoch=epoch)),flush=True)
+            return
         obs=host("observe")
         assert obs["observed_only"] and obs["pending"] is None
         fingerprint=native("certified-fingerprint",db)["state_sha256"]

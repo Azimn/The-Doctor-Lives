@@ -31,7 +31,7 @@ static int co_offer_scratch(sqlite3 *db,const unsigned char *text,size_t length,
  if(!reuse_shared&&!EXEC("DROP TABLE IF EXISTS temp.co_policy_state;DROP TABLE IF EXISTS temp.co_policy_cues;DROP TABLE IF EXISTS temp.co_policy_direct"))return 0;
  return EXEC("DROP TABLE IF EXISTS temp.co_policy_rels;DROP TABLE IF EXISTS temp.co_policy_goals;DROP TABLE IF EXISTS temp.co_policy_history;DROP TABLE IF EXISTS temp.co_policy_concerns;DROP TABLE IF EXISTS temp.rt10_query;DROP TABLE IF EXISTS temp.rt10_cue")&&rt10_query_terms(db,text,length);
 }
-static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled,int reuse_shared){
+static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled,int reuse_shared,const char *event_peer){
  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL;
  sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.,mod[4]={1.,0.,0.,1.},delta=0.,norm;
  const char *keys[]={"fatigue","curiosity","autonomy","affiliation","competence","continuity"};
@@ -57,7 +57,15 @@ static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned 
  sqlite3_finalize(q);q=NULL;bridge_need_pressure(raw,need);
  /* Read the owned, rounded conscious projections, not the hidden SQL
   * relationship scalars. Relevance is exact membership in the query set. */
- if(!EXEC("CREATE TEMP TABLE co_policy_rels AS SELECT * FROM co_policy_state r WHERE family='relationships' AND EXISTS(SELECT 1 FROM rt10_query t WHERE rt10_token_hit(json_extract(r.val,'$.display_name'),t.word))"))goto done;
+ /* A supported social ingress has an authenticated speaker route. Its
+  * relationship is the relevant one even if the utterance omits their name.
+  * Do not substitute a third party just because their name appears in text.
+  * This selects only an existing owned row; it grants no intent or motor authority. */
+ if(event_peer){
+  if(deliberate!=1||!EXEC("CREATE TEMP TABLE co_policy_rels AS SELECT * FROM co_policy_state WHERE 0")||
+    sqlite3_prepare_v2(db,"INSERT INTO co_policy_rels SELECT * FROM co_policy_state WHERE family='relationships' AND k=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,event_peer)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  sqlite3_finalize(q);q=NULL;
+ }else if(!EXEC("CREATE TEMP TABLE co_policy_rels AS SELECT * FROM co_policy_state r WHERE family='relationships' AND EXISTS(SELECT 1 FROM rt10_query t WHERE rt10_token_hit(json_extract(r.val,'$.display_name'),t.word))"))goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_extract(val,'$.trust'),json_extract(val,'$.reliability') FROM co_policy_rels ORDER BY json_extract(val,'$.updated_tick') DESC,first_seq,first_pos",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   double trust=sqlite3_column_double(q,0)-.5,reliability=sqlite3_column_double(q,1)-.5,pos,neg;
@@ -129,6 +137,7 @@ static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned 
  sqlite3_str_appendall(out,",\"clipping\":{\"family\":[-0.05,0.05],\"aggregate\":[-0.12,0.12]},\"normalization\":{\"method\":\"positive_floor_then_sum_to_one\",\"positive_floor\":1e-9,\"pre_normalization\":");bridge_vector(out,pre);
  sqlite3_str_appendf(out,",\"denominator\":%!.17g}",sum);
  if(weather)sqlite3_str_appendf(out,",\"lab_experiment_weather\":{\"modulation_consumed\":[\"exploration_bias\",\"decay_multiplier\"],\"exploration_delta\":%!.17g,\"relative_memory_retention\":%!.17g,\"not_subject_visible\":true}",delta,mod[3]);
+ if(event_peer){sqlite3_str_appendall(out,",\"authenticated_event_peer_id\":");if(!hearing_json_text(out,(const unsigned char*)event_peer,strlen(event_peer)))goto done;}
  sqlite3_str_appendchar(out,1,'}');
  if(deliberate==1){
   sqlite3_str_appendf(out,",\"selected_action\":\"%s\"",names[winner]);
@@ -140,7 +149,7 @@ static int co_policy_core_snapshot(sqlite3 *db,const Boundary *b,const unsigned 
  done:sqlite3_finalize(q);sqlite3_finalize(v);minimus_fp_free(fp);if(out)sqlite3_free(sqlite3_str_finish(out));sqlite3_free(json);return ok;
 }
 /* Other callers always construct a fresh snapshot. No cross-tick cache. */
-static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled){return co_policy_core_snapshot(db,b,text,length,result,deliberate,weather_enabled,0);}
+static int co_policy_core_mode(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled){return co_policy_core_snapshot(db,b,text,length,result,deliberate,weather_enabled,0,NULL);}
 static int co_policy_core(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate){return co_policy_core_mode(db,b,text,length,result,deliberate,1);}
 static int co_neutral_policy(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result){return co_policy_core(db,b,text,length,result,0);}
 static int co_waking_policy(sqlite3 *db,const Boundary *b,char **result){return co_policy_core(db,b,(const unsigned char*)"",0,result,1);}

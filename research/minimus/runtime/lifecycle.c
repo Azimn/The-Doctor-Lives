@@ -338,6 +338,9 @@ int MINIMUS_CLI_ENTRY(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Curr
  else if(!strcmp(cmd,"certified-social")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-appraise")&&argc==10){certified=1;mutating=1;if(!read_file(argv[7],&input,16384)||!read_file(argv[8],&appraisal,1024))goto done;}
  else if(!strcmp(cmd,"certified-tower-social")&&argc==12){certified=1;mutating=1;if(!read_file(argv[8],&input,2000)||!read_file(argv[11],&appraisal,1024))goto done;}
+#ifdef MINIMUS_EXPERIMENT_AUTHORED_VISITOR
+ else if(!strcmp(cmd,"certified-tower-authored-visitor")&&argc==11){certified=1;mutating=1;if(!read_file(argv[7],&input,2000)||!read_file(argv[10],&appraisal,1024))goto done;}
+#endif
  else if(!strcmp(cmd,"certified-tower-outcome")&&argc==12){certified=1;mutating=1;if(!read_file(argv[8],&input,2000))goto done;}
  else if(!strcmp(cmd,"certified-tower-sense")&&argc==10){certified=1;mutating=1;if(!read_file(argv[8],&input,2000))goto done;}
  else if(!strcmp(cmd,"certified-sense")&&argc==9){certified=1;mutating=1;if(!read_file(argv[7],&input,16384))goto done;}
@@ -362,7 +365,7 @@ int MINIMUS_CLI_ENTRY(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Curr
  /* P99-style disk-backed scratch rather than a second in-memory archive.
   * Set before BEGIN; SQLite cache_size is a suggested page-cache budget,
   * not a hard limit on process memory. Never discard candidates to fit. */
- if(!strcmp(cmd,"certified-hear-ack")||!strcmp(cmd,"certified-tower-expression-ack")||!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-tower-social")||!strcmp(cmd,"certified-tower-outcome")||!strcmp(cmd,"certified-tower-sense")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-tower-situated")||!strcmp(cmd,"certified-situated")){
+ if(!strcmp(cmd,"certified-hear-ack")||!strcmp(cmd,"certified-tower-expression-ack")||!strcmp(cmd,"policy-bridge")||!strcmp(cmd,"think-tick")||!strcmp(cmd,"live-run")||!strcmp(cmd,"certified-tower-social")||!strcmp(cmd,"certified-tower-authored-visitor")||!strcmp(cmd,"certified-tower-outcome")||!strcmp(cmd,"certified-tower-sense")||!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")||!strcmp(cmd,"certified-think-tick")||!strcmp(cmd,"certified-live-run")||!strcmp(cmd,"certified-sleep")||!strcmp(cmd,"certified-reflect")||!strcmp(cmd,"certified-weather-start")||!strcmp(cmd,"certified-weather-preview")||!strcmp(cmd,"certified-tower-situated")||!strcmp(cmd,"certified-situated")){
   if(sqlite3_compileoption_used("TEMP_STORE=3")||!EXEC("PRAGMA temp_store=FILE;PRAGMA main.cache_size=-2048;PRAGMA temp.cache_size=-1024"))goto done;
  }
  if(!EXEC("PRAGMA foreign_keys=ON")||(mutating&&!EXEC("PRAGMA synchronous=FULL"))||!EXEC(mutating?"BEGIN IMMEDIATE":"BEGIN")||!(certified?co_quiet_boundary(db,&b):boundary(db,&b)))goto done;
@@ -405,7 +408,10 @@ int MINIMUS_CLI_ENTRY(int argc,char **argv){sqlite3 *db=NULL;Boundary b={0};Curr
   const HearingCertifiedOps ops={co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition};
   ok=hear_ack_core(db,&c,&b,argv[3],&ops);goto done;
  }
- if(!strcmp(cmd,"certified-tower-social")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[10],argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
+ if(!strcmp(cmd,"certified-tower-social")){if(!strcmp(argv[7],"authored-visitor"))goto done;ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[10],argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
+#ifdef MINIMUS_EXPERIMENT_AUTHORED_VISITOR
+ if(!strcmp(cmd,"certified-tower-authored-visitor")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,&appraisal,argv[9],argv[8],1,"authored-visitor",NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
+#endif
  if(!strcmp(cmd,"certified-tower-outcome")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],argv[10],argv[11],co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"certified-tower-sense")){ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,NULL,NULL,argv[9],1,argv[7],NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}
  if(!strcmp(cmd,"certified-sense")||!strcmp(cmd,"certified-appraise")||!strcmp(cmd,"certified-social")){int social=!strcmp(cmd,"certified-social"),app=social||!strcmp(cmd,"certified-appraise");ok=sensory_ingress_core(db,&c,&b,argv[3],argv[4],argv[5],argv[6],&input,app?&appraisal:NULL,social?argv[9]:NULL,argv[social?10:app?9:8],1,NULL,NULL,NULL,co_quiet_boundary,co_sensory_history,co_ingress_needs,co_event_cognition,co_weather_apply);goto done;}

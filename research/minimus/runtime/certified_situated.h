@@ -226,8 +226,273 @@ static int co_tower_topical(sqlite3 *db,const char *policy,sqlite3_int64 wake,sq
  done:sqlite3_finalize(q);return ok;
 }
 #endif
+
+#if defined(MINIMUS_EXPERIMENT_AUTHORED_VISITOR) && defined(MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION)
+/* Bounded purpose-response family from the existing topic/rejoinder mechanism.
+ * Recognizes only an owned single direct statement; no belief in testimony,
+ * no laboratory access, and no new reason to select conversation. */
+/* Rejoinder context is earned by actual acknowledged speech, not a planned reply.
+ * Require the latest public utterance, its exact self-hearing/request and the
+ * original owned visitor event. Bound the interval and reject intervening
+ * authored visitor input; no extra state is needed. */
+static int co_delivered_visit_context(sqlite3 *db,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,const char *same_body,int *found){
+ sqlite3_stmt *q=NULL;int rc,ok=0;char digest[65];const char *opening=same_body?"A result obtained by accident is a curiosity. Obtained twice, it begins to be science.":"My experiments? Very well. What precisely interests you?";
+ *found=0;
+ if(last_public<=0||last_public>=wake||wake-last_public>8)return 1;
+ hex_digest((const unsigned char*)opening,strlen(opening),digest);
+ if(sqlite3_prepare_v2(db,
+ "SELECT p.delivery_key FROM main.emissions p"
+ " JOIN main.meta i ON i.key='expression:tower-intent:'||substr(p.delivery_key,length('tower-conversation:')+1)"
+ " JOIN main.memories m ON m.source='local-emission:'||p.delivery_key"
+ " JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
+ " JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(p.delivery_key,length('tower-conversation:')+1)"
+ " JOIN main.memories h ON h.id=json_extract(i.value,'$.grounded_visitor.memory_id')"
+ " JOIN temp.rt10_memory_owned ho ON ho.id=h.id JOIN main.events he ON he.id=h.source_event_id"
+ " WHERE p.delivery_key LIKE 'tower-conversation:%' AND p.state='acknowledged' AND p.sink_id='local-written-transcript'"
+ " AND p.content=?1 AND p.content_sha256=?2 AND p.before_tick+1=?3"
+ " AND m.active=1 AND m.external=0 AND m.kind='confirmed_written_utterance' AND m.evidence_class='lived_runtime_memory'"
+ " AND m.created_tick=?3 AND e.tick=?3 AND e.source=m.source AND e.kind=m.kind AND e.external=0"
+ " AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text AND m.text=?4||p.content||?5"
+ " AND r.prior_tick=p.before_neural_tick AND r.final_tick=p.before_neural_tick+1"
+ " AND json_extract(i.value,'$.intent')=?7 AND json_extract(i.value,'$.status')='resolved'"
+ " AND json_extract(i.value,'$.delivery_key')=p.delivery_key AND json_extract(i.value,'$.content_sha256')=p.content_sha256"
+ " AND json_extract(i.value,'$.resolved_tick')=?3 AND json_extract(i.value,'$.self_heard_memory_id')=m.id"
+ " AND json_extract(i.value,'$.self_heard_event_id')=e.id"
+ " AND h.active=1 AND h.external=0 AND he.external=0 AND h.kind='social' AND he.kind=h.kind"
+ " AND h.evidence_class='lived_runtime_memory' AND he.evidence_class=h.evidence_class"
+ " AND he.source=h.source AND he.tick=h.created_tick AND h.created_tick<p.before_tick"
+ " AND json_extract(i.value,'$.grounded_visitor.event_id')=he.id"
+ " AND json_extract(i.value,'$.grounded_visitor.source_tick')=h.created_tick"
+ " AND json_extract(i.value,'$.grounded_visitor.authority')='lexical_only'"
+ " AND json_extract(i.value,'$.grounded_visitor.statement_truth_verified')=0"
+ " AND substr(h.source,1,length('virtual-world:small-tower:'||?6||':authored-visitor:'))='virtual-world:small-tower:'||?6||':authored-visitor:'"
+ " AND json_extract(he.payload_json,'$.actor')='Rosa Brandl' AND json_extract(he.payload_json,'$.text')=h.text"
+ " AND (?8 IS NULL OR h.text=?8)"
+ " AND NOT EXISTS(SELECT 1 FROM json_each(h.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))",
+ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,opening)||!TEXT(2,digest)||!INT(3,last_public)||!TEXT(4,hearing_prefix)||!TEXT(5,hearing_end)||!TEXT(6,epoch)||!TEXT(7,same_body?"visitor_method_rejoinder":"visitor_purpose_followup")||!TEXT(8,same_body))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){*found=1;rc=sqlite3_step(q);if(rc==SQLITE_ROW){*found=0;while(rc==SQLITE_ROW)rc=sqlite3_step(q);}}
+ ok=rc==SQLITE_DONE;
+ done:sqlite3_finalize(q);return ok;
+}
+static int co_authored_visit_purpose(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,int *found){
+ sqlite3_stmt *q=NULL;int rc,ok=0,method=0,intervening=0,changed=0;char hash[65];
+ const char *method_body=NULL;
+ const char *method_forms[]={
+ "I heard Rosa Brandl say, \xe2\x80\x9c""I am interested in your methods.\xe2\x80\x9d",
+ "I heard Rosa Brandl say, \xe2\x80\x9c""Your methods interest me.\xe2\x80\x9d",
+ "I heard Rosa Brandl say, \xe2\x80\x9c""I should like to understand your methods.\xe2\x80\x9d"};
+ const char *enabled=getenv("MINIMUS_EXPERIMENT_TOWER_VISIT_PURPOSE");
+ *found=0;if(!enabled||strcmp(enabled,"1"))return 1;
+ if(sqlite3_prepare_v2(db,
+ "SELECT m.text,json_extract(h.value,'$.content_sha256'),(SELECT count(*) FROM main.memories intervening JOIN temp.rt10_memory_owned io ON io.id=intervening.id WHERE intervening.kind='social' AND intervening.active=1 AND intervening.created_tick>?3 AND intervening.created_tick<m.created_tick AND substr(intervening.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:'),(SELECT count(*) FROM main.memories intervening JOIN temp.rt10_memory_owned io ON io.id=intervening.id WHERE intervening.kind='social' AND intervening.active=1 AND intervening.created_tick>?3 AND intervening.created_tick<m.created_tick AND substr(intervening.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:' AND intervening.text<>m.text) FROM main.policy_decisions p"
+ " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')"
+ " JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
+ " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id"
+ " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse'"
+ " AND json_extract(p.state_pressure_json,'$.social_context.statement_truth_verified')=0"
+ " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind"
+ " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
+ " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 AND m.created_tick>?3 AND m.created_tick>=?2-4"
+ " AND substr(m.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:'"
+ " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')='Rosa Brandl'"
+ " AND json_extract(h.value,'$.actor')='Rosa Brandl' AND json_extract(h.value,'$.memory_id')=m.id"
+ " AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.source')=m.source"
+ " AND json_extract(h.value,'$.tick')=e.tick AND json_extract(h.value,'$.status')='segmented'"
+ " AND json_extract(h.value,'$.authority')='lexical_only' AND json_array_length(h.value,'$.spans')=1"
+ " AND json_extract(h.value,'$.spans[0].flags')=2 AND json_extract(h.value,'$.spans[0].offset')=0"
+ " AND json_extract(h.value,'$.spans[0].length')=length(CAST(m.text AS BLOB))"
+ " AND NOT EXISTS(SELECT 1 FROM main.meta i WHERE i.key='expression:event-intent:'||e.id)"
+ " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))",
+ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||!TEXT(4,epoch))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  const char *body=col_text(q,0),*digest=col_text(q,1);
+  if(body&&digest&&(!strcmp(body,"I heard Rosa Brandl say, \xe2\x80\x9c""I came to see your experiments.\xe2\x80\x9d")||
+       !strcmp(body,"I heard Rosa Brandl say, \xe2\x80\x9c""I have come to see your experiments.\xe2\x80\x9d")||
+       !strcmp(body,"I heard Rosa Brandl say, \xe2\x80\x9c""I came to hear about your experiments.\xe2\x80\x9d"))){
+    hex_digest((const unsigned char*)body,strlen(body),hash);
+    if(!strcmp(hash,digest))*found=1;
+  }
+  if(body&&digest){
+   int j;const char *flag=getenv("MINIMUS_EXPERIMENT_TOWER_METHOD_REJOINDER");
+   for(j=0;j<3;j++)if(!strcmp(body,method_forms[j])){
+    hex_digest((const unsigned char*)body,strlen(body),hash);
+    if(flag&&!strcmp(flag,"1")&&!strcmp(hash,digest)){
+     method=1;method_body=method_forms[j];
+     intervening=sqlite3_column_int(q,2);changed=sqlite3_column_int(q,3);
+    }
+    break;
+   }
+  }
+  rc=sqlite3_step(q);
+ }
+ ok=rc==SQLITE_DONE;
+ if(ok&&method){
+  int previous=0;
+  if(intervening==0){
+   if(!co_delivered_visit_context(db,epoch,wake,last_public,NULL,&previous))ok=0;
+   else if(previous)*found=2;
+  }
+  /* Exact repetition of a delivered method response is not a reason to
+   * greet the same visitor again. A different intervening statement ends
+   * this narrow suppression, as does a newer delivered public utterance. */
+  if(ok&&*found!=2&&changed==0){
+   const char *quiet=getenv("MINIMUS_EXPERIMENT_TOWER_METHOD_QUIET_REPEAT");
+   if(quiet&&!strcmp(quiet,"1")){
+    if(!co_delivered_visit_context(db,epoch,wake,last_public,method_body,&previous))ok=0;
+    else if(previous)*found=3;
+   }
+  }
+ }
+ done:sqlite3_finalize(q);return ok;
+}
+/* TRAINS-inspired local grounding: a fragment contributes to the immediately
+ * preceding delivered clarification, not to an arbitrary similar memory.
+ * Only a small authored fragment vocabulary is qualified here. No stance
+ * or agreement is inferred from a topic alone. A claim after the delivered
+ * argument request is attributed testimony, and motivates a demand for
+ * evidence, never an adopted belief. */
+/* Deliberately small compositional reported-claim recognizer. The subject,
+ * reporting verb, and proposition are independent choices. It consumes the
+ * entire authored event; no substring match or inferred speaker stance. */
+static int co_galvanism_claim(const char *body){
+ static const char prefix[]="I heard Rosa Brandl say, “";
+ static const char *subjects[]={"He ","Henry "};
+ static const char *verbs[]={"believes that ","maintains that "};
+ static const char *claims[]={"electricity is the source of life.”","electricity alone creates life.”"};
+ size_t j,k,n;
+ if(!body||strncmp(body,prefix,sizeof prefix-1))return 0;
+ body+=sizeof prefix-1;
+ for(j=0;j<sizeof subjects/sizeof *subjects;j++){
+  size_t subj=strlen(subjects[j]);
+  if(strncmp(body,subjects[j],subj))continue;
+  for(k=0;k<sizeof verbs/sizeof *verbs;k++){
+   size_t verb=strlen(verbs[k]);
+   if(strncmp(body+subj,verbs[k],verb))continue;
+   for(n=0;n<sizeof claims/sizeof *claims;n++)
+    if(!strcmp(body+subj+verb,claims[n]))return 1;
+  }
+ }
+ return 0;
+}
+/* Whole-event reported lack of proof, composable actor, observation and
+ * evidence clauses. Positive evidence, quoted or compound reports do not
+ * use this response. The underlying testimony remains unverified. */
+static int co_galvanism_no_evidence(const char *body){
+ static const char prefix[]="I heard Rosa Brandl say, “";
+ static const char *subjects[]={"He ","Henry "};
+ static const char *observations[]={"showed me the apparatus ","described the apparatus "};
+ static const char *outcomes[]={"but gave me no proof.”","but offered no evidence.”"};
+ size_t j,k,n;
+ if(!body||strncmp(body,prefix,sizeof prefix-1))return 0;
+ body+=sizeof prefix-1;
+ for(j=0;j<sizeof subjects/sizeof *subjects;j++){
+  size_t subj=strlen(subjects[j]);
+  if(strncmp(body,subjects[j],subj))continue;
+  for(k=0;k<sizeof observations/sizeof *observations;k++){
+   size_t obs=strlen(observations[k]);
+   if(strncmp(body+subj,observations[k],obs))continue;
+   for(n=0;n<sizeof outcomes/sizeof *outcomes;n++)
+    if(!strcmp(body+subj+obs,outcomes[n]))return 1;
+  }
+ }
+ return 0;
+}
+static int co_agreement_fragment(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,int proposition,int *found){
+ sqlite3_stmt *q=NULL;int rc,ok=0;char digest[65],opening_hash[65],topic_hash[65],*query=NULL;
+ const char *topic="I heard Rosa Brandl say, “About the use of galvanism.”";
+ const char *flag=getenv(proposition==2?"MINIMUS_EXPERIMENT_TOWER_AGREEMENT_EVIDENCE":proposition?"MINIMUS_EXPERIMENT_TOWER_AGREEMENT_PROPOSITION":"MINIMUS_EXPERIMENT_TOWER_AGREEMENT_FRAGMENT");
+ const char *opening=proposition==2?"A proposition, not a demonstration. I should like to see the evidence.":proposition?"Very well. What is the argument, precisely?":co_reply_clarification_text;
+ *found=0;
+ if(!flag||strcmp(flag,"1")||last_public<=0||last_public>=wake||wake-last_public>8)return 1;
+ hex_digest((const unsigned char*)opening,strlen(opening),opening_hash);
+ hex_digest((const unsigned char*)topic,strlen(topic),topic_hash);
+ const char *head=
+ "SELECT m.text,json_extract(h.value,'$.content_sha256'),original.text,json_extract(oh.value,'$.content_sha256') FROM main.policy_decisions p"
+ " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')"
+ " JOIN temp.rt10_memory_owned mo ON mo.id=m.id JOIN main.events e ON e.id=m.source_event_id"
+ " JOIN main.meta h ON h.key='expression:heard-moves:'||m.id"
+ " JOIN main.emissions a ON a.before_tick+1=?3 AND a.state='acknowledged' AND a.sink_id='local-written-transcript'"
+ " JOIN main.meta i ON i.key='expression:tower-intent:'||substr(a.delivery_key,length('tower-conversation:')+1)"
+ " JOIN main.minimus_native_requests nr ON nr.id='tower-expression:'||substr(a.delivery_key,length('tower-conversation:')+1)"
+ " JOIN main.memories spoken ON spoken.source='local-emission:'||a.delivery_key"
+ " JOIN temp.rt10_memory_owned so ON so.id=spoken.id JOIN main.events se ON se.id=spoken.source_event_id"
+ " JOIN main.memories original ON original.id=json_extract(i.value,CASE WHEN ?9 THEN '$.grounded_visitor.memory_id' ELSE '$.reply_candidate.memory_id' END)"
+ " JOIN temp.rt10_memory_owned oo ON oo.id=original.id JOIN main.events oe ON oe.id=original.source_event_id"
+ " LEFT JOIN main.meta oi ON oi.key='expression:event-intent:'||oe.id"
+ " LEFT JOIN main.meta oh ON oh.key='expression:heard-moves:'||original.id"
+ " WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse'"
+ " AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='social' AND e.kind=m.kind"
+ " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.tick=m.created_tick"
+ " AND m.created_tick>?3 AND m.created_tick<?2 AND m.created_tick>=?2-4"
+ " AND substr(m.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:'"
+ " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')='Rosa Brandl'"
+ " AND json_extract(h.value,'$.memory_id')=m.id AND json_extract(h.value,'$.event_id')=e.id AND json_extract(h.value,'$.actor')='Rosa Brandl'"
+ " AND json_extract(h.value,'$.source')=m.source AND json_extract(h.value,'$.tick')=m.created_tick AND json_extract(h.value,'$.status')='segmented' AND json_extract(h.value,'$.authority')='lexical_only'"
+;
+ const char *tail=
+ " AND a.delivery_key LIKE 'tower-conversation:%' AND a.content=?5 AND a.content_sha256=?6"
+ " AND nr.prior_tick=a.before_neural_tick AND nr.final_tick=a.before_neural_tick+1"
+ " AND spoken.active=1 AND spoken.external=0 AND se.external=0 AND spoken.kind='confirmed_written_utterance' AND se.kind=spoken.kind"
+ " AND spoken.evidence_class='lived_runtime_memory' AND se.evidence_class=spoken.evidence_class AND se.source=spoken.source AND se.tick=?3 AND spoken.created_tick=?3"
+ " AND json_extract(se.payload_json,'$.text')=spoken.text AND spoken.text=?7||a.content||?8"
+ " AND json_extract(i.value,'$.intent')=CASE WHEN ?9=2 THEN 'agreement_proposition_rejoinder' WHEN ?9=1 THEN 'agreement_fragment_rejoinder' ELSE 'agreement_clarification_reply' END AND json_extract(i.value,'$.status')='resolved'"
+ " AND json_extract(i.value,'$.delivery_key')=a.delivery_key AND json_extract(i.value,'$.content_sha256')=a.content_sha256"
+ " AND json_extract(i.value,'$.resolved_tick')=?3 AND json_extract(i.value,'$.self_heard_memory_id')=spoken.id AND json_extract(i.value,'$.self_heard_event_id')=se.id"
+ " AND original.active=1 AND original.external=0 AND oe.external=0 AND original.kind='social' AND oe.kind=original.kind"
+ " AND original.evidence_class='lived_runtime_memory' AND oe.evidence_class=original.evidence_class AND oe.source=original.source AND oe.tick=original.created_tick AND original.created_tick<a.before_tick"
+ " AND substr(original.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:'"
+ " AND json_extract(oe.payload_json,'$.text')=original.text AND json_extract(oe.payload_json,'$.actor')='Rosa Brandl'"
+ " AND ((?9=0"
+ " AND json_extract(i.value,'$.reply_candidate.actor')='Rosa Brandl' AND json_extract(i.value,'$.reply_candidate.event_id')=oe.id"
+ " AND json_extract(oi.value,'$.event_id')=oe.id AND json_extract(oi.value,'$.memory_id')=original.id AND json_extract(oi.value,'$.actor')='Rosa Brandl'"
+ " AND json_extract(oi.value,'$.content_sha256')=json_extract(i.value,'$.reply_candidate.content_sha256') AND json_extract(oi.value,'$.intent')='consider_reply'"
+ " AND json_extract(oi.value,'$.status')='responded' AND json_extract(oi.value,'$.answer_outcome')='not_established' AND json_extract(oi.value,'$.reply_delivery_key')=a.delivery_key"
+ " AND json_extract(oi.value,'$.reply_memory_id')=spoken.id AND json_extract(oi.value,'$.reply_event_id')=se.id AND json_extract(oi.value,'$.resolved_tick')=?3"
+ " ) OR (?9<>0 AND (?9=2 OR original.text=?10)"
+ " AND json_extract(i.value,'$.grounded_visitor.event_id')=oe.id AND json_extract(i.value,'$.grounded_visitor.source_tick')=original.created_tick"
+ " AND json_extract(i.value,'$.grounded_visitor.authority')='lexical_only' AND json_extract(i.value,'$.grounded_visitor.statement_truth_verified')=0"
+ " AND json_extract(oh.value,'$.memory_id')=original.id AND json_extract(oh.value,'$.event_id')=oe.id AND json_extract(oh.value,'$.actor')='Rosa Brandl'"
+ " AND json_extract(oh.value,'$.source')=original.source AND json_extract(oh.value,'$.tick')=original.created_tick AND json_extract(oh.value,'$.status')='segmented' AND json_extract(oh.value,'$.authority')='lexical_only'"
+ " AND (?9=2 OR json_extract(oh.value,'$.content_sha256')=?11)))"
+ " AND NOT EXISTS(SELECT 1 FROM main.memories between_turns JOIN temp.rt10_memory_owned bo ON bo.id=between_turns.id WHERE between_turns.kind='social' AND between_turns.active=1 AND between_turns.created_tick>?3 AND between_turns.created_tick<m.created_tick AND substr(between_turns.source,1,length('virtual-world:small-tower:'||?4||':authored-visitor:'))='virtual-world:small-tower:'||?4||':authored-visitor:')"
+ " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))"
+ " AND NOT EXISTS(SELECT 1 FROM json_each(original.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))";
+ query=sqlite3_mprintf("%s%s",head,tail);
+ if(!query||sqlite3_prepare_v2(db,query,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||!TEXT(4,epoch)||!TEXT(5,opening)||!TEXT(6,opening_hash)||!TEXT(7,hearing_prefix)||!TEXT(8,hearing_end)||!INT(9,proposition)||!TEXT(10,topic)||!TEXT(11,topic_hash))goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  const char *body=col_text(q,0),*hash=col_text(q,1);
+  if(body&&hash&&((!proposition&&(!strcmp(body,"I heard Rosa Brandl say, “About the use of galvanism.”")||
+                  !strcmp(body,"I heard Rosa Brandl say, “About the laboratory.”")||
+                  !strcmp(body,"I heard Rosa Brandl say, “About the experiments.”")))||
+                  (proposition==1&&co_galvanism_claim(body))||
+                  (proposition==2&&co_galvanism_no_evidence(body)))){
+    int prior_ok=1;
+    if(proposition==2){
+     const char *prior=col_text(q,2),*prior_hash=col_text(q,3);
+     prior_ok=0;
+     if(prior&&prior_hash&&co_galvanism_claim(prior)){
+      hex_digest((const unsigned char*)prior,strlen(prior),digest);
+      prior_ok=!strcmp(digest,prior_hash);
+     }
+    }
+    hex_digest((const unsigned char*)body,strlen(body),digest);
+    if(prior_ok&&!strcmp(digest,hash))*found=1;
+  }
+  rc=sqlite3_step(q);
+  if(rc==SQLITE_ROW){*found=0;while(rc==SQLITE_ROW)rc=sqlite3_step(q);}
+ }
+ ok=rc==SQLITE_DONE;
+ done:sqlite3_finalize(q);sqlite3_free(query);return ok;
+}
+#endif
 static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0,repeat_quiet=0;
+#ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
+ int method_quiet=0;
+#endif
  sqlite3_int64 last_public=0;TxEpisode activity={0};const char *report=NULL;
  const char *intent="question",*text="Good day. What brings you to the tower today?";
  /* Initiate a public question on the first neutral conversational opportunity.
@@ -243,7 +508,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
  }
  /* A selected conversation can acknowledge the current authenticated
   * physical condition without disclosing private thoughts. */
- if(sqlite3_prepare_v2(db,"SELECT (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0,instr('. '||trim(m.text)||' ','. I am getting tired. ')>0 AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0,instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0,instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0 AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0 FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND m.created_tick=?2 AND e.tick=?2 AND e.source=m.source AND e.external=0 AND e.kind=m.kind AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT (trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I feel worn out and find it hard to concentrate. ')>0) AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0,instr('. '||trim(m.text)||' ','. I am getting tired. ')>0 AND instr('. '||trim(m.text)||' ','. I am not tired. ')=0,instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0,instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0 AND instr('. '||trim(m.text)||' ','. I am not hungry. ')=0 FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE p.id=?1 AND p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.kind='virtual_world_observation' AND m.created_tick=?2 AND e.tick=?2 AND e.source=m.source AND e.external=0 AND e.kind=m.kind AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  /* Corpus uses these same observed conditions in native regulation.
   * Express only an authenticated present condition, never inferred hunger
   * from a dream, prior memory, visitor identity or private thought. */
@@ -275,6 +540,31 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   }
  }
 #endif
+
+#if defined(MINIMUS_EXPERIMENT_AUTHORED_VISITOR) && defined(MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION)
+ if(!repeat_quiet&&(!strcmp(intent,"question")||!strcmp(intent,"greeting"))){
+  int purpose=0;
+  if(!co_authored_visit_purpose(db,policy,epoch,wake,last_public,&purpose))goto done;
+  if(purpose==1){intent="visitor_purpose_followup";text="My experiments? Very well. What precisely interests you?";}
+  if(purpose==2){intent="visitor_method_rejoinder";text="A result obtained by accident is a curiosity. Obtained twice, it begins to be science.";}
+  if(purpose==3){repeat_quiet=1;method_quiet=1;}
+  if(!purpose){
+   int fragment=0;
+   if(!co_agreement_fragment(db,policy,epoch,wake,last_public,0,&fragment))goto done;
+   if(fragment){intent="agreement_fragment_rejoinder";text="Very well. What is the argument, precisely?";}
+   else {
+    int claim=0;
+    if(!co_agreement_fragment(db,policy,epoch,wake,last_public,1,&claim))goto done;
+    if(claim){intent="agreement_proposition_rejoinder";text="A proposition, not a demonstration. I should like to see the evidence.";}
+    else {
+     int evidence=0;
+     if(!co_agreement_fragment(db,policy,epoch,wake,last_public,2,&evidence))goto done;
+     if(evidence){intent="agreement_evidence_rejoinder";text="An apparatus is a beginning, not a conclusion.";}
+    }
+   }
+  }
+ }
+#endif
  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
  if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
@@ -290,7 +580,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
 #ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
  /* This is evidence custody, not permission to admit the testimony as truth.
   * Set it only for the responder that just verified this policy's source. */
- if(!strcmp(intent,"attributed_rejoinder")){
+ if(!strcmp(intent,"attributed_rejoinder")||!strcmp(intent,"visitor_purpose_followup")||!strcmp(intent,"visitor_method_rejoinder")||!strcmp(intent,"agreement_fragment_rejoinder")||!strcmp(intent,"agreement_proposition_rejoinder")||!strcmp(intent,"agreement_evidence_rejoinder")){
   sqlite3_finalize(q);q=NULL;
   if(sqlite3_prepare_v2(db,
    "UPDATE main.meta AS intent SET value=json_set(value,'$.grounded_visitor',"
@@ -298,8 +588,8 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
    " 'authority','lexical_only','statement_truth_verified',json('false'))"
    " FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id')"
    " WHERE p.id=?1 AND p.tick=?2)) WHERE key='expression:tower-intent:'||?1"
-   " AND json_extract(value,'$.status')='prepared' AND json_extract(value,'$.intent')='attributed_rejoinder'",
-   -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+   " AND json_extract(value,'$.status')='prepared' AND json_extract(value,'$.intent')=?3",
+   -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!TEXT(3,intent)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  }
 #endif
  /* Bind only the exact owned encounter selected by the situated policy.
@@ -342,6 +632,12 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
  ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,repeat_quiet)||!INT(4,last_public)||!TEXT(5,epoch)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  /* PHASE141_REPLY_CANDIDATE_END */
  if(sqlite3_changes(db)==1){sqlite3_finalize(q);q=NULL;if(!co_reply_realize(db,policy,key))goto done;}
+#ifdef MINIMUS_EXPERIMENT_AUTHORED_VISITOR
+ else if(!repeat_quiet){
+  int deferred=0;sqlite3_finalize(q);q=NULL;
+  if(!co_deferred_prepare(db,policy,key,epoch,wake,last_public,&deferred))goto done;
+ }
+#endif
 #ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
  else if(repeat_quiet){
   sqlite3_finalize(q);q=NULL;
@@ -355,6 +651,10 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   sqlite3_finalize(q);q=NULL;
   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES('expression:tower-withheld:'||?1,'already_acknowledged_testimony')",-1,&q,NULL)!=SQLITE_OK||
      !TEXT(1,policy)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  if(method_quiet){
+   sqlite3_finalize(q);q=NULL;
+   if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-withheld-context:'||p.id,json_object('kind','method_exact_repeat','selected_memory_id',m.id,'selected_event_id',m.source_event_id,'prior_public_tick',?3,'authority','lexical_only','statement_truth_verified',json('false')) FROM main.policy_decisions p JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') WHERE p.id=?1 AND p.tick=?2",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  }
  }
 #endif
  ok=1;
@@ -380,7 +680,7 @@ static int co_expression_intention(sqlite3 *db,const char *policy,const char *ke
  }
  if(sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
- if(!co_reply_intention(db,policy,key,receipt,state,memory,event))goto done;
+ if(!co_reply_intention(db,policy,key,receipt,state,memory,event)||!co_deferred_ack(db,policy,key,receipt,state,memory,event))goto done;
  if(state==1&&memory&&event){
   if(receipt->tick>=LLONG_MAX-1||sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.status','resolved','$.self_heard_memory_id',?2,'$.self_heard_event_id',?3,'$.resolved_tick',?4) WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,memory)||!TEXT(3,event)||!INT(4,receipt->tick+1)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  }
@@ -714,6 +1014,11 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
  * Keep the actual utterance out of the cue. */
 static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
+ char *authored_prefix=NULL;
+#ifdef MINIMUS_EXPERIMENT_AUTHORED_VISITOR
+ authored_prefix=sqlite3_mprintf("virtual-world:small-tower:%s:authored-visitor:",epoch);
+ if(!authored_prefix)goto done;
+#endif
 #ifdef MINIMUS_EXPERIMENT_TOWER_SPEECH_PROJECTION
  const char *switch_value=getenv("MINIMUS_EXPERIMENT_PREFER_HEARD_CONTEXT");
  int prefer=switch_value&&!strcmp(switch_value,"1");
@@ -728,7 +1033,7 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " WHERE m.kind='social' AND e.kind=m.kind AND m.active=1 AND m.external=0 AND e.external=0"
  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
- " AND substr(m.source,1,length(?1))=?1 AND json_extract(e.payload_json,'$.text')=m.text"
+ " AND (substr(m.source,1,length(?1))=?1 OR (?5 IS NOT NULL AND substr(m.source,1,length(?5))=?5)) AND json_extract(e.payload_json,'$.text')=m.text"
  " AND json_type(e.payload_json,'$.actor')='text'"
  " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
  " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
@@ -744,7 +1049,7 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " SELECT 1 FROM positions WHERE pos>0"
  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_int(q,4,prefer)!=SQLITE_OK)goto done;
+ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_int(q,4,prefer)!=SQLITE_OK||sqlite3_bind_text(q,5,authored_prefix,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
@@ -778,7 +1083,7 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
   if(rr!=SQLITE_DONE||sqlite3_reset(r)!=SQLITE_OK)goto done;
  }
  ok=rc==SQLITE_DONE;
- done:sqlite3_finalize(q);sqlite3_finalize(r);sqlite3_free(prefix);return ok;
+ done:sqlite3_finalize(q);sqlite3_finalize(r);sqlite3_free(prefix);sqlite3_free(authored_prefix);return ok;
 }
 
 #include "certified_prospective.h"
@@ -893,7 +1198,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
    /* State, fixed cue dictionary and shared direct ranking are identical
      * for every offer in this transaction; keep only those three tables.
      * The digest check below still guards the complete persistent state. */
-    assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,1);
+    assessed=co_policy_core_snapshot(db,&mid,(const unsigned char*)offer_context,strlen(offer_context),&appraisal,2,1,1,NULL);
    sqlite3_free(offer_context);if(!assessed)goto done;
   }
   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.action_scores.'||?3),max(json_extract(?2,'$.state_pressure.families.commitments.'||?3),json_extract(?2,'$.state_pressure.families.commitments.persist'))+json_extract(?2,'$.state_pressure.families.history.'||?3)+json_extract(?2,'$.state_pressure.families.relationships.'||?3)+json_extract(?2,'$.state_pressure.families.concerns.'||?3)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,abstract)||!TEXT(2,appraisal)||!TEXT(3,t)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,0)==SQLITE_NULL||sqlite3_column_type(q,1)==SQLITE_NULL)goto done;

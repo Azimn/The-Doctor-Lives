@@ -196,7 +196,11 @@ static int co_event_cognition(sqlite3 *db,Current *c,sqlite3_int64 tick,const un
  if(*thought){
   if(!(query=sqlite3_mprintf("%.*s",(int)n,text)))goto done;
   hex_digest((const unsigned char*)evt,strlen(evt),hash);
-  if(!co_context_think(db,c,tick,rev,query,"event",hash,stamp,projection))goto done;
+  {
+   char peer[81];const char *authenticated_peer=NULL,*enabled=getenv("MINIMUS_EXPERIMENT_EVENT_ACTOR_CONTEXT");
+   if(actor&&direct_question&&enabled&&!strcmp(enabled,"1")){co_peer_slug(actor,peer);authenticated_peer=peer;}
+   if(!co_context_think_actor(db,c,tick,rev,query,"event",hash,stamp,projection,authenticated_peer))goto done;
+  }
   /* Preserve an unresolved communicative opportunity only when the
    * owning Noesis policy actually selected a social approach. No text
    * realization, factual assertion or delivery is authorized here. */

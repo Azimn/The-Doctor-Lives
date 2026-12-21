@@ -78,7 +78,7 @@ static int co_conclave_readings(sqlite3 *db,const char *event,const char *contex
 }
 /* Same owned contextual thought writer for admitted perception and reflection.
  * Caller holds the single transaction and verifies source authority. */
-static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_int64 rev,const char *query,const char *trigger,const char *hash,const HearingTime *stamp,char **projection){
+static int co_context_think_actor(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_int64 rev,const char *query,const char *trigger,const char *hash,const HearingTime *stamp,char **projection,const char *event_peer){
  sqlite3_stmt *q=NULL;Boundary mid={0};void *fp=minimus_fp_new();
  char pid[40],tid[41],aid[43],context_entry[160],status_key[128],query_hash[65],digest[65],check[65];
  char *content=NULL,*selection=NULL,*text=NULL,*context_sha=NULL,*new_selection=NULL;
@@ -97,7 +97,7 @@ static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_in
  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) VALUES(?1,printf('{\"input_sha256\": \"%s\", \"status\": \"pending\"}',?2))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,status_key)||!TEXT(2,query_hash)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  rt_fault(!strcmp(trigger,"event")?"event-thought-context":"reflection-context");
- if(!co_quiet_boundary(db,&mid)||!minimus_state_digest(db,digest)||!co_policy_core(db,&mid,(const unsigned char*)query,strlen(query),&selection,1)||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
+ if(!co_quiet_boundary(db,&mid)||!minimus_state_digest(db,digest)||!co_policy_core_snapshot(db,&mid,(const unsigned char*)query,strlen(query),&selection,1,1,0,event_peer)||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.ipseity_context',json_object('key',?2,'sha256',?3),'$.state_pressure.raw_decision_text_sha256',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection)||!TEXT(2,context_entry)||!TEXT(3,context_sha)||!TEXT(4,query_hash)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(new_selection=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  if(!mn_project(db,&new_selection,query,wake,mn_enabled())||!(text=rt11_thought(db,new_selection,1))||!rt11_audit(db,aid,wake,new_selection,digest,stamp->utc,1,query)||!rt11_persist_thought(db,c,&mid,wake,trigger,pid,tid,new_selection,text,stamp,1,co_append_entry))goto done;
@@ -110,6 +110,9 @@ static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_in
  }
  ok=1;
  done:sqlite3_finalize(q);release_boundary(&mid);minimus_fp_free(fp);sqlite3_free(content);sqlite3_free(selection);sqlite3_free(text);sqlite3_free(context_sha);sqlite3_free(new_selection);return ok;
+}
+static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_int64 rev,const char *query,const char *trigger,const char *hash,const HearingTime *stamp,char **projection){
+ return co_context_think_actor(db,c,wake,rev,query,trigger,hash,stamp,projection,NULL);
 }
 static int co_reflect(sqlite3 *db,Current *c,const Boundary *b,const char *memory,sqlite3_int64 expected){
  sqlite3_stmt *q=NULL;void *fp=NULL;Boundary after={0};HearingTime stamp;

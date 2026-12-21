@@ -105,6 +105,9 @@ int main(int argc,char **argv){
 #ifdef CANDIDATE
  grounded_case("known current fatigue",NULL,1);
  grounded_case("fatigue boundary 1","UPDATE memories SET text='I am in my laboratory. I feel worn out. I see Rosa.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out. I see Rosa.') WHERE id='eo'",1);
+ grounded_case("original provider severe exhaustion","UPDATE memories SET text='I am in my laboratory. I feel worn out and find it hard to concentrate.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out and find it hard to concentrate.') WHERE id='eo'",1);
+ grounded_case("original provider quoted severe exhaustion","UPDATE memories SET text='Rosa said: I feel worn out and find it hard to concentrate.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I feel worn out and find it hard to concentrate.') WHERE id='eo'",0);
+ grounded_case("original provider exhaustion conflict","UPDATE memories SET text='I feel worn out and find it hard to concentrate. I am not tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out and find it hard to concentrate. I am not tired.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 2","UPDATE memories SET text='Rosa said: I feel worn out.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I feel worn out.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 3","UPDATE memories SET text='I feel worn out only in my dreams.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out only in my dreams.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 4","UPDATE memories SET text='I recall the phrase I am getting tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I recall the phrase I am getting tired.') WHERE id='eo'",0);
@@ -131,6 +134,23 @@ int main(int argc,char **argv){
  grounded_case("quoted question","UPDATE meta SET value=json_set(value,'$.question_spans[0].flags',3) WHERE key='expression:event-intent:r'",0);
  grounded_case("contradictory event text","UPDATE events SET payload_json=json_object('text','I feel well.') WHERE id='eo'",0);
  grounded_case("dream not bodily observation","UPDATE memories SET kind='dream' WHERE id='obs';UPDATE events SET kind='dream' WHERE id='eo'",0);
+ {
+  min_receipt rr;sqlite3 *cx=fixture(":memory:",&rr);char *update;
+  hex_digest((const unsigned char*)co_reply_clarification_text,strlen(co_reply_clarification_text),rr.digest);
+  update=sqlite3_mprintf("UPDATE meta SET value=json_set(value,'$.intent','agreement_clarification_reply','$.reply_condition',0,'$.reply_outcome_version',1,'$.content_sha256','%q') WHERE key='expression:tower-intent:p';UPDATE emissions SET content='%q',content_sha256='%q' WHERE delivery_key='k'",rr.digest,co_reply_clarification_text,rr.digest);
+  sql(cx,update);sqlite3_free(update);
+  sql(cx,"UPDATE meta SET value=json_remove(value,'$.reply_outcome_version') WHERE key='expression:tower-intent:p'");
+  check("clarification missing outcome version rejected",!ack(cx,&rr,1,NULL,NULL,1));
+  sql(cx,"UPDATE meta SET value=json_set(value,'$.reply_outcome_version',1,'$.reply_condition',1) WHERE key='expression:tower-intent:p'");
+  check("clarification cannot masquerade as condition",!ack(cx,&rr,1,NULL,NULL,1));
+  sql(cx,"UPDATE meta SET value=json_set(value,'$.reply_condition',0) WHERE key='expression:tower-intent:p'");
+  check("clarification ACK resolves only Rosa",ack(cx,&rr,1,"clarify-m","clarify-e",1)&&yes(cx,ROSA)&&yes(cx,HENRY));
+  check("clarification outcome remains unestablished",yes(cx,"SELECT json_extract(value,'$.answer_outcome')='not_established' FROM meta WHERE key='expression:event-intent:r'"));
+  check("clarification exact ACK replay",ack(cx,&rr,3,"clarify-m","clarify-e",1));
+  sql(cx,"UPDATE meta SET value=json_set(value,'$.answer_outcome','established') WHERE key='expression:event-intent:r'");
+  check("clarification falsely established rejected",!ack(cx,&rr,3,"clarify-m","clarify-e",1));
+  sqlite3_close(cx);
+ }
 #endif
  printf("%d/%d\n",passed,total);return passed==total?0:1;
 }
