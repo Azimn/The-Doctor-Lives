@@ -1,0 +1,41 @@
+{
+  "all_original_verifiers_completed": true,
+  "arms": {
+    "intact": {
+      "axis_decreases": [
+        21,
+        21,
+        14
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 28,
+      "distinct_episode_roots": 38,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 39,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 2,
+      "max_selected_opportunities": 3,
+      "minimum_temporal_confidence": 0.8,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 6,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 12
+    }
+  },
+  "context_activation_audit_available": false,
+  "cycles": 40,
+  "episode_context_enabled": true,
+  "executable_sha256": "25136fe537559c87702d927cff12b6f14d3245a42006d864435919c59ff99d20",
+  "final_candidate": false,
+  "recall_arbitration_enabled": false,
+  "reference_sha": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "runtime_base": "adbb747a8714d6d9fb5c3b8244a7aa9a1a6c840a",
+  "spontaneous_p6d_qualified": false,
+  "study": "Pre-final contextual retrieval prototype, intact arm only",
+  "tower_sha": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
+}
