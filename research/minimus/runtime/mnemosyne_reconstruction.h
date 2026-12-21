@@ -55,7 +55,7 @@ static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const ch
  const double *quality=trace->quality;
  const char *parts[8],*scene[4];size_t lengths[8],sizes[4],needed,n,i,j;MnInput in[8];MnOutput out[8];uint32_t selected[8],count=0;double confidence;int vivid,flags,ok=0;char *body=NULL,*details=NULL;sqlite3_stmt *q=NULL;sqlite3_str *json=NULL;void *fp=NULL;const char *v;
  *receipt=NULL;n=mn_parts(text,parts,lengths);if(!n)return 0;
- for(i=0;i<n;i++){in[i]=(MnInput){ids[i],0,0,0,{.6,1.,.6,1.,.5,1.,1.}};if(!mn_overlap(cue,parts[i],lengths[i],&in[i].common,&in[i].cues))goto done;}
+ for(i=0;i<n;i++){in[i]=(MnInput){ids[i],0,0,0,{.6,1.,.6,1.,.5,1.,1.}};in[i].v[1]=trace->detail[i][0];in[i].v[5]=trace->detail[i][2];in[i].v[6]=trace->detail[i][1];if(!mn_overlap(cue,parts[i],lengths[i],&in[i].common,&in[i].cues))goto done;}
  if(mn_rank(in,(uint32_t)n,quality,1,3,.1,out,selected,&count,&confidence,&vivid,&flags))goto done;
  scene[0]="I have a recollection of an experience";sizes[0]=strlen(scene[0]);
  for(i=0;i<count;i++){j=selected[i];scene[i+1]=parts[j];sizes[i+1]=lengths[j];mn_trim(&scene[i+1],&sizes[i+1]);}
@@ -80,7 +80,7 @@ static double mn_root_match(const char *cue,const char *text){
  }return count?(double)common/count:0.;
 }
 static int mn_finalize(sqlite3 *db,char **receipt,const char *text,const char *cue,const MnTrace *trace){
- sqlite3_stmt *q=NULL;char *lower=NULL,*final=NULL,*p5=NULL,*combined=NULL,*p6=NULL;const char *scene,*finger,*v;char candidate[65],successor[65];double c[16]={0},scores[6],next[3],drive;size_t i;int source,certainty,ok=0;void *fp=NULL;
+ sqlite3_stmt *q=NULL;char *lower=NULL,*final=NULL,*p5=NULL,*combined=NULL,*p6=NULL,*audit=NULL;const char *scene,*finger,*v;char candidate[65],successor[65],sealed[65];MnTrace detail_next;double context[3],c[16]={0},scores[6],next[3],drive;size_t i;int source,certainty,ok=0;void *fp=NULL;
  lower=sqlite3_mprintf("%s",text);if(!lower)goto done;for(i=0;lower[i];i++)lower[i]=(char)mn_lower((unsigned char)lower[i]);
  c[0]=c[6]=trace->quality[1];c[5]=trace->quality[2];c[11]=mn_root_match(cue,lower);
  c[13]=strstr(lower,"i read")||strstr(lower,"account")||strstr(lower,"text")||strstr(lower,"page")?.8:0.;
@@ -97,13 +97,15 @@ static int mn_finalize(sqlite3 *db,char **receipt,const char *text,const char *c
  if(!p5)goto done;
  if(mn_p6_enabled()){
   if(trace->version==LLONG_MAX||!mn_strengthen(trace->quality,c[11],next,&drive)||!mn_trace_hash(finger,trace->hash,candidate,trace->version+1,next,successor))goto done;
-  p6=sqlite3_mprintf("{\"mechanism\":\"MN-N03:P6A:v1\",\"version\":%lld,\"parent\":\"%s\",\"successor\":\"%s\",\"candidate_sha256\":\"%s\",\"quality\":[%!.17g,%!.17g,%!.17g],\"goal_relevance\":%!.17g,\"drive\":%!.17g,\"world_fact_created\":false}",(long long)(trace->version+1),trace->hash,successor,candidate,next[0],next[1],next[2],c[11],drive);
+  mn_detail_context(context);
+  if(!mn_detail_step(db,*receipt,trace,context,&detail_next,&audit)||!mn_detail_seal(successor,audit,sealed))goto done;
+  p6=sqlite3_mprintf("{\"mechanism\":\"MN-N03:P6A:v1\",\"version\":%lld,\"parent\":\"%s\",\"successor\":\"%s\",\"candidate_sha256\":\"%s\",\"quality\":[%!.17g,%!.17g,%!.17g],\"goal_relevance\":%!.17g,\"drive\":%!.17g,\"detail_state\":%s,\"world_fact_created\":false}",(long long)(trace->version+1),trace->hash,sealed,candidate,next[0],next[1],next[2],c[11],drive,audit);
   if(!p6)goto done;
  }
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.p5',json_set(?2,'$.finalized_text',?3),'$.p6',json(?4))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,*receipt)||!TEXT(2,p5)||!TEXT(3,final)||sqlite3_bind_text(q,4,p6,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(combined=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_free(*receipt);*receipt=combined;combined=NULL;ok=1;
- done:sqlite3_finalize(q);sqlite3_free(lower);sqlite3_free(final);sqlite3_free(p5);sqlite3_free(p6);sqlite3_free(combined);minimus_fp_free(fp);return ok;
+ done:sqlite3_finalize(q);sqlite3_free(lower);sqlite3_free(final);sqlite3_free(p5);sqlite3_free(p6);sqlite3_free(audit);sqlite3_free(combined);minimus_fp_free(fp);return ok;
 }
 /* Admit the actual finalized recall in the existing protected thought
  * envelope, without an extra clock step or a second factual memory. */

@@ -1,5 +1,6 @@
 /* Controlled native integration of actual history acquisition, ownership,
  * selected P4 candidate and thought persistence. No external provider claim. */
+#define MINIMUS_MN_DETAIL_TEST
 #define MINIMUS_CLI_ENTRY minimus_production_main
 #include "lifecycle.c"
 #include <assert.h>
@@ -58,16 +59,45 @@ static void fixture(sqlite3 *db){Boundary b={0};char *statement;
  statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",RAW,RAW);assert(statement);sql(db,statement);sqlite3_free(statement);
  sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)RAW,strlen(RAW),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
 }
+/* Original donor controls: capacity omissions affect accessibility only;
+ * meaningful omissions may affect each independent axis; included details
+ * and low drivers are sham controls. Typed fixture, not provider evidence. */
+static void detail_controls(sqlite3 *db){
+ MnTrace old={0},next,restored;char *audit=NULL,*again=NULL;double drive[]={1.,1.,1.},zero[]={0.,0.,0.};int i,j;
+ const char *p4="{\"detail_metrics\":[{\"omission_cause\":0},{\"omission_cause\":1},{\"omission_cause\":2},{\"omission_cause\":3}]}";
+ for(i=0;i<MN_DETAIL_MAX;i++)for(j=0;j<3;j++)old.detail[i][j]=1.;
+ check(mn_detail_step(db,p4,&old,drive,&next,&audit),"original P6B/C typed detail transition");
+ check(next.detail[0][0]==1.&&next.detail[0][1]==1.&&next.detail[0][2]==1.,"included detail unchanged");
+ check(next.detail[1][0]==.88&&next.detail[1][1]==1.&&next.detail[1][2]==1.,"capacity omission affects only accessibility");
+ check(next.detail[2][0]==.88&&next.detail[2][1]==.9&&next.detail[2][2]==.9&&next.detail[3][1]==.9,"meaningful omissions permit distinct drift axes");
+ check(mn_detail_step(db,p4,&old,zero,&restored,&again)&&!memcmp(old.detail,restored.detail,sizeof old.detail),"zero-driver sham preserves all axes");sqlite3_free(again);
+ check(mn_detail_step(db,p4,&old,drive,&restored,&again)&&!strcmp(audit,again),"restored donor transition exactly reproduces audit");sqlite3_free(again);sqlite3_free(audit);
+ for(i=0;i<100;i++){assert(mn_detail_step(db,p4,&next,drive,&restored,&audit));next=restored;sqlite3_free(audit);}
+ check(next.detail[2][0]>=.05&&next.detail[2][1]>=.2&&next.detail[2][2]>=.2&&next.detail[2][0]<.051&&next.detail[2][1]<.201,"100 repeated operations approach but never cross donor floors");
+ {MnInput in={"detail-2",0,0,1,{.6,next.detail[2][0],.6,1.,.5,next.detail[2][2],next.detail[2][1]}};
+  MnOutput out;uint32_t selected,count;int vivid,flags;double confidence,quality[]={.6,.6,.5};
+  check(!mn_rank(&in,1,quality,1,1,.5,&out,&selected,&count,&confidence,&vivid,&flags)&&!count&&out.cause==2,"weakened detail omitted under mismatched cue");
+  in.common=1;
+  check(!mn_rank(&in,1,quality,1,1,.5,&out,&selected,&count,&confidence,&vivid,&flags)&&count==1&&out.temporal==0&&out.association==0,"matching cue recovers retained detail with uncertain timing and weak context");
+ }
+}
 /* P5/P6 integrated via the same selected policy, private thought, and
  * canonical history transaction. No new episode or evidence row. */
 static void p5_p6(sqlite3 **connection,const char *path){
  sqlite3 *db=*connection;Current c={0};Boundary b={0};HearingTime stamp={0};char *s,*thought,*again,finger[65];MnTrace t;double cues[16]={0},scores[6];int source,certainty,p6=mn_p6_enabled();
+ detail_controls(db);
  check(mn_source_score(cues,scores,&source,&certainty)&&source==6&&certainty==0,"zero subjective cues remain unknown");
  cues[15]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==5&&certainty==0,"dream signature independent of objective provenance");
  cues[15]=0.;cues[12]=1.;cues[0]=1.;cues[5]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==1,"social cues favor told source");
  cues[12]=0.;cues[13]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==2,"textual cues favor read source");
  cues[13]=0.;cues[1]=1.;cues[2]=1.;cues[3]=1.;cues[4]=1.;cues[6]=1.;cues[7]=1.;cues[11]=1.;check(mn_source_score(cues,scores,&source,&certainty)&&source==0&&certainty==3,"rich coherent cues favor lived with high certainty");
  sql(db,"BEGIN IMMEDIATE");scope(db);check(co_memory_fingerprint(db,"m",finger),"protected root source");
+ if(p6){
+  s=project(db,SEL,"brass telescope",1);
+  check(has(s,"detail_state")&&mn_trace_load(db,"m",finger,&t)&&t.detail[0][0]==1.,"routine projection does not invent a drift driver");
+  sqlite3_free(s);
+  mn_detail_fixture[0]=1.;mn_detail_fixture[1]=1.;mn_detail_fixture[2]=1.;
+ }
  s=project(db,SEL,"brass telescope",1);check(has(s,"mnemosyne_p5")&&has(s,"subjective_source\":\"unknown\"")&&has(s,"finalized_text"),"P5 finalizes actual selected P4 with fallible attribution");
  check(has(s,"MN-N03:P6A")==p6,"P6 is independently lesionable");
  thought=rt11_thought(db,s,1);check(thought&&has(thought,"I can call to mind the following:")&&has(thought,"brass telescope"),"finalized P5 text actually reaches private thought");
@@ -87,14 +117,24 @@ static void p5_p6(sqlite3 **connection,const char *path){
  sql(db,"BEGIN IMMEDIATE");scope(db);again=project(db,SEL,"brass telescope",1);check(!strcmp(s,again),"restoration exact projection");
  check(rt11_persist_thought(db,&c,&b,2,"fixture","p5a","t5a",again,thought,&stamp,1,"brass telescope",co_append_entry),"replay after rollback admits one occurrence");sql(db,"COMMIT");sqlite3_free(again);
  check(sqlite3_close(db)==SQLITE_OK,"close native store");db=NULL;assert(sqlite3_open(path,&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);*connection=db;
- check(mn_trace_load(db,"m",finger,&t)&&t.version==p6,"cold reopen validates lineage");
+ memset(mn_detail_fixture,0,sizeof mn_detail_fixture);
+ check(mn_trace_load(db,"m",finger,&t)&&t.version==p6,"cold reopen validates lineage independent of current context");
+ if(p6)mn_detail_fixture[0]=mn_detail_fixture[1]=mn_detail_fixture[2]=1.;
  check((t.quality[0]>.6)==p6,"donor strengthening changes only enabled trace");
+ check((t.detail[0][0]<1.)==p6&&t.detail[0][1]==1.&&t.detail[0][2]==1.,"typed capacity interference survives cold reopen without richer drift");
  sql(db,"BEGIN IMMEDIATE");scope(db);again=project(db,SEL,"brass telescope",1);check((strcmp(s,again)!=0)==p6,"next recall consumes persisted trace quality");
+ if(p6){
+ char *recovery=project(db,SEL,"blue folio",1);
+ check(has(recovery,"candidate_text\":\"I have a recollection of an experience. I found a blue folio"),"later strong cue recovers weakened protected detail");
+ sqlite3_free(recovery);
+ }
  if(p6)check(!rt11_persist_thought(db,&c,&b,3,"fixture","stale","stale",s,thought,&stamp,1,"brass telescope",co_append_entry),"reject stale parent under fresh identifiers after restart");
  sqlite3_free(thought);thought=rt11_thought(db,again,1);check(thought!=NULL,"second recall renders");check(rt11_persist_thought(db,&c,&b,3,"fixture","p5b","t5b",again,thought,&stamp,1,"brass telescope",co_append_entry),"second recall admits next version");
  check(mn_trace_load(db,"m",finger,&t)&&t.version==2*p6,"second successor chains to exact parent");
  check(!rt11_persist_thought(db,&c,&b,3,"fixture","p5b","t5b",again,thought,&stamp,1,"brass telescope",co_append_entry),"duplicate occurrence refused");sql(db,"COMMIT");
- if(p6){sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p6.parent','forged') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"forged lineage rejected");sql(db,"ROLLBACK");check(mn_trace_load(db,"m",finger,&t)&&t.version==2,"restored lineage validates");
+ if(p6){sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p6.detail_state.details[0][2]',0.5) WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"tampered detail axes break sealed lineage");sql(db,"ROLLBACK");
+ sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_remove(state_pressure_json,'$.mnemosyne_p6.detail_state') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"missing detail state cannot masquerade as legacy P6A");sql(db,"ROLLBACK");
+ sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p6.parent','forged') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"forged lineage rejected");sql(db,"ROLLBACK");check(mn_trace_load(db,"m",finger,&t)&&t.version==2,"restored lineage validates");
  sql(db,"BEGIN IMMEDIATE;DELETE FROM policy_decisions WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"missing successor cannot reset protected lineage");sql(db,"ROLLBACK");
  sql(db,"BEGIN IMMEDIATE;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.mnemosyne_p5.subjective_source','lived') WHERE id='p5b'");check(!mn_trace_load(db,"m",finger,&t),"changed subjective attribution breaks sealed receipt");sql(db,"ROLLBACK");}
  check(truth(db,"SELECT count(*)=1 FROM memories")&&truth(db,"SELECT count(*)=1 FROM events"),"no extra memory, world event or fact created");

@@ -231,6 +231,13 @@ def verify_native_p5_p6(db, *, require_recall_chain=False):
         assert len(p6["quality"]) == 3 and all(0 <= x <= 1 for x in p6["quality"]),pid
         for before, after, cap in zip(old,p6["quality"],[.02,.04,.03]):
             assert before <= after <= before+cap+1e-12,pid
+        detail_state = p6["detail_state"]
+        # Authentic ordinary-life donor context has no independently
+        # authenticated drift drivers. Do not confuse omissions with them.
+        assert detail_state["context"] == [0, 0, 0], pid
+        assert len(detail_state["details"]) == len(p4["detail_metrics"]), pid
+        for index, (row, metric) in enumerate(zip(detail_state["details"], p4["detail_metrics"])):
+            assert row == [index, metric["omission_cause"], 1, 1, 1], pid
         traces[p4["memory_id"]] = p6
     repeats = len(rows) - len(traces)
     if require_recall_chain:
