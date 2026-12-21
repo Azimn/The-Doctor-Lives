@@ -72,6 +72,9 @@ static void clock_trial(int lesion){
  strcpy(stamp.utc,"2026-12-18T00:00:00Z");
  for(i=0;i<11;i++){
   const char *cue=i<10?"garden":"apparatus";
+  if(i==0)strcpy(stamp.utc,"2026-12-31T22:59:59Z");
+  if(i==1)strcpy(stamp.utc,"2026-12-31T23:00:00Z");
+  if(i==2)strcpy(stamp.utc,"2027-01-01T11:00:00Z");
   c.tick=i+3;snprintf(id,sizeof id,"clock%d",i);
   sql(db,"BEGIN IMMEDIATE");scope(db);s=sqlite3_mprintf("%s",SEL);
   check(mn_project(db,&s,cue,c.tick,1),"project competing readings");
@@ -81,6 +84,7 @@ static void clock_trial(int lesion){
   sqlite3_free(s);sqlite3_free(thought);sql(db,"COMMIT");
  }
  sql(db,"BEGIN IMMEDIATE");scope(db);
+ check(truth(db,"SELECT count(*)=3 FROM policy_decisions WHERE json_extract(state_pressure_json,'$.recall_bmt_date')||json_extract(state_pressure_json,'$.recall_beat')=CASE id WHEN 'clock0' THEN '2026-12-31@999' WHEN 'clock1' THEN '2027-01-01@000' WHEN 'clock2' THEN '2027-01-01@500' END"),"Swatch recall clock rolls over at 23 UTC and retains BMT date");
  s=project(db,SEL,"8 15 PM",1);
  if(lesion)check(has(s,"8:15 PM"),"P6D lesion retains exact representation");
  else check(has(s,"sometime that evening")&&!has(s,"8:15 PM")&&has(s,"\"overlap\":0."),"exact cue no longer scores or renders");
