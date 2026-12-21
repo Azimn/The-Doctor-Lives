@@ -54,10 +54,44 @@ static void contextual_attention(sqlite3 *db){
  check(truth(db,"SELECT abs((SELECT score FROM rt10_direct WHERE id='m')-1.2)<1e-12"),"unrehearsed lived memory retains original score");
  sql(db,"ROLLBACK");
 }
-static void fixture(sqlite3 *db){Boundary b={0};char *statement;
+static void fixture(sqlite3 *db,const char *raw){Boundary b={0};char *statement;
  sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);CREATE TABLE memories(id TEXT PRIMARY KEY,text TEXT,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,source_event_id TEXT,confidence REAL,authored INTEGER,base_salience REAL,tags_json TEXT,active INTEGER,created_tick INTEGER,updated_tick INTEGER,rehearsal_count INTEGER,last_rehearsed_tick INTEGER);CREATE TABLE events(id TEXT PRIMARY KEY,source TEXT,kind TEXT,evidence_class TEXT,external INTEGER,payload_json TEXT);CREATE TABLE conflict_resolutions(id TEXT,conflict_key TEXT,created_at TEXT,winner_memory_id TEXT,candidate_memory_ids_json TEXT);CREATE TABLE memory_classifications(memory_id TEXT PRIMARY KEY,autobiographical_class TEXT,material_category TEXT);CREATE TABLE policy_decisions(id TEXT PRIMARY KEY,tick INTEGER,created_at TEXT,trigger TEXT,selected_action TEXT,base_action_scores_json TEXT,state_pressure_json TEXT,action_scores_json TEXT,candidate_record_ids_json TEXT,selected_record_ids_json TEXT,neural_tick INTEGER,neural_checkpoint_sha256 TEXT,policy_version TEXT);CREATE TABLE thoughts(id TEXT PRIMARY KEY,tick INTEGER,text TEXT,trigger TEXT,generated_by TEXT,source_record_ids_json TEXT,action_tendencies_json TEXT);INSERT INTO meta VALUES('state_version','0'),('" HEAD "','{\"sequence\":0,\"sha256\":null}'),('ipseity:laboratory-ownership-required:v1','1');");
- statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",RAW,RAW);assert(statement);sql(db,statement);sqlite3_free(statement);
- sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)RAW,strlen(RAW),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
+ statement=sqlite3_mprintf("INSERT INTO events VALUES('e','fixture','observation','lived_runtime_memory',0,json_object('text',%Q));INSERT INTO memories VALUES('m',%Q,'fixture','observation','lived_runtime_memory',0,'e',.9,0,.6,'[]',1,1,1,0,NULL);INSERT INTO memory_classifications VALUES('m','lived_runtime_memory',NULL);",raw,raw);assert(statement);sql(db,statement);sqlite3_free(statement);
+ sql(db,"BEGIN IMMEDIATE");assert(get(db,HEAD,&b.head)==SQLITE_OK);b.world=sqlite3_mprintf("fixture-world");check(co_sensory_history(db,&b,(const unsigned char*)raw,strlen(raw),1,"e","m"),"production source-acquisition history admitted");sqlite3_free(b.head);sqlite3_free(b.world);sql(db,"COMMIT");
+}
+static void clock_trial(int lesion){
+ sqlite3 *db=NULL;Current c={0};Boundary b={0};HearingTime stamp={0};MnTrace t;
+ char finger[65],*s,*thought,id[20];int i;
+ assert(sqlite3_open(":memory:",&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);
+ fixture(db,"I examined the apparatus at 8:15 PM.");
+ sql(db,"BEGIN IMMEDIATE");scope(db);
+ check(co_memory_fingerprint(db,"m",finger),"clock source protected");
+ s=project(db,SEL,"garden",1);check(has(s,"8:15 PM"),"uncontested clock remains exact");sqlite3_free(s);
+ current_percept(db,"fixture","later","I examined the apparatus at 9:30 AM.");
+ sql(db,"COMMIT");
+ strcpy(stamp.utc,"2026-12-18T00:00:00Z");
+ for(i=0;i<11;i++){
+  const char *cue=i<10?"garden":"apparatus";
+  c.tick=i+3;snprintf(id,sizeof id,"clock%d",i);
+  sql(db,"BEGIN IMMEDIATE");scope(db);s=sqlite3_mprintf("%s",SEL);
+  check(mn_project(db,&s,cue,c.tick,1),"project competing readings");
+  thought=rt11_thought(db,s,1);
+  check(thought&&rt11_persist_thought(db,&c,&b,c.tick,"fixture",id,id,s,thought,&stamp,1,cue,co_append_entry),"persist matched clock recall");
+  check(mn_trace_load(db,"m",finger,&t)&&t.broad==(!lesion&&i==10),"only included uncertain time generalizes");
+  sqlite3_free(s);sqlite3_free(thought);sql(db,"COMMIT");
+ }
+ sql(db,"BEGIN IMMEDIATE");scope(db);
+ s=project(db,SEL,"8 15 PM",1);
+ if(lesion)check(has(s,"8:15 PM"),"P6D lesion retains exact representation");
+ else check(has(s,"sometime that evening")&&!has(s,"8:15 PM")&&has(s,"\"overlap\":0."),"exact cue no longer scores or renders");
+ if(!lesion){
+  thought=rt11_thought(db,SEL,1);
+  check(thought&&has(thought,"sometime that evening")&&!has(thought,"8:15"),"fallback rendering respects sealed representation");
+  sqlite3_free(thought);
+  check(truth(db,"SELECT count(*)=1 FROM mn_visible WHERE id='m' AND instr(body,'8:15')=0"),"retrieval projection excludes exact clock");
+ }
+ check(truth(db,"SELECT text='I examined the apparatus at 8:15 PM.' FROM memories WHERE id='m'"),"clock evidence remains exact");
+ sqlite3_free(s);sql(db,"ROLLBACK");assert(sqlite3_close(db)==SQLITE_OK);
 }
 /* Original donor controls: capacity omissions affect accessibility only;
  * meaningful omissions may affect each independent axis; included details
@@ -141,7 +175,7 @@ static void p5_p6(sqlite3 **connection,const char *path){
  sql(db,"BEGIN");check(co_memory_fingerprint(db,"m",c.hash)&&!strcmp(c.hash,finger),"protected original bytes unchanged");sql(db,"ROLLBACK");
  sqlite3_free(s);sqlite3_free(again);sqlite3_free(thought);
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db);if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
+int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db,RAW);if(mn_p6_enabled())clock_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"));if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");

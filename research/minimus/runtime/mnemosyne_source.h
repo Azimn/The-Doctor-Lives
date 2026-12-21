@@ -28,8 +28,9 @@ static int mn_p6_enabled(void){return mn_p5_enabled()&&mn_switch("PRETORIUS_EXPE
 int mn_p6_delta(double,double,double,double,int,double*);
 int mn_p6_eligibility(const double*,const double*,int,int,int,int,int,int,unsigned*,double*);
 int mn_p6_detail(double,double,double,double,double,int,int,int,int,double*);
+#include "mn_time.h"
 #define MN_DETAIL_MAX 8
-typedef struct {sqlite3_int64 version;double quality[3];char hash[65];double detail[MN_DETAIL_MAX][3];} MnTrace;
+typedef struct {sqlite3_int64 version;double quality[3];char hash[65];double detail[MN_DETAIL_MAX][3];int broad;} MnTrace;
 /* Typed detail axes: accessibility, temporal confidence, association.
  * Retention and the protected source remain immutable. The caller owns
  * authorization of the three independent context signals. */
@@ -37,13 +38,14 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
  sqlite3_stmt *q=NULL;sqlite3_str *j=NULL;int rc,ok=0,k,axis,cause,seen=0;double v;
  const double floors[]={.05,.20,.20},caps[]={.12,.10,.10};
  *audit=NULL;*next=*old;
- if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause') FROM json_each(?1,'$.detail_metrics') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause'),json_extract(?1,'$.clock_slot') FROM json_each(?1,'$.detail_metrics') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
  j=sqlite3_str_new(db);if(!j)goto done;
  for(axis=0;axis<3;axis++)if(!isfinite(context[axis])||context[axis]<0.||context[axis]>1.)goto done;
  sqlite3_str_appendf(j,"{\"context\":[%!.17g,%!.17g,%!.17g],\"details\":[",context[0],context[1],context[2]);
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   k=sqlite3_column_int(q,0);cause=sqlite3_column_int(q,1);
   if(k!=seen||k>=MN_DETAIL_MAX||sqlite3_column_type(q,1)!=SQLITE_INTEGER||cause<0||cause>3)goto done;
+  if(sqlite3_column_int(q,2)&&!k&&!cause&&old->detail[0][1]<=.35)next->broad=1;
   if(seen++)sqlite3_str_appendchar(j,1,',');
   sqlite3_str_appendf(j,"[%d,%d",k,cause);
   for(axis=0;axis<3;axis++){
@@ -53,12 +55,10 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
   sqlite3_str_appendchar(j,1,']');
  }
  if(rc!=SQLITE_DONE||!seen)goto done;
- sqlite3_str_appendall(j,"]}");*audit=sqlite3_str_finish(j);j=NULL;ok=*audit!=NULL;
+ sqlite3_str_appendall(j,next->broad?"],\"generalized\":true}":"]}");*audit=sqlite3_str_finish(j);j=NULL;ok=*audit!=NULL;
  done:sqlite3_finalize(q);if(j)sqlite3_free(sqlite3_str_finish(j));return ok;
 }
-/* The existing donor's production recall supplies no independently
- * authenticated interference, disorientation or mismatch. Do not infer
- * these states from source attribution or mere P4 omission. */
+/* Neutral defaults until owned competing observations are verified. */
 #ifdef MINIMUS_MN_DETAIL_TEST
 /* Test executable only: explicit independent typed driver fixture.
  * Never present in the production runtime or exposed via its environment. */
@@ -92,10 +92,10 @@ static int mn_strengthen(const double old[3],double overlap,double next[3],doubl
  * Every successor is checked against its prior version and donor operation. */
 static int mn_trace_load(sqlite3 *db,const char *mid,const char *finger,MnTrace *t){
  sqlite3_stmt *q=NULL;int rc,ok=0,i,k,has_detail=0;double next[3],drive,context[3];char hash[65],sealed_hash[65];MnTrace detail_next;char *audit=NULL;
- *t=(MnTrace){0,{.6,.6,.5},{0},{{0}}};
+ *t=(MnTrace){0,{.6,.6,.5},{0},{{0}},0};
  for(k=0;k<MN_DETAIL_MAX;k++)for(i=0;i<3;i++)t->detail[k][i]=1.;
  if(!mn_trace_hash(finger,"root","",0,t->quality,t->hash))return 0;
- if(!mn_p6_enabled())return 1;
+
  if(sqlite3_prepare_v2(db,"SELECT json_extract(p.state_pressure_json,'$.mnemosyne_p6.version'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.parent'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.successor'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.candidate_sha256'),json_extract(p.state_pressure_json,'$.mnemosyne_p4.protected_fingerprint'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.goal_relevance'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.quality[0]'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.quality[1]'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.quality[2]'),json_remove(json_extract(p.state_pressure_json,'$.mnemosyne_p4'),'$.selected_slot'),json_extract(p.state_pressure_json,'$.mnemosyne_p5'),json_extract(h.value,'$.content[1].source_refs[3]'),json_extract(h.value,'$.content[1].source_refs[4]'),coalesce(json_extract(h.value,'$.content[1].text')=json_extract(p.state_pressure_json,'$.mnemosyne_p5.finalized_text') AND instr(w.text,json_extract(p.state_pressure_json,'$.mnemosyne_p5.finalized_text'))>0 AND json_extract(h.value,'$.content[1].mode')='recollection' AND json_extract(h.value,'$.content[1].source_refs[0]')=?1 AND json_extract(h.value,'$.content[1].source_refs[2]')=json_extract(p.state_pressure_json,'$.mnemosyne_p6.candidate_sha256'),0),json_extract(p.state_pressure_json,'$.mnemosyne_p6.detail_state'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.detail_state.context[0]'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.detail_state.context[1]'),json_extract(p.state_pressure_json,'$.mnemosyne_p6.detail_state.context[2]') FROM policy_decisions p JOIN thoughts w ON w.generated_by='neural_policy:'||p.id LEFT JOIN meta h ON h.key='" PREFIX "thought:'||w.id WHERE json_extract(p.state_pressure_json,'$.mnemosyne_p4.memory_id')=?1 AND json_type(p.state_pressure_json,'$.mnemosyne_p6')='object' ORDER BY 1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *parent=col_text(q,1),*successor=col_text(q,2),*candidate=col_text(q,3),*protected_id=col_text(q,4),*p4=col_text(q,9);
@@ -107,7 +107,7 @@ static int mn_trace_load(sqlite3 *db,const char *mid,const char *finger,MnTrace 
    const char *stored=col_text(q,14);
    for(i=0;i<3;i++){int type=sqlite3_column_type(q,15+i);if(type!=SQLITE_FLOAT&&type!=SQLITE_INTEGER)goto done;context[i]=sqlite3_column_double(q,15+i);}
    if(!stored||!mn_detail_step(db,p4,t,context,&detail_next,&audit)||strcmp(stored,audit)||!mn_detail_seal(hash,audit,sealed_hash)||strcmp(sealed_hash,successor))goto done;
-   memcpy(t->detail,detail_next.detail,sizeof t->detail);memcpy(hash,sealed_hash,sizeof hash);has_detail=1;
+   t->broad=detail_next.broad;memcpy(t->detail,detail_next.detail,sizeof t->detail);memcpy(hash,sealed_hash,sizeof hash);has_detail=1;
    sqlite3_free(audit);audit=NULL;
   }else if(has_detail||strcmp(hash,successor))goto done;
   t->version++;memcpy(t->quality,next,sizeof next);memcpy(t->hash,hash,sizeof hash);
@@ -120,3 +120,20 @@ static int mn_trace_load(sqlite3 *db,const char *mid,const char *finger,MnTrace 
  done:sqlite3_finalize(q);sqlite3_free(audit);return ok;
 }
 #endif
+
+/* Rebuild the temporary retrieval projection from sealed history. */
+static int mn_visible_scope(sqlite3 *db){
+ sqlite3_stmt *q=NULL,*ins=NULL;int rc,ok=0;char finger[65];MnTrace t;
+ if(!EXEC("DROP TABLE IF EXISTS temp.mn_visible;CREATE TEMP TABLE mn_visible(id TEXT PRIMARY KEY,body TEXT NOT NULL)"))return 0;
+ if(sqlite3_prepare_v2(db,"SELECT DISTINCT m.id,m.text FROM meta h JOIN memories m ON m.id=json_extract(CASE WHEN h.key LIKE '" PREFIX "thought:%' THEN h.value END,'$.content[1].source_refs[0]') WHERE h.key LIKE '" PREFIX "thought:%' AND json_type(h.value,'$.content[1].source_refs[4]')='text' AND instr(m.text,' at ')>0",-1,&q,NULL)!=SQLITE_OK)goto done;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *id=col_text(q,0);char *body;
+  if(!co_memory_fingerprint(db,id,finger)||!mn_trace_load(db,id,finger,&t))goto done;
+  if(!t.broad)continue;
+  body=mn_broaden(col_text(q,1));if(!body)goto done;
+  if(sqlite3_prepare_v2(db,"INSERT INTO mn_visible VALUES(?1,?2)",-1,&ins,NULL)!=SQLITE_OK||sqlite3_bind_text(ins,1,id,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(ins,2,body,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(ins)!=SQLITE_DONE){sqlite3_free(body);goto done;}
+  sqlite3_free(body);sqlite3_finalize(ins);ins=NULL;
+ }
+ ok=rc==SQLITE_DONE;
+ done:sqlite3_finalize(q);sqlite3_finalize(ins);return ok;
+}
