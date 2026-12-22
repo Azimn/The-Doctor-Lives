@@ -5,6 +5,7 @@
 #ifndef MINIMUS_MN_EPISTEMIC_NATIVE_H
 #define MINIMUS_MN_EPISTEMIC_NATIVE_H
 #include "mn_epistemic_policy.h"
+#include "mn_epistemic_outcome.h"
 static int mn_ep_enabled(void){return mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISTEMIC");}
 static const char *const mn_ep_actions[]={"continue","ask","defer","recall"};
 /* Use the same current certified projection and source scope as Noesis.
@@ -41,7 +42,7 @@ static int mn_ep_gap(sqlite3 *db,const char *world,char **id,char **entry,char *
   *uncertainty=sqlite3_column_double(q,4);*importance=sqlite3_column_double(q,5);ok=1;goto done;
  }
  ok=rc==SQLITE_DONE;
- done:sqlite3_finalize(q);sqlite3_finalize(r);minimus_fp_free(fp);return ok;
+ done:sqlite3_finalize(q);sqlite3_finalize(r);minimus_fp_free(fp);if(ok&&mn_ep_admission_enabled())ok=mn_ep_outcome_gap(db,world,id,entry,source,question,uncertainty,importance);return ok;
 }
 static int mn_ep_prepare(sqlite3 *db,const Boundary *b,sqlite3_int64 wake,const char *query,char **expanded,char **audit){
  sqlite3_stmt *q=NULL;char *policy=NULL,*id=NULL,*entry=NULL,*source=NULL,*question=NULL;MnEpDecision d;

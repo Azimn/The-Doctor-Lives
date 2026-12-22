@@ -880,9 +880,43 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
         drivers=json.loads(table(db,"SELECT driver_json FROM minimus_affectus_events WHERE memory_id=?",(memory,))[0][0])
         assert [d['kind'] for d in drivers]==['goal_impediment']
         assert_progress(native,db,provider,epoch)
+        if a.epistemic_concern:
+            assert table(db, "SELECT count(*) FROM concerns WHERE actor='NATIVE_OUTCOME'")==[(0,)]
         # Replan from real post-failure conditions, not a retry of the old goal.
         again=host('reserve');assert again['pending']['policy']!=p['policy']
         verify_lived_appraisals(db,provider,epoch)
+        if a.epistemic_concern:
+            decisions=[json.loads(raw)['mnemosyne_epistemic'] for (raw,) in table(db,
+                "SELECT state_pressure_json FROM policy_decisions WHERE trigger='situated-context' ORDER BY tick")]
+            assert len(decisions)==2 and decisions[0]['candidate_gap_id'] is None
+            assert decisions[0]['action']!='recall'
+            rows=table(db,"SELECT id,description,status,importance,uncertainty,source FROM concerns WHERE actor='NATIVE_OUTCOME'")
+            if a.epistemic_concern=='lesion':
+                assert not rows and decisions[1]['candidate_gap_id'] is None and decisions[1]['action']!='recall'
+            else:
+                assert len(rows)==1
+                gap,desc,status,importance,uncertainty,src=rows[0]
+                assert (desc,status,importance,uncertainty,src)==('whether I can go to sleep','open',.95,.95,
+                    'virtual-world:small-tower:'+epoch+':observation:'+r.event_id)
+                origin=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE id=?",(p['policy'],))[0][0])['observation_memory_id']
+                evidence=table(db,"SELECT outcome,actor,source FROM concern_events WHERE concern_id=? AND transition='opened'",(gap,))
+                assert len(evidence)==1 and evidence[0][1:]==('NATIVE_OUTCOME',src)
+                proof=json.loads(evidence[0][0])
+                assert proof['policy_id']==p['policy'] and proof['origin_memory_id']==origin and proof['failure_memory_id']==memory and proof['operation']=='sleep'
+                assert decisions[1]['candidate_gap_id']==gap and decisions[1]['source']==src
+                assert decisions[1]['action']=='recall' and not decisions[1]['motor_authority']
+                contexts=[json.loads(raw) for (raw,) in table(db,"SELECT value FROM meta WHERE key LIKE 'ipseity:tower-history:thought-context_%'")]
+                cue='I ask myself: What do I remember about my attempt to go to sleep?'
+                assert sum(any(cue in line['text'] and gap in line['source_refs'] for line in context['content']) for context in contexts)==1
+                audits=table(db,"SELECT ranked_memory_ids_json,state_digest_before,state_digest_after FROM retrieval_audits WHERE instr(query,?)>0",(cue,))
+                assert len(audits)==1 and audits[0][1]==audits[0][2]
+                assert {origin,memory}<=set(json.loads(audits[0][0]))
+                # Cold reservation replay cannot create another admission.
+                replay=host('reserve');assert replay['pending']['policy']==again['pending']['policy']
+                assert table(db,"SELECT count(*) FROM concern_events WHERE concern_id=?",(gap,))==[(1,)]
+            print(json.dumps(dict(epistemic_concern_arm=a.epistemic_concern,pre_failure_concerns=0,
+                admitted_concerns=len(rows),donor_action=decisions[1]['action'],donor_pressure=decisions[1]['pressure'],
+                retrieved_both_source_memories=bool(rows),motor_authority=False)))
         print(json.dumps(dict(native_failed_sleep=1,broken_commitment=1,goal_impediment=1,dreams_after_failed_sleep=0,replanned=1,physical_impairment_fixture=True)))
         return
     # A fresh process resumes/reconciles the actual completion without policy input.
@@ -1195,6 +1229,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('root','tower','exe','out'):p.add_argument('--'+k,type=pathlib.Path,required=True)
     p.add_argument('--fail-sleep',action='store_true')
+    p.add_argument('--epistemic-concern',choices=('intact','lesion'))
     p.add_argument('--natural',action='store_true')
     p.add_argument('--mnemosyne-p4',action='store_true')
     p.add_argument('--mnemosyne-p5-p6',action='store_true')
@@ -1208,6 +1243,10 @@ if __name__=='__main__':
     p.add_argument('--cycles',type=int,default=2,choices=range(2,41))
     p.add_argument('--integrated-memory-assembly',action='store_true')
     a=p.parse_args()
+    if a.epistemic_concern:
+        if not a.fail_sleep:p.error('--epistemic-concern requires --fail-sleep')
+        os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISTEMIC']='1'
+        os.environ['PRETORIUS_EXPERIMENTAL_MNEMOSYNE_CONCERN_ADMISSION']='1' if a.epistemic_concern=='intact' else '0'
     if a.integrated_memory_assembly:
         if a.natural:p.error('assembly uses the staged Tower fixture')
         a.expression_assembly=True

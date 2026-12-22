@@ -656,12 +656,12 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
  char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL,*dream_recall_id=NULL,*social_context=NULL,*social_recall_id=NULL,*dream_attention_id=NULL;
- double prospective_scores[32]={0};int prospective_added=0;
+ double prospective_scores[32]={0};int prospective_added=0,ep_changed=0;
  char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,dream_attention=0.,best=0.;int n=0,i,winner=-1,ok=0;
  /* Do not silently substitute for the still-unported Tower capture and
   * receipt-driven developmental, prospective and procedural families. */
- if(!b->world||(tower?!*b->world:*b->world)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-6||c->generation==LLONG_MAX||!(source=tower?co_tower_observation_source(id,event):sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n,fp)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+ if(!b->world||(tower?!*b->world:*b->world)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-6-(tower&&mn_ep_admission_enabled())||c->generation==LLONG_MAX||!(source=tower?co_tower_observation_source(id,event):sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n,fp)||!read_file(token_path,&token,64)||token.n!=64)goto done;
  if(tower){
   if(strcmp(type,"observation")||sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
   sqlite3_finalize(q);q=NULL;
@@ -689,6 +689,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   if(!co_tower_experience(db,id,wake,observation,experience_keys,(size_t)n,experiences))goto done;
  }
  builder=sqlite3_str_new(db);if(!builder||!hearing_time(db,&stamp)||sqlite3_extension_init(db,NULL,NULL)!=SQLITE_OK)goto done;
+ if(tower&&!mn_ep_admit_outcome(db,id,wake,&stamp,&ep_changed))goto done;
  sqlite3_str_appendall(builder,observation);
  if(tower){
   if(!co_situated_social_recall(db,id,observation,wake,&social_context,&social_recall_id))goto done;
@@ -719,7 +720,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  query=sqlite3_str_finish(builder);builder=NULL;
  if(!query)goto done;
  {char *intent=sqlite3_mprintf("MINIMUS:AS004:situated-abstract:v1:%s",hash);if(!intent)goto done;hex_digest((const unsigned char*)intent,strlen(intent),abstract_hash);sqlite3_free(intent);}
- if(!co_context_think(db,c,wake,rev,query,"situated-context",abstract_hash,&stamp,&abstract)||!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&midrev)||midrev!=rev+3||!minimus_state_digest(db,digest))goto done;
+ if(!co_context_think(db,c,wake,rev+ep_changed,query,"situated-context",abstract_hash,&stamp,&abstract)||!co_quiet_boundary(db,&mid)||!valid_int(mid.rev,&midrev)||midrev!=rev+ep_changed+3||!minimus_state_digest(db,digest))goto done;
  rt_fault("situated-abstract");
  {double mod[4]={1.,0.,0.,1.};int weather=0;
   if(!co_clear_scratch(db)||!co_weather_modulation(db,mod,&weather)||!rt10_certified_retrieve_mod(db,fp,wake,(const unsigned char*)query,strlen(query),48,mod[3]))goto done;
@@ -787,11 +788,11 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Noesis','source_refs',json_array(?1,?2),'text',?3))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!TEXT(2,tid)||!TEXT(3,intention)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
- if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||(tower&&tt_reserve(db,pid,offers[winner].key,wake)!=1)||(tower&&!cp_reserve(db,pid,offers[winner].key,prospective_audit,wake,&prospective_added))||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5+prospective_added)goto done;
+ if(!co_append_entry(db,history_key,"decision",content,NULL,wake)||(tower&&tt_reserve(db,pid,offers[winner].key,wake)!=1)||(tower&&!cp_reserve(db,pid,offers[winner].key,prospective_audit,wake,&prospective_added))||sqlite3_prepare_v2(db,"SELECT minimus_clock(0)",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int64(q,0)!=rev+5+ep_changed+prospective_added)goto done;
  sqlite3_finalize(q);q=NULL;
  if(tower&&!strcmp(offers[winner].key,"converse")&&!expression_prepare_conversation(db,pid,id,wake,c->tick))goto done;
  rt_fault("situated-decision");
- if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5+prospective_added||after.count!=b->count+3+prospective_added||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
+ if(!co_quiet_boundary(db,&after)||!valid_int(after.rev,&end)||end!=rev+5+ep_changed+prospective_added||after.count!=b->count+3+ep_changed+prospective_added||strcmp(after.wake,b->wake)||strcmp(after.world,b->world))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE minimus_native_checkpoint SET revision=?1,history_head=?2,generation=?3 WHERE id=1 AND generation=?4 AND neural_tick=?5",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,after.rev)||!TEXT(2,after.head)||!INT(3,c->generation+1)||!INT(4,c->generation)||!INT(5,c->tick)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
  if(sqlite3_prepare_v2(db,"INSERT INTO minimus_native_requests VALUES(?1,?2,?3,?3,?4,?5)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,request)||!TEXT(2,hash)||!INT(3,c->tick)||!TEXT(4,c->hash)||!INT(5,c->generation+1)||sqlite3_step(q)!=SQLITE_DONE)goto done;

@@ -23,16 +23,17 @@ static int co_concern_match(const unsigned char *a,size_t n,const char *b,int *m
 }
 static int co_concern_line(sqlite3 *db,const char *id,sqlite3_int64 tick,const char *cause){
  sqlite3_stmt *q=NULL;SDHash d;char rowhash[65],importance[64],uncertainty[64],buf[64],key[sizeof PREFIX+44];
- char *description=NULL,*line=NULL,*json=NULL;const char *v;size_t n;void *fp=NULL;int ok=0;
+ char *description=NULL,*line=NULL,*json=NULL;const char *v;size_t n;void *fp=NULL;int ok=0,resolved=0;
  if(sqlite3_prepare_v2(db,"SELECT * FROM main.concerns WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  sd_init(&d);if(!co_row(&d,q))goto done;sd_final(&d,rowhash);
  sqlite3_finalize(q);q=NULL;
- if(sqlite3_prepare_v2(db,"SELECT description,importance,uncertainty FROM main.concerns WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(description=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT description,importance,uncertainty,actor,status FROM main.concerns WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(description=sqlite3_mprintf("%s",v)))goto done;
  snprintf(buf,sizeof buf,"%.15f",sqlite3_column_double(q,1));if(!sd_double(strtod(buf,NULL),importance))goto done;
  snprintf(buf,sizeof buf,"%.15f",sqlite3_column_double(q,2));if(!sd_double(strtod(buf,NULL),uncertainty))goto done;
+ resolved=eq(q,3,"NATIVE_OUTCOME")&&eq(q,4,"resolved");
  sqlite3_finalize(q);q=NULL;
  n=strlen(description);while(n&&description[n-1]=='.')n--;
- line=sqlite3_mprintf("I remain concerned about %.*s.",(int)n,description);
+ line=sqlite3_mprintf(resolved?"I have resolved my concern about %.*s.":"I remain concerned about %.*s.",(int)n,description);
  if(!line||!(fp=minimus_fp_new())||minimus_fp_subject_v2(fp,(const unsigned char*)line,strlen(line),0)!=1)goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','state_report','organ','Noesis','source_refs',json('[]'),'state',json_object('cause',?2,'family','concerns','key',id,'row_sha256',?3,'tick',?4,'values',json_object('actor',actor,'description',description,'id',id,'importance',json(?5),'source',source,'status',status,'uncertainty',json(?6),'updated_tick',updated_tick)),'text',?7)) FROM main.concerns WHERE id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,cause)||!TEXT(3,rowhash)||!INT(4,tick)||!TEXT(5,importance)||!TEXT(6,uncertainty)||!TEXT(7,line)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(json=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;co_state_key(key);
@@ -143,7 +144,7 @@ static int co_event_concern(sqlite3 *db,sqlite3_int64 tick,const unsigned char *
  if(!co_prior_state(db,"concerns","id"))goto done;
  while(cut<n&&count<400){if(!sd_utf8(text,n,&cut,&cp))goto done;count++;}
  if(!(description=sqlite3_mprintf("%.*s",(int)cut,text)))goto done;
- if(sqlite3_prepare_v2(db,"SELECT id,description,status FROM main.concerns ORDER BY updated_tick DESC,rowid",-1,&q,NULL)!=SQLITE_OK)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT id,description,status FROM main.concerns WHERE actor IS NULL OR actor<>'NATIVE_OUTCOME' ORDER BY updated_tick DESC,rowid",-1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   if(!(v=col_text(q,1))||!co_concern_match(text,n,v,&match))goto done;
   if(match){if(!(v=col_text(q,0))||!(id=sqlite3_mprintf("%s",v)))goto done;open=eq(q,2,"open");break;}

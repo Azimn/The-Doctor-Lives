@@ -1,0 +1,126 @@
+{
+  "schema": "minimus.verified-outcome-gap.local.v1",
+  "base_commit": "5aef5141645cb8fbcdea51c5b01d020df0175cc2",
+  "certified_reference": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "tower_reference": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
+  "binary_sha256": "1948250e8aefbb6591dc1bda11ad2d95e5069674ce43d8c19a59e498c10338d3",
+  "compiler": "GCC 14.2.0 strict C99",
+  "donor_parity_cases": 10582,
+  "native_mnemosyne_checks": 78,
+  "native_prospective_checks": 76,
+  "fixture": "Original Tower physical bed impairment after native sleep reservation and dispatch. No fabricated cognitive input. Not spontaneous failure.",
+  "arms": {
+    "intact": {
+      "verified_fixture_report": {
+        "epistemic_concern_arm": "intact",
+        "pre_failure_concerns": 0,
+        "admitted_concerns": 1,
+        "donor_action": "recall",
+        "donor_pressure": 0.9025,
+        "retrieved_both_source_memories": true,
+        "motor_authority": false
+      },
+      "provider_failure_report": {
+        "native_failed_sleep": 1,
+        "broken_commitment": 1,
+        "goal_impediment": 1,
+        "dreams_after_failed_sleep": 0,
+        "replanned": 1,
+        "physical_impairment_fixture": true
+      },
+      "decisions": [
+        {
+          "tick": 1,
+          "action": "continue",
+          "pressure": 0.0,
+          "curiosity": 0.238456450716489,
+          "fatigue": 0.0,
+          "cooldown": 0,
+          "raw_scores": {
+            "continue": 0.385999326726829,
+            "ask": 0.16,
+            "defer": 0.07,
+            "recall": 0.0
+          },
+          "motor_authority": false
+        },
+        {
+          "tick": 3,
+          "action": "recall",
+          "pressure": 0.9025,
+          "curiosity": 0.25227946277592,
+          "fatigue": 0.0376798025487044,
+          "cooldown": 0,
+          "raw_scores": {
+            "continue": 0.392838792681831,
+            "ask": 0.294963556968946,
+            "defer": 0.0888399012743522,
+            "recall": 0.671125339474667
+          },
+          "motor_authority": false
+        }
+      ],
+      "source_memory_ranks": {
+        "origin_memory_id": 9,
+        "failure_memory_id": 10
+      },
+      "source_memories_selected": 0,
+      "cold_reservation_replay_unique_admission": true,
+      "fixture_exit": 0
+    },
+    "lesion": {
+      "verified_fixture_report": {
+        "epistemic_concern_arm": "lesion",
+        "pre_failure_concerns": 0,
+        "admitted_concerns": 0,
+        "donor_action": "continue",
+        "donor_pressure": 0.0,
+        "retrieved_both_source_memories": false,
+        "motor_authority": false
+      },
+      "provider_failure_report": {
+        "native_failed_sleep": 1,
+        "broken_commitment": 1,
+        "goal_impediment": 1,
+        "dreams_after_failed_sleep": 0,
+        "replanned": 1,
+        "physical_impairment_fixture": true
+      },
+      "decisions": [
+        {
+          "tick": 1,
+          "action": "continue",
+          "pressure": 0.0,
+          "curiosity": 0.238456450716489,
+          "fatigue": 0.0,
+          "cooldown": 0,
+          "raw_scores": {
+            "continue": 0.385999326726829,
+            "ask": 0.16,
+            "defer": 0.07,
+            "recall": 0.0
+          },
+          "motor_authority": false
+        },
+        {
+          "tick": 3,
+          "action": "continue",
+          "pressure": 0.0,
+          "curiosity": 0.25227946277592,
+          "fatigue": 0.0376798025487044,
+          "cooldown": 0,
+          "raw_scores": {
+            "continue": 0.385706232278293,
+            "ask": 0.16,
+            "defer": 0.0888399012743522,
+            "recall": 0.0
+          },
+          "motor_authority": false
+        }
+      ],
+      "fixture_exit": 0
+    }
+  },
+  "p6d_qualified": false,
+  "source_selection_claim": "Both source memories ranked; neither was among the four selected records. No forced retrieval target or semantic generalization claimed."
+}
