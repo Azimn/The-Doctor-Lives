@@ -1,0 +1,161 @@
+{
+  "arms": {
+    "intact": {
+      "axis_decreases": [
+        6,
+        6,
+        6
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 7,
+      "context_activations": 39,
+      "distinct_episode_roots": 8,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 12,
+      "epistemic_decisions": {
+        "continue": 13,
+        "defer": 27
+      },
+      "epistemic_eligible_gaps": 0,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 3,
+      "max_selected_opportunities": 3,
+      "minimum_temporal_confidence": 0.8,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 6,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 33
+    },
+    "lesion": {
+      "axis_decreases": [
+        6,
+        6,
+        6
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 7,
+      "context_activations": 39,
+      "distinct_episode_roots": 8,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 12,
+      "epistemic_decisions": {
+        "continue": 13,
+        "defer": 27
+      },
+      "epistemic_eligible_gaps": 0,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 3,
+      "max_selected_opportunities": 3,
+      "minimum_temporal_confidence": 0.8,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 6,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 33
+    },
+    "restored": {
+      "axis_decreases": [
+        6,
+        6,
+        6
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 7,
+      "context_activations": 39,
+      "distinct_episode_roots": 8,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 12,
+      "epistemic_decisions": {
+        "continue": 13,
+        "defer": 27
+      },
+      "epistemic_eligible_gaps": 0,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 3,
+      "max_selected_opportunities": 3,
+      "minimum_temporal_confidence": 0.8,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 6,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 33
+    },
+    "sham": {
+      "axis_decreases": [
+        6,
+        6,
+        6
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 7,
+      "context_activations": 39,
+      "distinct_episode_roots": 8,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 12,
+      "epistemic_decisions": {
+        "continue": 13,
+        "defer": 27
+      },
+      "epistemic_eligible_gaps": 0,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 3,
+      "max_selected_opportunities": 3,
+      "minimum_temporal_confidence": 0.8,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 6,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 33
+    }
+  },
+  "concern_rows": {
+    "intact": 0,
+    "lesion": 0,
+    "restored": 0,
+    "sham": 0
+  },
+  "cycles_per_arm": 40,
+  "donor_arithmetic_cases": 10582,
+  "episode_context_enabled": true,
+  "epistemic_enabled": true,
+  "executable_sha256": "59452181b93ebce5a6ea379ea661e0cc3933f9e20d2dfad7ac4283d9963d76b1",
+  "lesion_matched_eligible_opportunity": false,
+  "lesion_no_generalization": true,
+  "local_regression_counts": [
+    78,
+    195,
+    192,
+    195,
+    55,
+    78
+  ],
+  "original_donor_tests_passed": 10,
+  "original_verifiers_completed": true,
+  "prospective_controls": 76,
+  "recall_arbitration_enabled": true,
+  "reference_sha": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "runtime_commit": "4eb7bd807179432721be034948760ae3fff02569",
+  "runtime_tree": "fae502f5e50e307c88f6d56f803d4b13ca8b9b72",
+  "sham_restoration_equivalent": true,
+  "spontaneous_p6d_qualified": false,
+  "strict_gate_exit_code": 1,
+  "study": "P6D natural Tower causal qualification v1",
+  "tower_sha": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
+}
