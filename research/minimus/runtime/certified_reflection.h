@@ -4,6 +4,7 @@
  * original completed-reading scheduler trigger or a motor authority. */
 #ifndef MINIMUS_CERTIFIED_REFLECTION_H
 #define MINIMUS_CERTIFIED_REFLECTION_H
+#include "mn_epistemic_native.h"
 /* Keep the qualified donor implementation unchanged; identical C99 ABI. */
 typedef struct {char id[42],key[2240],proposition[2240],question[2240],scope[32],cues[3][2240],observation[2240],suggestion[2240],trace[2240];unsigned cue_count;} Draft;
 extern int m3_conclave(int,int,const char*,const char*,const unsigned char*,size_t,Draft*);
@@ -81,14 +82,20 @@ static int co_conclave_readings(sqlite3 *db,const char *event,const char *contex
 static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_int64 rev,const char *query,const char *trigger,const char *hash,const HearingTime *stamp,char **projection){
  sqlite3_stmt *q=NULL;Boundary mid={0};void *fp=minimus_fp_new();
  char pid[40],tid[41],aid[43],context_entry[160],status_key[128],query_hash[65],digest[65],check[65];
- char *content=NULL,*selection=NULL,*text=NULL,*context_sha=NULL,*new_selection=NULL;
+ char *content=NULL,*selection=NULL,*text=NULL,*context_sha=NULL,*new_selection=NULL,*expanded=NULL,*epistemic=NULL;
  const char *v;int ok=0;
  if(!fp||rev>LLONG_MAX-3)goto done;
+ if(mn_ep_enabled()&&!strcmp(trigger,"situated-context")){
+  if(!co_quiet_boundary(db,&mid))goto done;
+  if(mid.world&&*mid.world&&(!minimus_state_digest(db,digest)||!mn_ep_prepare(db,&mid,wake,query,&expanded,&epistemic)||!minimus_state_digest(db,check)||strcmp(digest,check)))goto done;
+  release_boundary(&mid);memset(&mid,0,sizeof mid);
+  if(expanded)query=expanded;
+ }
  snprintf(pid,sizeof pid,"policy_%.32s",hash);snprintf(tid,sizeof tid,"thought_%.32s",hash);snprintf(aid,sizeof aid,"retrieval_%.32s",hash);
  snprintf(context_entry,sizeof context_entry,PREFIX "thought-context_%.32s",hash);
  if(minimus_fp_subject_v2(fp,(const unsigned char*)query,strlen(query),0)!=1)goto done;
  hex_digest((const unsigned char*)query,strlen(query),query_hash);
- if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','unknown','external',json('false'),'mode','internal_thought','organ','Noesis','source_refs',json('[]'),'text',?1))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,query)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','unknown','external',json('false'),'mode','internal_thought','organ','Noesis','source_refs',json(CASE WHEN json_extract(?2,'$.action')='recall' THEN json_array(json_extract(?2,'$.candidate_gap_id')) ELSE '[]' END),'text',?1))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,query)||sqlite3_bind_text(q,2,epistemic,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
  if(!co_append_entry(db,context_entry,"thought_context",content,NULL,wake))goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.sha256') FROM main.meta WHERE key=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context_entry)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||strlen(v)!=64||!(context_sha=sqlite3_mprintf("%s",v)))goto done;
@@ -100,6 +107,11 @@ static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_in
  if(!co_quiet_boundary(db,&mid)||!minimus_state_digest(db,digest)||!co_policy_core(db,&mid,(const unsigned char*)query,strlen(query),&selection,1)||!minimus_state_digest(db,check)||strcmp(digest,check))goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.ipseity_context',json_object('key',?2,'sha256',?3),'$.state_pressure.raw_decision_text_sha256',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,selection)||!TEXT(2,context_entry)||!TEXT(3,context_sha)||!TEXT(4,query_hash)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(new_selection=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;
+ if(epistemic){
+  if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.state_pressure.mnemosyne_epistemic',json(?2))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,new_selection)||!TEXT(2,epistemic)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0)))goto done;
+  sqlite3_free(new_selection);new_selection=sqlite3_mprintf("%s",v);if(!new_selection)goto done;
+  sqlite3_finalize(q);q=NULL;
+ }
  if(!mn_project(db,&new_selection,query,wake,mn_enabled())||!(text=rt11_thought(db,new_selection,1))||!rt11_audit(db,aid,wake,new_selection,digest,stamp->utc,1,query)||!rt11_persist_thought(db,c,&mid,wake,trigger,pid,tid,new_selection,text,stamp,1,query,co_append_entry))goto done;
  if(sqlite3_prepare_v2(db,"UPDATE main.meta SET value=printf('{\"input_sha256\": \"%s\", \"policy_id\": \"%s\", \"status\": \"completed\", \"thought_id\": \"%s\"}',?2,?3,?4) WHERE key=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,status_key)||!TEXT(2,query_hash)||!TEXT(3,pid)||!TEXT(4,tid)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  sqlite3_finalize(q);q=NULL;
@@ -109,7 +121,7 @@ static int co_context_think(sqlite3 *db,Current *c,sqlite3_int64 wake,sqlite3_in
   if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.thought_id',?2,'$.policy_id',?3,'$.retrieval_id',?4)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,new_selection)||!TEXT(2,tid)||!TEXT(3,pid)||!TEXT(4,aid)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(*projection=sqlite3_mprintf("%s",v)))goto done;
  }
  ok=1;
- done:sqlite3_finalize(q);release_boundary(&mid);minimus_fp_free(fp);sqlite3_free(content);sqlite3_free(selection);sqlite3_free(text);sqlite3_free(context_sha);sqlite3_free(new_selection);return ok;
+ done:sqlite3_finalize(q);release_boundary(&mid);minimus_fp_free(fp);sqlite3_free(content);sqlite3_free(selection);sqlite3_free(text);sqlite3_free(context_sha);sqlite3_free(new_selection);sqlite3_free(expanded);sqlite3_free(epistemic);return ok;
 }
 static int co_reflect(sqlite3 *db,Current *c,const Boundary *b,const char *memory,sqlite3_int64 expected){
  sqlite3_stmt *q=NULL;void *fp=NULL;Boundary after={0};HearingTime stamp;

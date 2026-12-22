@@ -30,7 +30,7 @@ def read_reports(log):
     return reports
 
 
-def audit_arm(out, arm, episode_context=False, recall_arbitration=False):
+def audit_arm(out, arm, episode_context=False, recall_arbitration=False, epistemic=False):
     """Independently measure recurrence and transitions from the sealed store.
 
     Report only aggregate scientific metrics, never exact forgotten times.
@@ -136,6 +136,19 @@ def audit_arm(out, arm, episode_context=False, recall_arbitration=False):
             physical_elapsed_pulses=cadence["verified_elapsed_pulses"],
             transitions=transitions, eligible_recall_ticks=eligible_ticks,
         )
+        if epistemic:
+            decisions = [json.loads(row[0]) for row in db.execute(
+                "SELECT json_extract(state_pressure_json,'$.mnemosyne_epistemic') FROM policy_decisions WHERE trigger='situated-context' ORDER BY tick,id")]
+            assert len(decisions) == CYCLES and all(d is not None for d in decisions)
+            for d in decisions:
+                assert d["version"] == "native-epistemic-donor-v1" and d["motor_authority"] is False
+                if d["action"] == "recall":
+                    assert d["candidate_gap_id"] and d["source_state_entry"] and d["source"]
+                    assert not d["cooldown"]
+                if not d["candidate_gap_id"]:
+                    assert d["pressure"] == 0 and d["raw_scores"]["recall"] == 0
+            result["epistemic_decisions"] = dict(Counter(d["action"] for d in decisions))
+            result["epistemic_eligible_gaps"] = sum(bool(d["candidate_gap_id"]) for d in decisions)
     return result, life["choices"], signature
 
 
@@ -147,6 +160,8 @@ def run_arm(a, arm):
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT"] = "1"
     if a.recall_arbitration:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION"] = "1"
+    if a.epistemic:
+        env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISTEMIC"] = "1"
     if ARMS[arm] is not None:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"] = ARMS[arm]
     with (a.out / (arm + ".log")).open("x") as log:
@@ -163,6 +178,7 @@ def main():
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--episode-context", action="store_true", help="Enable experimental authenticated preceding-context scoring in all four arms.")
     p.add_argument("--recall-arbitration", action="store_true", help="Use donor confidence among actual selected roots in all four arms.")
+    p.add_argument("--epistemic", action="store_true", help="Enable the source-qualified donor uncertainty decision in all four arms.")
     p.add_argument("--audit-existing", action="store_true",
                    help="Audit completed arm logs and databases, without rerunning.")
     p.add_argument("--observe-only", action="store_true",
@@ -177,7 +193,7 @@ def main():
         a.out.mkdir()
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(lambda arm: run_arm(a, arm), ARMS))
-    audited = {arm: audit_arm(a.out, arm, a.episode_context, a.recall_arbitration) for arm in ARMS}
+    audited = {arm: audit_arm(a.out, arm, a.episode_context, a.recall_arbitration, a.epistemic) for arm in ARMS}
     intact, lesion, sham, restored = (audited[arm] for arm in ARMS)
     # Cold founder runs, matched within arm by action sequence and source tick,
     # not by wall-clock time or generated IDs. No equivalence is presumed.
@@ -201,6 +217,8 @@ def main():
                   lesion_no_generalization=lesion_has_no_transition,
                   lesion_matched_eligible_opportunity=lesion_matched,
                   spontaneous_p6d_qualified=passed)
+    if a.epistemic:
+        report["epistemic_enabled"] = True
     print(json.dumps(report, indent=2, sort_keys=True))
     if not passed and not a.observe_only:
         raise SystemExit(1)

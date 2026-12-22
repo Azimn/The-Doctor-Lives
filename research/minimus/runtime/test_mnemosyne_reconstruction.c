@@ -258,7 +258,32 @@ static void p5_p6(sqlite3 **connection,const char *path){
  sql(db,"BEGIN");check(co_memory_fingerprint(db,"m",c.hash)&&!strcmp(c.hash,finger),"protected original bytes unchanged");sql(db,"ROLLBACK");
  sqlite3_free(s);sqlite3_free(again);sqlite3_free(thought);
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db,RAW);if(mn_p6_enabled()){episode_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"),argv[1]);clock_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"));}if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
+/* Controlled adapter scope. Scratch ownership tables are deliberate fixtures,
+ * not evidence of spontaneous concerns or a real signed provider acquisition. */
+static int ep_gap_test(sqlite3 *db,const char *epoch,int expect){
+ char *id=NULL,*entry=NULL,*source=NULL,*question=NULL,*world=sqlite3_mprintf("{\"epoch\":\"%s\"}",epoch);double u=0.,importance=0.;
+ int ok=mn_ep_gap(db,world,&id,&entry,&source,&question,&u,&importance);
+ int result=ok&&((id!=NULL)==expect)&&(!expect||(question&&strstr(question,"brass telescope")&&u==.9&&importance==.8));
+ sqlite3_free(id);sqlite3_free(entry);sqlite3_free(source);sqlite3_free(question);sqlite3_free(world);return result;
+}
+static void epistemic_source_controls(void){
+ sqlite3 *db=NULL;char request[71],*statement;
+ assert(sqlite3_open(":memory:",&db)==SQLITE_OK);
+ sql(db,"CREATE TABLE memories(id TEXT,source TEXT,source_event_id TEXT,active INTEGER,external INTEGER,evidence_class TEXT,kind TEXT,text TEXT,created_tick INTEGER);CREATE TABLE events(id TEXT,external INTEGER,evidence_class TEXT,kind TEXT,source TEXT,payload_json TEXT);CREATE TABLE concern_events(concern_id TEXT,transition TEXT,source TEXT,tick INTEGER,outcome TEXT);CREATE TABLE minimus_native_requests(id TEXT);CREATE TEMP TABLE co_policy_state(k TEXT,entry TEXT,family TEXT,val TEXT);CREATE TEMP TABLE rt10_allowed(id TEXT);CREATE TEMP TABLE rt10_memory_owned(id TEXT);");
+ sql(db,"INSERT INTO memories VALUES('memory','virtual-world:small-tower:trial:observation:one','event',1,0,'lived_runtime_memory','virtual_world_observation','I see a brass telescope.',5);INSERT INTO events VALUES('event',0,'lived_runtime_memory','virtual_world_observation','virtual-world:small-tower:trial:observation:one',json_object('text','I see a brass telescope.'));INSERT INTO concern_events VALUES('gap','opened','virtual-world:small-tower:trial:observation:one',5,'I see a brass telescope.');INSERT INTO co_policy_state VALUES('gap','owned-state','concerns',json_object('source','virtual-world:small-tower:trial:observation:one','status','open','description','I see a brass telescope.','uncertainty',.9,'importance',.8));INSERT INTO rt10_allowed VALUES('memory');INSERT INTO rt10_memory_owned VALUES('memory');");
+ check(ep_gap_test(db,"trial",0),"epistemic candidate requires committed source receipt");
+ assert(sensory_request("virtual-world:small-tower:trial:observation:one",request));statement=sqlite3_mprintf("INSERT INTO minimus_native_requests VALUES(%Q)",request);sql(db,statement);sqlite3_free(statement);
+ check(ep_gap_test(db,"trial",1),"source-qualified owned gap supplies inquiry without target memory");
+ check(ep_gap_test(db,"other",0),"different world epoch cannot supply concern");
+ sql(db,"BEGIN;DELETE FROM rt10_memory_owned");check(ep_gap_test(db,"trial",0),"unowned source excluded");sql(db,"ROLLBACK");
+ sql(db,"BEGIN;DELETE FROM rt10_allowed");check(ep_gap_test(db,"trial",0),"suppressed source excluded");sql(db,"ROLLBACK");
+ sql(db,"BEGIN;UPDATE co_policy_state SET val=json_set(val,'$.status','resolved')");check(ep_gap_test(db,"trial",0),"resolved concern excluded");sql(db,"ROLLBACK");
+ sql(db,"BEGIN;UPDATE co_policy_state SET val=json_set(val,'$.description','invented concern')");check(ep_gap_test(db,"trial",0),"invented concern description excluded");sql(db,"ROLLBACK");
+ sql(db,"BEGIN;UPDATE events SET external=1");check(ep_gap_test(db,"trial",0),"external testimony excluded");sql(db,"ROLLBACK");
+ sql(db,"BEGIN;DELETE FROM concern_events");check(ep_gap_test(db,"trial",0),"absent opening event excluded");sql(db,"ROLLBACK");
+ check(sqlite3_close(db)==SQLITE_OK,"epistemic controlled source fixture closed");
+}
+int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db,RAW);epistemic_source_controls();if(mn_p6_enabled()){episode_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"),argv[1]);clock_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"));}if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");
