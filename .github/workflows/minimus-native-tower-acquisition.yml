@@ -319,7 +319,7 @@ jobs:
       - run: make -C research/minimus/runtime CC=gcc all mnemosyne-controls epistemic-controls
       - name: Frozen four-arm spontaneous P6D study (diagnostic, not a qualification pass)
         run: |
-          python research/minimus/runtime/test_p6d_autonomous_qualification.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-p6d-epistemic --episode-context --recall-arbitration --epistemic --observe-only > /tmp/p6d-epistemic-gate.json
+          python research/minimus/runtime/test_p6d_autonomous_qualification.py --root certified-reference --tower original-tower --exe research/minimus/runtime/build/minimus-lifecycle --out /tmp/tower-p6d-epistemic --episode-context --recall-arbitration --epistemic --concern-admission --observe-only > /tmp/p6d-epistemic-gate.json
           cat /tmp/p6d-epistemic-gate.json
       - uses: actions/upload-artifact@v4
         if: always()

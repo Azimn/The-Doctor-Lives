@@ -30,7 +30,7 @@ def read_reports(log):
     return reports
 
 
-def audit_arm(out, arm, episode_context=False, recall_arbitration=False, epistemic=False):
+def audit_arm(out, arm, episode_context=False, recall_arbitration=False, epistemic=False, concern_admission=False):
     """Independently measure recurrence and transitions from the sealed store.
 
     Report only aggregate scientific metrics, never exact forgotten times.
@@ -149,6 +149,10 @@ def audit_arm(out, arm, episode_context=False, recall_arbitration=False, epistem
                     assert d["pressure"] == 0 and d["raw_scores"]["recall"] == 0
             result["epistemic_decisions"] = dict(Counter(d["action"] for d in decisions))
             result["epistemic_eligible_gaps"] = sum(bool(d["candidate_gap_id"]) for d in decisions)
+        if concern_admission:
+            gaps = db.execute("SELECT status FROM concerns WHERE actor='NATIVE_OUTCOME'").fetchall()
+            result["native_outcome_gaps"] = len(gaps)
+            result["native_outcome_gaps_resolved"] = sum(status == "resolved" for (status,) in gaps)
     return result, life["choices"], signature
 
 
@@ -162,6 +166,8 @@ def run_arm(a, arm):
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION"] = "1"
     if a.epistemic:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISTEMIC"] = "1"
+    if a.concern_admission:
+        env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_CONCERN_ADMISSION"] = "1"
     if ARMS[arm] is not None:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"] = ARMS[arm]
     with (a.out / (arm + ".log")).open("x") as log:
@@ -179,11 +185,14 @@ def main():
     p.add_argument("--episode-context", action="store_true", help="Enable experimental authenticated preceding-context scoring in all four arms.")
     p.add_argument("--recall-arbitration", action="store_true", help="Use donor confidence among actual selected roots in all four arms.")
     p.add_argument("--epistemic", action="store_true", help="Enable the source-qualified donor uncertainty decision in all four arms.")
+    p.add_argument("--concern-admission", action="store_true", help="Admit verified native expectation-outcome gaps in all four arms.")
     p.add_argument("--audit-existing", action="store_true",
                    help="Audit completed arm logs and databases, without rerunning.")
     p.add_argument("--observe-only", action="store_true",
                    help="Report a failed spontaneous gate without a nonzero exit.")
     a = p.parse_args()
+    if a.concern_admission and not a.epistemic:
+        p.error("--concern-admission requires --epistemic")
     for k in ("root", "tower", "exe", "out"):
         setattr(a, k, getattr(a, k).resolve())
     for path, expected in ((a.root, REF), (a.tower, TOWER)):
@@ -193,7 +202,7 @@ def main():
         a.out.mkdir()
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(lambda arm: run_arm(a, arm), ARMS))
-    audited = {arm: audit_arm(a.out, arm, a.episode_context, a.recall_arbitration, a.epistemic) for arm in ARMS}
+    audited = {arm: audit_arm(a.out, arm, a.episode_context, a.recall_arbitration, a.epistemic, a.concern_admission) for arm in ARMS}
     intact, lesion, sham, restored = (audited[arm] for arm in ARMS)
     # Cold founder runs, matched within arm by action sequence and source tick,
     # not by wall-clock time or generated IDs. No equivalence is presumed.
@@ -219,6 +228,8 @@ def main():
                   spontaneous_p6d_qualified=passed)
     if a.epistemic:
         report["epistemic_enabled"] = True
+    if a.concern_admission:
+        report["concern_admission_enabled"] = True
     print(json.dumps(report, indent=2, sort_keys=True))
     if not passed and not a.observe_only:
         raise SystemExit(1)

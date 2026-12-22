@@ -122,5 +122,41 @@
     }
   },
   "p6d_qualified": false,
-  "source_selection_claim": "Both source memories ranked; neither was among the four selected records. No forced retrieval target or semantic generalization claimed."
+  "source_selection_claim": "Both source memories ranked; neither was among the four selected records. No forced retrieval target or semantic generalization claimed.",
+  "recovery": {
+    "epistemic_recovery": true,
+    "unrelated_success_preserved_open_gap": true,
+    "verified_same_operation_success": true,
+    "resolved_gap": true,
+    "no_recall_after_resolution": true,
+    "concern_events": {
+      "opened": 1,
+      "resolved": 1
+    },
+    "post_recovery_action": "continue",
+    "verified_terminal_outcomes": 5,
+    "fixture_exit": 0
+  },
+  "ordinary_world_negative_control": {
+    "cycles": 40,
+    "fixture_exit": 0,
+    "p5_p6_experimental_enabled": false,
+    "activities_completed": 40,
+    "activities_failed": 0,
+    "concern_count": 0,
+    "decisions": {
+      "continue": 13,
+      "defer": 27
+    },
+    "eligible_gaps": 0,
+    "cadence": {
+      "physical_receipt_count": 41,
+      "verified_elapsed_pulses": 775,
+      "physical_duration_matches_original": true,
+      "physical_duration_used_for_policy": true,
+      "actual_route_cadence_comparisons": 35,
+      "positive_route_elapsed": 35
+    },
+    "limitations": "Single natural trajectory; no failed expectation occurred; four-cycle preliminary probe did not satisfy the existing positive route-coverage assertion and was superseded by the complete 40-cycle control."
+  }
 }

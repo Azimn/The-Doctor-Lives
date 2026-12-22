@@ -914,6 +914,38 @@ s.worldLosses.bed=s.clock.centibeats+10000000;S.save(file,s);"""
                 # Cold reservation replay cannot create another admission.
                 replay=host('reserve');assert replay['pending']['policy']==again['pending']['policy']
                 assert table(db,"SELECT count(*) FROM concern_events WHERE concern_id=?",(gap,))==[(1,)]
+                # Complete the independently selected unrelated activity before
+                # changing the physical environment; never alter a pending offer.
+                unrelated=host()
+                assert unrelated['completed'] and unrelated['selected']!='sleep'
+                assert table(db,"SELECT status FROM concerns WHERE id=?",(gap,))==[('open',)]
+                restore="""const path=require('node:path');const root=process.argv[1],file=process.argv[2];
+const S=require(path.join(root,'src/store')),H=require(path.join(root,'src/history'));
+const s=S.load(file,H.externalIdentity(path.join(root,'identity.json')),H.readCanon(path.join(root,'canon/Pretorius_v12_450_Events_Complete.jsonl')));
+if(s.activity)throw Error('cannot restore bed during an activity');
+delete s.worldLosses.bed;S.save(file,s);"""
+                subprocess.run(['node','-e',restore,str(a.tower),str(world)],check=True)
+                successful_sleep=None
+                for _ in range(6):
+                    result=host()
+                    assert result['completed'] and not result['failed']
+                    assert_progress(native,db,provider,epoch)
+                    if result['selected']=='sleep':successful_sleep=result['policy']
+                    state=table(db,"SELECT status FROM concerns WHERE id=?",(gap,))
+                    if state==[('resolved',)]:break
+                assert successful_sleep and state==[('resolved',)]
+                closure=table(db,"SELECT outcome,source FROM concern_events WHERE concern_id=? AND transition='resolved'",(gap,))
+                assert len(closure)==1
+                recovered=json.loads(closure[0][0])
+                assert recovered['policy_id']==successful_sleep
+                assert table(db,"SELECT status FROM commitments WHERE source=?",('telos:native:tower:'+successful_sleep,))==[('kept',)]
+                assert table(db,"SELECT source FROM memories WHERE id=?",(recovered['memory_id'],))==[(closure[0][1],)]
+                latest=json.loads(table(db,"SELECT state_pressure_json FROM policy_decisions WHERE trigger='situated-context' ORDER BY tick DESC LIMIT 1")[0][0])['mnemosyne_epistemic']
+                assert latest['candidate_gap_id'] is None and latest['action']!='recall'
+                assert table(db,"SELECT count(*) FROM concern_events WHERE concern_id=?",(gap,))==[(2,)]
+                verify_lived_appraisals(db,provider,epoch)
+                print(json.dumps(dict(epistemic_recovery=True,unrelated_success_preserved_open_gap=True,
+                    verified_same_operation_success=True,resolved_gap=True,no_recall_after_resolution=True)))
             print(json.dumps(dict(epistemic_concern_arm=a.epistemic_concern,pre_failure_concerns=0,
                 admitted_concerns=len(rows),donor_action=decisions[1]['action'],donor_pressure=decisions[1]['pressure'],
                 retrieved_both_source_memories=bool(rows),motor_authority=False)))
