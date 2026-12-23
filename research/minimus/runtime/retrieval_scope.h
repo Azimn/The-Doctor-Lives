@@ -108,7 +108,7 @@ static int dream_association_apply(sqlite3 *db,sqlite3_int64 tick){
  * the action representation. Only alphabetic context terms contribute;
  * a recording beat or date cannot be recovered through this association.
  * This is a scratch score, not a recall grant or persistent replay. */
-static int rt10_episode_context(sqlite3 *db,sqlite3_int64 tick,int enabled){
+static int rt10_episode_context_mode(sqlite3 *db,sqlite3_int64 tick,int enabled,int contrast){
  sqlite3_stmt *q=NULL;int ok=0;
  if(!enabled)return 1;
  if(sqlite3_prepare_v2(db,"SELECT required FROM rt10_scope",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW){sqlite3_finalize(q);return 0;}
@@ -117,9 +117,17 @@ static int rt10_episode_context(sqlite3 *db,sqlite3_int64 tick,int enabled){
  "WITH owned AS (SELECT m.id,m.source,m.created_tick,m.text,m.kind FROM main.memories m JOIN rt10_allowed a ON a.id=m.id JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.evidence_class=m.evidence_class AND m.kind='virtual_world_observation' AND e.kind=m.kind AND e.source=m.source AND json_extract(e.payload_json,'$.text')=m.text AND m.created_tick=e.tick AND m.created_tick<?1),"
  "actions AS (SELECT *,substr(source,1,instr(source,':action:')-1) family FROM owned WHERE source LIKE 'virtual-world:small-tower:%:action:%'),"
  "links AS (SELECT r.id,(SELECT p.id FROM main.memories p WHERE substr(p.source,1,length(r.family)+13)=r.family||':observation:' AND p.created_tick<r.created_tick ORDER BY p.created_tick DESC,p.id LIMIT 1) prior FROM actions r),"
- "hits AS (SELECT l.id,(SELECT count(*) FROM rt10_query t WHERE length(t.word)>=4 AND t.word NOT GLOB '*[^a-z]*' AND rt10_token_hit(coalesce(v.body,p.text),t.word) AND NOT rt10_token_hit(d.text,t.word) AND NOT EXISTS(SELECT 1 FROM json_each(d.tags_json) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),t.word))) additional,(SELECT count(*) FROM rt10_query) total FROM links l JOIN owned p ON p.id=l.prior JOIN rt10_direct d ON d.id=l.id LEFT JOIN mn_visible v ON v.id=p.id)"
- "UPDATE rt10_direct AS d SET episode_context_bonus=min(0.28,0.28*1.0*h.additional/h.total)*d.access,score=score+min(0.28,0.28*1.0*h.additional/h.total)*d.access,query_hits=min(h.total,d.query_hits+h.additional) FROM hits h WHERE d.id=h.id AND h.additional>0 AND h.total>0",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
+ /* Compare only allowed observations for identical actions in this epoch.
+  * Count shared evidence before removing action/tag duplicates. */
+ "matches AS (SELECT l.id,t.word,count(*) OVER(PARTITION BY r.family,r.text,t.word) peers FROM links l JOIN actions r ON r.id=l.id JOIN owned p ON p.id=l.prior LEFT JOIN mn_visible v ON v.id=p.id CROSS JOIN rt10_query t WHERE length(t.word)>=4 AND t.word NOT GLOB '*[^a-z]*' AND rt10_token_hit(coalesce(v.body,p.text),t.word)),"
+ "hits AS (SELECT d.id,count(*) additional,(SELECT count(*) FROM rt10_query) total FROM matches m JOIN rt10_direct d ON d.id=m.id WHERE (?2=0 OR m.peers=1) AND NOT rt10_token_hit(d.text,m.word) AND NOT EXISTS(SELECT 1 FROM json_each(d.tags_json) j WHERE rt10_tag_hit(CAST(j.value AS TEXT),m.word)) GROUP BY d.id)"
+ "UPDATE rt10_direct AS d SET episode_context_bonus=min(0.28,0.28*1.0*h.additional/h.total)*d.access,score=score+min(0.28,0.28*1.0*h.additional/h.total)*d.access,query_hits=min(h.total,d.query_hits+h.additional) FROM hits h WHERE d.id=h.id AND h.additional>0 AND h.total>0",-1,&q,NULL)==SQLITE_OK&&INT(1,tick)&&INT(2,contrast)&&sqlite3_step(q)==SQLITE_DONE)ok=1;
  sqlite3_finalize(q);return ok;
+}
+static int rt10_episode_context(sqlite3 *db,sqlite3_int64 tick,int enabled){
+ const char *mode=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_CONTEXT_CONTRAST");
+ const char *lesion=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_CONTEXT_CONTRAST_LESION");
+ return rt10_episode_context_mode(db,tick,enabled,mode&&!strcmp(mode,"1")&&!(lesion&&!strcmp(lesion,"1")));
 }
 static int rt10_episode_context_enabled(void){
  const char *mode=getenv("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT");

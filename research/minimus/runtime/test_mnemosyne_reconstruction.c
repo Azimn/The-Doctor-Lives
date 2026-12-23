@@ -84,6 +84,14 @@ static void episode_trial(int lesion,const char *basepath){
   * importing any timecode or substituting another root. */
  sql(db,"BEGIN IMMEDIATE");scope(db);check(rt10_register_retrieval(db),"association uses existing token matcher");
  sql(db,"CREATE TEMP TABLE rt10_direct AS SELECT id,text,tags_json,0.5 score,1.0 access,0 query_hits,0.0 episode_context_bonus FROM memories;CREATE TEMP TABLE rt10_query(word TEXT PRIMARY KEY);INSERT INTO rt10_query VALUES('brass'),('telescope'),('500')");
+ /* Controlled visible projections only. Roll back before source tests. */
+ sql(db,"SAVEPOINT contrast;INSERT OR REPLACE INTO mn_visible VALUES('o1','brass window'),('o2','kettle window');DELETE FROM rt10_query;INSERT INTO rt10_query VALUES('window'),('brass')");
+ check(rt10_episode_context_mode(db,6,1,0)&&truth(db,"SELECT count(*)=2 FROM rt10_direct WHERE id IN ('a1','a2') AND score>0.5"),"shared context activates both visits in baseline");
+ sql(db,"UPDATE rt10_direct SET score=0.5,query_hits=0,episode_context_bonus=0");
+ check(rt10_episode_context_mode(db,6,1,1)&&truth(db,"SELECT abs(score-0.64)<1e-12 AND query_hits=1 FROM rt10_direct WHERE id='a1'")&&truth(db,"SELECT score=0.5 AND query_hits=0 FROM rt10_direct WHERE id='a2'"),"only distinctive evidence survives same-action contrast");
+ sql(db,"UPDATE rt10_direct SET score=0.5,query_hits=0,episode_context_bonus=0;UPDATE rt10_query SET word='kettle' WHERE word='brass'");
+ check(rt10_episode_context_mode(db,6,1,1)&&truth(db,"SELECT score=0.5 FROM rt10_direct WHERE id='a1'")&&truth(db,"SELECT abs(score-0.64)<1e-12 FROM rt10_direct WHERE id='a2'"),"cue reversal reverses contextual preference");
+ sql(db,"ROLLBACK TO contrast;RELEASE contrast");
  check(rt10_episode_context(db,6,0)&&truth(db,"SELECT count(*)=2 FROM rt10_direct WHERE id IN ('a1','a2') AND score=0.5"),"association lesion preserves original scores");
  check(rt10_episode_context(db,6,1)&&truth(db,"SELECT score>0.5 AND score<=0.78 AND query_hits=2 AND episode_context_bonus>0 FROM rt10_direct WHERE id='a1'")&&truth(db,"SELECT score=0.5 AND query_hits=0 FROM rt10_direct WHERE id='a2'"),"actual preceding context distinguishes identical action roots without time cue");
  sql(db,"UPDATE rt10_direct SET score=0.5,query_hits=0;DELETE FROM rt10_query;INSERT INTO rt10_query VALUES('500')");

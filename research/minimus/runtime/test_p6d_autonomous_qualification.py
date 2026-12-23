@@ -162,6 +162,8 @@ def run_arm(a, arm):
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONHASHSEED="0")
     if a.episode_context:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_EPISODE_CONTEXT"] = "1"
+    if a.context_contrast:
+        env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_CONTEXT_CONTRAST"] = "1"
     if a.recall_arbitration:
         env["PRETORIUS_EXPERIMENTAL_MNEMOSYNE_RECALL_ARBITRATION"] = "1"
     if a.epistemic:
@@ -183,6 +185,7 @@ def main():
     for k in ("root", "tower", "exe", "out"):
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--episode-context", action="store_true", help="Enable experimental authenticated preceding-context scoring in all four arms.")
+    p.add_argument("--context-contrast", action="store_true", help="Exclude terms shared by same-action visits in all four arms.")
     p.add_argument("--recall-arbitration", action="store_true", help="Use donor confidence among actual selected roots in all four arms.")
     p.add_argument("--epistemic", action="store_true", help="Enable the source-qualified donor uncertainty decision in all four arms.")
     p.add_argument("--concern-admission", action="store_true", help="Admit verified native expectation-outcome gaps in all four arms.")
@@ -191,6 +194,8 @@ def main():
     p.add_argument("--observe-only", action="store_true",
                    help="Report a failed spontaneous gate without a nonzero exit.")
     a = p.parse_args()
+    if a.context_contrast and not a.episode_context:
+        p.error("--context-contrast requires --episode-context")
     if a.concern_admission and not a.epistemic:
         p.error("--concern-admission requires --epistemic")
     for k in ("root", "tower", "exe", "out"):
@@ -230,6 +235,7 @@ def main():
         report["epistemic_enabled"] = True
     if a.concern_admission:
         report["concern_admission_enabled"] = True
+    report["context_contrast_enabled"] = a.context_contrast
     print(json.dumps(report, indent=2, sort_keys=True))
     if not passed and not a.observe_only:
         raise SystemExit(1)
