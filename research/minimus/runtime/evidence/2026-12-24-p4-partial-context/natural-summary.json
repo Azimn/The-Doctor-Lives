@@ -1,0 +1,77 @@
+{
+  "control": {
+    "autonomous_completed_activities": 139,
+    "autonomous_failed_activities": 0,
+    "distinct_activities": 14,
+    "verified_sleep": 2,
+    "native_dreams": 2,
+    "private_situated_thoughts": 139,
+    "native_p4_thoughts": 139,
+    "distinct_protected_sources": 40,
+    "full_organ_qualified": false,
+    "native_p6_detail_axis_changes": [
+      11,
+      11,
+      9
+    ],
+    "native_p6_uncontested_controls": 127,
+    "native_p6_episode_generalizations": 0,
+    "native_p6_later_recalls": 99,
+    "native_p5_admissions": 139,
+    "native_p6_successors": 139,
+    "native_p6_distinct_lineages": 40,
+    "physical_receipt_count": 141,
+    "verified_elapsed_pulses": 1693
+  },
+  "guard": {
+    "autonomous_completed_activities": 139,
+    "autonomous_failed_activities": 0,
+    "distinct_activities": 14,
+    "verified_sleep": 2,
+    "native_dreams": 2,
+    "private_situated_thoughts": 139,
+    "native_p4_thoughts": 139,
+    "distinct_protected_sources": 40,
+    "full_organ_qualified": false,
+    "native_p6_detail_axis_changes": [
+      11,
+      11,
+      9
+    ],
+    "native_p6_uncontested_controls": 127,
+    "native_p6_episode_generalizations": 0,
+    "native_p6_later_recalls": 99,
+    "native_p5_admissions": 139,
+    "native_p6_successors": 139,
+    "native_p6_distinct_lineages": 40,
+    "physical_receipt_count": 141,
+    "verified_elapsed_pulses": 1693
+  },
+  "matched_six_cycles": [
+    [
+      134,
+      "move_kitchen"
+    ],
+    [
+      135,
+      "move_garden"
+    ],
+    [
+      136,
+      "walk"
+    ],
+    [
+      137,
+      "move_kitchen"
+    ],
+    [
+      138,
+      "move_garden"
+    ],
+    [
+      139,
+      "walk"
+    ]
+  ],
+  "post_life_source_checks": "passed in both arms; original DB/world bytes unchanged"
+}
