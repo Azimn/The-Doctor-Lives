@@ -50,6 +50,25 @@ static void mn_trim(const char **part,size_t *length){
  *part+=start;*length=end-start;while(*length&&(*part)[*length-1]=='.')(*length)--;
 }
 #include "mnemosyne_source.h"
+/* Contrast the associated cue with all owned visits of the same action,
+ * not just the one rival chosen for interference. Identical context cannot
+ * establish which episode is being recalled. No new source is admitted. */
+static int mn_context_distinct(sqlite3 *db,const char *mid,const char *cue,const char *own){
+ sqlite3_stmt *q=NULL;uint32_t best,denom,common,count;int rc,ok=0,exact=!strcmp(cue,own);
+ if(!mn_overlap(cue,own,strlen(own),&best,&denom)||!best)return 0;
+ if(sqlite3_prepare_v2(db,
+ "WITH root AS(SELECT *,substr(source,1,instr(source,':action:')-1) family FROM main.memories WHERE id=?1),"
+ "eligible AS(SELECT m.* FROM main.memories m JOIN rt10_allowed a ON a.id=m.id JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.kind=m.kind AND e.source=m.source AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text),"
+ "visits AS(SELECT m.id,(SELECT p.id FROM main.memories p WHERE substr(p.source,1,length(r.family)+13)=r.family||':observation:' AND p.created_tick<m.created_tick ORDER BY p.created_tick DESC,p.id LIMIT 1) prior FROM eligible m,root r WHERE substr(m.source,1,length(r.family)+8)=r.family||':action:' AND m.kind=r.kind AND m.text=r.text AND m.id<>r.id)"
+ " SELECT p.text FROM visits v JOIN eligible p ON p.id=v.prior",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid))goto done;
+ /* A complete distinct observation is stronger than a lexical subset.
+  * Partial cues use the same denominator; ties remain ambiguous. */
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *p=col_text(q,0);if(!p||!mn_overlap(cue,p,strlen(p),&common,&count)||count!=denom||(!strcmp(cue,p))||(!exact&&common>=best))goto done;
+ }
+ ok=rc==SQLITE_DONE;
+ done:sqlite3_finalize(q);return ok;
+}
 static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const char *mid,const char *finger,const char *event,const MnTrace *trace,int contested,const MnEpisode *ep,char **receipt){
  static const char *ids[]={"detail-0","detail-1","detail-2","detail-3","detail-4","detail-5","detail-6","detail-7"};
  const double *quality=trace->quality;
@@ -78,7 +97,7 @@ static int mn_p4_candidate(sqlite3 *db,const char *text,const char *cue,const ch
    if(a&&b){
     while(a[k]){if(!mn_word((unsigned char)a[k])){k++;continue;}j=k;while(mn_word((unsigned char)a[k]))k++;if(k-j>=4&&!mn_contains(b,strlen(b),a+j,k-j)&&!mn_contains(a,j,a+j,k-j)){at++;if(mn_contains(cue,strlen(cue),a+j,k-j))ac++;}}
     k=0;while(b[k]){if(!mn_word((unsigned char)b[k])){k++;continue;}j=k;while(mn_word((unsigned char)b[k]))k++;if(k-j>=4&&!mn_contains(a,strlen(a),b+j,k-j)&&mn_contains(cue,strlen(cue),b+j,k-j))bc++;}
-    if(ac>=2&&!bc){ti.common=ac;ti.cues=at;}
+    if(ac>=2&&!bc&&(!mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P4_CONTEXT_CONTRAST")||mn_context_distinct(db,mid,cue,a))){ti.common=ac;ti.cues=at;}
    }
   }
   sqlite3_finalize(q);q=NULL;
