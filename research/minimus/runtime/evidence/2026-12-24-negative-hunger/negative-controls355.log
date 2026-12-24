@@ -1,0 +1,116 @@
+3.55.0,prior,direct retained,1,Yes, I am tired.
+3.55.0,prior,preface retained,1,Yes, I am tired.
+3.55.0,prior,both severe,4,I am tired, and I am hungry.
+3.55.0,prior,both moderate,4,I am tired, and I am hungry.
+3.55.0,prior,both legacy,4,I am tired, and I am hungry.
+3.55.0,prior,negative fatigue,5,I am not tired, but I am hungry.
+3.55.0,prior,reverse yes,6,I am hungry, and I am tired.
+3.55.0,prior,reverse no,7,I am hungry, but I am not tired.
+3.55.0,prior,reverse legacy,6,I am hungry, and I am tired.
+3.55.0,prior,only fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,only hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,neither,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,contradictory fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,contradictory hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,duplicate topic,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,unknown topic,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,three questions,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,contrast,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,preface plus pair,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,retraction,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,partial quoted observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,unowned heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,conflict heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,conflict observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,protected observed,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,protected heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered second question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered first question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered lexical offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered lexical length,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered digest,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,altered candidate digest,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,wrong source actor,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,unsegmented,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,truncated question array,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,wrong question order,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,float offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,missing projection,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,stale observed,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative direct,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative legacy,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative preface,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,fatigue yes hunger no,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,reverse fatigue yes hunger no,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,both no,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,reverse both no,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,absence not negative,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,quoted negative,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative plus positive,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative unowned observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative suppressed observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative protected observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative wrong observation event,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative stale observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative external observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,prior,negative both contradictory,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,direct retained,1,Yes, I am tired.
+3.55.0,candidate,preface retained,1,Yes, I am tired.
+3.55.0,candidate,both severe,4,I am tired, and I am hungry.
+3.55.0,candidate,both moderate,4,I am tired, and I am hungry.
+3.55.0,candidate,both legacy,4,I am tired, and I am hungry.
+3.55.0,candidate,negative fatigue,5,I am not tired, but I am hungry.
+3.55.0,candidate,reverse yes,6,I am hungry, and I am tired.
+3.55.0,candidate,reverse no,7,I am hungry, but I am not tired.
+3.55.0,candidate,reverse legacy,6,I am hungry, and I am tired.
+3.55.0,candidate,only fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,only hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,neither,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,contradictory fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,contradictory hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,duplicate topic,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,unknown topic,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,three questions,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,contrast,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,preface plus pair,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,retraction,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,partial quoted observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,unowned heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,conflict heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,conflict observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,protected observed,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,protected heard,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered second question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered first question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered lexical offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered lexical length,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered digest,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,altered candidate digest,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,wrong source actor,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,unsegmented,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,truncated question array,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,wrong question order,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,float offset,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,missing projection,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,stale observed,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative direct,10,No, I am not hungry.
+3.55.0,candidate,negative legacy,10,No, I am not hungry.
+3.55.0,candidate,negative preface,10,No, I am not hungry.
+3.55.0,candidate,fatigue yes hunger no,11,I am tired, but I am not hungry.
+3.55.0,candidate,reverse fatigue yes hunger no,12,I am not hungry, but I am tired.
+3.55.0,candidate,both no,13,I am neither tired nor hungry.
+3.55.0,candidate,reverse both no,14,I am neither hungry nor tired.
+3.55.0,candidate,absence not negative,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,quoted negative,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative plus positive,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative unowned observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative suppressed observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative protected observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative wrong observation event,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative stale observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative external observation,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.55.0,candidate,negative both contradictory,0,I heard your question, but I cannot give you a reliable answer.

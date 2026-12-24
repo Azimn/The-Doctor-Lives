@@ -1,0 +1,30 @@
+[
+  {
+    "label": "new-negative",
+    "arm": "baseline",
+    "returncode": 2,
+    "byte_identical": true,
+    "replay": false
+  },
+  {
+    "label": "new-negative",
+    "arm": "candidate",
+    "returncode": 0,
+    "byte_identical": true,
+    "replay": true
+  },
+  {
+    "label": "old-positive",
+    "arm": "baseline",
+    "returncode": 0,
+    "byte_identical": true,
+    "replay": true
+  },
+  {
+    "label": "old-positive",
+    "arm": "candidate",
+    "returncode": 0,
+    "byte_identical": true,
+    "replay": true
+  }
+]

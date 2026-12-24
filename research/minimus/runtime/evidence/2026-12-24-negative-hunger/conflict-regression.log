@@ -1,0 +1,61 @@
+fatigue current | none | eligible=1 reply=1 report=(1, 0, 0, 0)
+fatigue current | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+fatigue current | newer correction | eligible=1 reply=1 report=(1, 0, 0, 0)
+fatigue current | inactive winner | eligible=1 reply=1 report=(1, 0, 0, 0)
+fatigue current | other conflict | eligible=1 reply=1 report=(1, 0, 0, 0)
+fatigue current | unowned | eligible=0 reply=0 report=None
+hunger current | none | eligible=1 reply=2 report=(0, 0, 1, 0)
+hunger current | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+hunger current | newer correction | eligible=1 reply=2 report=(0, 0, 1, 0)
+hunger current | inactive winner | eligible=1 reply=2 report=(0, 0, 1, 0)
+hunger current | other conflict | eligible=1 reply=2 report=(0, 0, 1, 0)
+hunger current | unowned | eligible=0 reply=0 report=None
+moderate fatigue | none | eligible=1 reply=1 report=(0, 1, 0, 0)
+moderate fatigue | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+moderate fatigue | newer correction | eligible=1 reply=1 report=(0, 1, 0, 0)
+moderate fatigue | inactive winner | eligible=1 reply=1 report=(0, 1, 0, 0)
+moderate fatigue | other conflict | eligible=1 reply=1 report=(0, 1, 0, 0)
+moderate fatigue | unowned | eligible=0 reply=0 report=None
+moderate hunger | none | eligible=1 reply=2 report=(0, 0, 0, 1)
+moderate hunger | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+moderate hunger | newer correction | eligible=1 reply=2 report=(0, 0, 0, 1)
+moderate hunger | inactive winner | eligible=1 reply=2 report=(0, 0, 0, 1)
+moderate hunger | other conflict | eligible=1 reply=2 report=(0, 0, 0, 1)
+moderate hunger | unowned | eligible=0 reply=0 report=None
+explicit negative | none | eligible=1 reply=3 report=(0, 0, 0, 0)
+explicit negative | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+explicit negative | newer correction | eligible=1 reply=3 report=(0, 0, 0, 0)
+explicit negative | inactive winner | eligible=1 reply=3 report=(0, 0, 0, 0)
+explicit negative | other conflict | eligible=1 reply=3 report=(0, 0, 0, 0)
+explicit negative | unowned | eligible=0 reply=0 report=None
+actual severe | none | eligible=1 reply=1 report=(1, 0, 0, 0)
+actual severe | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+actual severe | newer correction | eligible=1 reply=1 report=(1, 0, 0, 0)
+actual severe | inactive winner | eligible=1 reply=1 report=(1, 0, 0, 0)
+actual severe | other conflict | eligible=1 reply=1 report=(1, 0, 0, 0)
+actual severe | unowned | eligible=0 reply=0 report=None
+contradictory severe | none | eligible=1 reply=0 report=(0, 0, 0, 0)
+contradictory severe | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+contradictory severe | newer correction | eligible=1 reply=0 report=(0, 0, 0, 0)
+contradictory severe | inactive winner | eligible=1 reply=0 report=(0, 0, 0, 0)
+contradictory severe | other conflict | eligible=1 reply=0 report=(0, 0, 0, 0)
+contradictory severe | unowned | eligible=0 reply=0 report=None
+reported severe | none | eligible=1 reply=0 report=(0, 0, 0, 0)
+reported severe | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+reported severe | newer correction | eligible=1 reply=0 report=(0, 0, 0, 0)
+reported severe | inactive winner | eligible=1 reply=0 report=(0, 0, 0, 0)
+reported severe | other conflict | eligible=1 reply=0 report=(0, 0, 0, 0)
+reported severe | unowned | eligible=0 reply=0 report=None
+protected severe | none | eligible=1 reply=0 report=(0, 0, 0, 0)
+protected severe | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+protected severe | newer correction | eligible=1 reply=0 report=(0, 0, 0, 0)
+protected severe | inactive winner | eligible=1 reply=0 report=(0, 0, 0, 0)
+protected severe | other conflict | eligible=1 reply=0 report=(0, 0, 0, 0)
+protected severe | unowned | eligible=0 reply=0 report=None
+independent hunger | none | eligible=1 reply=2 report=(0, 0, 1, 0)
+independent hunger | suppressed | eligible=0 reply=0 report=(0, 0, 0, 0)
+independent hunger | newer correction | eligible=1 reply=2 report=(0, 0, 1, 0)
+independent hunger | inactive winner | eligible=1 reply=2 report=(0, 0, 1, 0)
+independent hunger | other conflict | eligible=1 reply=2 report=(0, 0, 1, 0)
+independent hunger | unowned | eligible=0 reply=0 report=None
+3.55.0: 60 matched scope cells passed

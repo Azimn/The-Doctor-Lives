@@ -1,0 +1,80 @@
+3.46.1,prior,direct retained,1,Yes, I am tired.
+3.46.1,prior,preface retained,1,Yes, I am tired.
+3.46.1,prior,both severe,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,both moderate,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,both legacy,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,negative fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,reverse yes,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,reverse no,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,reverse legacy,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,only fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,only hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,neither,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,contradictory fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,contradictory hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,duplicate topic,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,unknown topic,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,three questions,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,contrast,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,preface plus pair,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,retraction,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,partial quoted observation,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,unowned heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,conflict heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,conflict observation,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,protected observed,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,protected heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered second question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered first question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered lexical offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered lexical length,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered digest,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,altered candidate digest,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,wrong source actor,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,unsegmented,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,truncated question array,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,wrong question order,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,float offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,missing projection,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,prior,stale observed,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,direct retained,1,Yes, I am tired.
+3.46.1,candidate,preface retained,1,Yes, I am tired.
+3.46.1,candidate,both severe,4,I am tired, and I am hungry.
+3.46.1,candidate,both moderate,4,I am tired, and I am hungry.
+3.46.1,candidate,both legacy,4,I am tired, and I am hungry.
+3.46.1,candidate,negative fatigue,5,I am not tired, but I am hungry.
+3.46.1,candidate,reverse yes,6,I am hungry, and I am tired.
+3.46.1,candidate,reverse no,7,I am hungry, but I am not tired.
+3.46.1,candidate,reverse legacy,6,I am hungry, and I am tired.
+3.46.1,candidate,only fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,only hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,neither,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,contradictory fatigue,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,contradictory hunger,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,duplicate topic,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,unknown topic,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,three questions,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,quoted question,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,contrast,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,preface plus pair,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,retraction,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,partial quoted observation,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,unowned heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,conflict heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,conflict observation,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,protected observed,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,protected heard,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered second question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered first question offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered lexical offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered lexical length,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered digest,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,altered candidate digest,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,wrong source actor,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,unsegmented,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,truncated question array,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,wrong question order,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,float offset,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,missing projection,0,I heard your question, but I cannot give you a reliable answer.
+3.46.1,candidate,stale observed,0,I heard your question, but I cannot give you a reliable answer.
