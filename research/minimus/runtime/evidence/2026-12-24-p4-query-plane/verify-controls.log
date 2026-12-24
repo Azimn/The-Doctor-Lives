@@ -1,0 +1,5 @@
+PASS: missing arm
+PASS: duplicate arm
+PASS: unmatched source prefix
+PASS: forged query term
+PASS: missing rank

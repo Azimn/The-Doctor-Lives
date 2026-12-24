@@ -1,0 +1,2323 @@
+{
+  "queries": 6,
+  "retrievals": 18,
+  "term_totals": {
+    "full": 803,
+    "observation": 74,
+    "remainder": 769,
+    "remainder_only": 729,
+    "observation_only": 34,
+    "shared": 40
+  },
+  "roots_per_arm": 42,
+  "root_top48": [
+    0,
+    0,
+    0
+  ],
+  "root_top4": [
+    0,
+    0,
+    0
+  ],
+  "root_context_positive": [
+    0,
+    0,
+    0
+  ],
+  "summary": [
+    {
+      "tick": 277,
+      "audit": "retrieval_a05ccc67d6d9d22af6cbeebda9ce85f9",
+      "observation": "mem_672729e1fb3697c6b16c79af13dd94d2",
+      "observation_text": "I am in my garden path. I can see Garden path. I can see Garden plot. I find the solitude wearing. I can make my way to my kitchen and hearth.",
+      "terms": {
+        "full": 131,
+        "observation": 11,
+        "remainder": 126,
+        "remainder_only": 120,
+        "observation_only": 5,
+        "shared": 6
+      },
+      "remainder_only": [
+        "9c6797af4fa576a5c953376985009599",
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "consider",
+        "constructed",
+        "contemplated",
+        "contrariety",
+        "could",
+        "counterexample",
+        "did",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "library",
+        "locus",
+        "long",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "populus",
+        "possible",
+        "predicting",
+        "private",
+        "proposed",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tend",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "walk",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            246,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            107,
+            178,
+            93
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            163,
+            193,
+            122
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            235,
+            160,
+            236
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            172,
+            244,
+            144
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            233,
+            158,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            85,
+            172,
+            72
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 27,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_672729e1fb3697c6b16c79af13dd94d2",
+          "mem_80dd6065177166ba7f28b7aa0b983700",
+          "mem_ceb8693cf40126f1ebe814944e2425bd",
+          "mem_0b61cc6a2bc8dbd40b88e1c7bad4307f"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    },
+    {
+      "tick": 275,
+      "audit": "retrieval_f82ed20db9d502e6678afe426f2ad59e",
+      "observation": "mem_7709b13108ac472158487f660b9a5006",
+      "observation_text": "I am in my kitchen and hearth. I can see Hearth. I can see Kettle. I can see Stores shelf. I can see Stove. I find the solitude wearing. I can make my way to my library. I can make my way to my garden path.",
+      "terms": {
+        "full": 139,
+        "observation": 15,
+        "remainder": 132,
+        "remainder_only": 124,
+        "observation_only": 7,
+        "shared": 8
+      },
+      "remainder_only": [
+        "879bd051e293cc50964ca744e0def1a8",
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "brew",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "concordance",
+        "consider",
+        "constructed",
+        "contemplated",
+        "cook",
+        "could",
+        "counterexample",
+        "did",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "eat",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "locus",
+        "long",
+        "meal",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "populus",
+        "possible",
+        "predicting",
+        "preserve",
+        "private",
+        "proposed",
+        "provisions",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tea",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            245,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            104,
+            177,
+            92
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            162,
+            192,
+            120
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            237,
+            160,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            2
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            174,
+            243,
+            146
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            235,
+            158,
+            230
+          ],
+          "hits": [
+            2,
+            2,
+            2
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            83,
+            171,
+            73
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 33,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_7709b13108ac472158487f660b9a5006",
+          "mem_75a28a9f82aa44cb8a35309af9f6ec4b",
+          "mem_cf7dec0f55285a29625721473e32b325",
+          "mem_854b5fb8a701e9ecaa6cb3f0fb106bcb"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    },
+    {
+      "tick": 273,
+      "audit": "retrieval_134ba8f34986aa7a114cbbfbee499f75",
+      "observation": "mem_80dd6065177166ba7f28b7aa0b983700",
+      "observation_text": "I am in my garden path. I can see Garden path. I can see Garden plot. I find the solitude wearing. I can make my way to my kitchen and hearth.",
+      "terms": {
+        "full": 131,
+        "observation": 11,
+        "remainder": 126,
+        "remainder_only": 120,
+        "observation_only": 5,
+        "shared": 6
+      },
+      "remainder_only": [
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "b03a4ea0a661125351603a405894b79a",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "concordance",
+        "consider",
+        "constructed",
+        "contemplated",
+        "could",
+        "counterexample",
+        "did",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "library",
+        "locus",
+        "long",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "populus",
+        "possible",
+        "predicting",
+        "private",
+        "proposed",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tend",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "walk",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            246,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            107,
+            178,
+            93
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            163,
+            193,
+            122
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            235,
+            160,
+            236
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            172,
+            244,
+            144
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            233,
+            158,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            85,
+            172,
+            72
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 27,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_672729e1fb3697c6b16c79af13dd94d2",
+          "mem_80dd6065177166ba7f28b7aa0b983700",
+          "mem_ceb8693cf40126f1ebe814944e2425bd",
+          "mem_0b61cc6a2bc8dbd40b88e1c7bad4307f"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    },
+    {
+      "tick": 271,
+      "audit": "retrieval_3ebc8ee1a72dba52f77701cd513c14e1",
+      "observation": "mem_ceb8693cf40126f1ebe814944e2425bd",
+      "observation_text": "I am in my garden path. I can see Garden path. I can see Garden plot. I find the solitude wearing. I can make my way to my kitchen and hearth.",
+      "terms": {
+        "full": 131,
+        "observation": 11,
+        "remainder": 126,
+        "remainder_only": 120,
+        "observation_only": 5,
+        "shared": 6
+      },
+      "remainder_only": [
+        "9bc0ee2a708b924ef88fac306082b183",
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "consider",
+        "constructed",
+        "contemplated",
+        "could",
+        "counterexample",
+        "did",
+        "difference",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "library",
+        "locus",
+        "long",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "populus",
+        "possible",
+        "predicting",
+        "private",
+        "proposed",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tend",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "walk",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            246,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            107,
+            178,
+            93
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            163,
+            193,
+            122
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            235,
+            160,
+            236
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            172,
+            244,
+            144
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            233,
+            158,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            85,
+            172,
+            72
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 27,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_672729e1fb3697c6b16c79af13dd94d2",
+          "mem_80dd6065177166ba7f28b7aa0b983700",
+          "mem_ceb8693cf40126f1ebe814944e2425bd",
+          "mem_0b61cc6a2bc8dbd40b88e1c7bad4307f"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    },
+    {
+      "tick": 269,
+      "audit": "retrieval_01d8dfd014afddb7bc6718c554892f88",
+      "observation": "mem_75a28a9f82aa44cb8a35309af9f6ec4b",
+      "observation_text": "I am in my kitchen and hearth. I can see Hearth. I can see Kettle. I can see Stores shelf. I can see Stove. I find the solitude wearing. I can make my way to my library. I can make my way to my garden path.",
+      "terms": {
+        "full": 140,
+        "observation": 15,
+        "remainder": 133,
+        "remainder_only": 125,
+        "observation_only": 7,
+        "shared": 8
+      },
+      "remainder_only": [
+        "28db34ad29f5c07331500daed4d21836",
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "brew",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "concordance",
+        "consider",
+        "constructed",
+        "contemplated",
+        "cook",
+        "could",
+        "counterexample",
+        "did",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "eat",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "fortuna",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "locus",
+        "long",
+        "meal",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "minor",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "possible",
+        "predicting",
+        "preserve",
+        "private",
+        "proposed",
+        "provisions",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tea",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            245,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            104,
+            177,
+            92
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            161,
+            192,
+            120
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            237,
+            160,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            2
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            174,
+            243,
+            148
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            235,
+            158,
+            230
+          ],
+          "hits": [
+            2,
+            2,
+            2
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            83,
+            171,
+            73
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 33,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_7709b13108ac472158487f660b9a5006",
+          "mem_75a28a9f82aa44cb8a35309af9f6ec4b",
+          "mem_cf7dec0f55285a29625721473e32b325",
+          "mem_854b5fb8a701e9ecaa6cb3f0fb106bcb"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    },
+    {
+      "tick": 267,
+      "audit": "retrieval_7540e4824b7854c33ca35a34afb5f696",
+      "observation": "mem_0b61cc6a2bc8dbd40b88e1c7bad4307f",
+      "observation_text": "I am in my garden path. I can see Garden path. I can see Garden plot. I find the solitude wearing. I can make my way to my kitchen and hearth.",
+      "terms": {
+        "full": 131,
+        "observation": 11,
+        "remainder": 126,
+        "remainder_only": 120,
+        "observation_only": 5,
+        "shared": 6
+      },
+      "remainder_only": [
+        "513384a9925678a8f67431a56695153b",
+        "adjoining",
+        "alter",
+        "alternative",
+        "analogy",
+        "any",
+        "anything",
+        "appear",
+        "appetite",
+        "arrive",
+        "ask",
+        "asked",
+        "associate",
+        "associated",
+        "assuming",
+        "attention",
+        "bed",
+        "bedchambe",
+        "bedchamber",
+        "before",
+        "being",
+        "carcer",
+        "carried",
+        "causal",
+        "change",
+        "changing",
+        "chart",
+        "concerning",
+        "consider",
+        "constructed",
+        "contemplated",
+        "contrariety",
+        "could",
+        "counterexample",
+        "did",
+        "distinguish",
+        "does",
+        "dream",
+        "earlier",
+        "earth",
+        "elemental",
+        "evt",
+        "explanation",
+        "familiar",
+        "fell",
+        "felt",
+        "figure",
+        "folios",
+        "footsteps",
+        "geomantic",
+        "heard",
+        "help",
+        "historical",
+        "how",
+        "image",
+        "imagine",
+        "impression",
+        "impressions",
+        "influence",
+        "interpretation",
+        "involving",
+        "library",
+        "locus",
+        "long",
+        "measurable",
+        "memory",
+        "might",
+        "mind",
+        "myself",
+        "notebook",
+        "occupation",
+        "occupy",
+        "occupying",
+        "offers",
+        "original",
+        "outcome",
+        "own",
+        "physical",
+        "place",
+        "planetary",
+        "possible",
+        "predicting",
+        "private",
+        "proposed",
+        "question",
+        "quiet",
+        "reached",
+        "readings",
+        "recall",
+        "reconsider",
+        "relation",
+        "remembered",
+        "revisiting",
+        "room",
+        "scene",
+        "seeded",
+        "setting",
+        "shield",
+        "sleep",
+        "slept",
+        "something",
+        "source",
+        "still",
+        "symbolic",
+        "tend",
+        "them",
+        "those",
+        "though",
+        "through",
+        "together",
+        "took",
+        "tower",
+        "under",
+        "unusual",
+        "walk",
+        "what",
+        "without",
+        "witness",
+        "world",
+        "yields"
+      ],
+      "roots": [
+        {
+          "id": "mem_5695dbc8668b0bda9d37471aa745478c",
+          "ranks": [
+            215,
+            246,
+            210
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+          "ranks": [
+            107,
+            178,
+            93
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_aa14e3245b5757fe55d45c22bb84f821",
+          "ranks": [
+            163,
+            193,
+            122
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        },
+        {
+          "id": "mem_cf3f6bc547e37fda455ac11e4030dde7",
+          "ranks": [
+            235,
+            160,
+            236
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_e78320612aeed074d6d2badeb3e91464",
+          "ranks": [
+            172,
+            244,
+            144
+          ],
+          "hits": [
+            5,
+            0,
+            5
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ],
+            [],
+            [
+              "did",
+              "sleep",
+              "slept",
+              "though",
+              "tower"
+            ]
+          ]
+        },
+        {
+          "id": "mem_ed849947fa8bec5cc1a88fe4cac9db3e",
+          "ranks": [
+            233,
+            158,
+            232
+          ],
+          "hits": [
+            2,
+            2,
+            1
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden",
+              "path"
+            ],
+            [
+              "garden"
+            ]
+          ]
+        },
+        {
+          "id": "mem_fb16a50ba40bdd121d3ed70c4ee51c1c",
+          "ranks": [
+            85,
+            172,
+            72
+          ],
+          "hits": [
+            3,
+            0,
+            3
+          ],
+          "context": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "exact_terms": [
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ],
+            [],
+            [
+              "adjoining",
+              "reached",
+              "room"
+            ]
+          ]
+        }
+      ],
+      "distinct_top48": 27,
+      "top4": {
+        "full": [
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_58cbef63416d90f5698e1088b032b9a5"
+        ],
+        "observation": [
+          "mem_672729e1fb3697c6b16c79af13dd94d2",
+          "mem_80dd6065177166ba7f28b7aa0b983700",
+          "mem_ceb8693cf40126f1ebe814944e2425bd",
+          "mem_0b61cc6a2bc8dbd40b88e1c7bad4307f"
+        ],
+        "remainder": [
+          "mem_729a6c1bf47885ddd47e06acd12970d5",
+          "mem_02232cef3f3c6b0db9be17146406d508",
+          "mem_87702dcfc50344f2b6d63d6630a0a891",
+          "mem_710114e0e7e49179813c91e3bde459f5"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+80 native checks passed
+82 native Mnemosyne integration checks passed
+207 native P5/P6 integration checks passed
+204 native P5/P6 integration checks passed
+207 native P5/P6 integration checks passed
+59 native P5/P6 integration checks passed
+82 native Mnemosyne integration checks passed
