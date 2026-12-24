@@ -1,0 +1,46 @@
+diff --git a/research/minimus/runtime/certified_policy.h b/research/minimus/runtime/certified_policy.h
+index 4e05b56..42b2648 100644
+--- a/research/minimus/runtime/certified_policy.h
++++ b/research/minimus/runtime/certified_policy.h
+@@ -34,6 +34,31 @@ static int co_offer_scratch(sqlite3 *db,const unsigned char *text,size_t length,
+ /* Authenticated outcome metadata is admitted only during the actual
+  * endogenous recall question. Ordinary and offer-policy calls remain intact. */
+ static int mn_ep_rank_source(sqlite3 *,const char *,sqlite3_int64,const char *,const char *,char **,char **,char **);
++#ifdef MINIMUS_P4_RANK_DIAGNOSTIC
++/* Research-only trace of actual bounded scratch rows. No persistent writes,
++ * selection order, query, or policy authority is changed. */
++static void co_rank_diagnostic(sqlite3 *db,sqlite3_int64 tick,const char *digest,int winner){
++ sqlite3_stmt *q=NULL;
++ const char *sql="SELECT r.id,r.query_hits,(SELECT count(*) FROM rt10_query),r.concern_hit,r.access,r.score,r.episode_context_bonus,r.dream_bonus,r.activated,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,r.kind,"
++ "activated+(min(0.30,0.075*(SELECT count(*) FROM rt10_cue c WHERE rt09_overlap(r.text,c.word) OR EXISTS(SELECT 1 FROM json_each(r.tags_json) WHERE rt10_lower(value)=c.word)))+CASE WHEN ?1 IN (2,4) AND EXISTS(SELECT 1 FROM relationships WHERE instr(rt10_slug(r.text),rt10_slug(display_name))>0) THEN 0.14 ELSE 0 END-CASE WHEN r.external AND ?1 IN (2,9) THEN 0.08 ELSE 0 END) AS final "
++ "FROM rt10_ranked r JOIN main.memories m ON m.id=r.id WHERE r.kind<>'identity_root' OR NOT EXISTS(SELECT 1 FROM rt10_ranked WHERE kind<>'identity_root') ORDER BY final DESC,r.updated_tick DESC,r.created_tick DESC,r.activated DESC,r.id DESC LIMIT 48";
++ if(sqlite3_prepare_v2(db,sql,-1,&q,NULL)!=SQLITE_OK||sqlite3_bind_int(q,1,winner)!=SQLITE_OK){fprintf(stderr,"P4RANK_ERROR %s\n",sqlite3_errmsg(db));sqlite3_finalize(q);return;}
++ int rc,rank=0;
++ while((rc=sqlite3_step(q))==SQLITE_ROW){
++  fprintf(stderr,"P4RANK\t%lld\t%s\t%d\t%d\t%s\t%d\t%d\t%d\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%d\t%lld\t%.17g\t%s\t%.17g\n",(long long)tick,digest,winner,++rank,col_text(q,0),sqlite3_column_int(q,1),sqlite3_column_int(q,2),sqlite3_column_int(q,3),sqlite3_column_double(q,4),sqlite3_column_double(q,5),sqlite3_column_double(q,6),sqlite3_column_double(q,7),sqlite3_column_double(q,8),sqlite3_column_double(q,9),sqlite3_column_int(q,10),(long long)sqlite3_column_int64(q,11),sqlite3_column_double(q,12),col_text(q,13),sqlite3_column_double(q,14));
++ }
++ if(rc!=SQLITE_DONE)fprintf(stderr,"P4RANK_ERROR %s\n",sqlite3_errmsg(db));
++ sqlite3_finalize(q);q=NULL;
++ /* Capture below-cutoff candidates, not only the top 48. Cap the trace at
++  * 1024 rows; the actual count makes truncation explicit. */
++ if(sqlite3_prepare_v2(db,"SELECT d.id,d.query_hits,(SELECT count(*) FROM rt10_query),d.concern_hit,d.access,d.score,d.episode_context_bonus,d.dream_bonus,d.score+coalesce(b.bonus,0)*d.access,m.base_salience,m.rehearsal_count,m.last_rehearsed_tick,m.confidence,d.kind,count(*) OVER() FROM rt10_direct d JOIN main.memories m ON m.id=d.id LEFT JOIN rt10_bonus b ON b.memory=d.id ORDER BY d.score+coalesce(b.bonus,0)*d.access DESC,d.updated_tick DESC,d.created_tick DESC,d.id DESC LIMIT 1024",-1,&q,NULL)!=SQLITE_OK){fprintf(stderr,"P4RANK_ERROR %s\n",sqlite3_errmsg(db));return;}
++ rank=0;
++ while((rc=sqlite3_step(q))==SQLITE_ROW)
++  fprintf(stderr,"P4POOL\t%lld\t%s\t%d\t%d\t%s\t%d\t%d\t%d\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%d\t%lld\t%.17g\t%s\t%d\n",(long long)tick,digest,winner,++rank,col_text(q,0),sqlite3_column_int(q,1),sqlite3_column_int(q,2),sqlite3_column_int(q,3),sqlite3_column_double(q,4),sqlite3_column_double(q,5),sqlite3_column_double(q,6),sqlite3_column_double(q,7),sqlite3_column_double(q,8),sqlite3_column_double(q,9),sqlite3_column_int(q,10),(long long)sqlite3_column_int64(q,11),sqlite3_column_double(q,12),col_text(q,13),sqlite3_column_int(q,14));
++ if(rc!=SQLITE_DONE)fprintf(stderr,"P4RANK_ERROR %s\n",sqlite3_errmsg(db));
++ sqlite3_finalize(q);
++}
++#endif
+ static int co_policy_core_snapshot_bound(sqlite3 *db,const Boundary *b,const unsigned char *text,size_t length,char **result,int deliberate,int weather_enabled,int reuse_shared,const char *audit){
+  sqlite3_stmt *q=NULL,*v=NULL;sqlite3_str *out=NULL;void *fp=NULL;char *json=NULL,*terms=NULL,*memory=NULL,*operation=NULL,*description=NULL;
+  sqlite3_int64 tick,rev;double raw[5][A]={{0}},clip[5][A]={{0}},base[A],combined[A]={0},pre[A],adjusted[A],need[6]={0},sum=0.,mod[4]={1.,0.,0.,1.},delta=0.,norm;
+@@ -142,6 +167,9 @@ static int co_policy_core_snapshot_bound(sqlite3 *db,const Boundary *b,const uns
+  if(deliberate==1){
+   sqlite3_str_appendf(out,",\"selected_action\":\"%s\"",names[winner]);
+   if(!rt10_selection(db,out,winner))goto done;
++#ifdef MINIMUS_P4_RANK_DIAGNOSTIC
++  co_rank_diagnostic(db,tick,decision_sha,winner);
++#endif
+  }
+  sqlite3_str_appendchar(out,1,'}');
+  json=sqlite3_str_finish(out);out=NULL;if(!json)goto done;

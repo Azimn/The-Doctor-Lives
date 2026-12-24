@@ -1,0 +1,4 @@
+PASS missing pool row
+PASS duplicate pool row
+PASS forged digest
+PASS explicit trace failure
