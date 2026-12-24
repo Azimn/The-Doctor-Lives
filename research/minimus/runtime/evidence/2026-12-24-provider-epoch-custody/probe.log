@@ -1,0 +1,24 @@
+{
+  "prior_wrong_provider": true,
+  "guarded_wrong_provider": true,
+  "old_binary_new_binding": true,
+  "new_binary_old_binding": true,
+  "wrong_provider_checkout": true,
+  "wrong_world_epoch": true,
+  "old": [
+    "move_library",
+    "move_kitchen",
+    "eat",
+    "move_garden",
+    "walk",
+    "walk"
+  ],
+  "new": [
+    "move_library",
+    "move_kitchen",
+    "eat",
+    "move_garden",
+    "walk",
+    "walk"
+  ]
+}

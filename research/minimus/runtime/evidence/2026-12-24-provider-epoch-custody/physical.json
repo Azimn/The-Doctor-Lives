@@ -1,0 +1,34 @@
+{
+  "old-founder": {
+    "needs": {
+      "energy": 75.8,
+      "hunger": 5.3,
+      "comfort": 83.45,
+      "stimulation": 47.35,
+      "company": 43.9
+    },
+    "location": "garden",
+    "clock": {
+      "centibeats": 30500,
+      "step": 100,
+      "day": 0
+    },
+    "events": 20
+  },
+  "new-founder": {
+    "needs": {
+      "energy": 75.8,
+      "hunger": 5.3,
+      "comfort": 83.45,
+      "stimulation": 47.35,
+      "company": 43.9
+    },
+    "location": "garden",
+    "clock": {
+      "centibeats": 30500,
+      "step": 100,
+      "day": 0
+    },
+    "events": 20
+  }
+}

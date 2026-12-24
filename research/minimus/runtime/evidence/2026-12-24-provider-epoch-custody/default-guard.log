@@ -1,0 +1,2 @@
+{"name": "old-founder", "accepted": true, "code": 0, "unchanged": true, "output": "{\"scope\":\"sealed_tower_source_progress\",\"cursor\":20,\"anchor\":\"action:L20-83b18b93ad16d5e3add54bdf304cb4cb\",\"source_revision\":\"85ed76e73b5eb07d16e738bec9bb7084955fdc4e13ecff0c1f8cc00669e6a6df\",\"seen\":false,\"pending\":null}\n", "error": ""}
+{"name": "new-founder", "accepted": false, "code": 2, "unchanged": true, "output": "", "error": "native lifecycle rejected or commit uncertain; inspect/retry exact request\n"}
