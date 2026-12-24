@@ -1,0 +1,23 @@
+# MINIMUS: verified concern closure and receipt custody, 2026-12-24
+Isolated native C99 experiment on cumulative baseline c3992f417bfca225d406a4b30e28b74395d96449 from active source dce9d56ff93d29687df5870299103285598ac870. Handoff recovered f8dbb34b9e54f39987ed4f4a64dd491a7b37e8c0. Tower pinned 2e2ffb0658dea77da4b6cece1b783ad236bf30ff. No campaign or production changes.
+
+## Finding
+Actual native mn_ep_terminal() checked independent terminal eligibility at the next possible chronological wake for every completed commitment on the default 139-cycle frozen synthetic Tower. 139/139 validated owned source pairs; all were successes. Two separate recorded sleep-failure fixtures contributed 2/2 verified terminals each, one broken and one kept. Final-snapshot active/ownership scope was used, not time travel. No natural outcome-gap opportunity exists in that 139-cycle trajectory, so it is inappropriate to invent an uncertainty to force P6D. This audit differs from target-root retrieval: the source policy identity is an existing terminal receipt passed solely to check provenance.
+
+The closure path originally trusted the old policy ID and same operation/room after a sealed concern, without explicitly matching all opening-event payload fields. Candidate resolution-receipt.patch applies an exact opening-event check to closure, including source, actor, origin, failure root and tick, exact concern ID and single opening. Two source-backed component fixtures: 2/2 valid opening receipts allowed both, 16/16 invalid or duplicate opening receipts accepted by the original inner predicate but rejected by candidate; 4/4 wrong-operation/missing opening refused both. These are direct native component controls on altered copies, not actual dispatch.
+
+Most important: a full native adverse lifecycle comparison found the outer cartridge custody check already refused the modified opening receipt before subsequent action in both baseline and candidate. Both concern rows stayed open. We do NOT claim a production defect or behavioral improvement. Reject this patch for promotion as redundant in the observed full path; retain as a bounded defense-in-depth artifact. Candidate intact full sleep lifecycle successfully opened one verified gap, used recall with donor pressure .9025, survived unrelated activity, closed after a real same-operation successful sleep and stopped recalling the closed gap. No fabricated gap or forced motor choice. Existing 841 Mnemosyne, 80 prospective and 10,582 donor parity controls passed. Synthetic fixtures only, no private source key or database in this archive.
+
+Next: stop rerunning natural trajectory and exact lexical/sequence associations. The natural trajectory supplies no failed-outcome concern. Exercise a different genuine endogenous conflict family from original Sensus/Noesis donors (physical contradictory observations with authenticated same-scene custody) or pivot to another qualified organ seam; retain the frozen P6D acceptance unchanged.
+
+## Reproduce
+Restore cumulative source from previous source-increment.bundle (fetch dce9d56.. then bundle HEAD and detach c3992f4..). SQLite official 3550000 header zip SHA c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782; SQLite 3.46.1 linked, including when reading the 3.55-created fixture. Clone Tower pinned above. Source fixture hashes in source-sha.txt. 
+In research/minimus/runtime, apply resolution-receipt.patch from repo root; compile both helpers with:
+```sh
+U=$(sed -n 's/^LIFECYCLE_UNITS = lifecycle.c //p' Makefile)
+for f in audit-terminal test-opening; do
+ gcc -std=c99 -O2 -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 -I. -I"$SQLITE_HEADER" "$EVIDENCE/$f.c" $U -l:libsqlite3.so.0 -lpcre2-8 -lm -o "$EVIDENCE/$f"
+done
+make -j4 PCRE2_MODE=system CPPFLAGS=-I"$SQLITE_HEADER" SQLITE_LIBS=-l:libsqlite3.so.0 mnemosyne-controls prospective-controls epistemic-controls build/minimus-lifecycle
+```
+In evidence directory run audit-terminal DB minimus-autonomous-life for each fixture; python controls.py FIXTURE_ROOT. In runtime run original test_autonomous_tower_life.py --root SOURCE --tower TOWER --exe absolute/native/exe --out disposable/output --fail-sleep --epistemic-concern intact with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0. Apply adverse-harness.patch to separate copy of test harness; same command, new output; expect refusal. For baseline, reverse candidate patch in separate source and build; apply baseline-expectation.patch to adverse harness copy. Expect same refusal (actual failed assertion preserved). No bypass of custody. Read raw logs and lifecycle-evidence.json. Run python verify.py. No claim of subjective experience, spontaneous P6D or qualification of all organs.

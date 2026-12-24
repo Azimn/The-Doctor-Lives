@@ -1,0 +1,44 @@
+diff --git a/research/minimus/runtime/mn_epistemic_outcome.h b/research/minimus/runtime/mn_epistemic_outcome.h
+index 46f3725..1ba13d0 100644
+--- a/research/minimus/runtime/mn_epistemic_outcome.h
++++ b/research/minimus/runtime/mn_epistemic_outcome.h
+@@ -67,6 +67,28 @@ static int mn_ep_terminal(sqlite3 *db,const char *epoch,sqlite3_int64 wake,const
+ static void mn_ep_outcome_id(const char *pid,char id[54]){
+  char hash[65];hex_digest((const unsigned char*)pid,strlen(pid),hash);snprintf(id,54,"epistemic_gap_%.32s",hash);
+ }
++/* Closure must verify the opening receipt just as recall admission does.
++ * The sealed concern row alone does not bind the mutable concern_events
++ * payload. Duplicate opening rows are ambiguous, even if one is valid. */
++static int mn_ep_open_receipt_matches(sqlite3 *db,const char *id,const MnEpOutcome *old,int *match){
++ sqlite3_stmt *q=NULL;char expected[54];int rc,ok=0;
++ *match=0;
++ if(!old->pid||old->success)return 1;
++ mn_ep_outcome_id(old->pid,expected);
++ if(strcmp(id,expected))return 1;
++ if(sqlite3_prepare_v2(db,
++  "SELECT count(*),coalesce(sum(CASE WHEN c.actor='NATIVE_OUTCOME' AND c.status='open' AND c.importance=.95 AND c.uncertainty=.95 "
++  "AND c.source=?2 AND c.description=?3 AND c.created_tick>?8 AND ce.actor=c.actor AND ce.source=c.source AND ce.tick=c.created_tick "
++  "AND json_valid(ce.outcome) AND json_extract(ce.outcome,'$.schema')='minimus.verified-outcome-gap.v1' "
++  "AND json_extract(ce.outcome,'$.policy_id')=?4 AND json_extract(ce.outcome,'$.operation')=?5 "
++  "AND json_extract(ce.outcome,'$.origin_memory_id')=?6 AND json_extract(ce.outcome,'$.failure_memory_id')=?7 "
++  "AND json_type(ce.outcome,'$.failure_tick')='integer' AND json_extract(ce.outcome,'$.failure_tick')=?8 THEN 1 ELSE 0 END),0) "
++  "FROM main.concerns c JOIN main.concern_events ce ON ce.concern_id=c.id AND ce.transition='opened' WHERE c.id=?1",
++  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,id)||!TEXT(2,old->source)||!TEXT(3,old->description)||!TEXT(4,old->pid)||!TEXT(5,old->operation)||!TEXT(6,old->origin)||!TEXT(7,old->memory)||!INT(8,old->tick))goto done;
++ rc=sqlite3_step(q);if(rc!=SQLITE_ROW)goto done;
++ *match=sqlite3_column_int64(q,0)==1&&sqlite3_column_int64(q,1)==1;ok=1;
++ done:sqlite3_finalize(q);return ok;
++}
+ /* One new or resolved concern per situated opportunity. Reuse the sealed
+  * concerns table/state_line and original conflict donor .95/.95 inputs.
+  * No concern is opened for success, a generic observation or an absent source. */
+@@ -95,7 +117,9 @@ static int mn_ep_admit_outcome(sqlite3 *db,const char *epoch,sqlite3_int64 wake,
+  if(sqlite3_prepare_v2(db,"SELECT c.id,json_extract(ce.outcome,'$.policy_id') FROM main.concerns c JOIN main.concern_events ce ON ce.concern_id=c.id AND ce.transition='opened' WHERE c.status='open' AND c.actor=?1 AND json_valid(ce.outcome) AND json_extract(ce.outcome,'$.schema')='minimus.verified-outcome-gap.v1' AND json_extract(ce.outcome,'$.operation')=?2 ORDER BY c.created_tick,c.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,MN_EP_OUTCOME_ACTOR)||!TEXT(2,e.operation))goto done;
+  while((rc=sqlite3_step(q))==SQLITE_ROW){
+   pid=col_text(q,1);if(!pid||!mn_ep_terminal(db,epoch,wake,pid,&old))goto done;
+-  if(old.pid&&!old.success&&old.tick<e.tick&&tx_same_room(old.origin_text,e.origin_text)){
++  int opening_verified=0;
++  if(!mn_ep_open_receipt_matches(db,col_text(q,0),&old,&opening_verified))goto done;
++  if(opening_verified&&old.tick<e.tick&&tx_same_room(old.origin_text,e.origin_text)){
+    resolved=sqlite3_mprintf("%s",col_text(q,0));if(!resolved)goto done;break;
+   }
+   mn_ep_outcome_free(&old);

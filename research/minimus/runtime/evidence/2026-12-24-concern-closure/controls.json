@@ -1,0 +1,156 @@
+[
+  {
+    "fixture": "synthetic-question-346",
+    "label": "valid",
+    "sql": null,
+    "baseline": 1,
+    "candidate": 1
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "foreign source",
+    "sql": "UPDATE concern_events SET source='foreign'",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "foreign actor",
+    "sql": "UPDATE concern_events SET actor='other'",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "altered origin",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.origin_memory_id','other')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "altered failure root",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_memory_id','other')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "altered failure tick",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_tick',1)",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "string tick",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_tick','2')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "altered opening tick",
+    "sql": "UPDATE concern_events SET tick=4",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "duplicate opening",
+    "sql": "INSERT INTO concern_events SELECT id||'_duplicate',concern_id,tick,created_at,transition,outcome,actor,source FROM concern_events",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "wrong operation",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.operation','inspect')",
+    "baseline": 0,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-346",
+    "label": "missing opening",
+    "sql": "DELETE FROM concern_events",
+    "baseline": 0,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "valid",
+    "sql": null,
+    "baseline": 1,
+    "candidate": 1
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "foreign source",
+    "sql": "UPDATE concern_events SET source='foreign'",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "foreign actor",
+    "sql": "UPDATE concern_events SET actor='other'",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "altered origin",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.origin_memory_id','other')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "altered failure root",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_memory_id','other')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "altered failure tick",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_tick',1)",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "string tick",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.failure_tick','2')",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "altered opening tick",
+    "sql": "UPDATE concern_events SET tick=4",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "duplicate opening",
+    "sql": "INSERT INTO concern_events SELECT id||'_duplicate',concern_id,tick,created_at,transition,outcome,actor,source FROM concern_events",
+    "baseline": 1,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "wrong operation",
+    "sql": "UPDATE concern_events SET outcome=json_set(outcome,'$.operation','inspect')",
+    "baseline": 0,
+    "candidate": 0
+  },
+  {
+    "fixture": "synthetic-question-355",
+    "label": "missing opening",
+    "sql": "DELETE FROM concern_events",
+    "baseline": 0,
+    "candidate": 0
+  }
+]

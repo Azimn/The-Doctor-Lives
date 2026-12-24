@@ -1,0 +1,12 @@
+{"original_pulse_replay_exact": true, "duplicate_physical_advance": false, "elapsed": 100}
+{"actual_native_policy_appraisal_comparisons": 5, "actual_native_policies": 2, "genuine_terminal_outcomes": 1, "nonzero_developmental_contributions": 0, "nonzero_procedural_contributions": 0, "applied_supply_contributions": 0, "motor_authority": false}
+Traceback (most recent call last):
+  File "/tmp/concern-new/source/research/minimus/runtime/test_adverse_opening.py", line 1326, in <module>
+    main(a)
+  File "/tmp/concern-new/source/research/minimus/runtime/test_adverse_opening.py", line 969, in main
+    result=host()
+           ^^^^^^
+  File "/tmp/concern-new/source/research/minimus/runtime/test_adverse_opening.py", line 412, in host
+    assert p.returncode==0,(mode,p.stdout,p.stderr)
+           ^^^^^^^^^^^^^^^
+AssertionError: ('cycle', '', "/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:14\n if(p.error||p.status!==0)throw Error('Lifecycle command refused: '+args[0]+' '+String(p.error||p.stderr).slice(-500));\n                          ^\n\nError: Lifecycle command refused: certified-tower-cadence native cartridge custody mismatch or explicit legacy seal required\nnative lifecycle rejected or commit uncertain; inspect/retry exact request\n\n    at run (/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:14:33)\n    at native (/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:60:30)\n    at reconcileCadence (/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:73:15)\n    at cycle (/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:154:2)\n    at Object.<anonymous> (/tmp/concern-new/source/research/minimus/runtime/tower_provider/tower_lifecycle.js:199:29)\n    at Module._compile (node:internal/modules/cjs/loader:1941:14)\n    at Object..js (node:internal/modules/cjs/loader:2072:10)\n    at Module.load (node:internal/modules/cjs/loader:1663:32)\n    at Module._load (node:internal/modules/cjs/loader:1453:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n\nNode.js v24.24.0\n")
