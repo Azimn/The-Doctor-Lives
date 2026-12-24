@@ -1,0 +1,11 @@
+Both 133-cycle partial-context arms: byte-identical to previous independent public build.
+826eb79fe57ff953c4213adfffe23b58fed869a839eb29cba1e6241634b5b598  partial-0.jsonl
+a43185c4d08cebf49b68448404ee25fbf373bc54f1122212bb664e33ec6d30b6  partial-1.jsonl
+78 native Mnemosyne integration checks passed
+76 native checks passed
+198 native P5/P6 integration checks passed
+195 native P5/P6 integration checks passed
+198 native P5/P6 integration checks passed
+55 native P5/P6 integration checks passed
+78 native Mnemosyne integration checks passed
+512 reconstruction episodes / 5630 details; 50402 P6 comparisons + 2 malformed controls.

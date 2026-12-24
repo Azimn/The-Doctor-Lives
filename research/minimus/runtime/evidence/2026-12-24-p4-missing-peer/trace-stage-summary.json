@@ -1,0 +1,9 @@
+{
+  "temporal_roots": 7,
+  "temporal_receipts": 13,
+  "last_temporal_tick": 69,
+  "later_p4_receipts": 104,
+  "later_with_root_in_candidates": 69,
+  "later_with_root_selected": 0,
+  "later_with_root_rendered": 0
+}

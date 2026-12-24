@@ -60,9 +60,11 @@ static int mn_context_distinct(sqlite3 *db,const char *mid,const char *cue,const
  "WITH root AS(SELECT *,substr(source,1,instr(source,':action:')-1) family FROM main.memories WHERE id=?1),"
  "eligible AS(SELECT m.* FROM main.memories m JOIN rt10_allowed a ON a.id=m.id JOIN rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id WHERE m.external=0 AND m.evidence_class='lived_runtime_memory' AND e.external=0 AND e.kind=m.kind AND e.source=m.source AND e.evidence_class=m.evidence_class AND json_extract(e.payload_json,'$.text')=m.text),"
  "visits AS(SELECT m.id,(SELECT p.id FROM main.memories p WHERE substr(p.source,1,length(r.family)+13)=r.family||':observation:' AND p.created_tick<m.created_tick ORDER BY p.created_tick DESC,p.id LIMIT 1) prior FROM eligible m,root r WHERE substr(m.source,1,length(r.family)+8)=r.family||':action:' AND m.kind=r.kind AND m.text=r.text AND m.id<>r.id)"
- " SELECT p.text FROM visits v JOIN eligible p ON p.id=v.prior",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid))goto done;
+ " SELECT p.text FROM visits v LEFT JOIN eligible p ON p.id=v.prior",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,mid))goto done;
  /* A complete distinct observation is stronger than a lexical subset.
-  * Partial cues use the same denominator; ties remain ambiguous. */
+  * Partial cues use the same denominator; ties remain ambiguous. A peer
+  * with missing or excluded immediate context also makes uniqueness
+  * unprovable. Do not substitute an earlier observation or drop the peer. */
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *p=col_text(q,0);if(!p||!mn_overlap(cue,p,strlen(p),&common,&count)||count!=denom||(!strcmp(cue,p))||(!exact&&common>=best))goto done;
  }

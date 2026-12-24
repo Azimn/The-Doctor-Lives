@@ -291,7 +291,10 @@ static void epistemic_source_controls(void){
  sql(db,"BEGIN;DELETE FROM concern_events");check(ep_gap_test(db,"trial",0),"absent opening event excluded");sql(db,"ROLLBACK");
  check(sqlite3_close(db)==SQLITE_OK,"epistemic controlled source fixture closed");
 }
-int main(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db,RAW);epistemic_source_controls();if(mn_p6_enabled()){episode_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"),argv[1]);clock_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"));}if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
+#ifndef MINIMUS_MN_TEST_ENTRY
+#define MINIMUS_MN_TEST_ENTRY main
+#endif
+int MINIMUS_MN_TEST_ENTRY(int argc,char **argv){sqlite3 *db=NULL;char *base,*intact,*restored,*thought,*original,*s,*finger=NULL;uint32_t common,count;const char *parts[8];size_t lengths[8];Current c={0};Boundary b={0};HearingTime stamp={0};void *fp;assert(argc==2);assert(sqlite3_open(argv[1],&db)==SQLITE_OK);assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);fixture(db,RAW);epistemic_source_controls();if(mn_p6_enabled()){episode_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"),argv[1]);clock_trial(mn_switch("PRETORIUS_EXPERIMENTAL_MNEMOSYNE_P6D_LESION"));}if(mn_p5_enabled()){p5_p6(&db,argv[1]);assert(sqlite3_close(db)==SQLITE_OK);printf("%u native P5/P6 integration checks passed\n",checks);return 0;}late_selection(db);contextual_attention(db);
  sql(db,"BEGIN IMMEDIATE");scope(db);check(truth(db,"SELECT count(*)=1 FROM rt10_memory_owned WHERE id='m'"),"real history fingerprint admits lived source");
  check(mn_overlap("tea TEA folio", "I drank tea.",12,&common,&count)&&common==1&&count==2,"donor set overlap deduplicates cues case-insensitively");
  check(mn_overlap("brass", "brass's",7,&common,&count)&&common==1&&count==1,"root cue terms recover embedded letters");
