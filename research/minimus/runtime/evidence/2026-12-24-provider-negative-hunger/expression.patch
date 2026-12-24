@@ -1,0 +1,70 @@
+diff --git a/research/minimus/runtime/certified_reply.h b/research/minimus/runtime/certified_reply.h
+index 837ac4a..934c84f 100644
+--- a/research/minimus/runtime/certified_reply.h
++++ b/research/minimus/runtime/certified_reply.h
+@@ -2,11 +2,13 @@
+  * unsupported questions retain the uncertainty response. A current but
+  * conflict-suppressed observation is not eligible public evidence. */
+ static const char co_reply_uncertainty_text[]="I heard your question, but I cannot give you a reliable answer.";
+-enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED, CO_TIRED_HUNGRY, CO_NOT_TIRED_HUNGRY, CO_HUNGRY_TIRED, CO_HUNGRY_NOT_TIRED, CO_RECENT_HEARTH, CO_RECENT_MEAL };
++enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED, CO_TIRED_HUNGRY, CO_NOT_TIRED_HUNGRY, CO_HUNGRY_TIRED, CO_HUNGRY_NOT_TIRED, CO_RECENT_HEARTH, CO_RECENT_MEAL, CO_NOT_HUNGRY, CO_TIRED_NOT_HUNGRY, CO_NOT_HUNGRY_TIRED, CO_NEITHER, CO_NEITHER_REVERSED };
+ static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired.",
+  "I am tired, and I am hungry.","I am not tired, but I am hungry.",
+  "I am hungry, and I am tired.","I am hungry, but I am not tired.",
+- "Yes. I made the hearth ready for dusk.","Yes. I have taken a meal recently."};
++ "Yes. I made the hearth ready for dusk.","Yes. I have taken a meal recently.",
++ "No, I am not hungry.","I am tired, but I am not hungry.","I am not hungry, but I am tired.",
++ "I am neither tired nor hungry.","I am neither hungry nor tired."};
+ /* Reuse exact native lexical span custody for either a salutation followed
+  * by one question or a pair of distinct, independently answerable conditions.
+  * No partial answers: a mixed/ambiguous pair keeps the existing uncertainty.
+@@ -88,7 +90,10 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
+   "(trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0 OR instr('. '||trim(m.text)||' ','. I feel worn out and find it hard to concentrate. ')>0) fatigue_yes,"
+   "(instr('. '||trim(m.text)||' ','. I am not tired. ')>0) fatigue_no,"
+   "(instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 OR instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0) hunger_yes,"
+-  "(instr('. '||trim(m.text)||' ','. I am not hungry. ')>0) hunger_no "
++  "(instr('. '||trim(m.text)||' ','. I am not hungry. ')>0) hunger_no,"
++  /* Do not extend the new negative branch to attributed or ambiguous text.
++   * The current provider's direct body sentences require no quote or colon. */
++  "(instr(m.text,char(34))=0 AND instr(m.text,char(39))=0 AND instr(m.text,'“')=0 AND instr(m.text,'”')=0 AND instr(m.text,'‘')=0 AND instr(m.text,'’')=0 AND instr(m.text,':')=0) negative_scope "
+   "FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
+   "JOIN main.memories heard ON heard.id=json_extract(p.value,'$.reply_candidate.memory_id') JOIN temp.rt10_memory_owned ho ON ho.id=heard.id "
+   "JOIN main.memories m ON m.id=json_extract(p.value,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN temp.rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id "
+@@ -100,9 +105,11 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
+   "SELECT coalesce((SELECT CASE "
+   "WHEN ?2 IN (3,4) AND hunger_yes AND NOT hunger_no AND fatigue_yes AND NOT fatigue_no THEN CASE WHEN ?2=3 THEN 4 ELSE 6 END "
+   "WHEN ?2 IN (3,4) AND hunger_yes AND NOT hunger_no AND fatigue_no AND NOT fatigue_yes THEN CASE WHEN ?2=3 THEN 5 ELSE 7 END "
++  "WHEN ?2 IN (3,4) AND negative_scope AND hunger_no AND NOT hunger_yes AND fatigue_yes AND NOT fatigue_no THEN CASE WHEN ?2=3 THEN 11 ELSE 12 END "
++  "WHEN ?2 IN (3,4) AND negative_scope AND hunger_no AND NOT hunger_yes AND fatigue_no AND NOT fatigue_yes THEN CASE WHEN ?2=3 THEN 13 ELSE 14 END "
+   "WHEN fatigue_q AND fatigue_yes AND NOT fatigue_no THEN 1 "
+   "WHEN fatigue_q AND fatigue_no AND NOT fatigue_yes THEN 3 "
+-  "WHEN hunger_q AND hunger_yes AND NOT hunger_no THEN 2 END FROM eligible),0)",
++  "WHEN hunger_q AND hunger_yes AND NOT hunger_no THEN 2 WHEN hunger_q AND negative_scope AND hunger_no AND NOT hunger_yes THEN 10 END FROM eligible),0)",
+  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_bind_int(q,2,prefaced)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  *grounded=sqlite3_column_int(q,0);ok=sqlite3_step(q)==SQLITE_DONE;
+  done:sqlite3_finalize(q);return ok;
+@@ -172,9 +179,9 @@ static int co_reply_realize_at(sqlite3 *db,const char *policy,const char *key,co
+  if(!co_reply_condition(db,policy,&grounded))goto done;
+  #ifdef MINIMUS_CERTIFIED_TOWER_EXPERIENCE_H
+  if(!grounded&&epoch&&!co_reply_lived(db,policy,epoch,wake,&grounded,&activity))goto done;
+- if(grounded>=CO_RECENT_HEARTH){activity_memory=activity.memory;activity_operation=activity.action;}
++ if(grounded==CO_RECENT_HEARTH||grounded==CO_RECENT_MEAL){activity_memory=activity.memory;activity_operation=activity.action;}
+  #endif
+- if(grounded<CO_UNKNOWN||grounded>CO_RECENT_MEAL)goto done;
++ if(grounded<CO_UNKNOWN||grounded>CO_NEITHER_REVERSED)goto done;
+  text=co_answers[grounded];
+  hex_digest((const unsigned char*)text,strlen(text),hash);
+  if(sqlite3_prepare_v2(db,"UPDATE main.emissions SET content=?2,content_sha256=?3 WHERE delivery_key=?1 AND state='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+@@ -197,9 +204,10 @@ static int co_reply_intention(sqlite3 *db,const char *policy,const char *key,con
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.intent'),json_extract(value,'$.reply_condition'),json_extract(value,'$.activity_memory_id'),json_extract(value,'$.operation') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  if(eq(q,0,"grounded_condition_reply")){
+   if(sqlite3_column_type(q,1)==SQLITE_NULL)text=co_answers[CO_TIRED];
+-  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)>=CO_TIRED&&sqlite3_column_int64(q,1)<=CO_RECENT_MEAL)){
++  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)>=CO_TIRED&&sqlite3_column_int64(q,1)<=CO_NEITHER_REVERSED)){
+    int condition=sqlite3_column_int(q,1);
+-   if(condition>=CO_RECENT_HEARTH&&(!col_text(q,2)||!eq(q,3,condition==CO_RECENT_HEARTH?"prepare":"eat")))goto done;
++   if((condition==CO_RECENT_HEARTH||condition==CO_RECENT_MEAL)&&(!col_text(q,2)||!eq(q,3,condition==CO_RECENT_HEARTH?"prepare":"eat")))goto done;
++   if(condition>CO_RECENT_MEAL&&(sqlite3_column_type(q,2)!=SQLITE_NULL||sqlite3_column_type(q,3)!=SQLITE_NULL))goto done;
+    text=co_answers[condition];
+   }
+   else goto done;

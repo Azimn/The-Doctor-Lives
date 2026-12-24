@@ -1,0 +1,3358 @@
+[
+  {
+    "room": "laboratory",
+    "hunger": 0,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "f86926a29b4ede8ccc6cd809d29d3ab206152b55afd6f025e0fe31202e266a42",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "f86926a29b4ede8ccc6cd809d29d3ab206152b55afd6f025e0fe31202e266a42",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 19.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4aa47841d2b7c7953d91fc09f2b242e923568d005a9a67975c8c058ecfa8c5b2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4aa47841d2b7c7953d91fc09f2b242e923568d005a9a67975c8c058ecfa8c5b2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 20,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "1130969da035d3a5904dcb194b233853a2ae2594e54292b6e9ca33ae074b2133",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "1130969da035d3a5904dcb194b233853a2ae2594e54292b6e9ca33ae074b2133",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 20.01,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "703557730309f2cd60f7fee2468677c76adebd7c1088e306f9ba9902e9e430b8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "703557730309f2cd60f7fee2468677c76adebd7c1088e306f9ba9902e9e430b8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 39.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "91fb4bb4db85f8c5e3b58ea82e09e217f3f0c3f42da59a308112647f1632d6bb",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "91fb4bb4db85f8c5e3b58ea82e09e217f3f0c3f42da59a308112647f1632d6bb",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 40,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "45f1e09e40d96bf6e0dc3d4530d4f147cc281c2cc062df7761e05686da883d18",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "45f1e09e40d96bf6e0dc3d4530d4f147cc281c2cc062df7761e05686da883d18",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 69.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "815ff8bb683e084e80f17ca64d2ea772849337661ac00f6784bc58140f2e129a",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "815ff8bb683e084e80f17ca64d2ea772849337661ac00f6784bc58140f2e129a",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 70,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "2c59e732f841d3f2874e675e2f01ea0e3afbc97b15f1abc09f46b1fa4d9a6b13",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "2c59e732f841d3f2874e675e2f01ea0e3afbc97b15f1abc09f46b1fa4d9a6b13",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "laboratory",
+    "hunger": 100,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "a8cb2b5b51b7760af26faa156cb91b8e97f23cbf9465bde72068e83fa51cc422",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "a8cb2b5b51b7760af26faa156cb91b8e97f23cbf9465bde72068e83fa51cc422",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my laboratory.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 0,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "51ab03c47cf403c28cca03477a7593e7472231eca9442b4dc32cc28c83debb62",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "51ab03c47cf403c28cca03477a7593e7472231eca9442b4dc32cc28c83debb62",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 19.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "6320377ee58bc98b542e79f11ec255b1b5018e85daeff3ce7806faac481aed73",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "6320377ee58bc98b542e79f11ec255b1b5018e85daeff3ce7806faac481aed73",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 20,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4c15601780cfde8c4bc7c77241ddfd1615ed6fb3a9af0424aa4cf8676bf9d9e4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4c15601780cfde8c4bc7c77241ddfd1615ed6fb3a9af0424aa4cf8676bf9d9e4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 20.01,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "bb6d41707720765b09af9226cf7cdf4c154e4a7a93be081e207d7a73dc9bef55",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "bb6d41707720765b09af9226cf7cdf4c154e4a7a93be081e207d7a73dc9bef55",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 39.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "c56d7dc7403937cc5435e8314516bb83672f50a7c84be7a4c4c20fb79969b827",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "c56d7dc7403937cc5435e8314516bb83672f50a7c84be7a4c4c20fb79969b827",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 40,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "e7fa7dad870ca188b57758381eadc2bac2b91c83470f4d91b4ddb2cd7debedc2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "e7fa7dad870ca188b57758381eadc2bac2b91c83470f4d91b4ddb2cd7debedc2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 69.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "e2dc3a7a20c6b2f61381c9a462a16e234a21e299cc64ac7621809f85352325a6",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "e2dc3a7a20c6b2f61381c9a462a16e234a21e299cc64ac7621809f85352325a6",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 70,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "c653360af428a4ab82d60812061cc42b7e086998e6ddaaa5cb845ddc8137f7b1",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "c653360af428a4ab82d60812061cc42b7e086998e6ddaaa5cb845ddc8137f7b1",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "kitchen",
+    "hunger": 100,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4b3aeba142459ba94215bed18e2c83884f51b11029ea00aba64a61f3d1763ec5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "4b3aeba142459ba94215bed18e2c83884f51b11029ea00aba64a61f3d1763ec5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path.",
+    "boundedB": "I am in my kitchen and hearth. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library. I can make my way to my garden path."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 0,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "586a282c3dcc11b2cdae05ab245e20d60b1a3d95a312765507d154a33510dcc4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "586a282c3dcc11b2cdae05ab245e20d60b1a3d95a312765507d154a33510dcc4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 19.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "73a2043a44108736ece847e4bff2ead7cc9d26a5140bf03e863c2e691b313ce8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "73a2043a44108736ece847e4bff2ead7cc9d26a5140bf03e863c2e691b313ce8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 20,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "485cf490c4d4d7589e962ca9f596c85e6454e162c1241bba49219edc2eae9de3",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "485cf490c4d4d7589e962ca9f596c85e6454e162c1241bba49219edc2eae9de3",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 20.01,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "149d3fea5d977e16b74b522ccda150f9ce0dc73ac479b59488e0e33b7c9d2ff4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "149d3fea5d977e16b74b522ccda150f9ce0dc73ac479b59488e0e33b7c9d2ff4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 39.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "b3f571eb5e15611c25973ad0580c02491ad3ca13835548be778e7aa5e182f199",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "b3f571eb5e15611c25973ad0580c02491ad3ca13835548be778e7aa5e182f199",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 40,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0f87010e7ab8bf45724b043b630982e9981a999f4ca6e5c5cfc9795f1a24e969",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0f87010e7ab8bf45724b043b630982e9981a999f4ca6e5c5cfc9795f1a24e969",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 69.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "732abc6e9a6cf5ba7e34f5420d0b13d8e41fa4c9a0aa7867d8ed91c7bc2a999e",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "732abc6e9a6cf5ba7e34f5420d0b13d8e41fa4c9a0aa7867d8ed91c7bc2a999e",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 70,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "8fec27a6975e8de1cd1083d10be1ba0dd599ce3955262e07fcfa43faa8a408fd",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "8fec27a6975e8de1cd1083d10be1ba0dd599ce3955262e07fcfa43faa8a408fd",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "bedchamber",
+    "hunger": 100,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "65b4408c7955b89e24efdc68d795a6c213cb7be72010c3b5f66681c22a3581c8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "65b4408c7955b89e24efdc68d795a6c213cb7be72010c3b5f66681c22a3581c8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my bedchamber.",
+        "I can see Bed.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my library."
+      ],
+      "offers": [
+        {
+          "key": "sleep",
+          "text": "I could go to sleep."
+        },
+        {
+          "key": "rest",
+          "text": "I could sit and rest."
+        },
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "boundedB": "I am in my bedchamber. I can see Bed. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library."
+  },
+  {
+    "room": "garden",
+    "hunger": 0,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "84d0e0388d8d84ffa325ad763516fce4d4c2820046a72abd40491a15d20c09da",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "84d0e0388d8d84ffa325ad763516fce4d4c2820046a72abd40491a15d20c09da",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 19.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "41073a5d7ef1c06eeb2797d265472583146419cea1b14b27fd5b6e681749cde5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "41073a5d7ef1c06eeb2797d265472583146419cea1b14b27fd5b6e681749cde5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 20,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "ec46361a5c6fb54240d937c709a8a692a2221de8e276f8fef0b468b825c16fb1",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "ec46361a5c6fb54240d937c709a8a692a2221de8e276f8fef0b468b825c16fb1",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 20.01,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0e746a7413ff976d6cefd8f2d09acfe82002fbe23119d846e1a287f235e4ac5a",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0e746a7413ff976d6cefd8f2d09acfe82002fbe23119d846e1a287f235e4ac5a",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 39.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "d6a7dbd4b49fe551ee6bd309e594284e8f88bf00e006f625be7ce3a0c87b5db5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "d6a7dbd4b49fe551ee6bd309e594284e8f88bf00e006f625be7ce3a0c87b5db5",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 40,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "306ad5704bcf36f6655bc40b6ea0c12b5de7c077d634edc1e7be65adde79bf21",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "306ad5704bcf36f6655bc40b6ea0c12b5de7c077d634edc1e7be65adde79bf21",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 69.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "204ec30f56c7bc685962cd9c0775db6a872eaa5c9e380e569223ed613256e9c4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "204ec30f56c7bc685962cd9c0775db6a872eaa5c9e380e569223ed613256e9c4",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 70,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "441a5bfa15c3ae2cfaac48067c101571e287a528344b41c6326086c865f24adb",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "441a5bfa15c3ae2cfaac48067c101571e287a528344b41c6326086c865f24adb",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "garden",
+    "hunger": 100,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "bc34b89e5c65245b838703ff1b19b19c9042d17989af09c5eb3f6171141831e8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "bc34b89e5c65245b838703ff1b19b19c9042d17989af09c5eb3f6171141831e8",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my garden path.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my kitchen and hearth."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my garden path. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth.",
+    "boundedB": "I am in my garden path. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my kitchen and hearth."
+  },
+  {
+    "room": "library",
+    "hunger": 0,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "89f60d5ff184339f443d6833fad3cf7b3987b026ca7de0e5b0a5a07125248cef",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "89f60d5ff184339f443d6833fad3cf7b3987b026ca7de0e5b0a5a07125248cef",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 19.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "9d5ba18a0d66de141662dc5b1752d940162efef1cf998ab2182032cd74103f04",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "9d5ba18a0d66de141662dc5b1752d940162efef1cf998ab2182032cd74103f04",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 20,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "36ae4e4d2c6d8df044d78c9071138fb8e349a15755808b2c0d5ba709157532f2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "36ae4e4d2c6d8df044d78c9071138fb8e349a15755808b2c0d5ba709157532f2",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am not hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 20.01,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "f90702d8587205d5ab95ce83ec74089d8f2eb2abd006f9acd29d0e9f84918158",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "f90702d8587205d5ab95ce83ec74089d8f2eb2abd006f9acd29d0e9f84918158",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 39.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "3d0a8012018a532999f7a5cd3a56265989823ec9eaf860e7d22c66f1b615dc63",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "3d0a8012018a532999f7a5cd3a56265989823ec9eaf860e7d22c66f1b615dc63",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 40,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0631e190456bdd10fca0a8d9fd9688bf1383f4e670f2b4a7d0d80413fa840cb7",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "0631e190456bdd10fca0a8d9fd9688bf1383f4e670f2b4a7d0d80413fa840cb7",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 69.99,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "fc6ffbfaa8aa6041ce7e982d382ebfd6b145fb24a6bc29e885cb7346d3c32bad",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "fc6ffbfaa8aa6041ce7e982d382ebfd6b145fb24a6bc29e885cb7346d3c32bad",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I could do with something to eat.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I could do with something to eat. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 70,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "6ed041f5562b7e63afd856c78117f82da99fff4581e8cde93c63ecc802154423",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "6ed041f5562b7e63afd856c78117f82da99fff4581e8cde93c63ecc802154423",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "room": "library",
+    "hunger": 100,
+    "base": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "eb8b879e2ed6064cf0aa9d6872431a8a0c4ff84a9f9900e659bd5449ad762587",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "candidate": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "negative_hunger_fixture",
+      "revision": "eb8b879e2ed6064cf0aa9d6872431a8a0c4ff84a9f9900e659bd5449ad762587",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my library.",
+        "I see Rosa Brandl here with me.",
+        "I am painfully hungry.",
+        "I feel worn out and find it hard to concentrate.",
+        "I can make my way to my bedchamber.",
+        "I can make my way to my kitchen and hearth.",
+        "I can make my way to my laboratory."
+      ],
+      "offers": [
+        {
+          "key": "converse",
+          "text": "I could speak with Rosa Brandl."
+        },
+        {
+          "key": "move_bedchamber",
+          "text": "I could go to my bedchamber."
+        },
+        {
+          "key": "move_kitchen",
+          "text": "I could go to my kitchen and hearth."
+        },
+        {
+          "key": "move_laboratory",
+          "text": "I could go to my laboratory."
+        }
+      ],
+      "events": [],
+      "cursor": 1
+    },
+    "boundedA": "I am in my library. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory.",
+    "boundedB": "I am in my library. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+  },
+  {
+    "arm": "tower",
+    "before": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "meal_fixture",
+      "revision": "6a63c4f115c2c65a8c6282c0a31cde67081361bbf0d615205673591ace9de5be",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I can see Hearth.",
+        "I can see Kettle.",
+        "I can see Stores shelf.",
+        "I can see Stove.",
+        "I could do with something to eat.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "prepare",
+          "text": "I could secure the hearth."
+        },
+        {
+          "key": "cook",
+          "text": "I could cook a meal."
+        },
+        {
+          "key": "tea",
+          "text": "I could brew tea."
+        },
+        {
+          "key": "eat",
+          "text": "I could eat from my stores."
+        },
+        {
+          "key": "preserve",
+          "text": "I could preserve provisions."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [
+        {
+          "id": "L4",
+          "sequence": 4,
+          "sha256": "0e761c86ece96b59723ba061e23b7fcef75f58cb3ae88c55b834e6557339aa09",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move1"
+        },
+        {
+          "id": "L8",
+          "sequence": 8,
+          "sha256": "d82551d39ba021bfef5cce6594fda661caec25e33acb156c604e5e1a37c20c90",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move2"
+        }
+      ],
+      "cursor": 9
+    },
+    "after": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "meal_fixture",
+      "revision": "1effcdbb9e75e75b11e857bc1c45dbf523e32b7a4a27f49da090fadf6f5e5a37",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I can see Hearth.",
+        "I can see Kettle.",
+        "I can see Stores shelf.",
+        "I can see Stove.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "prepare",
+          "text": "I could secure the hearth."
+        },
+        {
+          "key": "cook",
+          "text": "I could cook a meal."
+        },
+        {
+          "key": "tea",
+          "text": "I could brew tea."
+        },
+        {
+          "key": "eat",
+          "text": "I could eat from my stores."
+        },
+        {
+          "key": "preserve",
+          "text": "I could preserve provisions."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [
+        {
+          "id": "L4",
+          "sequence": 4,
+          "sha256": "0e761c86ece96b59723ba061e23b7fcef75f58cb3ae88c55b834e6557339aa09",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move1"
+        },
+        {
+          "id": "L8",
+          "sequence": 8,
+          "sha256": "d82551d39ba021bfef5cce6594fda661caec25e33acb156c604e5e1a37c20c90",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move2"
+        },
+        {
+          "id": "L12",
+          "sequence": 12,
+          "sha256": "78bad0071b7a19af84ee8428155744453fa6e98520db631d56b2a68c88179459",
+          "text": "I ate from the fresh provisions.",
+          "kind": "completed",
+          "operation": "eat",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-meal"
+        }
+      ],
+      "cursor": 12
+    },
+    "result": {
+      "requestId": "meal-1",
+      "elapsed": 10,
+      "revision": "1effcdbb9e75e75b11e857bc1c45dbf523e32b7a4a27f49da090fadf6f5e5a37",
+      "busy": false,
+      "deceased": false,
+      "cursor": 12,
+      "replayed": false
+    },
+    "hunger": 10.6,
+    "foodConsumed": 1,
+    "replay": true
+  },
+  {
+    "arm": "tower-candidate",
+    "before": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "meal_fixture",
+      "revision": "6a63c4f115c2c65a8c6282c0a31cde67081361bbf0d615205673591ace9de5be",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I can see Hearth.",
+        "I can see Kettle.",
+        "I can see Stores shelf.",
+        "I can see Stove.",
+        "I could do with something to eat.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "prepare",
+          "text": "I could secure the hearth."
+        },
+        {
+          "key": "cook",
+          "text": "I could cook a meal."
+        },
+        {
+          "key": "tea",
+          "text": "I could brew tea."
+        },
+        {
+          "key": "eat",
+          "text": "I could eat from my stores."
+        },
+        {
+          "key": "preserve",
+          "text": "I could preserve provisions."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [
+        {
+          "id": "L4",
+          "sequence": 4,
+          "sha256": "0e761c86ece96b59723ba061e23b7fcef75f58cb3ae88c55b834e6557339aa09",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move1"
+        },
+        {
+          "id": "L8",
+          "sequence": 8,
+          "sha256": "d82551d39ba021bfef5cce6594fda661caec25e33acb156c604e5e1a37c20c90",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move2"
+        }
+      ],
+      "cursor": 9
+    },
+    "after": {
+      "schema": "simple-tower-doctor-world-v1",
+      "epoch": "meal_fixture",
+      "revision": "1effcdbb9e75e75b11e857bc1c45dbf523e32b7a4a27f49da090fadf6f5e5a37",
+      "busy": false,
+      "deceased": false,
+      "narrative": [
+        "I am in my kitchen and hearth.",
+        "I can see Hearth.",
+        "I can see Kettle.",
+        "I can see Stores shelf.",
+        "I can see Stove.",
+        "I am not hungry.",
+        "I can make my way to my library.",
+        "I can make my way to my garden path."
+      ],
+      "offers": [
+        {
+          "key": "prepare",
+          "text": "I could secure the hearth."
+        },
+        {
+          "key": "cook",
+          "text": "I could cook a meal."
+        },
+        {
+          "key": "tea",
+          "text": "I could brew tea."
+        },
+        {
+          "key": "eat",
+          "text": "I could eat from my stores."
+        },
+        {
+          "key": "preserve",
+          "text": "I could preserve provisions."
+        },
+        {
+          "key": "move_library",
+          "text": "I could go to my library."
+        },
+        {
+          "key": "move_garden",
+          "text": "I could go to my garden path."
+        }
+      ],
+      "events": [
+        {
+          "id": "L4",
+          "sequence": 4,
+          "sha256": "0e761c86ece96b59723ba061e23b7fcef75f58cb3ae88c55b834e6557339aa09",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move1"
+        },
+        {
+          "id": "L8",
+          "sequence": 8,
+          "sha256": "d82551d39ba021bfef5cce6594fda661caec25e33acb156c604e5e1a37c20c90",
+          "text": "I reached the adjoining room.",
+          "kind": "completed",
+          "operation": "doctor_move",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-move2"
+        },
+        {
+          "id": "L12",
+          "sequence": 12,
+          "sha256": "78bad0071b7a19af84ee8428155744453fa6e98520db631d56b2a68c88179459",
+          "text": "I ate from the fresh provisions.",
+          "kind": "completed",
+          "operation": "eat",
+          "actor": null,
+          "socialKind": null,
+          "epistemic": "witnessed_experience",
+          "policyRef": "test-meal"
+        }
+      ],
+      "cursor": 12
+    },
+    "result": {
+      "requestId": "meal-1",
+      "elapsed": 10,
+      "revision": "1effcdbb9e75e75b11e857bc1c45dbf523e32b7a4a27f49da090fadf6f5e5a37",
+      "busy": false,
+      "deceased": false,
+      "cursor": 12,
+      "replayed": false
+    },
+    "hunger": 10.6,
+    "foodConsumed": 1,
+    "replay": true
+  }
+]

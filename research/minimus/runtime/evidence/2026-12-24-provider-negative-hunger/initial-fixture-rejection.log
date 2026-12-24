@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/minimus-provider/source/research/minimus/runtime/test_negative_provider_pilot.py", line 78, in <module>
+    rosa=social(1,'Rosa Brandl',question);henry=social(2,'Henry Frankenstein','Is the flask sealed?')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/minimus-provider/source/research/minimus/runtime/test_negative_provider_pilot.py", line 73, in social
+    got=native(*args);old=sha(db);native(*args,code=2);assert sha(db)==old
+        ^^^^^^^^^^^^^
+  File "/tmp/minimus-provider/source/research/minimus/runtime/test_negative_provider_pilot.py", line 63, in native
+    def native(*args,**kw):return call(exe,*args,**kw)
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/minimus-provider/source/research/minimus/runtime/test_negative_provider_pilot.py", line 31, in call
+    assert q.returncode==code,(args,q.returncode,q.stderr.decode(errors='replace'))
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: (('certified-tower-social', PosixPath('/tmp/minimus-provider/native/low-baseline/db.sqlite3'), 'minimus-tower-native', 'observation', 'L1-8d65ae4748ef4a37c001a21a81f1677b', 1, '', PosixPath('/tmp/minimus-provider/native/low-baseline/text-1'), PosixPath('/tmp/minimus-provider/native/low-baseline/token-1'), 'Rosa Brandl', PosixPath('/tmp/minimus-provider/native/low-baseline/vector-1')), 2, 'native lifecycle rejected or commit uncertain; inspect/retry exact request\n')

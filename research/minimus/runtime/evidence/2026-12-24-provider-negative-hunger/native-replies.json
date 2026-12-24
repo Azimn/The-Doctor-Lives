@@ -1,0 +1,1122 @@
+[
+  {
+    "case": "low",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 0,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "7c864259d8179fc56e57bb0dd6169b665472a7080454ebd7bfe81a902a173196",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_d87842d70e0fdae037b6593d186489eb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_3357ef270db132c866245039fd84174c",
+      "policy_id": "policy_3357ef270db132c866245039fd84174c",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_a0fad0f1056e3507a0d0e9b1698a41a0",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_ac44c193a6bd7128e3f6052b8042ab32",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_aa2465172b381c75e1ac005eb208bb70"
+    },
+    "rosa_final": {
+      "event_id": "evt_d87842d70e0fdae037b6593d186489eb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_3357ef270db132c866245039fd84174c",
+      "policy_id": "policy_3357ef270db132c866245039fd84174c",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_a0fad0f1056e3507a0d0e9b1698a41a0",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_ac44c193a6bd7128e3f6052b8042ab32",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_aa2465172b381c75e1ac005eb208bb70",
+      "reply_event_id": "evt_bb441c5b770afbc647d4241789d70c49"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_adbb77737bc491ae623b9080271e169d"
+  },
+  {
+    "case": "low",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 0,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "7c864259d8179fc56e57bb0dd6169b665472a7080454ebd7bfe81a902a173196",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_b36aa1273794c970fc2867611d347379",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_ec97e2485f415f1b0d687dd71ace2853",
+      "policy_id": "policy_ec97e2485f415f1b0d687dd71ace2853",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_d454f6a53a77eb63c74688fade0190dd",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_ac44c193a6bd7128e3f6052b8042ab32",
+      "content": "No, I am not hungry.",
+      "digest": "b518da66e0f35ec1e70586f9cc413e0cb147322474e44c96e18c4180d42a1d14",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_61744b8ea038fd5270fe8fec2c73b3e0"
+    },
+    "rosa_final": {
+      "event_id": "evt_b36aa1273794c970fc2867611d347379",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_ec97e2485f415f1b0d687dd71ace2853",
+      "policy_id": "policy_ec97e2485f415f1b0d687dd71ace2853",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_d454f6a53a77eb63c74688fade0190dd",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_ac44c193a6bd7128e3f6052b8042ab32",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_61744b8ea038fd5270fe8fec2c73b3e0",
+      "reply_event_id": "evt_77820bacb06a2ed0f8e4cc8a55934325"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_20c1ced270ba192dae6a86f1d35c46c9"
+  },
+  {
+    "case": "boundary",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 20,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "5e883fa5a0f8a7b3215744d8e4a7ef74e8cb5ef44b57ea29143f8c126bcebded",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_99390bbf8759a7c0d4cebc01dc6042a8",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_e3af6253347bc719149d25c40e317eb8",
+      "policy_id": "policy_e3af6253347bc719149d25c40e317eb8",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_68d6d5123bbb1bbbd6f643afa4b50043",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_d36d98c5fa8c4b2383ce842b6eeab7a7",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_0135664795008ada50c0daf2e3e69880"
+    },
+    "rosa_final": {
+      "event_id": "evt_99390bbf8759a7c0d4cebc01dc6042a8",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_e3af6253347bc719149d25c40e317eb8",
+      "policy_id": "policy_e3af6253347bc719149d25c40e317eb8",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_68d6d5123bbb1bbbd6f643afa4b50043",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_d36d98c5fa8c4b2383ce842b6eeab7a7",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_0135664795008ada50c0daf2e3e69880",
+      "reply_event_id": "evt_1896482e55a16bd35338c5a2e4e20c50"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_f7ea6283f4a34e0d2ece63ada5d8fdcb"
+  },
+  {
+    "case": "boundary",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 20,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "5e883fa5a0f8a7b3215744d8e4a7ef74e8cb5ef44b57ea29143f8c126bcebded",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_bfc0cf9f52fcea12f96e11ee05b4fdab",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_ecae35bbff776c70e697e542ba16eda0",
+      "policy_id": "policy_ecae35bbff776c70e697e542ba16eda0",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_9ac90f752580091831b0a1843ac8a3e8",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_d36d98c5fa8c4b2383ce842b6eeab7a7",
+      "content": "No, I am not hungry.",
+      "digest": "b518da66e0f35ec1e70586f9cc413e0cb147322474e44c96e18c4180d42a1d14",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_8d9d5eaadd5a21b430bfb3bb762334b0"
+    },
+    "rosa_final": {
+      "event_id": "evt_bfc0cf9f52fcea12f96e11ee05b4fdab",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_ecae35bbff776c70e697e542ba16eda0",
+      "policy_id": "policy_ecae35bbff776c70e697e542ba16eda0",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_9ac90f752580091831b0a1843ac8a3e8",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_d36d98c5fa8c4b2383ce842b6eeab7a7",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_8d9d5eaadd5a21b430bfb3bb762334b0",
+      "reply_event_id": "evt_9e1bb5c5776e518fa9b8b842e4b2d6ee"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_0a2d50b31fea6c4024ed63d85694e725"
+  },
+  {
+    "case": "uncertain",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 20.01,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I can make my way to my library.",
+    "provider_revision": "7e5448424f9359a07e16dddc55b7d40e9ed298462909b38ece9855b37b451592",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_c921065cf7b189dc0d5859444d9c152c",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_c616da21a9e3e87c7ca9146600eceda7",
+      "policy_id": "policy_c616da21a9e3e87c7ca9146600eceda7",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_881866249eae2ffb9b1cb54d41def789",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_9b25b4f3c97f773569f36d7502763444",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_ae3f1a79b9c194561b0c3c1666390b80"
+    },
+    "rosa_final": {
+      "event_id": "evt_c921065cf7b189dc0d5859444d9c152c",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_c616da21a9e3e87c7ca9146600eceda7",
+      "policy_id": "policy_c616da21a9e3e87c7ca9146600eceda7",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_881866249eae2ffb9b1cb54d41def789",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_9b25b4f3c97f773569f36d7502763444",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_ae3f1a79b9c194561b0c3c1666390b80",
+      "reply_event_id": "evt_2f87c6e93e0d2311af6f0807d6728541"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_4257e0b1eacc87a65ce9be1b558482e2"
+  },
+  {
+    "case": "uncertain",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 20.01,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I can make my way to my library.",
+    "provider_revision": "7e5448424f9359a07e16dddc55b7d40e9ed298462909b38ece9855b37b451592",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_b7d11b40e7493aef0e3944098ffcac5b",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_4afdbecddd55df6679a2854c4c5493c5",
+      "policy_id": "policy_4afdbecddd55df6679a2854c4c5493c5",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_c7f7062aef6a097d104c2abdef7663b6",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_9b25b4f3c97f773569f36d7502763444",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_174276a98d7bd95eabcbe03df62c9f04"
+    },
+    "rosa_final": {
+      "event_id": "evt_b7d11b40e7493aef0e3944098ffcac5b",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_4afdbecddd55df6679a2854c4c5493c5",
+      "policy_id": "policy_4afdbecddd55df6679a2854c4c5493c5",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_c7f7062aef6a097d104c2abdef7663b6",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_9b25b4f3c97f773569f36d7502763444",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_174276a98d7bd95eabcbe03df62c9f04",
+      "reply_event_id": "evt_76140ccba353d7bc6c363f9ee9264928"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_458b9e7648d8e4c84beb220af2169a00"
+  },
+  {
+    "case": "mid",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 39.99,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I can make my way to my library.",
+    "provider_revision": "5bd95245afa382ea80baf2f20f411aafb25f031832e6dddff06292ac4a2b1807",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Do you need food?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_a08f6ca943759f13b54a55d7b74001ab",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_25a27ecc62e83d2cdec43cb133b58d96",
+      "policy_id": "policy_25a27ecc62e83d2cdec43cb133b58d96",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_617d814181302cd62b6bbb4808869dd4",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_d2100a82c2b56e294c795ac231ace27f",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_28c9c8719e86973e7e316e1c38c788ed"
+    },
+    "rosa_final": {
+      "event_id": "evt_a08f6ca943759f13b54a55d7b74001ab",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_25a27ecc62e83d2cdec43cb133b58d96",
+      "policy_id": "policy_25a27ecc62e83d2cdec43cb133b58d96",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_617d814181302cd62b6bbb4808869dd4",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_d2100a82c2b56e294c795ac231ace27f",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_28c9c8719e86973e7e316e1c38c788ed",
+      "reply_event_id": "evt_877e6ff8f350a15a97edb2c51e84c8e4"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_0c467e6e7be641fcbb43dd85d1bcf1cd"
+  },
+  {
+    "case": "mid",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 39.99,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I can make my way to my library.",
+    "provider_revision": "5bd95245afa382ea80baf2f20f411aafb25f031832e6dddff06292ac4a2b1807",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Do you need food?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_b4d88d25cb05395c31280f9bb1a4bceb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_2ed39911e2847f22ec02eaf3d3e96702",
+      "policy_id": "policy_2ed39911e2847f22ec02eaf3d3e96702",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_709120b1fd275978eed1683341c18e4e",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_d2100a82c2b56e294c795ac231ace27f",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_8fa9560be96618fcde6f91d65e6c8e36"
+    },
+    "rosa_final": {
+      "event_id": "evt_b4d88d25cb05395c31280f9bb1a4bceb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_2ed39911e2847f22ec02eaf3d3e96702",
+      "policy_id": "policy_2ed39911e2847f22ec02eaf3d3e96702",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_709120b1fd275978eed1683341c18e4e",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_d2100a82c2b56e294c795ac231ace27f",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_8fa9560be96618fcde6f91d65e6c8e36",
+      "reply_event_id": "evt_b5e7adbb025e526ecdbd51cadad801e1"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_a10f152805a032f7dfc36f945422c884"
+  },
+  {
+    "case": "hungry",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 40,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I can make my way to my library.",
+    "provider_revision": "8ea5eca8956a90e9823cac54a2242ee672cc6fb2a64a363a550e9668dc74cbe2",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_fd01aa5dba19a4118411d8b2cf5a0c39",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_27faf3897d319f334b6717db3a3bdfd1",
+      "policy_id": "policy_27faf3897d319f334b6717db3a3bdfd1",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_8049c1316c0984a5f0e82569ccb71c5a",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_a5e09773e60a5da234a44a0ddf1ea314",
+      "content": "Yes, I am hungry.",
+      "digest": "73df2628296d15650f7a7a4b55e69eba0c26f008a9132f86afc56d67483a53ee",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_8f251ffdca2db92c9bf722ff6964531f"
+    },
+    "rosa_final": {
+      "event_id": "evt_fd01aa5dba19a4118411d8b2cf5a0c39",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_27faf3897d319f334b6717db3a3bdfd1",
+      "policy_id": "policy_27faf3897d319f334b6717db3a3bdfd1",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_8049c1316c0984a5f0e82569ccb71c5a",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_a5e09773e60a5da234a44a0ddf1ea314",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_8f251ffdca2db92c9bf722ff6964531f",
+      "reply_event_id": "evt_84be392599fe54a0cd5ff0443b3be6b0"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_159ee559c4c2c0e930bedbbbcd25a799"
+  },
+  {
+    "case": "hungry",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 40,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I could do with something to eat. I can make my way to my library.",
+    "provider_revision": "8ea5eca8956a90e9823cac54a2242ee672cc6fb2a64a363a550e9668dc74cbe2",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you hungry?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_aa90c21b0a3559e740bcf42bc2a1d7c2",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_2f99622b743a9aadbf41db5d4d215d13",
+      "policy_id": "policy_2f99622b743a9aadbf41db5d4d215d13",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_c8e3035d8fc6cc081fa2cf32723d5083",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_a5e09773e60a5da234a44a0ddf1ea314",
+      "content": "Yes, I am hungry.",
+      "digest": "73df2628296d15650f7a7a4b55e69eba0c26f008a9132f86afc56d67483a53ee",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_337929a6d70aa7a671ea825d8f6a61a1"
+    },
+    "rosa_final": {
+      "event_id": "evt_aa90c21b0a3559e740bcf42bc2a1d7c2",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_2f99622b743a9aadbf41db5d4d215d13",
+      "policy_id": "policy_2f99622b743a9aadbf41db5d4d215d13",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_c8e3035d8fc6cc081fa2cf32723d5083",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-8d65ae4748ef4a37c001a21a81f1677b",
+      "content_sha256": "5981285141e396b7c4ae4d0a199726db5b7e123b0012f0d160aa6f1b9cc6558f",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 15,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_a5e09773e60a5da234a44a0ddf1ea314",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_337929a6d70aa7a671ea825d8f6a61a1",
+      "reply_event_id": "evt_f60b3e29ac4f06ff43991b36079321a9"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_db831eebc87e6b33b648c765ee106697"
+  },
+  {
+    "case": "urgent",
+    "arm": "baseline",
+    "energy": 12,
+    "hunger": 75,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "provider_revision": "25b9063f98ea23418bf0c554a2c34fa41af52ec7f0c8f64c557426a879f1e3df",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Do you need food?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_a2d34353219f12d101d087679faad92b",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_809e9f481a183b3e0b49cc5f86081600",
+      "policy_id": "policy_809e9f481a183b3e0b49cc5f86081600",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_af9a3bbc5bf9624c470a3b597f05c7f3",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_28bf2ac8c7afe0fe60264adc5b894036",
+      "content": "Yes, I am hungry.",
+      "digest": "73df2628296d15650f7a7a4b55e69eba0c26f008a9132f86afc56d67483a53ee",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_9aafab3923d97a234f9c1a8b867bcaa3"
+    },
+    "rosa_final": {
+      "event_id": "evt_a2d34353219f12d101d087679faad92b",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_809e9f481a183b3e0b49cc5f86081600",
+      "policy_id": "policy_809e9f481a183b3e0b49cc5f86081600",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_af9a3bbc5bf9624c470a3b597f05c7f3",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_28bf2ac8c7afe0fe60264adc5b894036",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_9aafab3923d97a234f9c1a8b867bcaa3",
+      "reply_event_id": "evt_d750144a26dbba4e72b7d45498c12782"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_50d9e462cd5c0a8c776450f9c29bd635"
+  },
+  {
+    "case": "urgent",
+    "arm": "candidate",
+    "energy": 12,
+    "hunger": 75,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am painfully hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "provider_revision": "25b9063f98ea23418bf0c554a2c34fa41af52ec7f0c8f64c557426a879f1e3df",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Do you need food?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_e13554aed2ac07cf66903edd13336b83",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_d5ab62dda441a7f731f1718f959435d3",
+      "policy_id": "policy_d5ab62dda441a7f731f1718f959435d3",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_b8c266ff2c450ee1d6ac9e988ab993b5",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_28bf2ac8c7afe0fe60264adc5b894036",
+      "content": "Yes, I am hungry.",
+      "digest": "73df2628296d15650f7a7a4b55e69eba0c26f008a9132f86afc56d67483a53ee",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_a03163af371099b325021b5b0ee8ed23"
+    },
+    "rosa_final": {
+      "event_id": "evt_e13554aed2ac07cf66903edd13336b83",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_d5ab62dda441a7f731f1718f959435d3",
+      "policy_id": "policy_d5ab62dda441a7f731f1718f959435d3",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_b8c266ff2c450ee1d6ac9e988ab993b5",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-3be875f1ad97b9b276df1a12599ab61b",
+      "content_sha256": "536345956f255a4f6eb590812944d43966c4a466eb47b4f18033b1d76f4a2fe1",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 17,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_28bf2ac8c7afe0fe60264adc5b894036",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_a03163af371099b325021b5b0ee8ed23",
+      "reply_event_id": "evt_9a753b531a5145f1c9f071668821b059"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_32c9783919a35b085ed6b8b4d081de05"
+  },
+  {
+    "case": "fatigue",
+    "arm": "baseline",
+    "energy": 12,
+    "hunger": 18,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "provider_revision": "57796ab48faf0da04c842c4de98876f17d9e631cdc931b4a02082a066ca07246",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you tired?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_3f80e1c32e29459e2e9b35e843952c92",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_9a86741adaf1f114df22bc2c07973ee8",
+      "policy_id": "policy_9a86741adaf1f114df22bc2c07973ee8",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_487096af0ff2ebaae67c8df095c56090",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-4f96af8f1a030916e2152368644c573b",
+      "content_sha256": "11dad0232298656436b186bb29d4846c986aeec986f2a9c64b69ef098a73a505",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 14,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_1250584ca2f61be3cebae190cc5326da",
+      "content": "Yes, I am tired.",
+      "digest": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_bb25c6e74e63caca318036f11705f19d"
+    },
+    "rosa_final": {
+      "event_id": "evt_3f80e1c32e29459e2e9b35e843952c92",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_9a86741adaf1f114df22bc2c07973ee8",
+      "policy_id": "policy_9a86741adaf1f114df22bc2c07973ee8",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_487096af0ff2ebaae67c8df095c56090",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-4f96af8f1a030916e2152368644c573b",
+      "content_sha256": "11dad0232298656436b186bb29d4846c986aeec986f2a9c64b69ef098a73a505",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 14,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_1250584ca2f61be3cebae190cc5326da",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_bb25c6e74e63caca318036f11705f19d",
+      "reply_event_id": "evt_0d1f747bad4058ae01124b0e252261bd"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_d27aabb189a86a790c163f5ff2966384"
+  },
+  {
+    "case": "fatigue",
+    "arm": "candidate",
+    "energy": 12,
+    "hunger": 18,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "provider_revision": "57796ab48faf0da04c842c4de98876f17d9e631cdc931b4a02082a066ca07246",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Are you tired?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_53b7f8733a2400b73dd1f1ddf37044c7",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_5ccea1df4f1fe6d27959fe2e3092a394",
+      "policy_id": "policy_5ccea1df4f1fe6d27959fe2e3092a394",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_7bd471f684fcbb2a9779bc1524a83b8f",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-4f96af8f1a030916e2152368644c573b",
+      "content_sha256": "11dad0232298656436b186bb29d4846c986aeec986f2a9c64b69ef098a73a505",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 14,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_1250584ca2f61be3cebae190cc5326da",
+      "content": "Yes, I am tired.",
+      "digest": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_f051fbccdf120819dbb07e0be090f26f"
+    },
+    "rosa_final": {
+      "event_id": "evt_53b7f8733a2400b73dd1f1ddf37044c7",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_5ccea1df4f1fe6d27959fe2e3092a394",
+      "policy_id": "policy_5ccea1df4f1fe6d27959fe2e3092a394",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_7bd471f684fcbb2a9779bc1524a83b8f",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-4f96af8f1a030916e2152368644c573b",
+      "content_sha256": "11dad0232298656436b186bb29d4846c986aeec986f2a9c64b69ef098a73a505",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 14,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_1250584ca2f61be3cebae190cc5326da",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_f051fbccdf120819dbb07e0be090f26f",
+      "reply_event_id": "evt_2b0731cb05739492aa6ded6f85013b59"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_050afdf0bcf0006365a7e5b9b97d9a54"
+  },
+  {
+    "case": "other",
+    "arm": "baseline",
+    "energy": 75,
+    "hunger": 18,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "0de1c56770cca7aafcdbef163fdd917af2b1de83a33a569334523ef488a2fc0c",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Is the flask sealed?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_77c9c500da4d1db6c27e5887f795b9cb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_0d2ee4dadc472e7dd305d6a6801542ce",
+      "policy_id": "policy_0d2ee4dadc472e7dd305d6a6801542ce",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_b5d3a3a08810058109a49a22eda15760",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-10fe93bc78c8d7b2458ec2b78f747d9c",
+      "content_sha256": "1315f849b9ba3c31b2df62dbee9ee25480d51d4df71bd6a1f37cc67a0e04f82d",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 20,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_c86e512ed0fc5ac38f00a9a71fbcf337",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_ebfe855b904a1d6b78469fcaff9c69cf"
+    },
+    "rosa_final": {
+      "event_id": "evt_77c9c500da4d1db6c27e5887f795b9cb",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_0d2ee4dadc472e7dd305d6a6801542ce",
+      "policy_id": "policy_0d2ee4dadc472e7dd305d6a6801542ce",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_b5d3a3a08810058109a49a22eda15760",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-10fe93bc78c8d7b2458ec2b78f747d9c",
+      "content_sha256": "1315f849b9ba3c31b2df62dbee9ee25480d51d4df71bd6a1f37cc67a0e04f82d",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 20,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_c86e512ed0fc5ac38f00a9a71fbcf337",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_ebfe855b904a1d6b78469fcaff9c69cf",
+      "reply_event_id": "evt_6e2e20d5fb9a01e8fc1a034a0801eec6"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_d8dd2625c663c24da480ddfab7df3fc9"
+  },
+  {
+    "case": "other",
+    "arm": "candidate",
+    "energy": 75,
+    "hunger": 18,
+    "provider_observation": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I can make my way to my library.",
+    "provider_revision": "0de1c56770cca7aafcdbef163fdd917af2b1de83a33a569334523ef488a2fc0c",
+    "provider_offer": {
+      "key": "converse",
+      "text": "I could speak with Rosa Brandl."
+    },
+    "question": "Is the flask sealed?",
+    "eligible": true,
+    "rosa_initial": {
+      "event_id": "evt_347210e778f7d3dfa3a6a5bf04dfa9a1",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_089f463b146e8f8c5b8411e23ca56ed8",
+      "policy_id": "policy_089f463b146e8f8c5b8411e23ca56ed8",
+      "intent": "consider_reply",
+      "status": "unresolved",
+      "memory_id": "mem_79b04907f1e3bd15a0cef34afb0741e3",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-10fe93bc78c8d7b2458ec2b78f747d9c",
+      "content_sha256": "1315f849b9ba3c31b2df62dbee9ee25480d51d4df71bd6a1f37cc67a0e04f82d",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 20,
+          "flags": 1
+        }
+      ]
+    },
+    "preview": {
+      "key": "tower-conversation:policy_c86e512ed0fc5ac38f00a9a71fbcf337",
+      "content": "I heard your question, but I cannot give you a reliable answer.",
+      "digest": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+      "state": "prepared"
+    },
+    "ack": {
+      "acknowledged": true,
+      "replayed": false,
+      "memory_id": "mem_d2f3c9516c7a9275d984e7f7b9dc3754"
+    },
+    "rosa_final": {
+      "event_id": "evt_347210e778f7d3dfa3a6a5bf04dfa9a1",
+      "actor": "Rosa Brandl",
+      "tick": 9,
+      "thought_id": "thought_089f463b146e8f8c5b8411e23ca56ed8",
+      "policy_id": "policy_089f463b146e8f8c5b8411e23ca56ed8",
+      "intent": "consider_reply",
+      "status": "responded",
+      "memory_id": "mem_79b04907f1e3bd15a0cef34afb0741e3",
+      "source": "virtual-world:small-tower:minimus-autonomous-life:observation:L15-10fe93bc78c8d7b2458ec2b78f747d9c",
+      "content_sha256": "1315f849b9ba3c31b2df62dbee9ee25480d51d4df71bd6a1f37cc67a0e04f82d",
+      "question_spans": [
+        {
+          "offset": 28,
+          "length": 20,
+          "flags": 1
+        }
+      ],
+      "reply_delivery_key": "tower-conversation:policy_c86e512ed0fc5ac38f00a9a71fbcf337",
+      "resolved_tick": 11,
+      "reply_memory_id": "mem_d2f3c9516c7a9275d984e7f7b9dc3754",
+      "reply_event_id": "evt_ded507806f3f297d838cc8c1d19de60b"
+    },
+    "henry_intact": true,
+    "replayed": true,
+    "observation": "mem_b0ca0e026aa494fd6d666e4261a8d6d6"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "original": {
+    "world_id": "small-tower",
+    "world_epoch": "negative_hunger_fixture",
+    "event_id": "f86926a29b4ede8ccc6cd809d29d3ab206152b55afd6f025",
+    "kind": "observation",
+    "first_person": "I am in my laboratory. I see Rosa Brandl here with me. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "operation": "",
+    "successful": true,
+    "actor": null,
+    "social_valence": 0,
+    "social_kind": null
+  },
+  "candidate": {
+    "world_id": "small-tower",
+    "world_epoch": "negative_hunger_fixture",
+    "event_id": "f86926a29b4ede8ccc6cd809d29d3ab206152b55afd6f025",
+    "kind": "observation",
+    "first_person": "I am in my laboratory. I see Rosa Brandl here with me. I am not hungry. I feel worn out and find it hard to concentrate. I can make my way to my library.",
+    "operation": "",
+    "successful": true,
+    "actor": null,
+    "social_valence": 0,
+    "social_kind": null
+  },
+  "samePhysicalRevision": true,
+  "oldPinRejectsCandidate": true,
+  "newPinRejectsOriginal": true,
+  "reciprocalReceiptRejected": true,
+  "alteredTextRejected": true,
+  "conflictingBodyRejected": true
+}

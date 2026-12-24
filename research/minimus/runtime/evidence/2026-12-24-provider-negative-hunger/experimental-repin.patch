@@ -1,0 +1,83 @@
+diff --git a/doctor_lives/data/small_tower_source.json b/doctor_lives/data/small_tower_source.json
+index 2c99576..29a69d4 100644
+--- a/doctor_lives/data/small_tower_source.json
++++ b/doctor_lives/data/small_tower_source.json
+@@ -1,6 +1,6 @@
+ {
+   "repository": "Azimn/Septimus---Web-Sim",
+-  "commit": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
++  "commit": "5303d93023c402c3107c55483bd5dc56ada7ec07",
+   "files": {
+     "canon/Pretorius_v12_450_Events_Complete.jsonl": "718dcc2d5ba4feccdef1690d447edfcebaa9bfb5",
+     "identity.json": "239d876a44bd0b641698b867d938d0489615d6ed",
+@@ -9,7 +9,7 @@
+     "src/commitments.js": "11f3784aaccd4d27cda772e8dae50bc9320ebeea",
+     "src/diary.js": "20af0d92e9bcb55c958e59edf0593baf5d0180b5",
+     "src/doctor_world_cli.js": "1f503866d277d5efcf292eff0aa91c3dcbfbef5c",
+-    "src/doctor_world_port.js": "fe9a3d12f98bde0b0f333c65191573999c065b56",
++    "src/doctor_world_port.js": "b721e436861eb68dce660e99c036d5736b5b4ec2",
+     "src/economy.js": "e48e1e8c12015b752622fe8927357cef45db7947",
+     "src/engine.js": "b9f15e0aba06b0ac440c4765a315c17527d56e91",
+     "src/history.js": "16a3b9983d614a5c54f80f99c5a6ffc53d935374",
+diff --git a/doctor_lives/small_tower.py b/doctor_lives/small_tower.py
+index e091678..5686190 100644
+--- a/doctor_lives/small_tower.py
++++ b/doctor_lives/small_tower.py
+@@ -19,7 +19,7 @@ from .virtual_world_port import VirtualWorldReceipt, VirtualWorldEnvironmentPort
+ from .first_person_governance import first_person_line
+ from .phenomenology import implementation_leaks, control_instruction_markers
+ 
+-PIN = "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
++PIN = "5303d93023c402c3107c55483bd5dc56ada7ec07"
+ MANIFEST = Path(__file__).with_name("data") / "small_tower_source.json"
+ BINDING = "small-tower:world-binding-v1"
+ CURSOR = "small-tower:source-cursor-v1"
+diff --git a/research/minimus/runtime/tower_provider/source-manifest.json b/research/minimus/runtime/tower_provider/source-manifest.json
+index 2c99576..29a69d4 100644
+--- a/research/minimus/runtime/tower_provider/source-manifest.json
++++ b/research/minimus/runtime/tower_provider/source-manifest.json
+@@ -1,6 +1,6 @@
+ {
+   "repository": "Azimn/Septimus---Web-Sim",
+-  "commit": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
++  "commit": "5303d93023c402c3107c55483bd5dc56ada7ec07",
+   "files": {
+     "canon/Pretorius_v12_450_Events_Complete.jsonl": "718dcc2d5ba4feccdef1690d447edfcebaa9bfb5",
+     "identity.json": "239d876a44bd0b641698b867d938d0489615d6ed",
+@@ -9,7 +9,7 @@
+     "src/commitments.js": "11f3784aaccd4d27cda772e8dae50bc9320ebeea",
+     "src/diary.js": "20af0d92e9bcb55c958e59edf0593baf5d0180b5",
+     "src/doctor_world_cli.js": "1f503866d277d5efcf292eff0aa91c3dcbfbef5c",
+-    "src/doctor_world_port.js": "fe9a3d12f98bde0b0f333c65191573999c065b56",
++    "src/doctor_world_port.js": "b721e436861eb68dce660e99c036d5736b5b4ec2",
+     "src/economy.js": "e48e1e8c12015b752622fe8927357cef45db7947",
+     "src/engine.js": "b9f15e0aba06b0ac440c4765a315c17527d56e91",
+     "src/history.js": "16a3b9983d614a5c54f80f99c5a6ffc53d935374",
+diff --git a/research/minimus/runtime/tower_provider/tower_read_provider.js b/research/minimus/runtime/tower_provider/tower_read_provider.js
+index 10cf4ff..f25bc00 100644
+--- a/research/minimus/runtime/tower_provider/tower_read_provider.js
++++ b/research/minimus/runtime/tower_provider/tower_read_provider.js
+@@ -5,8 +5,8 @@ const fs=require('node:fs'), path=require('node:path'), crypto=require('node:cry
+ const {spawnSync}=require('node:child_process');
+ const {isDeepStrictEqual}=require('node:util');
+ const {childStdio}=require('./tower_host_guard');
+-const PIN='2e2ffb0658dea77da4b6cece1b783ad236bf30ff';
+-const MANIFEST='2c995769410fb0f84955e20066d7526d20ca4310';
++const PIN='5303d93023c402c3107c55483bd5dc56ada7ec07';
++const MANIFEST='29a69d477c8ef92095fb31f58b59765d008d2046';
+ const EPOCH=/^[a-zA-Z0-9_-]{1,63}$/;
+ const HEX=/^[a-f0-9]{64}$/;
+ const MAX=16_000_000;
+diff --git a/research/minimus/runtime/tower_provider/tower_sign_receipt.js b/research/minimus/runtime/tower_provider/tower_sign_receipt.js
+index d6e8b35..f46dfd2 100644
+--- a/research/minimus/runtime/tower_provider/tower_sign_receipt.js
++++ b/research/minimus/runtime/tower_provider/tower_sign_receipt.js
+@@ -95,7 +95,7 @@ function fullBodyBand(snapshot,receipt){
+  if(!Array.isArray(lines)||!lines.length||lines.join(' ')!==receipt.first_person||
+     receipt.event_id!==snapshot.revision.slice(0,48))return null;
+  const meanings=new Map([
+- ['I am painfully hungry.','hunger'],['I could do with something to eat.','hunger'],
++ ['I am not hungry.','hunger'],['I am painfully hungry.','hunger'],['I could do with something to eat.','hunger'],
+  ['I feel worn out and find it hard to concentrate.','fatigue'],['I am getting tired.','fatigue'],
+  ['I feel uncomfortable.','comfort'],['I find the solitude wearing.','affiliation'],
+  ['I long for something to occupy my mind.','stimulation']]);

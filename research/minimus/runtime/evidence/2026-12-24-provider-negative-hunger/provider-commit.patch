@@ -1,0 +1,24 @@
+From 5303d93023c402c3107c55483bd5dc56ada7ec07 Mon Sep 17 00:00:00 2001
+From: Research <research@example.invalid>
+Date: Thu, 24 Dec 2026 15:09:47 -0600
+Subject: [PATCH] Experiment: explicitly report low current hunger
+
+---
+ src/doctor_world_port.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/doctor_world_port.js b/src/doctor_world_port.js
+index fe9a3d1..b721e43 100644
+--- a/src/doctor_world_port.js
++++ b/src/doctor_world_port.js
+@@ -51,6 +51,7 @@ function narrative(s){
+  if(carrier?.present&&carrier.room===s.location)lines.push('I see Mr. McFeely at the garden path.');
+  if(s.needs.hunger>=70)lines.push('I am painfully hungry.');
+  else if(s.needs.hunger>=40)lines.push('I could do with something to eat.');
++ else if(Number.isFinite(s.needs.hunger)&&s.needs.hunger>=0&&s.needs.hunger<=20)lines.push('I am not hungry.');
+  if(s.needs.energy<30)lines.push('I feel worn out and find it hard to concentrate.');
+  else if(s.needs.energy<60)lines.push('I am getting tired.');
+  if(s.needs.comfort<30)lines.push('I feel uncomfortable.');
+-- 
+2.56.1
+
