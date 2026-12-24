@@ -1,0 +1,6 @@
+PASS reject one omitted arm
+PASS reject one duplicate arm
+PASS reject altered observation_id
+PASS reject altered sequence_peers
+PASS reject altered query
+PASS reject altered preceding_action_id

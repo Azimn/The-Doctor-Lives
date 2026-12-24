@@ -1,0 +1,2 @@
+Frozen synthetic source before and after SHA-256: 8066862182720d1e5fcd068c9a5d8ed2da6966c56bc93a0c7801f1fdb1da599a
+841 native Mnemosyne checks (82+207+204+207+59+82), 80 prospective checks. Native run exit 0. No active world modified.

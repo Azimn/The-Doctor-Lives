@@ -1,0 +1,234 @@
+{
+  "arms": {
+    "observation": {
+      "top48": 0,
+      "median_rank": 167.5,
+      "positive_context": 0
+    },
+    "preceding_action": {
+      "top48": 2,
+      "median_rank": 57.0,
+      "positive_context": 0
+    },
+    "sequence": {
+      "top48": 1,
+      "median_rank": 159.5,
+      "positive_context": 0
+    }
+  },
+  "unique_observation": 3,
+  "unique_sequence": 5,
+  "strict_peer_reduction": 3,
+  "roots": {
+    "mem_fb16a50ba40bdd121d3ed70c4ee51c1c": {
+      "observation": {
+        "rank": 157,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 4
+      },
+      "preceding_action": {
+        "rank": 15,
+        "context": 0.0,
+        "hits": 3,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 48,
+        "tick": 4
+      },
+      "sequence": {
+        "rank": 146,
+        "context": 0.0,
+        "hits": 3,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 4
+      }
+    },
+    "mem_869e8b71a1dd01d4f2ce77a3839622c4": {
+      "observation": {
+        "rank": 177,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 85,
+        "observation_peers": 3,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 8
+      },
+      "preceding_action": {
+        "rank": 54,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 85,
+        "observation_peers": 3,
+        "sequence_peers": 1,
+        "top48_same_text": 12,
+        "tick": 8
+      },
+      "sequence": {
+        "rank": 179,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 85,
+        "observation_peers": 3,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 8
+      }
+    },
+    "mem_cf3f6bc547e37fda455ac11e4030dde7": {
+      "observation": {
+        "rank": 158,
+        "context": 0.0,
+        "hits": 2,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 16
+      },
+      "preceding_action": {
+        "rank": 229,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 1,
+        "top48_same_text": 8,
+        "tick": 16
+      },
+      "sequence": {
+        "rank": 161,
+        "context": 0.0,
+        "hits": 2,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 16
+      }
+    },
+    "mem_ed849947fa8bec5cc1a88fe4cac9db3e": {
+      "observation": {
+        "rank": 156,
+        "context": 0.0,
+        "hits": 2,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 2,
+        "top48_same_text": 0,
+        "tick": 24
+      },
+      "preceding_action": {
+        "rank": 248,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 2,
+        "top48_same_text": 0,
+        "tick": 24
+      },
+      "sequence": {
+        "rank": 158,
+        "context": 0.0,
+        "hits": 2,
+        "body_repeated_in_preceding_action": false,
+        "same_action_peers": 21,
+        "observation_peers": 6,
+        "sequence_peers": 2,
+        "top48_same_text": 0,
+        "tick": 24
+      }
+    },
+    "mem_5695dbc8668b0bda9d37471aa745478c": {
+      "observation": {
+        "rank": 239,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 42
+      },
+      "preceding_action": {
+        "rank": 60,
+        "context": 0.0,
+        "hits": 3,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 48,
+        "tick": 42
+      },
+      "sequence": {
+        "rank": 196,
+        "context": 0.0,
+        "hits": 3,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 85,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 42
+      }
+    },
+    "mem_e78320612aeed074d6d2badeb3e91464": {
+      "observation": {
+        "rank": 235,
+        "context": 0.0,
+        "hits": 0,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 2,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 0,
+        "tick": 46
+      },
+      "preceding_action": {
+        "rank": 1,
+        "context": 0.0,
+        "hits": 5,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 2,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 2,
+        "tick": 46
+      },
+      "sequence": {
+        "rank": 33,
+        "context": 0.0,
+        "hits": 5,
+        "body_repeated_in_preceding_action": true,
+        "same_action_peers": 2,
+        "observation_peers": 1,
+        "sequence_peers": 1,
+        "top48_same_text": 2,
+        "tick": 46
+      }
+    }
+  }
+}
