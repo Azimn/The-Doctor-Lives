@@ -1,0 +1,1978 @@
+{
+  "old": {
+    "cycles": 32,
+    "failed_attempts": 0,
+    "rows": [
+      {
+        "index": 0,
+        "selected": "move_library",
+        "offers": [
+          "sleep",
+          "rest",
+          "move_library"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 1,
+        "selected": "move_kitchen",
+        "offers": [
+          "diary",
+          "read",
+          "move_bedchamber",
+          "move_kitchen",
+          "move_laboratory"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 2,
+        "selected": "eat",
+        "offers": [
+          "prepare",
+          "cook",
+          "tea",
+          "eat",
+          "preserve",
+          "move_library",
+          "move_garden"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 3,
+        "selected": "move_garden",
+        "offers": [
+          "prepare",
+          "cook",
+          "tea",
+          "eat",
+          "preserve",
+          "move_library",
+          "move_garden"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 4,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 5,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 6,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 7,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 8,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 9,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 10,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 11,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 12,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 13,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 14,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 15,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 16,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 17,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 18,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 19,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 20,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 21,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 22,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 23,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 24,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 25,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 26,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 27,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 28,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 29,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 30,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 31,
+        "selected": "move_kitchen",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      }
+    ],
+    "negative_hunger": 0,
+    "converse_opportunities": 11,
+    "conversations": [
+      {
+        "index": 15,
+        "policy": "policy_d10a08bcf5f4fef1f411b6dbe5996c8a",
+        "intent": {
+          "intent": "question",
+          "public": true,
+          "observation_memory_id": "mem_7e0ec47e121e4ddd2a9d1d2570acbd20",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 0,
+          "report_floor_tick": 0,
+          "content_sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_d10a08bcf5f4fef1f411b6dbe5996c8a",
+          "prepared_tick": 31,
+          "prepared_neural_tick": 31,
+          "self_heard_memory_id": "mem_79d359e2cef7eafd7fa8b6e008c9f525",
+          "self_heard_event_id": "evt_6b3cbf53974682dec796c445594dce96",
+          "resolved_tick": 32
+        },
+        "text": "Good day. What brings you to the tower today?",
+        "source_events": [
+          {
+            "id": "L47",
+            "sequence": 47,
+            "sha256": "a24981847d5c9c3f669c05b11cc8611c4167a5b6a6a3a5fb575b87f6794d0932",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L48",
+            "sequence": 48,
+            "sha256": "efddf40285c2411f73cc14fa068cd0457021862f83cc8bba1962501f877cb947",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L49",
+            "sequence": 49,
+            "sha256": "59bf2a0d7dfb726bfd7a16f79f40196da5c97461107d9c290865783b5adf7b83",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_d10a08bcf5f4fef1f411b6dbe5996c8a"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "policy": "policy_da5f721a93892351c4dc67d7175ad888",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_a6c45858e42f594925f0cd69f8f6067b",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 32,
+          "report_floor_tick": 16,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_da5f721a93892351c4dc67d7175ad888",
+          "prepared_tick": 38,
+          "prepared_neural_tick": 38,
+          "self_heard_memory_id": "mem_f355b2be7ed974d4b4cfb032aaa25a47",
+          "self_heard_event_id": "evt_ac18095e037a754442d9b639bf9f5eed",
+          "resolved_tick": 39
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L53",
+            "sequence": 53,
+            "sha256": "b3f11dbf27bbcceec8fb894e59f3feab3ebd116b5b38a06e5d7e5463980b7610",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L54",
+            "sequence": 54,
+            "sha256": "88c756ca5dd622314bc1ea89f82e11e9f2e5040dd6d599f73f50dedc4e7d6d52",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L55",
+            "sequence": 55,
+            "sha256": "65a092c61703c721907bb6bb042c8ac06b7a7249ef37f3b3efec297635d60573",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_da5f721a93892351c4dc67d7175ad888"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "policy": "policy_e38f30bb52f228ae94378c3c590ce50b",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_bc06a3704ea5819486822d42ef9c24ce",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 39,
+          "report_floor_tick": 39,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_e38f30bb52f228ae94378c3c590ce50b",
+          "prepared_tick": 45,
+          "prepared_neural_tick": 45,
+          "self_heard_memory_id": "mem_327150bcc94752967a4a1cd1e06c7588",
+          "self_heard_event_id": "evt_cbd5e0218214d9f92446405a8f6318bd",
+          "resolved_tick": 46
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L59",
+            "sequence": 59,
+            "sha256": "61f164b2b270996649b422363da24e961ad26eff85d930642d2b6573b3c8dc9d",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L60",
+            "sequence": 60,
+            "sha256": "a3b0bc40c828200ef86f99254dc7c1aa2bc4cc6d6391f7c734b769124cc47894",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L61",
+            "sequence": 61,
+            "sha256": "86533250f50aae950ecaac76c31a33259f7bc02ad8e762b642f4b106432da48d",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_e38f30bb52f228ae94378c3c590ce50b"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "policy": "policy_cecef76ef68ff0e159bc02eecd619eb1",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_3eeda9e076858e50a1b7e360fb92293f",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 46,
+          "report_floor_tick": 46,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_cecef76ef68ff0e159bc02eecd619eb1",
+          "prepared_tick": 52,
+          "prepared_neural_tick": 52,
+          "self_heard_memory_id": "mem_c41b0aaf25c2eb48040668d23b233a1f",
+          "self_heard_event_id": "evt_b55d7572fa4dafa9affc0e4fc42cea06",
+          "resolved_tick": 53
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L65",
+            "sequence": 65,
+            "sha256": "bafeea386329b7926df0818b6aeaa5a01bd199802e994aa16f03a4661d6d7c0c",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L66",
+            "sequence": 66,
+            "sha256": "20119f7ad8890cd358b2ad35c53db065bde567fb57637d117f2b5c1c4370484d",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L67",
+            "sequence": 67,
+            "sha256": "0e0897cf823bb6deecfcaf155fba43ea0372af0ebafd6321f56a269f0eddf931",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_cecef76ef68ff0e159bc02eecd619eb1"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "policy": "policy_7ab040e009b439f2723cf43b28a3d1d1",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_7e1cec66aca26baa602a7b71e5e60e02",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 53,
+          "report_floor_tick": 53,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_7ab040e009b439f2723cf43b28a3d1d1",
+          "prepared_tick": 59,
+          "prepared_neural_tick": 59,
+          "self_heard_memory_id": "mem_d247b0c308c3533b90530aff1de494f2",
+          "self_heard_event_id": "evt_ca2367a20090a5130a9b0d919c0424fa",
+          "resolved_tick": 60
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L71",
+            "sequence": 71,
+            "sha256": "bba0009bfd385f1c5ba6bde8e069b1ec102dcfe1715dfd2bc763d941811afe8d",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L72",
+            "sequence": 72,
+            "sha256": "71ef5ba99297f193a3b13f85ce7eb603d2b79ac4bbf459890bc6f85dc4b025de",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L75",
+            "sequence": 75,
+            "sha256": "c2b60743dcec0b5a0e76b2e3baf18c3b7c71ba5100f870e10cb461e752c2f1eb",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_7ab040e009b439f2723cf43b28a3d1d1"
+          }
+        ]
+      }
+    ],
+    "world_memories": 75,
+    "question_events": [],
+    "needs": [
+      [
+        "fatigue",
+        0.55,
+        0.537732293852315,
+        80
+      ],
+      [
+        "affiliation",
+        0.32499999999999984,
+        0.3238683701251693,
+        80
+      ],
+      [
+        "competence",
+        0.5,
+        0.5213802388206682,
+        80
+      ],
+      [
+        "autonomy",
+        0.5,
+        0.4977892673408715,
+        80
+      ],
+      [
+        "curiosity",
+        0.6,
+        0.5931899152777562,
+        80
+      ],
+      [
+        "continuity",
+        0.55,
+        0.5425284564884104,
+        80
+      ]
+    ],
+    "physical": {
+      "needs": {
+        "energy": 59.48,
+        "hunger": 29.78,
+        "comfort": 99.97,
+        "stimulation": 35.11,
+        "company": 97.42
+      },
+      "location": "kitchen",
+      "clock": {
+        "centibeats": 71300,
+        "step": 100,
+        "day": 0
+      },
+      "events": 97,
+      "visitor_events": [
+        {
+          "id": "L38",
+          "t": 44000,
+          "day": 0,
+          "type": "visitor_arrival",
+          "room": "garden",
+          "description": "A caller arrived while I was elsewhere in the tower.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "marker": "known supplier of the tower since 1869",
+          "perceived": false
+        },
+        {
+          "id": "L47",
+          "t": 47600,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 0,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": []
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L53",
+          "t": 50300,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 3,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L59",
+          "t": 53000,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 5.91,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L65",
+          "t": 55700,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 8.73,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54",
+              "L60"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L71",
+          "t": 58400,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 11.47,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54",
+              "L60",
+              "L66"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L77",
+          "t": 60000,
+          "day": 0,
+          "type": "visitor_departure",
+          "room": "garden",
+          "description": "The caller departed without my witnessing it.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "perceived": false
+        }
+      ]
+    }
+  },
+  "new": {
+    "cycles": 32,
+    "failed_attempts": 0,
+    "rows": [
+      {
+        "index": 0,
+        "selected": "move_library",
+        "offers": [
+          "sleep",
+          "rest",
+          "move_library"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 1,
+        "selected": "move_kitchen",
+        "offers": [
+          "diary",
+          "read",
+          "move_bedchamber",
+          "move_kitchen",
+          "move_laboratory"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 2,
+        "selected": "eat",
+        "offers": [
+          "prepare",
+          "cook",
+          "tea",
+          "eat",
+          "preserve",
+          "move_library",
+          "move_garden"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 3,
+        "selected": "move_garden",
+        "offers": [
+          "prepare",
+          "cook",
+          "tea",
+          "eat",
+          "preserve",
+          "move_library",
+          "move_garden"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 4,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 5,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 6,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 7,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 8,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 9,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 10,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 11,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 12,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 13,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 14,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 15,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 16,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 17,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 18,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 19,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 20,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 21,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": true
+      },
+      {
+        "index": 22,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 23,
+        "selected": "converse",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 24,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "converse",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 25,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 26,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 27,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 28,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 29,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 30,
+        "selected": "walk",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      },
+      {
+        "index": 31,
+        "selected": "move_kitchen",
+        "offers": [
+          "walk",
+          "tend",
+          "gather_fuel",
+          "draw_water",
+          "move_kitchen"
+        ],
+        "negative_hunger": false
+      }
+    ],
+    "negative_hunger": 19,
+    "converse_opportunities": 11,
+    "conversations": [
+      {
+        "index": 15,
+        "policy": "policy_32f74ce9e8e69d76ba15f1a4aef85461",
+        "intent": {
+          "intent": "question",
+          "public": true,
+          "observation_memory_id": "mem_9bb6bf94247e591e4081420ca5b4cd4e",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 0,
+          "report_floor_tick": 0,
+          "content_sha256": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_32f74ce9e8e69d76ba15f1a4aef85461",
+          "prepared_tick": 31,
+          "prepared_neural_tick": 31,
+          "self_heard_memory_id": "mem_2431f50755bbd77d54cf2f511ec0f932",
+          "self_heard_event_id": "evt_4c4baaacc72c9b61e428f13238d9f2b6",
+          "resolved_tick": 32
+        },
+        "text": "Good day. What brings you to the tower today?",
+        "source_events": [
+          {
+            "id": "L47",
+            "sequence": 47,
+            "sha256": "a24981847d5c9c3f669c05b11cc8611c4167a5b6a6a3a5fb575b87f6794d0932",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L48",
+            "sequence": 48,
+            "sha256": "efddf40285c2411f73cc14fa068cd0457021862f83cc8bba1962501f877cb947",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L49",
+            "sequence": 49,
+            "sha256": "2ba0e2b12b1d104bd7c6c0dfa7a4c325aed62d6bc0c1dbab535f3f5e1de09a28",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_32f74ce9e8e69d76ba15f1a4aef85461"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "policy": "policy_e29af7a15b9010e30a772ff04677a06c",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_23730743faadd2286af188f8b894dcba",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 32,
+          "report_floor_tick": 16,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_e29af7a15b9010e30a772ff04677a06c",
+          "prepared_tick": 38,
+          "prepared_neural_tick": 38,
+          "self_heard_memory_id": "mem_410ec6efb49d62b2ac5f3bd53822d491",
+          "self_heard_event_id": "evt_fe574b8905e8e3ab9bdce65f9ce65c21",
+          "resolved_tick": 39
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L53",
+            "sequence": 53,
+            "sha256": "b3f11dbf27bbcceec8fb894e59f3feab3ebd116b5b38a06e5d7e5463980b7610",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L54",
+            "sequence": 54,
+            "sha256": "88c756ca5dd622314bc1ea89f82e11e9f2e5040dd6d599f73f50dedc4e7d6d52",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L55",
+            "sequence": 55,
+            "sha256": "dd3a315790f82b9fcbe8d3557423a85be31e972ffe20fec7527c312590a37768",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_e29af7a15b9010e30a772ff04677a06c"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "policy": "policy_8a378c543e2dbe745c379254a6d977f4",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_993fc66f9f231a0e6a23919fb608915a",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 39,
+          "report_floor_tick": 39,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_8a378c543e2dbe745c379254a6d977f4",
+          "prepared_tick": 45,
+          "prepared_neural_tick": 45,
+          "self_heard_memory_id": "mem_e8ac43c8ea965575b462ddc21ddc1441",
+          "self_heard_event_id": "evt_05077d1974613609fd3ece43457b7963",
+          "resolved_tick": 46
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L59",
+            "sequence": 59,
+            "sha256": "61f164b2b270996649b422363da24e961ad26eff85d930642d2b6573b3c8dc9d",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L60",
+            "sequence": 60,
+            "sha256": "a3b0bc40c828200ef86f99254dc7c1aa2bc4cc6d6391f7c734b769124cc47894",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L61",
+            "sequence": 61,
+            "sha256": "196f2eda42832819161764b7f6357ab22b9ef361f770c8e234584b5520ab58a4",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_8a378c543e2dbe745c379254a6d977f4"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "policy": "policy_b4042733723042f5e0ef9cdfe4b791d4",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_d4b7903584bb16414b99c0a201600681",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 46,
+          "report_floor_tick": 46,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_b4042733723042f5e0ef9cdfe4b791d4",
+          "prepared_tick": 52,
+          "prepared_neural_tick": 52,
+          "self_heard_memory_id": "mem_88e3b88d00f67e51c3769827d519f949",
+          "self_heard_event_id": "evt_f8a862f5575698503f33eea9441a487e",
+          "resolved_tick": 53
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L65",
+            "sequence": 65,
+            "sha256": "bafeea386329b7926df0818b6aeaa5a01bd199802e994aa16f03a4661d6d7c0c",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L66",
+            "sequence": 66,
+            "sha256": "20119f7ad8890cd358b2ad35c53db065bde567fb57637d117f2b5c1c4370484d",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L67",
+            "sequence": 67,
+            "sha256": "3eb98e5515ebbd820f709676c6edb962ae7eb2c8d00f6db3bdd4617434a01cbb",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_b4042733723042f5e0ef9cdfe4b791d4"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "policy": "policy_9f6930310f11228807e3823d418ae917",
+        "intent": {
+          "intent": "greeting",
+          "public": true,
+          "observation_memory_id": "mem_2786e69d169d895807612b8b0352d668",
+          "activity_memory_id": null,
+          "operation": null,
+          "prior_public_tick": 53,
+          "report_floor_tick": 53,
+          "content_sha256": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+          "lifecycle_version": 1,
+          "status": "resolved",
+          "delivery_key": "tower-conversation:policy_9f6930310f11228807e3823d418ae917",
+          "prepared_tick": 59,
+          "prepared_neural_tick": 59,
+          "self_heard_memory_id": "mem_bc864ac27c5376585a8e1237c7f82a37",
+          "self_heard_event_id": "evt_ee58153b96911c78b2e2a1ae3672b17f",
+          "resolved_tick": 60
+        },
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "source_events": [
+          {
+            "id": "L71",
+            "sequence": 71,
+            "sha256": "bba0009bfd385f1c5ba6bde8e069b1ec102dcfe1715dfd2bc763d941811afe8d",
+            "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+            "kind": "visitor_conversation",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L72",
+            "sequence": 72,
+            "sha256": "71ef5ba99297f193a3b13f85ce7eb603d2b79ac4bbf459890bc6f85dc4b025de",
+            "text": "I spoke with Rosa Brandl.",
+            "kind": "social",
+            "operation": null,
+            "actor": "Rosa Brandl",
+            "socialKind": "conversation",
+            "epistemic": "witnessed_experience",
+            "policyRef": null
+          },
+          {
+            "id": "L75",
+            "sequence": 75,
+            "sha256": "48af463aff3f2992a10f423996b71f778c0fc2a028de81a3749afabdd4e511a8",
+            "text": "I exchanged a few words with Rosa Brandl.",
+            "kind": "completed",
+            "operation": "converse",
+            "actor": null,
+            "socialKind": null,
+            "epistemic": "witnessed_experience",
+            "policyRef": "policy_9f6930310f11228807e3823d418ae917"
+          }
+        ]
+      }
+    ],
+    "world_memories": 74,
+    "question_events": [],
+    "needs": [
+      [
+        "fatigue",
+        0.562,
+        0.4768814046838937,
+        79
+      ],
+      [
+        "affiliation",
+        0.32499999999999984,
+        0.3336461209474172,
+        79
+      ],
+      [
+        "competence",
+        0.5,
+        0.521825430149666,
+        79
+      ],
+      [
+        "autonomy",
+        0.5,
+        0.506722057866854,
+        79
+      ],
+      [
+        "curiosity",
+        0.6,
+        0.6023629491580307,
+        79
+      ],
+      [
+        "continuity",
+        0.55,
+        0.547695098026428,
+        79
+      ]
+    ],
+    "physical": {
+      "needs": {
+        "energy": 59.48,
+        "hunger": 29.78,
+        "comfort": 99.97,
+        "stimulation": 35.11,
+        "company": 97.42
+      },
+      "location": "kitchen",
+      "clock": {
+        "centibeats": 71300,
+        "step": 100,
+        "day": 0
+      },
+      "events": 97,
+      "visitor_events": [
+        {
+          "id": "L38",
+          "t": 44000,
+          "day": 0,
+          "type": "visitor_arrival",
+          "room": "garden",
+          "description": "A caller arrived while I was elsewhere in the tower.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "marker": "known supplier of the tower since 1869",
+          "perceived": false
+        },
+        {
+          "id": "L47",
+          "t": 47600,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 0,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": []
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L53",
+          "t": 50300,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 3,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L59",
+          "t": 53000,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 5.91,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L65",
+          "t": 55700,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 8.73,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54",
+              "L60"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L71",
+          "t": 58400,
+          "day": 0,
+          "type": "visitor_conversation",
+          "room": "garden",
+          "description": "Rosa spoke as a merchant familiar with my actual dealings.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "visitorText": "Good evening, Doctor Pretorius.",
+          "additionalLine": "Coal by weight, Doctor. The old account needs no ceremony.",
+          "register": "familiar_non_deferential",
+          "greetingForm": "established_contract",
+          "timeOffered": 12,
+          "confidenceShared": true,
+          "priorWeight": 1,
+          "historyFactors": {
+            "livedTrust": 11.47,
+            "livedEncounters": 0,
+            "priorSource": "reconstructed_archive",
+            "sourceEventIds": [
+              "E22-001",
+              "E22-003"
+            ],
+            "livedSocialEvents": [
+              "L48",
+              "L54",
+              "L60",
+              "L66"
+            ]
+          },
+          "sourceProvenance": "reconstructed_archive",
+          "sourceIds": [
+            "E22-001",
+            "E22-003"
+          ],
+          "witnesses": [
+            "visitor_01",
+            "pretorius"
+          ]
+        },
+        {
+          "id": "L77",
+          "t": 60000,
+          "day": 0,
+          "type": "visitor_departure",
+          "room": "garden",
+          "description": "The caller departed without my witnessing it.",
+          "provenance": "lived_runtime_memory",
+          "personId": "visitor_01",
+          "perceived": false
+        }
+      ]
+    }
+  },
+  "same_choices": true,
+  "same_written": true
+}

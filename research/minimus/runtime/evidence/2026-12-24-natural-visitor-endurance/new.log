@@ -1,0 +1,32 @@
+0 None move_library ['completed'] 0
+1 None move_kitchen ['completed'] 0
+2 None eat ['completed'] 0
+3 None move_garden ['completed'] 0
+4 None walk ['completed'] 0
+5 None walk ['completed'] 0
+6 None walk ['completed'] 0
+7 None walk ['completed'] 0
+8 None walk ['completed'] 0
+9 None walk ['completed'] 0
+10 None walk ['completed'] 0
+11 None walk ['completed'] 0
+12 None walk ['completed'] 0
+13 None walk ['completed'] 0
+14 None walk ['completed'] 0
+15 None converse ['visitor_conversation', 'social', 'completed'] 0
+16 None walk ['completed'] 0
+17 None converse ['visitor_conversation', 'social', 'completed'] 0
+18 None walk ['completed'] 0
+19 None converse ['visitor_conversation', 'social', 'completed'] 0
+20 None walk ['completed'] 0
+21 None converse ['visitor_conversation', 'social', 'completed'] 0
+22 None walk ['completed'] 0
+23 None converse ['visitor_conversation', 'social', 'completed'] 0
+24 None walk ['completed'] 0
+25 None walk ['completed'] 0
+26 None walk ['completed'] 0
+27 None walk ['completed'] 0
+28 None walk ['completed'] 0
+29 None walk ['completed'] 0
+30 None walk ['completed'] 0
+31 None move_kitchen ['completed'] 0
