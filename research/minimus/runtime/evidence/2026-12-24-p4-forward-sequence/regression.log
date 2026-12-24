@@ -1,0 +1,91 @@
+mkdir -p "build"
+cc -I/tmp/p4pros/sqlite-amalgamation-3550000  -O2 -Wall -Wextra -Werror -pedantic -std=c99 -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 test_mnemosyne_reconstruction.c ../m3/mn_reconstruct.c ../m3/mn_reconsolidation.c tower_experience.c ../phantasmagorium/ph_recall_native.c ../phantasmagorium/ph_night_stats.c tower_telos_native.c ../m3/persistent/pf_telos.c tower_regulation.c dialogue_moves.c ../m3/weather_sensus.c ../phantasmagorium/ph_fancy_native.c ../m3/conclave.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -l:libsqlite3.so.0 -lpcre2-8 -lm -o "build/test-mnemosyne-reconstruction"
+cc -I/tmp/p4pros/sqlite-amalgamation-3550000  -O2 -Wall -Wextra -Werror -pedantic -std=c99 -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 test_prospective_lifecycle.c ../m3/mn_reconstruct.c ../m3/mn_reconsolidation.c tower_experience.c ../phantasmagorium/ph_recall_native.c ../phantasmagorium/ph_night_stats.c tower_telos_native.c ../m3/persistent/pf_telos.c tower_regulation.c dialogue_moves.c ../m3/weather_sensus.c ../phantasmagorium/ph_fancy_native.c ../m3/conclave.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -l:libsqlite3.so.0 -lpcre2-8 -lm -o "build/test-prospective-lifecycle"
+PASS: native Telos appraisal succeeds
+PASS: verified prior action creates candidate without forcing movement
+PASS: native Telos appraisal succeeds
+PASS: verified failure suppresses stale candidate
+PASS: native Telos appraisal succeeds
+PASS: archived failed memory cannot suppress owned goal
+PASS: native Telos appraisal succeeds
+PASS: restored failed memory restores suppression
+PASS: native Telos appraisal succeeds
+PASS: verified recovery renews goal using latest outcome
+PASS: native Telos appraisal succeeds
+PASS: unowned recovery cannot restore suppressed candidate
+PASS: native Telos appraisal succeeds
+PASS: selected journey creates actual PF-T01 goal and protected Telos history
+PASS: one owned intention and one history append
+PASS: stale candidate cannot reserve a duplicate open goal
+PASS: duplicate refusal produces no intention or history
+PASS: native Telos appraisal succeeds
+PASS: different verified task forms competing prospective candidate
+PASS: reserve second independently owned goal
+PASS: native Telos appraisal succeeds
+PASS: cold reopen defers unavailable task without pressure
+PASS: deferral retains durable commitment but removes action-specific pressure
+PASS: inconsistent active goal refuses
+PASS: native Telos appraisal succeeds
+PASS: restored eligible task regains its original bounded pressure and link
+PASS: native Telos appraisal succeeds
+PASS: unlinked physical failure cannot confer retry pressure
+PASS: native Telos appraisal succeeds
+PASS: verified currently feasible linked retry receives bounded maximum pressure
+PASS: native Telos appraisal succeeds
+PASS: retry never bypasses current unavailability
+PASS: native Telos appraisal succeeds
+PASS: unowned failed outcome cannot raise retry pressure
+PASS: native Telos appraisal succeeds
+PASS: physical failure closes immediate attempt but not prospective intention
+PASS: both prospective goals survive failed physical attempt
+PASS: wrong operation cannot complete owned task
+PASS: wrong operation leaves goal open
+PASS: event clock mismatch refuses
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: stale lived outcome refuses
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: event wording mismatch refuses
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: external event refuses
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: changed goal importance refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: foreign goal epoch refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: changed sealed prior outcome refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: missing sealed prior outcome refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: lost owning intention reference refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: mixed invalid link rolls entire closure back
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: decision predating commitment refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: missing source event refuses closure
+PASS: failed transition leaves both goals and immediate attempt intact
+PASS: historical reference origin remains eligible when its owning history and candidate agree
+PASS: actual native Telos reconciliation closes linked prospective goal
+PASS: outer interruption rolls back both closure and receipt
+PASS: same actual outcome succeeds after rollback
+PASS: closure stores exact outcome provenance
+PASS: exact acknowledgment replay is idempotent
+PASS: cold reopen retains only one completion receipt
+PASS: competing deferred goal survives failure, rollback, successful closure and restart
+PASS: elapsed cadence alone cannot reactivate blocked kitchen goal
+PASS: verified replenishment reactivates eligible blocked kitchen goal
+PASS: scope-excluded replenishment cannot reactivate blocked kitchen goal
+PASS: restored eligible replenishment reactivates goal
+PASS: scope-excluded replenishment cannot reactivate blocked kitchen goal
+PASS: restored eligible replenishment reactivates goal
+PASS: replenishment lesion restores deferral
+PASS: replenishment restoration recovers reactivation
+PASS: receipt event mismatch fails closed
+80 native checks passed
+FAIL: epistemic candidate requires committed source receipt
+PASS: production source-acquisition history admitted
+PASS: donor lexical cue rejects unrelated generic failure text
+PASS: typed authenticated operation vocabulary can supply otherwise missing cue
+PASS: typed cue does not stem or confuse an unrelated operation
+PASS: donor term union deduplicates actual and typed matches
+make: *** [Makefile:66: mnemosyne-controls] Error 1

@@ -1,0 +1,217 @@
+[
+  {
+    "label": "missing historical predecessor",
+    "cutoff": 15,
+    "sql": "UPDATE memories SET active=0 WHERE id=?",
+    "args": [
+      "mem_e9001fa8c7ac6e72e10673c1ec0d7136"
+    ],
+    "baseline": {
+      "tick": 15,
+      "observation_id": "mem_0be0287cf4984537c185e37a1248ed08",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_b7d5bf85725a6caea4f85970afc79424",
+      "predecessor": "I drew a measured supply of water.",
+      "obs_peers": 3,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": "mem_b7d5bf85725a6caea4f85970afc79424",
+      "pair_ids": [
+        "mem_0934446ab15689a306728135b7e13ad7"
+      ]
+    },
+    "result": {
+      "tick": 15,
+      "observation_id": "mem_0be0287cf4984537c185e37a1248ed08",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_b7d5bf85725a6caea4f85970afc79424",
+      "predecessor": "I drew a measured supply of water.",
+      "obs_peers": 3,
+      "pair_peers": 0,
+      "unknown_peers": 1,
+      "obs_candidate": null,
+      "pair_candidate": null,
+      "pair_ids": []
+    },
+    "stderr": "8 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "missing current predecessor",
+    "cutoff": 15,
+    "sql": "UPDATE memories SET active=0 WHERE id=?",
+    "args": [
+      "mem_b7d5bf85725a6caea4f85970afc79424"
+    ],
+    "baseline": {
+      "tick": 15,
+      "observation_id": "mem_0be0287cf4984537c185e37a1248ed08",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_b7d5bf85725a6caea4f85970afc79424",
+      "predecessor": "I drew a measured supply of water.",
+      "obs_peers": 3,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": "mem_b7d5bf85725a6caea4f85970afc79424",
+      "pair_ids": [
+        "mem_0934446ab15689a306728135b7e13ad7"
+      ]
+    },
+    "result": {
+      "tick": 15,
+      "observation_id": "mem_0be0287cf4984537c185e37a1248ed08",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": null,
+      "predecessor": null,
+      "obs_peers": 3,
+      "pair_peers": 0,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": null,
+      "pair_ids": []
+    },
+    "stderr": "8 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "invalid historical outcome",
+    "cutoff": 23,
+    "sql": "UPDATE memories SET text=text||' altered' WHERE id=?",
+    "args": [
+      "mem_693236cf2aa91dee8a99514f3357e0b7"
+    ],
+    "baseline": {
+      "tick": 23,
+      "observation_id": "mem_804ec5acb59a4fe34f62cc521746e099",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": "mem_693236cf2aa91dee8a99514f3357e0b7",
+      "pair_ids": [
+        "mem_b7f53c9fc4137da08afc96b6d19b6494"
+      ]
+    },
+    "result": {
+      "tick": 23,
+      "observation_id": "mem_804ec5acb59a4fe34f62cc521746e099",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 1,
+      "obs_candidate": null,
+      "pair_candidate": null,
+      "pair_ids": [
+        "mem_b7f53c9fc4137da08afc96b6d19b6494"
+      ]
+    },
+    "stderr": "12 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "invalid current observation",
+    "cutoff": 23,
+    "sql": "UPDATE memories SET source=source||' altered' WHERE id=?",
+    "args": [
+      "mem_804ec5acb59a4fe34f62cc521746e099"
+    ],
+    "baseline": {
+      "tick": 23,
+      "observation_id": "mem_804ec5acb59a4fe34f62cc521746e099",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": "mem_693236cf2aa91dee8a99514f3357e0b7",
+      "pair_ids": [
+        "mem_b7f53c9fc4137da08afc96b6d19b6494"
+      ]
+    },
+    "result": {
+      "tick": 23,
+      "observation_id": null,
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": null,
+      "pair_ids": [
+        "mem_b7f53c9fc4137da08afc96b6d19b6494"
+      ]
+    },
+    "stderr": "12 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "missing matched historical observation",
+    "cutoff": 23,
+    "sql": "UPDATE memories SET active=0 WHERE id=?",
+    "args": [
+      "mem_b7f53c9fc4137da08afc96b6d19b6494"
+    ],
+    "baseline": {
+      "tick": 23,
+      "observation_id": "mem_804ec5acb59a4fe34f62cc521746e099",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 0,
+      "obs_candidate": null,
+      "pair_candidate": "mem_693236cf2aa91dee8a99514f3357e0b7",
+      "pair_ids": [
+        "mem_b7f53c9fc4137da08afc96b6d19b6494"
+      ]
+    },
+    "result": {
+      "tick": 23,
+      "observation_id": "mem_804ec5acb59a4fe34f62cc521746e099",
+      "observation": "I am in my garden path. I can see Garden path. I can see Garden plot. I can make my way to my kitchen and hearth.",
+      "predecessor_id": "mem_38ae54d6ccaa2481611a14cef2cc2381",
+      "predecessor": "I gathered fallen wood for the hearth.",
+      "obs_peers": 7,
+      "pair_peers": 1,
+      "unknown_peers": 1,
+      "obs_candidate": null,
+      "pair_candidate": null,
+      "pair_ids": [
+        null
+      ]
+    },
+    "stderr": "12 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "physically truncated prefix",
+    "cutoff": 23,
+    "rows": 12,
+    "stderr": "12 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "physically truncated prefix",
+    "cutoff": 73,
+    "rows": 37,
+    "stderr": "37 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "physically truncated prefix",
+    "cutoff": 201,
+    "rows": 101,
+    "stderr": "101 source-bound cue rows; digest unchanged\n"
+  },
+  {
+    "label": "physically truncated prefix",
+    "cutoff": 277,
+    "rows": 139,
+    "stderr": "139 source-bound cue rows; digest unchanged\n"
+  }
+]

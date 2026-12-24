@@ -1,0 +1,110 @@
+{
+  "obs": {
+    "peer_counts": {
+      "no_match": 19,
+      "unique": 4,
+      "ambiguous": 50
+    },
+    "admissions": 4,
+    "later_temporal_root_hits": 1,
+    "same_next_body": 1,
+    "hits": [
+      {
+        "cue_tick": 11,
+        "selected_tick": 10,
+        "selected_id": "mem_2fa431cac4dd504ef7b49fe764ebdde1",
+        "later_temporal_root": false,
+        "same_next_body": false
+      },
+      {
+        "cue_tick": 27,
+        "selected_tick": 8,
+        "selected_id": "mem_869e8b71a1dd01d4f2ce77a3839622c4",
+        "later_temporal_root": true,
+        "same_next_body": true
+      },
+      {
+        "cue_tick": 65,
+        "selected_tick": 64,
+        "selected_id": "mem_7a6dfb37b56fb5de06eb822f004031b6",
+        "later_temporal_root": false,
+        "same_next_body": false
+      },
+      {
+        "cue_tick": 67,
+        "selected_tick": 62,
+        "selected_id": "mem_6dca5850378c10c2432e6c1554e542c7",
+        "later_temporal_root": false,
+        "same_next_body": false
+      }
+    ]
+  },
+  "pair": {
+    "peer_counts": {
+      "no_match": 25,
+      "unique": 8,
+      "ambiguous": 40
+    },
+    "admissions": 8,
+    "later_temporal_root_hits": 0,
+    "same_next_body": 5,
+    "hits": [
+      {
+        "cue_tick": 15,
+        "selected_tick": 14,
+        "selected_id": "mem_b7d5bf85725a6caea4f85970afc79424",
+        "later_temporal_root": false,
+        "same_next_body": false
+      },
+      {
+        "cue_tick": 17,
+        "selected_tick": 12,
+        "selected_id": "mem_e9001fa8c7ac6e72e10673c1ec0d7136",
+        "later_temporal_root": false,
+        "same_next_body": false
+      },
+      {
+        "cue_tick": 23,
+        "selected_tick": 20,
+        "selected_id": "mem_693236cf2aa91dee8a99514f3357e0b7",
+        "later_temporal_root": false,
+        "same_next_body": true
+      },
+      {
+        "cue_tick": 29,
+        "selected_tick": 10,
+        "selected_id": "mem_2fa431cac4dd504ef7b49fe764ebdde1",
+        "later_temporal_root": false,
+        "same_next_body": true
+      },
+      {
+        "cue_tick": 33,
+        "selected_tick": 28,
+        "selected_id": "mem_b4fdcf6f505205145cfc67a924bd901d",
+        "later_temporal_root": false,
+        "same_next_body": true
+      },
+      {
+        "cue_tick": 69,
+        "selected_tick": 62,
+        "selected_id": "mem_6dca5850378c10c2432e6c1554e542c7",
+        "later_temporal_root": false,
+        "same_next_body": true
+      },
+      {
+        "cue_tick": 71,
+        "selected_tick": 64,
+        "selected_id": "mem_7a6dfb37b56fb5de06eb822f004031b6",
+        "later_temporal_root": false,
+        "same_next_body": false
+      },
+      {
+        "cue_tick": 73,
+        "selected_tick": 68,
+        "selected_id": "mem_b39da46737650bfc42c5c3e0ed94664f",
+        "later_temporal_root": false,
+        "same_next_body": true
+      }
+    ]
+  }
+}
