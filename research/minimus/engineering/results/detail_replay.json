@@ -1,0 +1,19 @@
+{
+  "case": "detail_replay",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "accessibility": 0.76,
+    "association": 1.0,
+    "flag_controls": 2,
+    "malformed_rejected": 10,
+    "matched_process_restart": true,
+    "temporal_confidence": 1.0
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "m3/mn_reconsolidation.c": "660f6ddb305ff95f8a73a36c7d6c0224d87ef0420e417be1218b631b86472991",
+    "m3/mn_reconstruct.c": "1fa97942d9bc63436f0b57887a608548f4bf5051624f69178dfe717db96a9123",
+    "runtime/mnemosyne_source.h": "9c58cf344dc81d64e5c0fed3436040cbc11b30b9865034fa1cf01810f2d80b36"
+  }
+}

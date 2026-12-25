@@ -7,7 +7,7 @@ Choose the first feasible change below, or a current regression in any organ. Re
 * Telos and Expression. Trace why a fresh social offer after a declaration closure leads to a generic greeting. Check the actual selected offer, current visitor, last acknowledged delivery and fresh evidence before changing behavior. Add an adverse case for a different actor or changed subject. The private Declaration Close recovery candidate needs its own prerequisite source, never apply it blindly to this branch.
 * Mnemosyne. Add a separate report against the frozen P6D output comparing selected opportunities, recalls, qualifying omissions and later inclusion. Prove it rejects duplicates and missing arms. Do not change the frozen predicate.
 * Shared recovery. Exercise interrupted written self-hearing and restart for an already acknowledged emission. Require exactly one receipt and one owned memory.
-* Mnemosyne. Replay a capacity change across consecutive recalls using the same trace and detail IDs. Carry forward each stored axis, then verify re-inclusion stops omission losses without restoring lost confidence. Compare a restarted trajectory to an uninterrupted one.
+* Mnemosyne. Exercise the same interrupted recall trajectory through mn_trace_load on the native sealed SQLite history. Compare all axes and the successor hash after reopening the store. Verify a missing receipt fails closed.
 
 ## Lightweight native execution
 
@@ -16,6 +16,8 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
 For identity, conflict or rollback the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+
+For detail_replay fetch engineering/run.py, engineering/detail_replay.c, m3/mn_reconstruct.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The host step uses SQLite JSON1. Run python3 research/minimus/engineering/run.py detail_replay.
 
 For rank_order fetch engineering/run.py, engineering/rank_order.c, m3/mn_reconstruct.c and m3/mn_reconsolidation.c. The runner links the native reconsolidation implementation separately.
 
@@ -28,6 +30,8 @@ For sparse execution explicitly pass the first still pending case below. The aut
 * malformed checks that nonfinite and out-of-domain inputs cannot trigger a decision.
 
 ## Evidence and limits
+
+At base 8d5e1a3178d65499392bba222716453ce9ad315e, the extracted native mn_detail_step accepted all ten malformed synthetic inputs. The repaired step rejects all ten, including lost episode metadata, oversized integers and mistyped generalization flags. Both legitimate flag values and a plain non-episode record passed. Two capacity omissions dropped accessibility from 1 to 0.76. Two subsequent inclusions left it at 0.76 with association and time confidence still 1. The continuous and split runs agreed across fresh processes using a test-only transfer of the affected detail and episode identity. This isolates MN-N02, MN-N03 and the host detail transition with in-memory SQLite. It does not demonstrate a sealed-store restart or spontaneous P6D qualification.
 
 Base 34a82fa2cf544c00deb59d8f1905701cc3bb5fe3. Sensus conflict passed four controls. Disagreement between two observed values at the confidence threshold vetoed the attribute. Removing observation status or dropping one confidence just below threshold produced uncertainty. Matching values cleared the conflict.
 

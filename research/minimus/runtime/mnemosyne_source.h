@@ -38,17 +38,27 @@ static int mn_detail_step(sqlite3 *db,const char *p4,const MnTrace *old,const do
  sqlite3_stmt *q=NULL;sqlite3_str *j=NULL;int rc,ok=0,k,axis,cause,seen=0;double v;
  const double floors[]={.05,.20,.20},caps[]={.12,.10,.10};
  *audit=NULL;*next=*old;
- if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause'),json_extract(?1,'$.clock_slot'),json_extract(?1,'$.episode_time.slot'),json_extract(?1,'$.episode_time.allow_generalization'),json_extract(?1,'$.episode_time.origin_sha256') FROM json_each(?1,'$.detail_metrics') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT key,json_extract(value,'$.omission_cause'),json_extract(?1,'$.clock_slot'),json_extract(?1,'$.episode_time.slot'),json_extract(?1,'$.episode_time.allow_generalization'),json_extract(?1,'$.episode_time.origin_sha256'),json_type(?1,'$.episode_time'),json_type(?1,'$.episode_time.slot'),json_type(?1,'$.episode_time.allow_generalization'),json_type(value,'$.omission_cause') FROM json_each(?1,'$.detail_metrics') WHERE json_type(?1,'$.detail_metrics')='array' ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,p4))goto done;
  j=sqlite3_str_new(db);if(!j)goto done;
  for(axis=0;axis<3;axis++)if(!isfinite(context[axis])||context[axis]<0.||context[axis]>1.)goto done;
  sqlite3_str_appendf(j,"{\"context\":[%!.17g,%!.17g,%!.17g],\"details\":[",context[0],context[1],context[2]);
  while((rc=sqlite3_step(q))==SQLITE_ROW){
-  k=sqlite3_column_int(q,0);cause=sqlite3_column_int(q,1);
-  if(k!=seen||k>=MN_DETAIL_MAX||sqlite3_column_type(q,1)!=SQLITE_INTEGER||cause<0||cause>3)goto done;
+  /* Check original JSON types and full widths before narrowing. SQLite
+   * otherwise coerces booleans, text and oversized integers to valid codes. */
+  if(sqlite3_column_int64(q,0)!=seen||seen>=MN_DETAIL_MAX||
+     !col_text(q,9)||strcmp(col_text(q,9),"integer")||sqlite3_column_type(q,1)!=SQLITE_INTEGER||
+     sqlite3_column_int64(q,1)<0||sqlite3_column_int64(q,1)>3)goto done;
+  k=seen;cause=sqlite3_column_int(q,1);
   if(sqlite3_column_int(q,2)&&!k&&!cause&&old->detail[0][1]<=.35)next->broad=1;
-  if(sqlite3_column_type(q,3)==SQLITE_INTEGER){
+  if(sqlite3_column_type(q,6)==SQLITE_NULL){
+   if(old->episode_slot)goto done;
+  }else{
+   if(strcmp(col_text(q,6),"object")||!col_text(q,7)||strcmp(col_text(q,7),"integer")||
+      sqlite3_column_type(q,3)!=SQLITE_INTEGER||sqlite3_column_int64(q,3)<1||sqlite3_column_int64(q,3)>=MN_DETAIL_MAX||
+      !col_text(q,8)||strcmp(col_text(q,8),"integer")||sqlite3_column_type(q,4)!=SQLITE_INTEGER||
+      (sqlite3_column_int64(q,4)!=0&&sqlite3_column_int64(q,4)!=1)||sqlite3_column_type(q,5)!=SQLITE_TEXT||
+      sqlite3_column_bytes(q,5)!=64)goto done;
    int slot=sqlite3_column_int(q,3);
-   if(slot<1||slot>=MN_DETAIL_MAX)goto done;
    const char *origin=col_text(q,5);
    if(!origin||strlen(origin)!=64||(old->episode_slot&&(slot!=old->episode_slot||strcmp(origin,old->episode_origin))))goto done;
    next->episode_slot=slot;memcpy(next->episode_origin,origin,65);

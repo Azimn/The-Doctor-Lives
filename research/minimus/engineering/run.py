@@ -12,14 +12,17 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback")
-CASES = PERCEPTION + ("rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + ("detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
-    if case == "rank_order":
+    if case == "detail_replay":
+        files = ("engineering/detail_replay.c", "m3/mn_reconstruct.c",
+                 "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
+    elif case == "rank_order":
         files = ("engineering/rank_order.c", "m3/mn_reconstruct.c", "m3/mn_reconsolidation.c")
     elif case in PERCEPTION:
         files = ("engineering/perception.c", "m3/weather_sensus.c", "m3/weather_sensus.h")
@@ -42,10 +45,32 @@ def compile_case(case, files):
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")
+        libs = []
+        if case == "detail_replay":
+            # Compile the actual host transition, without the rest of the Tower.
+            host = (ROOT / files[3]).read_text()
+            start = host.index("#define MN_DETAIL_MAX")
+            end = host.index("/* Neutral defaults", start)
+            (Path(tmp) / "detail_step.inc").write_text(host[start:end])
+            extra = ["-I", tmp, str(ROOT / files[2])]
+            if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+                extra.append("-DPROBE_SQLITE_ABI")
+                libs = ["-l:libsqlite3.so.0"]
+            else:
+                libs = ["-lsqlite3"]
         subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
-                        str(ROOT / files[0]), *extra, "-lm", "-o", exe], check=True)
-        result = json.loads(subprocess.check_output([exe, case], text=True))
+                        str(ROOT / files[0]), *extra, *libs, "-lm", "-o", exe], check=True)
+        if case == "detail_replay":
+            full = subprocess.check_output([exe, "full"])
+            checkpoint = subprocess.check_output([exe, "pause"])
+            resumed = subprocess.check_output([exe, "resume"], input=checkpoint)
+            if full != resumed:
+                raise ValueError("split and continuous replay diverged")
+            result = dict(json.loads(full), matched_process_restart=True)
+        else:
+            result = json.loads(subprocess.check_output([exe, case], text=True))
     return dict(case=case, result=result,
                 compiler=subprocess.check_output([cc, "--version"], text=True).splitlines()[0],
                 sources={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files},
