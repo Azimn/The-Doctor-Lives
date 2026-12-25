@@ -25,4 +25,24 @@ typedef struct {
 } M3IdentityRow;
 int m3_match_eligible(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
                       double threshold, double margin);
+/* One attribute per group. Supply cue and prior observations together.
+ * A matched row can have several independently checked attributes. */
+typedef struct {
+    const uint32_t *values;
+    const int *observed;
+    const double *confidence;
+    size_t count;
+} M3AttributeEvidence;
+typedef struct {
+    const M3AttributeEvidence *groups;
+    size_t count;
+} M3RowEvidence;
+
+/* Same result as m3_match_eligible, plus -4 if its winner is vetoed.
+ * No runner is promoted. On success conflict reports 0 clear, 1 uncertain
+ * or 2 vetoed. Negative results other than -4 leave conflict untouched.
+ * Evidence is indexed by original row. Only the winner's groups are read. */
+int m3_match_checked(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
+                     double threshold, double margin, const M3RowEvidence *evidence,
+                     double confidence_threshold, int *conflict);
 #endif

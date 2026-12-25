@@ -17,7 +17,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
 For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -33,11 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* identity_capacity checks whether the Sensus batch limit applies before filtering and whether the last eligible row retains its index at capacity.
-
 * weather_rollback interrupts an uncommitted replacement of a saved SQLite checkpoint in a child process. Require the original cursor and 16 subsequent receipts and snapshots on reopen. Use the weather_restore file set.
 
+* conflict_atomic checks that malformed evidence after a veto and a tied identity leave the output untouched, followed by a valid retry. Use the perception file set.
+
 ## Evidence and limits
+
+Sensus identity_capacity preserved row 63, rejected a 65-row batch before filtering and returned new when all rows were excluded. The optional C API m3_match_checked runs the existing conflict detector on the winning original row after eligibility filtering. Across 32 combinations of agreement, observation and confidence at or immediately below the threshold, 16 were clear and 15 retained the winner with uncertainty. Only the observed disagreement with both confidences at threshold vetoed the match. A veto returns -4 without promoting a runner or declaring a new object. Host adoption and evidence grouping remain open.
 
 Affectus weather_counters rejected three overflowing fields and accepted the idle control. At 1419b39765bdcbd4fbdaa5e92fc7fa2702dfe273 the isolated encoder emitted six unreadable checkpoints for invalid cursors, tick, unsigned sequences and trajectory count. The host already guards advancement. The encoder now independently refuses all six and preserves all three counters at INT64_MAX. In weather_disk a second process reopened a temporary SQLite table at cursor 78 and matched 16 receipts and 16 encoded successors against continuous replay. This exercises the codec, leaving BrainStore source replay and transaction qualification open.
 

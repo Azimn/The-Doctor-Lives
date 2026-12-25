@@ -70,3 +70,24 @@ int m3_match_eligible(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
     int match = m3_match_features(cue, n ? active : NULL, n, threshold, margin);
     return match < 0 ? match : original[match];
 }
+
+int m3_match_checked(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
+                     double threshold, double margin, const M3RowEvidence *evidence,
+                     double confidence_threshold, int *conflict) {
+    if (!conflict || (count && !evidence) || !isfinite(confidence_threshold) ||
+        confidence_threshold < 0 || confidence_threshold > 1) return -3;
+    int winner = m3_match_eligible(cue, rows, count, threshold, margin);
+    if (winner < 0) return winner;
+    const M3RowEvidence *row = &evidence[winner];
+    if (row->count > MAX_SET || (row->count && !row->groups)) return -3;
+    int worst = 0;
+    for (size_t i = 0; i < row->count; ++i) {
+        const M3AttributeEvidence *group = &row->groups[i];
+        int status = m3_conflict(group->values, group->observed, group->confidence,
+                                 group->count, confidence_threshold);
+        if (status < 0) return -3;
+        if (status > worst) worst = status;
+    }
+    *conflict = worst;
+    return worst == 2 ? -4 : winner;
+}

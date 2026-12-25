@@ -197,6 +197,49 @@ static void identity_capacity(void) {
     puts("{\"capacity_checks\":3}");
 }
 
+static void checked_match(int invalid) {
+    const uint32_t ids[]={1,2,3,4};
+    M3FeatureSet cue={ids,4};
+    M3IdentityRow rows[]={{"a",cue,0},{"b",{ids,3},1},{"c",cue,1}};
+    uint32_t values[]={1,2}, stable[]={3,3};
+    int seen[]={1,1};
+    double conf[]={.75,.75};
+    M3AttributeEvidence groups[]={{values,seen,conf,2},{stable,seen,conf,2}};
+    M3RowEvidence evidence[]={{NULL,0},{NULL,0},{groups,2}};
+    int status=-1;
+    if(invalid){
+        /* A veto in the first group cannot conceal a corrupt second group. */
+        stable[1]=0;
+        REQUIRE(m3_match_checked(cue,rows,3,.75,.125,evidence,.75,&status)==-3);
+        REQUIRE(status==-1);
+        stable[1]=3;
+        rows[0].eligible=1;
+        REQUIRE(m3_match_checked(cue,rows,3,.75,.125,evidence,.75,&status)==-2);
+        REQUIRE(status==-1);
+        rows[0].eligible=0;
+        REQUIRE(m3_match_checked(cue,rows,3,.75,.125,evidence,.75,&status)==-4);
+        REQUIRE(status==2);
+        puts("{\"unchanged_outputs\":2,\"retry_veto\":1}");
+        return;
+    }
+    unsigned results[3]={0};
+    REQUIRE(m3_match_eligible(cue,rows,3,.75,.125)==2);
+    for(unsigned mask=0;mask<32;mask++){
+        values[1]=(mask&1)?2:1;
+        seen[0]=!!(mask&2);
+        seen[1]=!!(mask&4);
+        conf[0]=(mask&8)?.75:nextafter(.75,0.);
+        conf[1]=(mask&16)?.75:nextafter(.75,0.);
+        int expected=mask==31?2:(mask&1)?1:0;
+        status=-1;
+        int result=m3_match_checked(cue,rows,3,.75,.125,evidence,.75,&status);
+        REQUIRE(status==expected && result==(expected==2?-4:2));
+        results[status]++;
+    }
+    printf("{\"clear\":%u,\"uncertain\":%u,\"vetoed\":%u}\n",
+           results[0],results[1],results[2]);
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -209,6 +252,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"eligible_match")) eligible_match();
     else if (!strcmp(argv[1],"identity_rows")) identity_rows();
     else if (!strcmp(argv[1],"identity_capacity")) identity_capacity();
+    else if (!strcmp(argv[1],"identity_conflict")) checked_match(0);
+    else if (!strcmp(argv[1],"conflict_atomic")) checked_match(1);
     else return 2;
     return 0;
 }

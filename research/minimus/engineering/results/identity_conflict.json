@@ -1,0 +1,15 @@
+{
+  "case": "identity_conflict",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "clear": 16,
+    "uncertain": 15,
+    "vetoed": 1
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "d561b6c83fe5e1bf43ba92b07c674a84a2f1342c63d222107464ba10fc0184d6",
+    "m3/weather_sensus.c": "136a05efebd776d965d9a6d7a7b80579bf5d49f45188c0bec64e75ddddd172f5",
+    "m3/weather_sensus.h": "632ce33eaf5d92daa7506303635393285c84f70bbcb741e88622a75d59f9c005"
+  }
+}
