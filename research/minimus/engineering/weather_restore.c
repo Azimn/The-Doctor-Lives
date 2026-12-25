@@ -125,12 +125,51 @@ static int counter_test(sqlite3 *db){
     return 0;
 }
 
+static int atomic_test(sqlite3 *db){
+    M3Weather live, next;
+    M3WeatherDriver d={1,.5};
+    M3WeatherReceipt receipt;
+    unsigned changed=0, rejected=0;
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,&d,1,&receipt));
+    next=live;
+    CHECK(!m3_weather_step(&next,2,&d,1,&receipt));
+    char *raw=co_weather_encode(db,&next,78);
+    CHECK(raw);
+    const char *paths[]={"$.schema","$.state","$.trajectory[1]","$.rng_state[1][623]"};
+    for(unsigned i=0;i<sizeof paths/sizeof paths[0];i++){
+        sqlite3_stmt *q=NULL;
+        M3Weather out=live;
+        unsigned char before[sizeof out];
+        sqlite3_int64 cursor=77;
+        memcpy(before,&out,sizeof out);
+        CHECK(!sqlite3_prepare_v2(db,"SELECT json_set(?1,?2,NULL)",-1,&q,NULL)
+              && TEXT(1,raw) && TEXT(2,paths[i]));
+        CHECK(sqlite3_step(q)==SQLITE_ROW && col_text(q,0));
+        CHECK(!co_weather_decode(db,col_text(q,0),&out,&cursor));
+        rejected++;
+        if(cursor!=77 || memcmp(before,&out,sizeof out))changed++;
+        sqlite3_finalize(q);
+        CHECK(co_weather_decode(db,raw,&out,&cursor) && cursor==78);
+        char *retry=co_weather_encode(db,&out,cursor);
+        CHECK(retry && !strcmp(raw,retry));
+        sqlite3_free(retry);
+    }
+    sqlite3_free(raw);
+    CHECK(!sqlite3_close(db));
+    if(changed)fprintf(stderr,"rejected checkpoints changed outputs in %u of %u cases\n",changed,rejected);
+    CHECK(!changed);
+    printf("{\"rejected\":%u,\"changed_outputs\":%u,\"valid_retries\":%u}\n",rejected,changed,rejected);
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     CHECK(!sqlite3_open(":memory:",&db));
+    if(argc==2 && !strcmp(argv[1],"weather_atomic"))return atomic_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_tail"))return tail_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_counters"))return counter_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_shape"))return shape_test(db,0);

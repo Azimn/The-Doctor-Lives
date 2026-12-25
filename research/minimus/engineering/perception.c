@@ -181,6 +181,22 @@ static void identity_rows(void) {
     puts("{\"rejected\":6,\"excluded_without_storage\":1}");
 }
 
+static void identity_capacity(void) {
+    const uint32_t id=1;
+    M3FeatureSet cue={&id,1};
+    M3IdentityRow rows[MAX_CAND+1];
+    char names[MAX_CAND+1][8];
+    for(int i=0;i<=MAX_CAND;i++){
+        snprintf(names[i],sizeof names[i],"%03d",i);
+        rows[i]=(M3IdentityRow){names[i],cue,i==MAX_CAND-1};
+    }
+    REQUIRE(m3_match_eligible(cue,rows,MAX_CAND,.75,.1)==MAX_CAND-1);
+    REQUIRE(m3_match_eligible(cue,rows,MAX_CAND+1,.75,.1)==-3);
+    rows[MAX_CAND-1].eligible=0;
+    REQUIRE(m3_match_eligible(cue,rows,MAX_CAND,.75,.1)==-1);
+    puts("{\"capacity_checks\":3}");
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -192,6 +208,7 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"feature_invalid")) feature_invalid();
     else if (!strcmp(argv[1],"eligible_match")) eligible_match();
     else if (!strcmp(argv[1],"identity_rows")) identity_rows();
+    else if (!strcmp(argv[1],"identity_capacity")) identity_capacity();
     else return 2;
     return 0;
 }

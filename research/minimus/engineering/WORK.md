@@ -17,9 +17,9 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For weather_restore, weather_shape, weather_tail, weather_counters or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -33,11 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* identity_rows checks duplicate, unordered and missing IDs, nonbinary eligibility and malformed storage when an excluded row becomes active.
-
 * weather_counters checks signed 64-bit overflow in the cursor, tick and sequence against a valid idle checkpoint. Use the weather_restore file set.
 
+* identity_capacity checks whether the Sensus batch limit applies before filtering and whether the last eligible row retains its index at capacity.
+
 ## Evidence and limits
+
+Sensus identity_rows rejected six invalid cases and accepted an excluded row without feature storage. At a615ae155f4a57ef117d8f327ea1f741ab236177, Affectus weather_atomic found that rejected schema, state, trajectory and RNG mutations changed decoder outputs in four of four trials. Staging the state and cursor until validation completed preserved both outputs on all four failures. All four valid retries reproduced the exact encoded snapshot. This tests the native decoder in memory. BrainStore transaction recovery remains open.
 
 Affectus weather_window matched all 30 receipts across 11 in-memory checkpoint restores through the eight-row rollover. At aa6300aca6834eb4f1bfe62186daf9b51c42eb60, weather_tail accepted 24 of 24 inconsistent snapshots. Each changed one coordinate by one representable step in either the state or the newest trajectory row at tick 1, 8 or 9. The native step copies state to that row and the writer encodes both identically. Requiring equality rejected all 24 while preserving three valid checkpoints. Disk-backed BrainStore replay remains open.
 

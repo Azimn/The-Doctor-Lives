@@ -50,7 +50,10 @@ static int co_weather_array(sqlite3 *db,const char *raw,const char *path,double 
  ok=rc==SQLITE_DONE&&i==n;
  done:sqlite3_finalize(q);return ok;
 }
-static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_int64 *cursor){
+static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *out,sqlite3_int64 *cursor_out){
+ /* Publish the state and cursor together only after complete validation. */
+ M3Weather candidate,*w=&candidate;
+ sqlite3_int64 candidate_cursor=0,*cursor=&candidate_cursor;
  sqlite3_stmt *q=NULL;sqlite3_int64 tick,seq,idx;unsigned i=0,j;uint32_t live_bits=0;int rc,ok=0;char path[64],dirs[4];double levels[4],mod[4],confidence;
  memset(w,0,sizeof *w);
  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.schema'),json_extract(?1,'$.donor_sha'),json_extract(?1,'$.seed'),json_extract(?1,'$.last_tick'),json_extract(?1,'$.event_seq'),json_extract(?1,'$.cursor'),json_array_length(?1,'$.trajectory'),json_extract(?1,'$.rng_state[0]'),json_extract(?1,'$.rng_state[1][624]'),json_extract(?1,'$.rng_state[2]'),json_array_length(?1,'$.rng_state[1]')"
@@ -82,7 +85,10 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_in
   i++;
  }
  ok=rc==SQLITE_DONE&&i==625&&live_bits!=0&&m3_weather_read(w,levels,dirs,mod,&confidence)==0;
- done:sqlite3_finalize(q);return ok;
+ done:
+ sqlite3_finalize(q);
+ if(ok){*out=candidate;*cursor_out=candidate_cursor;}
+ return ok;
 }
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
