@@ -12,14 +12,17 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback")
-CASES = PERCEPTION + ("weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + ("trace_restart", "weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
-    if case == "weather_restore":
+    if case == "trace_restart":
+        files = ("engineering/trace_restart.c", "engineering/detail_replay.c",
+                 "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
+    elif case == "weather_restore":
         files = ("engineering/weather_restore.c", "m3/weather_sensus.c",
                  "phantasmagorium/ph_fancy_native.c", "runtime/certified_weather.h",
                  "m3/weather_sensus.h", "phantasmagorium/ph_rng.h", "engineering/detail_replay.c")
@@ -71,17 +74,36 @@ def compile_case(case, files):
             abi += "#ifdef PROBE_SQLITE_ABI\nint sqlite3_str_errcode(sqlite3_str*);\n#endif\n"
             (Path(tmp) / "sqlite_probe.inc").write_text(abi)
             extra = ["-I", tmp, str(ROOT / files[1]), str(ROOT / files[2])]
-        if case in ("detail_replay", "weather_restore"):
+        if case == "trace_restart":
+            host = (ROOT / files[3]).read_text()
+            code = (host[host.index("#define MN_DETAIL_MAX"):host.index("/* Neutral defaults")]
+                    + host[host.index("static int mn_detail_seal"):host.index("\n#endif", host.index("static int mn_trace_load"))])
+            (Path(tmp) / "trace.inc").write_text(code)
+            abi = (ROOT / files[1]).read_text()
+            abi = abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")]
+            (Path(tmp) / "sqlite_probe.inc").write_text(abi)
+            extra = ["-I", tmp]
+        if case in ("detail_replay", "weather_restore", "trace_restart"):
             if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                 extra.append("-DPROBE_SQLITE_ABI")
                 libs = ["-l:libsqlite3.so.0"]
             else:
                 libs = ["-lsqlite3"]
+        if case == "trace_restart":
+            libs.append("-lcrypto")
         subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
                         str(ROOT / files[0]), *extra, *libs, "-lm", "-o", exe], check=True)
-        if case == "detail_replay":
+        if case == "trace_restart":
+            full = subprocess.check_output([exe, "full", str(Path(tmp) / "full.db")])
+            split = str(Path(tmp) / "split.db")
+            subprocess.run([exe, "pause", split], check=True)
+            resumed = subprocess.check_output([exe, "resume", split])
+            if full != resumed:
+                raise ValueError("Reopened trace diverged from continuous replay")
+            result = dict(json.loads(full), matched_disk_restart=True)
+        elif case == "detail_replay":
             full = subprocess.check_output([exe, "full"])
             checkpoint = subprocess.check_output([exe, "pause"])
             resumed = subprocess.check_output([exe, "resume"], input=checkpoint)

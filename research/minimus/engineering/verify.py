@@ -6,7 +6,7 @@ from run import CASES, HERE, run
 def verify():
     paths = sorted((HERE / "results").glob("*.json"))
     required = {"temporal", "causes", "pressure", "conflict", "rank_order", "detail_replay",
-                "rollback", "weather_restore"}
+                "rollback", "weather_restore", "reasons", "trace_restart"}
     if not required.issubset({path.stem for path in paths}):
         raise ValueError("Missing required control results")
     for path in paths:

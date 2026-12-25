@@ -9,7 +9,7 @@ Choose the first feasible change below, or a current regression in any organ. Re
 * Telos and Expression. Trace why a fresh social offer after a declaration closure leads to a generic greeting. Check the actual selected offer, current visitor, last acknowledged delivery and fresh evidence before changing behavior. Add an adverse case for a different actor or changed subject. The private Declaration Close recovery candidate needs its own prerequisite source, never apply it blindly to this branch.
 * Mnemosyne. Add a separate report against the frozen P6D output comparing selected opportunities, recalls, qualifying omissions and later inclusion. Prove it rejects duplicates and missing arms. Do not change the frozen predicate.
 * Shared recovery. Exercise interrupted written self-hearing and restart for an already acknowledged emission. Require exactly one receipt and one owned memory.
-* Mnemosyne. Exercise the same interrupted recall trajectory through mn_trace_load on the native sealed SQLite history. Compare all axes and the successor hash after reopening the store. Verify a missing receipt fails closed.
+* Mnemosyne. Validate a Tower-generated sealed trace after a restart using the complete host, including its authenticated thought writer. Check that an interrupted transaction leaves no partial successor.
 
 ## Lightweight native execution
 
@@ -21,6 +21,8 @@ For identity, conflict or rollback the only files needed are engineering/run.py,
 
 For weather_restore fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
+For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
+
 For detail_replay fetch engineering/run.py, engineering/detail_replay.c, m3/mn_reconstruct.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The host step uses SQLite JSON1. Run python3 research/minimus/engineering/run.py detail_replay.
 
 For rank_order fetch engineering/run.py, engineering/rank_order.c, m3/mn_reconstruct.c and m3/mn_reconsolidation.c. The runner links the native reconsolidation implementation separately.
@@ -29,10 +31,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* reasons checks all combinations of eligibility rejection reasons including simultaneous failures.
 * malformed checks that nonfinite and out-of-domain inputs cannot trigger a decision.
 
 ## Evidence and limits
+
+Base 3b1f18862a229a9eea3ee089e1568ce6f6362e63. The reasons control verified all 128 rejection masks. Only a zero rejection mask allowed positive drive. The original mn_trace_load rejected missing thought and policy receipts but accepted a fractional version, a numeric prefix followed by junk in goal relevance and text in the quality vector. The repaired loader requires a JSON integer version and numeric relevance and quality entries in a three-element array. It refused all five damaged histories and recovered after each rollback.
+
+The trace_restart test commits synthetic policy and thought rows in SQLite. After two capacity omissions it closes the process and reopens the file for two included recalls. All 24 detail axes and the final successor digest match the continuous four-version control. This uses the actual native loader, detail step and donor arithmetic with a minimal test schema and test-only SHA-256 adapter. It does not qualify full Tower behavior or spontaneous P6D.
 
 Base 051fafac82cbb0c00af0602dfc07716ec16288ae. On GCC 14.2 the original rollback fixture failed at perception.c line 49. It seeded only the low 31 bits of MT word zero, which the first twist discards. Kept that state as a rejection control and ran the successful retry with a surviving high bit. Eleven checks cover degenerate-state rejection, a malformed second driver, retry and duplicate tick including untouched receipts.
 
