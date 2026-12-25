@@ -19,6 +19,8 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic, conflict_binding, binding_invalid, attribute_join, attribute_retry or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
+For sensus_store and sensus_types fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
+
 For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
@@ -33,11 +35,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* attribute_retry checks whether a malformed trailing observation leaves the previous grouped evidence usable before a corrected retry produces a veto. Use the perception file set.
-
 * weather_order checks whether reordering unique checkpoint fields preserves the canonical snapshot after decoding and re-encoding. Use the weather_restore file set.
 
+* sensus_types checks SQLite numeric coercion, oversized IDs, invalid observation flags and confidence bounds while retaining the last valid veto. Use the sensus_store files.
+
 ## Evidence and limits
+
+Sensus attribute_retry preserved prior evidence after a malformed observation and vetoed the corrected retry. The new mn_sensus_read_observations adapter reads a caller-owned query into grouped native evidence. With a temporary on-disk SQLite table, sensus_store reproduced a clear match and a veto before and after reopening. Mixed-owner and empty queries failed without replacing a valid veto. The host must supply a consistent snapshot, eligible rows, stable object IDs and a query over its actual store. No BrainStore schema change or host qualification is implied.
 
 Affectus weather_subnormal preserved both signs of the smallest representable nonzero double in opponent and cached Gaussian fields. At 807188fe068b4f0d5c29fc50a348d70094f8327a, weather_duplicate accepted 14 of 14 ambiguous snapshots. These included a null duplicate of each of 11 fields, a leading cursor override, an identical cursor and an escaped cursor alias. Grouping decoded top-level keys before accepting the snapshot rejected all 14 without changing state or cursor. A valid retry succeeded. This tests the native SQLite decoder independently of full BrainStore recovery.
 

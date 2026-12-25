@@ -1,0 +1,69 @@
+/* Use a private fixture table. The runtime reader assumes no table names. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "sqlite_probe.inc"
+#ifdef PROBE_SQLITE_ABI
+#define SQLITE_FLOAT 2
+double sqlite3_column_double(sqlite3_stmt*,int);
+int sqlite3_column_count(sqlite3_stmt*);
+int sqlite3_stmt_readonly(sqlite3_stmt*);
+#endif
+#include "../runtime/sensus_observations.h"
+#define CHECK(x) do { if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);exit(1);} }while(0)
+
+static void execute(sqlite3 *db,const char *sql){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,sql,-1,&q,NULL));
+    CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+}
+static int read_rows(sqlite3 *db,const char *sql,const char *id,
+                     M3EvidenceBuffer *buf,M3ObjectEvidence *out){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,sql,-1,&q,NULL));
+    int result=mn_sensus_read_observations(q,id,buf,out);
+    CHECK(!sqlite3_finalize(q));
+    return result;
+}
+int main(int argc,char **argv){
+    CHECK(argc==3);
+    sqlite3 *db=NULL;
+    CHECK(!sqlite3_open(argv[2],&db));
+    execute(db,"CREATE TABLE observations(owner,attr,val,seen,confidence)");
+    execute(db,"INSERT INTO observations VALUES ('a',1,7,1,1),('b',1,7,1,.8),"
+               "('a',1,7,1,.8),('b',1,8,1,.9)");
+    const uint32_t ids[]={1,2,3,4};
+    M3FeatureSet cue={ids,4}, partial={ids,3};
+    M3IdentityRow rows[]={{"a",cue,1},{"b",partial,1}};
+    M3EvidenceBuffer buffers[2];
+    M3ObjectEvidence records[2];
+    const char *a="SELECT * FROM observations WHERE owner='a'";
+    const char *b="SELECT * FROM observations WHERE owner='b' ORDER BY rowid DESC";
+    int status=-1;
+    for(int pass=0;pass<2;pass++){
+        CHECK(!read_rows(db,b,"b",buffers,records));
+        CHECK(!read_rows(db,a,"a",buffers+1,records+1));
+        CHECK(!sqlite3_close(db));
+        rows[0].features=cue;rows[1].features=partial;
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==0 && status==0);
+        rows[0].features=partial;rows[1].features=cue;
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        CHECK(!sqlite3_open(argv[2],&db));
+    }
+    CHECK(read_rows(db,"SELECT * FROM observations ORDER BY rowid","a",buffers,records)==-3);
+    CHECK(read_rows(db,"SELECT * FROM observations WHERE 0","b",buffers,records)==-3);
+    CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+    if(!strcmp(argv[1],"sensus_types")){
+        const char *bad[]={"1,1,1,'0.8'","1,1,4294967297,1","1,4294967297,1,1",
+                           "1.5,1,1,1","1,1,1,NULL","1,1,1,1.01"};
+        for(size_t i=0;i<sizeof bad/sizeof bad[0];i++){
+            char sql[128];
+            snprintf(sql,sizeof sql,"SELECT 'b',%s",bad[i]);
+            CHECK(read_rows(db,sql,"b",buffers,records)==-3);
+        }
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        puts("{\"rejected\":6,\"prior_veto_preserved\":1}");
+    }else puts("{\"clear\":2,\"vetoes\":2,\"rejected_queries\":2,\"prior_veto_preserved\":1}");
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
