@@ -21,7 +21,7 @@ For identity, conflict, rollback, runner_margin, feature_match, feature_invalid,
 
 For sensus_store and sensus_types fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
 
-For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -35,11 +35,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* weather_order checks whether reordering unique checkpoint fields preserves the canonical snapshot after decoding and re-encoding. Use the weather_restore file set.
-
 * sensus_types checks SQLite numeric coercion, oversized IDs, invalid observation flags and confidence bounds while retaining the last valid veto. Use the sensus_store files.
 
+* weather_shadow checks that a temporary table cannot impersonate or obscure the main Affectus receipt table. Use the weather_restore files.
+
 ## Evidence and limits
+
+Affectus weather_order preserved the canonical snapshot after field reordering. At 099e3406cbf6cd357477ff6d66af5a07b9463706, modulation accepted all five initial missing or mismatched receipt fixtures. Both modulation and advancement now check the last weather tick and waking cursor against the main event table, including its maximum waking tick. The expanded weather_receipt test rejected six inconsistent cases and recovered after each rollback. The inactive default still worked without a checkpoint. This exercises native modulation and host event DDL with a fixture metadata accessor. Complete host advancement and BrainStore replay still require qualification.
 
 Sensus attribute_retry preserved prior evidence after a malformed observation and vetoed the corrected retry. The new mn_sensus_read_observations adapter reads a caller-owned query into grouped native evidence. With a temporary on-disk SQLite table, sensus_store reproduced a clear match and a veto before and after reopening. Mixed-owner and empty queries failed without replacing a valid veto. The host must supply a consistent snapshot, eligible rows, stable object IDs and a query over its actual store. No BrainStore schema change or host qualification is implied.
 

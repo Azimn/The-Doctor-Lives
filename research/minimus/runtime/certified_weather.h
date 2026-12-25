@@ -129,12 +129,27 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *out,sqlite3_
  if(ok){*out=candidate;*cursor_out=candidate_cursor;}
  return ok;
 }
+/* The snapshot and its receipt are written in one host transaction.
+ * Check both indexed high-water marks before consuming a restored state. */
+static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlite3_int64 cursor){
+ sqlite3_stmt *q=NULL;
+ int ok=sqlite3_prepare_v2(db,
+   "SELECT weather_tick,waking_tick,(SELECT max(waking_tick) FROM main.minimus_affectus_events)"
+   " FROM main.minimus_affectus_events ORDER BY weather_tick DESC LIMIT 1",
+   -1,&q,NULL)==SQLITE_OK && sqlite3_step(q)==SQLITE_ROW &&
+   sqlite3_column_type(q,0)==SQLITE_INTEGER && sqlite3_column_type(q,1)==SQLITE_INTEGER &&
+   sqlite3_column_type(q,2)==SQLITE_INTEGER &&
+   sqlite3_column_int64(q,0)==weather->tick && sqlite3_column_int64(q,1)==cursor &&
+   sqlite3_column_int64(q,2)==cursor;
+ sqlite3_finalize(q);
+ return ok;
+}
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
  *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
  if(get(db,CO_WEATHER_META,&raw))goto done;
  if(!raw){ok=1;goto done;}
- if(!co_weather_decode(db,raw,&weather,&cursor)||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0)goto done;
+ if(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0)goto done;
  *active=1;ok=1;
  done:sqlite3_free(raw);return ok;
 }
@@ -220,7 +235,7 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
  if(get(db,CO_WEATHER_META,&raw))goto done;
  if(!raw&&!start&&!world_op){ok=1;goto done;}
  world_start=!raw&&world_op&&!start;
- if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&!co_weather_decode(db,raw,&weather,&cursor))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-3)goto done;
+ if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-3)goto done;
  /* Bind to actual current owned perception. The caller is either the
   * in-flight authenticated acquisition or start after its durable receipt. */
  if(sqlite3_prepare_v2(db,"SELECT m.source,e.id,json_extract(e.payload_json,'$.actor'),json_extract(e.payload_json,'$.scalars.valence'),json_extract(h.value,'$.memory_binding.fingerprint'),m.text FROM main.memories m JOIN main.events e ON e.id=m.source_event_id JOIN main.meta h ON h.key='ipseity:tower-history:acquisition:'||m.id WHERE m.id=?1 AND m.created_tick=?2 AND e.tick=?2 AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind=e.kind AND m.source=e.source AND ((?3=0 AND m.kind IN ('observation','social') AND substr(m.source,1,length('laboratory-home:sensory:'))='laboratory-home:sensory:') OR (?3=1 AND m.kind IN ('virtual_world_observation','social') AND substr(m.source,1,length('virtual-world:small-tower:'))='virtual-world:small-tower:')) AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(h.value,'$.memory_binding.id')=m.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!INT(2,wake)||!INT(3,world_op!=NULL)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(source=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(event=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(binding=sqlite3_mprintf("%s",v)))goto done;

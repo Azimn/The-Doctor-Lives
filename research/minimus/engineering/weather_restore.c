@@ -13,6 +13,20 @@ static int sd_double(double v,char *out){
     int written=snprintf(out,64,"%.17g",v);
     return written>0 && written<64;
 }
+#ifdef PROBE_SQLITE_ABI
+char *sqlite3_mprintf(const char*,...);
+#endif
+/* Fixture implementation of the host metadata accessor. */
+static int get(sqlite3 *db,const char *key,char **out){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT value FROM main.meta WHERE key=?1",-1,&q,NULL) && TEXT(1,key));
+    int rc=sqlite3_step(q);
+    CHECK(rc==SQLITE_ROW || rc==SQLITE_DONE);
+    *out=rc==SQLITE_ROW?sqlite3_mprintf("%s",col_text(q,0)):NULL;
+    CHECK(rc==SQLITE_DONE || *out);
+    CHECK(!sqlite3_finalize(q));
+    return 0;
+}
 #include "weather_host.inc"
 
 static int decode(sqlite3 *db,const char *raw,M3Weather *w){
@@ -395,6 +409,59 @@ static int duplicate_test(sqlite3 *db,int reorder){
     return 0;
 }
 
+static void receipt_sql(sqlite3 *db,const char *sql){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,sql,-1,&q,NULL));
+    CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+}
+
+static int receipt_test(sqlite3 *db,int shadow){
+    double mod[4];
+    int active;
+    M3Weather live;
+    sqlite3_stmt *q=NULL;
+    receipt_sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT)");
+    receipt_sql(db,EVENT_DDL);
+    CHECK(co_weather_modulation(db,mod,&active) && !active);
+    CHECK(co_weather_seed(&live) && !m3_weather_step(&live,1,NULL,0,NULL));
+    char *raw=co_weather_encode(db,&live,78);
+    CHECK(raw && !sqlite3_prepare_v2(db,"INSERT INTO meta VALUES('" CO_WEATHER_META "',?1)",-1,&q,NULL));
+    CHECK(TEXT(1,raw) && sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+    sqlite3_free(raw);
+    if(shadow){
+        receipt_sql(db,"CREATE TEMP TABLE minimus_affectus_events(weather_tick,waking_tick)");
+        receipt_sql(db,"INSERT INTO temp.minimus_affectus_events VALUES(1,78)");
+        CHECK(!co_weather_modulation(db,mod,&active) && !active);
+        receipt_sql(db,"DELETE FROM temp.minimus_affectus_events");
+        receipt_sql(db,"INSERT INTO main.minimus_affectus_events VALUES(1,78,'a','b','c','[]','{}')");
+        CHECK(co_weather_modulation(db,mod,&active) && active);
+        puts("{\"shadow_ignored\":2}");
+    }else{
+        const char *changes[]={
+            "INSERT INTO main.minimus_affectus_events VALUES(0,79,'x','y','z','[]','{}')",
+            "DELETE FROM main.minimus_affectus_events",
+            "UPDATE main.minimus_affectus_events SET waking_tick=77",
+            "UPDATE main.minimus_affectus_events SET waking_tick=79",
+            "UPDATE main.minimus_affectus_events SET weather_tick=2",
+            "INSERT INTO main.minimus_affectus_events VALUES(2,79,'d','e','f','[]','{}')"
+        };
+        receipt_sql(db,"INSERT INTO main.minimus_affectus_events VALUES(1,78,'a','b','c','[]','{}')");
+        unsigned accepted=0;
+        for(unsigned i=0;i<6;i++){
+            receipt_sql(db,"BEGIN");
+            receipt_sql(db,changes[i]);
+            if(co_weather_modulation(db,mod,&active) || active)accepted++;
+            receipt_sql(db,"ROLLBACK");
+            CHECK(co_weather_modulation(db,mod,&active) && active);
+        }
+        if(accepted)fprintf(stderr,"accepted %u of 6 inconsistent receipts\n",accepted);
+        CHECK(!accepted);
+        puts("{\"rejected\":6,\"rollback_recoveries\":6,\"inactive_default\":1}");
+    }
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -417,6 +484,8 @@ int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"weather_domains"))return domain_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_decimal"))return decimal_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_duplicate"))return duplicate_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_receipt"))return receipt_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_shadow"))return receipt_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_order"))return duplicate_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_subnormal"))return decimal_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_edges"))return domain_test(db,1);
