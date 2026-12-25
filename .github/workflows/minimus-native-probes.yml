@@ -8,6 +8,7 @@ on:
       - 'research/minimus/runtime/mn_epistemic_policy.h'
       - 'research/minimus/runtime/mnemosyne_source.h'
       - 'research/minimus/m3/mn_reconsolidation.c'
+      - 'research/minimus/m3/mn_reconstruct.c'
       - '.github/workflows/minimus-native-probes.yml'
 permissions:
   contents: read

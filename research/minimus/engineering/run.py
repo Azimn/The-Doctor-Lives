@@ -12,14 +12,16 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback")
-CASES = PERCEPTION + ("temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + ("rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
-    if case in PERCEPTION:
+    if case == "rank_order":
+        files = ("engineering/rank_order.c", "m3/mn_reconstruct.c", "m3/mn_reconsolidation.c")
+    elif case in PERCEPTION:
         files = ("engineering/perception.c", "m3/weather_sensus.c", "m3/weather_sensus.h")
     else:
         check_host()
@@ -36,12 +38,13 @@ def check_host():
 
 
 def compile_case(case, files):
+    extra = [str(ROOT / files[2])] if case == "rank_order" else []
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")
         subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
-                        str(ROOT / files[0]), "-lm", "-o", exe], check=True)
+                        str(ROOT / files[0]), *extra, "-lm", "-o", exe], check=True)
         result = json.loads(subprocess.check_output([exe, case], text=True))
     return dict(case=case, result=result,
                 compiler=subprocess.check_output([cc, "--version"], text=True).splitlines()[0],

@@ -5,9 +5,9 @@ from run import CASES, HERE, run
 
 def verify():
     paths = sorted((HERE / "results").glob("*.json"))
-    required = {"temporal", "causes", "pressure"}
+    required = {"temporal", "causes", "pressure", "conflict", "rank_order"}
     if not required.issubset({path.stem for path in paths}):
-        raise ValueError("Missing initial control results")
+        raise ValueError("Missing required control results")
     for path in paths:
         expected = json.loads(path.read_text())
         if path.stem not in CASES or expected["case"] != path.stem:

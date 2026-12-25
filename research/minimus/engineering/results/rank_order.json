@@ -1,0 +1,16 @@
+{
+  "case": "rank_order",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "axis_checks": 5400,
+    "changed_axes": 2520,
+    "permutations": 120,
+    "rank_trials": 360
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/rank_order.c": "c937791f47bc84a0d7d6f14fd93bb2b235d94baeaf54797cfc78782e959f2cd4",
+    "m3/mn_reconsolidation.c": "660f6ddb305ff95f8a73a36c7d6c0224d87ef0420e417be1218b631b86472991",
+    "m3/mn_reconstruct.c": "1fa97942d9bc63436f0b57887a608548f4bf5051624f69178dfe717db96a9123"
+  }
+}
