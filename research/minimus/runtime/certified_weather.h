@@ -98,7 +98,10 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *out,sqlite3_
  sqlite3_stmt *q=NULL;sqlite3_int64 tick,seq,idx;unsigned i=0,j;int rc,ok=0;char path[64];
  memset(w,0,sizeof *w);
  if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.schema'),json_extract(?1,'$.donor_sha'),json_extract(?1,'$.seed'),json_extract(?1,'$.last_tick'),json_extract(?1,'$.event_seq'),json_extract(?1,'$.cursor'),json_array_length(?1,'$.trajectory'),json_extract(?1,'$.rng_state[0]'),json_extract(?1,'$.rng_state[1][624]'),json_extract(?1,'$.rng_state[2]'),json_array_length(?1,'$.rng_state[1]')"
- " WHERE json_array_length(?1,'$.rng_state')=3 AND json_type(?1,'$.seed')='integer'"
+ /* Reject ambiguous top-level fields, including escaped spellings of
+  * the same key. json_each exposes decoded names independent of order. */
+ " WHERE NOT EXISTS (SELECT 1 FROM json_each(?1) GROUP BY key HAVING count(*)>1)"
+ " AND json_array_length(?1,'$.rng_state')=3 AND json_type(?1,'$.seed')='integer'"
  " AND json_type(?1,'$.last_tick')='integer' AND json_type(?1,'$.event_seq')='integer'"
  " AND json_type(?1,'$.cursor')='integer' AND json_type(?1,'$.rng_state[0]')='integer'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,CO_WEATHER_SCHEMA)||!eq(q,1,CO_WEATHER_DONOR)||sqlite3_column_int64(q,2)!=1842||sqlite3_column_int64(q,7)!=3||sqlite3_column_int(q,10)!=625)goto done;
  /* Reject numbers outside SQLite's signed integer domain before conversion. */

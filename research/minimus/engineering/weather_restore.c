@@ -341,6 +341,60 @@ static int decimal_test(sqlite3 *db,int tiny){
     return 0;
 }
 
+static int duplicate_test(sqlite3 *db,int reorder){
+    M3Weather live, restored;
+    sqlite3_stmt *q=NULL;
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,NULL,0,NULL));
+    char *raw=co_weather_encode(db,&live,78);
+    CHECK(raw && decode(db,raw,&restored));
+    if(reorder){
+        /* Move the first field to the end without reformatting numbers. */
+        const char *comma=strchr(raw,',');
+        CHECK(comma);
+        size_t n=strlen(raw);
+        char *moved=malloc(n+1);
+        CHECK(moved);
+        snprintf(moved,n+1,"{%.*s,%.*s}",(int)(n-(comma-raw)-2),comma+1,
+                 (int)(comma-raw-1),raw+1);
+        CHECK(decode(db,moved,&restored));
+        char *again=co_weather_encode(db,&restored,78);
+        CHECK(again && !strcmp(raw,again));
+        sqlite3_free(again);
+        free(moved);
+        puts("{\"reordered_roundtrips\":1}");
+    }else{
+        unsigned accepted=0, changed=0, tested=0;
+        /* Append a conflicting value for each field. Also try a leading
+         * cursor override, an identical cursor and an escaped key alias. */
+        CHECK(!sqlite3_prepare_v2(db,
+            "SELECT substr(?1,1,length(?1)-1)||','||json_quote(key)||':null}' FROM json_each(?1)"
+            " UNION ALL SELECT '{\"cursor\":79,'||substr(?1,2)"
+            " UNION ALL SELECT '{\"cursor\":78,'||substr(?1,2)"
+            " UNION ALL SELECT '{\"cu\\u0072sor\":79,'||substr(?1,2)",-1,&q,NULL) && TEXT(1,raw));
+        int rc;
+        while((rc=sqlite3_step(q))==SQLITE_ROW){
+            sqlite3_int64 cursor=77;
+            M3Weather out;
+            unsigned char before[sizeof out];
+            CHECK(co_weather_seed(&out));
+            memcpy(before,&out,sizeof out);
+            CHECK(col_text(q,0));
+            accepted+=co_weather_decode(db,col_text(q,0),&out,&cursor);
+            changed+=cursor!=77 || memcmp(before,&out,sizeof out)!=0;
+            tested++;
+        }
+        CHECK(rc==SQLITE_DONE && !sqlite3_finalize(q) && tested==14);
+        if(accepted)fprintf(stderr,"accepted %u of %u duplicates, changed %u outputs\n",accepted,tested,changed);
+        CHECK(!accepted && !changed);
+        CHECK(decode(db,raw,&restored));
+        printf("{\"rejected\":%u,\"changed_outputs\":%u,\"valid_retry\":1}\n",tested,changed);
+    }
+    sqlite3_free(raw);
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -362,6 +416,8 @@ int main(int argc,char **argv){
     CHECK(!sqlite3_open(":memory:",&db));
     if(argc==2 && !strcmp(argv[1],"weather_domains"))return domain_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_decimal"))return decimal_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_duplicate"))return duplicate_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_order"))return duplicate_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_subnormal"))return decimal_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_edges"))return domain_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_write"))return write_test(db);
