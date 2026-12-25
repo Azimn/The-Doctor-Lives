@@ -17,7 +17,9 @@ static inline int mn_sensus_read_observations(sqlite3_stmt *q,const char *id,
     M3Observation items[M3_OBSERVATION_LIMIT];
     size_t n=0;
     int rc;
-    if(!q || !id || !*id || !buffer || !out || sqlite3_column_count(q)!=5 ||
+    /* A cursor already positioned on a row would silently omit evidence
+     * on the next step. Leave it positioned for the caller to reset. */
+    if(!q || sqlite3_stmt_busy(q) || !id || !*id || !buffer || !out || sqlite3_column_count(q)!=5 ||
        !sqlite3_stmt_readonly(q))return -3;
     while((rc=sqlite3_step(q))==SQLITE_ROW){
         if(n==M3_OBSERVATION_LIMIT || sqlite3_column_type(q,0)!=SQLITE_TEXT)return -3;

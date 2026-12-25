@@ -8,6 +8,8 @@
 double sqlite3_column_double(sqlite3_stmt*,int);
 int sqlite3_column_count(sqlite3_stmt*);
 int sqlite3_stmt_readonly(sqlite3_stmt*);
+int sqlite3_stmt_busy(sqlite3_stmt*);
+int sqlite3_reset(sqlite3_stmt*);
 #endif
 #include "../runtime/sensus_observations.h"
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);exit(1);} }while(0)
@@ -53,7 +55,46 @@ int main(int argc,char **argv){
     CHECK(read_rows(db,"SELECT * FROM observations ORDER BY rowid","a",buffers,records)==-3);
     CHECK(read_rows(db,"SELECT * FROM observations WHERE 0","b",buffers,records)==-3);
     CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
-    if(!strcmp(argv[1],"sensus_types")){
+    if(!strcmp(argv[1],"sensus_partial")){
+        const char *queries[]={
+            "SELECT * FROM observations WHERE owner='b' ORDER BY rowid",
+            "SELECT * FROM observations WHERE owner='b' ORDER BY rowid DESC"
+        };
+        unsigned accepted=0, lost=0;
+        for(unsigned i=0;i<2;i++){
+            sqlite3_stmt *q=NULL;
+            CHECK(!sqlite3_prepare_v2(db,queries[i],-1,&q,NULL));
+            CHECK(sqlite3_step(q)==SQLITE_ROW);
+            int rc=mn_sensus_read_observations(q,"b",buffers,records);
+            CHECK(rc==-3 || rc==0);
+            accepted+=rc==0;
+            int match=m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status);
+            lost+=match==1 && status==0;
+            if(rc==-3){
+                CHECK(match==-4 && status==2);
+                CHECK(sqlite3_stmt_busy(q) && sqlite3_column_int(q,2)==(i?8:7));
+            }
+            CHECK(!sqlite3_reset(q));
+            CHECK(!mn_sensus_read_observations(q,"b",buffers,records));
+            CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+            CHECK(!sqlite3_finalize(q));
+        }
+        if(accepted)fprintf(stderr,"accepted %u partial reads, lost %u vetoes\n",accepted,lost);
+        CHECK(!accepted && !lost);
+        puts("{\"partial_rejected\":2,\"vetoes_lost\":0,\"reset_retries\":2}");
+    }else if(!strcmp(argv[1],"sensus_limit")){
+        const char *sql="WITH RECURSIVE seq(i) AS (VALUES(1) UNION ALL "
+                        "SELECT i+1 FROM seq WHERE i<257) "
+                        "SELECT 'b',1,CASE WHEN i=256 THEN 8 ELSE 7 END,1,1 FROM seq";
+        char bounded[256];
+        snprintf(bounded,sizeof bounded,"%s WHERE i<=256",sql);
+        CHECK(!read_rows(db,bounded,"b",buffers,records));
+        CHECK(records[0].evidence.groups[0].count==M3_OBSERVATION_LIMIT);
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        CHECK(read_rows(db,sql,"b",buffers,records)==-3);
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        puts("{\"at_limit\":256,\"overflow_rejected\":1,\"prior_veto_preserved\":1}");
+    }else if(!strcmp(argv[1],"sensus_types")){
         const char *bad[]={"1,1,1,'0.8'","1,1,4294967297,1","1,4294967297,1,1",
                            "1.5,1,1,1","1,1,1,NULL","1,1,1,1.01"};
         for(size_t i=0;i<sizeof bad/sizeof bad[0];i++){

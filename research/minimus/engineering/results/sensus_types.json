@@ -1,0 +1,16 @@
+{
+  "case": "sensus_types",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "prior_veto_preserved": 1,
+    "rejected": 6
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/sensus_store.c": "e6e47c2c5f1c2538812a3978ca457770c15dd3b41fc657f2364c893ec56126ab",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "runtime/sensus_observations.h": "17e74eb2f734ba263612a9e56da6b4deae5f6526957c4be212c1a55fc6740c55"
+  }
+}
