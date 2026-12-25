@@ -88,7 +88,7 @@ static int tail_test(sqlite3 *db){
                 M3Weather bad=live;
                 double *v=side?bad.state:bad.traj[bad.count-1];
                 v[axis]=nextafter(v[axis],v[axis]>0?-1.:1.);
-                raw=co_weather_encode(db,&bad,78);
+                raw=co_weather_format(db,&bad,78); /* Inject corruption past the writer guard. */
                 CHECK(raw);
                 accepted+=decode(db,raw,&restored);
                 tested++;
@@ -234,6 +234,61 @@ static int disk_test(const char *path,int save){
     return 0;
 }
 
+static int domain_test(sqlite3 *db,int edges){
+    M3Weather live, recovered;
+    CHECK(co_weather_seed(&live));
+    for(int tick=1;tick<=2;tick++)CHECK(!m3_weather_step(&live,tick,NULL,0,NULL));
+    unsigned emitted=0, unreadable=0;
+    for(int i=0;i<9;i++){
+        M3Weather bad=live;
+        if(i==0)bad.state[0]=bad.traj[1][0]=1.01;
+        if(i==1)bad.sens[0]=-.01;
+        if(i==2)bad.sens[7]=1.01;
+        if(i==3)bad.traj[0][3]=-1.01;
+        if(i==4)bad.rng.index=625;
+        if(i==5)memset(bad.rng.mt,0,sizeof bad.rng.mt);
+        if(i==6){
+            memset(bad.rng.mt,0,sizeof bad.rng.mt);
+            bad.rng.mt[0]=1;
+        }
+        if(i==7)bad.traj[1][0]=nextafter(live.state[0],1.);
+        if(i==8)bad.rng.cached=2;
+        char *raw=co_weather_encode(db,&bad,78);
+        if(raw){
+            emitted++;
+            if(!decode(db,raw,&recovered))unreadable++;
+            sqlite3_free(raw);
+        }
+    }
+    if(emitted)fprintf(stderr,"emitted %u invalid states, %u unreadable\n",emitted,unreadable);
+    CHECK(!emitted);
+    for(int i=0;i<2;i++){
+        live.state[0]=live.traj[1][0]=i?1.:-1.;
+        live.sens[0]=(double)i;
+        live.rng.index=i?624:0;
+        if(edges){
+            live.rng.cached=1;
+            live.rng.cache=i?-.625:.625;
+        }
+        char *raw=co_weather_encode(db,&live,78);
+        CHECK(raw && decode(db,raw,&recovered));
+        char *again=co_weather_encode(db,&recovered,78);
+        CHECK(again && !strcmp(raw,again));
+        sqlite3_free(raw);sqlite3_free(again);
+        if(edges){
+            M3Weather direct=live;
+            CHECK(!m3_weather_step(&direct,3,NULL,0,NULL));
+            CHECK(!m3_weather_step(&recovered,3,NULL,0,NULL));
+            CHECK(!memcmp(direct.state,recovered.state,sizeof direct.state));
+            CHECK(direct.rng.cached==recovered.rng.cached && direct.rng.cache==recovered.rng.cache);
+        }
+    }
+    CHECK(!sqlite3_close(db));
+    if(edges)puts("{\"cached_successors\":2}");
+    else puts("{\"invalid_states_blocked\":9,\"boundary_roundtrips\":2}");
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -253,6 +308,8 @@ int main(int argc,char **argv){
     if(argc==3 && !strcmp(argv[1],"save"))return disk_test(argv[2],1);
     if(argc==3 && !strcmp(argv[1],"reopen"))return disk_test(argv[2],0);
     CHECK(!sqlite3_open(":memory:",&db));
+    if(argc==2 && !strcmp(argv[1],"weather_domains"))return domain_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_edges"))return domain_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_write"))return write_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_atomic"))return atomic_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_tail"))return tail_test(db);
@@ -272,7 +329,7 @@ int main(int argc,char **argv){
     M3Weather damaged=live, scratch;
     memset(damaged.rng.mt,0,sizeof damaged.rng.mt);
     damaged.rng.mt[0]=1234;
-    bad=co_weather_encode(db,&damaged,78);
+    bad=co_weather_format(db,&damaged,78); /* Exercise decoder independently. */
     CHECK(bad);
     int accepted=decode(db,bad,&scratch);
     if(accepted)fprintf(stderr,"degenerate restore accepted, next step rc=%d\n",

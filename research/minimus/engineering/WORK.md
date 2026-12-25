@@ -19,7 +19,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -33,11 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* weather_rollback interrupts an uncommitted replacement of a saved SQLite checkpoint in a child process. Require the original cursor and 16 subsequent receipts and snapshots on reopen. Use the weather_restore file set.
-
 * conflict_atomic checks that malformed evidence after a veto and a tied identity leave the output untouched, followed by a valid retry. Use the perception file set.
 
+* weather_edges checks that positive and negative cached Gaussian values reproduce the next native state at both RNG index boundaries. Use the weather_restore file set.
+
 ## Evidence and limits
+
+Affectus weather_rollback recovered cursor 78 after a child exited with an uncommitted SQLite replacement. The next 16 receipts and 16 snapshots matched continuous replay. This fixture does not qualify full BrainStore recovery. At c9f39df61a27c6d129d03f527e911e8dc4b30dc7, weather_domains emitted nine invalid states, eight unreadable and one with a nonbinary cache flag normalized on write. The encoder and decoder now share native range, trajectory and RNG validation. All nine writes were blocked and two valid boundary snapshots round-tripped exactly. Decoder corruption tests use the internal formatter to bypass the new writer guard.
 
 Sensus identity_capacity preserved row 63, rejected a 65-row batch before filtering and returned new when all rows were excluded. The optional C API m3_match_checked runs the existing conflict detector on the winning original row after eligibility filtering. Across 32 combinations of agreement, observation and confidence at or immediately below the threshold, 16 were clear and 15 retained the winner with uncertainty. Only the observed disagreement with both confidences at threshold vetoed the match. A veto returns -4 without promoting a runner or declaring a new object. Host adoption and evidence grouping remain open.
 
