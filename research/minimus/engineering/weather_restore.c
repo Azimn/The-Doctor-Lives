@@ -163,12 +163,97 @@ static int atomic_test(sqlite3 *db){
     return 0;
 }
 
+static int write_test(sqlite3 *db){
+    M3Weather live, restored;
+    sqlite3_int64 cursor;
+    unsigned emitted=0;
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,NULL,0,NULL));
+    for(int i=0;i<6;i++){
+        M3Weather bad=live;
+        cursor=1;
+        if(i==0)cursor=0;
+        if(i==1)cursor=-1;
+        if(i==2)bad.tick=0;
+        if(i==3)bad.seq=(uint64_t)INT64_MAX+1;
+        if(i==4)bad.seq=UINT64_MAX;
+        if(i==5)bad.count=0;
+        char *raw=co_weather_encode(db,&bad,cursor);
+        if(raw){
+            emitted++;
+            CHECK(!co_weather_decode(db,raw,&restored,&cursor));
+            sqlite3_free(raw);
+        }
+    }
+    for(int tick=2;tick<=8;tick++)CHECK(!m3_weather_step(&live,tick,NULL,0,NULL));
+    live.tick=INT64_MAX;
+    live.seq=INT64_MAX;
+    char *raw=co_weather_encode(db,&live,INT64_MAX);
+    CHECK(raw && co_weather_decode(db,raw,&restored,&cursor));
+    CHECK(restored.tick==INT64_MAX && restored.seq==INT64_MAX && cursor==INT64_MAX);
+    sqlite3_free(raw);
+    CHECK(!sqlite3_close(db));
+    if(emitted)fprintf(stderr,"wrote %u unreadable checkpoints\n",emitted);
+    CHECK(!emitted);
+    puts("{\"invalid_writes_blocked\":6,\"max_counters_preserved\":3}");
+    return 0;
+}
+
+static int disk_test(const char *path,int save){
+    sqlite3 *db=NULL;
+    sqlite3_stmt *q=NULL;
+    M3Weather live, restored;
+    M3WeatherDriver d={1,.5};
+    M3WeatherReceipt a,b;
+    CHECK(!sqlite3_open(path,&db) && co_weather_seed(&live));
+    for(int t=1;t<=8;t++)CHECK(!m3_weather_step(&live,t,&d,1,&a));
+    if(save){
+        char *raw=co_weather_encode(db,&live,78);
+        CHECK(raw && !sqlite3_prepare_v2(db,"CREATE TABLE snapshot(body TEXT NOT NULL)",-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        CHECK(!sqlite3_prepare_v2(db,"INSERT INTO snapshot VALUES(?1)",-1,&q,NULL) && TEXT(1,raw));
+        CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        sqlite3_free(raw);
+    }else{
+        CHECK(!sqlite3_prepare_v2(db,"SELECT body FROM snapshot",-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_ROW && decode(db,col_text(q,0),&restored));
+        CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        for(int t=9;t<=24;t++){
+            d.kind=t%8;
+            CHECK(!m3_weather_step(&live,t,&d,1,&a));
+            CHECK(!m3_weather_step(&restored,t,&d,1,&b));
+            CHECK(a.kind==b.kind && a.magnitude==b.magnitude &&
+                  a.sensitivity==b.sensitivity && !memcmp(a.after,b.after,sizeof a.after));
+            char *x=co_weather_encode(db,&live,70+t), *y=co_weather_encode(db,&restored,70+t);
+            CHECK(x && y && !strcmp(x,y));
+            sqlite3_free(x);sqlite3_free(y);
+        }
+        puts("{\"matched_receipts\":16,\"matched_snapshots\":16,\"cursor\":78}");
+    }
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
+    if(argc==3 && !strcmp(argv[1],"interrupt")){
+        sqlite3_stmt *q=NULL;
+        CHECK(!sqlite3_open(argv[2],&db));
+        CHECK(!sqlite3_prepare_v2(db,"BEGIN IMMEDIATE",-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        CHECK(!sqlite3_prepare_v2(db,"UPDATE snapshot SET body='{}'",-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        CHECK(!sqlite3_prepare_v2(db,"SELECT body FROM snapshot",-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_ROW && eq(q,0,"{}"));
+        _Exit(0); /* Deliberately omit commit and close in this child. */
+    }
+    if(argc==3 && !strcmp(argv[1],"save"))return disk_test(argv[2],1);
+    if(argc==3 && !strcmp(argv[1],"reopen"))return disk_test(argv[2],0);
     CHECK(!sqlite3_open(":memory:",&db));
+    if(argc==2 && !strcmp(argv[1],"weather_write"))return write_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_atomic"))return atomic_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_tail"))return tail_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_counters"))return counter_test(db);

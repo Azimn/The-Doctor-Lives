@@ -12,7 +12,7 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid", "eligible_match", "identity_rows", "identity_capacity")
-CASES = PERCEPTION + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
@@ -25,7 +25,7 @@ def run(case):
     elif case == "trace_restart":
         files = ("engineering/trace_restart.c", "engineering/detail_replay.c",
                  "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
-    elif case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic"):
+    elif case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_disk", "weather_rollback"):
         files = ("engineering/weather_restore.c", "m3/weather_sensus.c",
                  "phantasmagorium/ph_fancy_native.c", "runtime/certified_weather.h",
                  "m3/weather_sensus.h", "phantasmagorium/ph_rng.h", "engineering/detail_replay.c")
@@ -63,7 +63,7 @@ def compile_case(case, files):
             end = host.index("/* Neutral defaults", start)
             (Path(tmp) / "detail_step.inc").write_text(host[start:end])
             extra = ["-I", tmp, str(ROOT / files[2])]
-        if case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic"):
+        if case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_disk", "weather_rollback"):
             host = (ROOT / files[3]).read_text()
             def section(start, end):
                 pos = host.index(start)
@@ -96,7 +96,7 @@ def compile_case(case, files):
             (Path(tmp) / "sqlite_probe.inc").write_text(
                 abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")])
             extra = ["-I", tmp]
-        if case in ("detail_replay", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "trace_restart", "policy_inputs"):
+        if case in ("detail_replay", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_disk", "weather_rollback", "trace_restart", "policy_inputs"):
             if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                 extra.append("-DPROBE_SQLITE_ABI")
@@ -108,7 +108,14 @@ def compile_case(case, files):
         subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
                         str(ROOT / files[0]), *extra, *libs, "-lm", "-o", exe], check=True)
-        if case == "trace_restart":
+        if case in ("weather_disk", "weather_rollback"):
+            path = str(Path(tmp) / "weather.db")
+            subprocess.run([exe, "save", path], check=True)
+            if case == "weather_rollback":
+                subprocess.run([exe, "interrupt", path], check=True)
+            result = json.loads(subprocess.check_output([exe, "reopen", path]))
+            result["uncommitted_update"] = case == "weather_rollback"
+        elif case == "trace_restart":
             full = subprocess.check_output([exe, "full", str(Path(tmp) / "full.db")])
             split = str(Path(tmp) / "split.db")
             subprocess.run([exe, "pause", split], check=True)

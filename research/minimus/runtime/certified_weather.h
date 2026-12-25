@@ -100,7 +100,11 @@ static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
  done:sqlite3_free(raw);return ok;
 }
 static char *co_weather_encode(sqlite3 *db,const M3Weather *w,sqlite3_int64 cursor){
- sqlite3_str *out=sqlite3_str_new(db);char *result;unsigned i;int ok=0;
+ sqlite3_str *out;char *result;unsigned i;int ok=0;
+ /* Check the decoder's counter domain before narrowing seq or indexing traj. */
+ if(!w||cursor<1||w->tick<1||w->seq>(uint64_t)INT64_MAX||
+    w->count!=(uint32_t)(w->tick<8?w->tick:8))return NULL;
+ out=sqlite3_str_new(db);
  if(!out)return NULL;
  sqlite3_str_appendf(out,"{\"schema\":\"%s\",\"donor_sha\":\"%s\",\"seed\":1842,\"last_tick\":%lld,\"event_seq\":%lld,\"cursor\":%lld,\"state\":",CO_WEATHER_SCHEMA,CO_WEATHER_DONOR,(long long)w->tick,(long long)w->seq,(long long)cursor);
  if(!co_weather_vec(out,w->state,4,1))goto done;
