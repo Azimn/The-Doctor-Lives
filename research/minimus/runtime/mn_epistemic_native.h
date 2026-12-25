@@ -49,7 +49,13 @@ static int mn_ep_prepare(sqlite3 *db,const Boundary *b,sqlite3_int64 wake,const 
  double u=0.,importance=0.,curiosity=.5,fatigue=.5,explore,persist;int cooldown,ok=0;const char *v;
  if(!b->world||!*b->world||!co_policy_core_mode(db,b,(const unsigned char*)"",0,&policy,1,0))goto done;
  if(!mn_ep_gap(db,b->world,&id,&entry,&source,&question,&u,&importance))goto done;
- if(sqlite3_prepare_v2(db,"SELECT coalesce((SELECT json_extract(val,'$.felt') FROM co_policy_state WHERE family='needs' AND k='curiosity'),0.5),coalesce((SELECT json_extract(val,'$.felt') FROM co_policy_state WHERE family='needs' AND k='fatigue'),0.5),json_extract(?1,'$.action_scores.explore'),json_extract(?1,'$.action_scores.persist'),EXISTS(SELECT 1 FROM main.policy_decisions WHERE trigger='situated-context' AND tick<=?2 AND tick>?2-2 AND json_extract(state_pressure_json,'$.mnemosyne_epistemic.action')='recall')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,2)==SQLITE_NULL||sqlite3_column_type(q,3)==SQLITE_NULL)goto done;
+ /* Missing need rows use the neutral default. Reject malformed present
+  * values before SQLite can turn text, booleans or arrays into scores. */
+ if(sqlite3_prepare_v2(db,"SELECT coalesce((SELECT json_extract(val,'$.felt') FROM co_policy_state WHERE family='needs' AND k='curiosity'),0.5),coalesce((SELECT json_extract(val,'$.felt') FROM co_policy_state WHERE family='needs' AND k='fatigue'),0.5),json_extract(?1,'$.action_scores.explore'),json_extract(?1,'$.action_scores.persist'),EXISTS(SELECT 1 FROM main.policy_decisions WHERE trigger='situated-context' AND tick<=?2 AND tick>?2-2 AND json_extract(state_pressure_json,'$.mnemosyne_epistemic.action')='recall')"
+ " WHERE json_type(?1,'$.action_scores.explore') IN ('integer','real')"
+ " AND json_type(?1,'$.action_scores.persist') IN ('integer','real')"
+ " AND NOT EXISTS(SELECT 1 FROM co_policy_state WHERE family='needs' AND k IN ('curiosity','fatigue')"
+ " AND coalesce(json_type(val,'$.felt'),'missing') NOT IN ('integer','real'))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_type(q,2)==SQLITE_NULL||sqlite3_column_type(q,3)==SQLITE_NULL)goto done;
  curiosity=sqlite3_column_double(q,0);fatigue=sqlite3_column_double(q,1);explore=sqlite3_column_double(q,2);persist=sqlite3_column_double(q,3);cooldown=sqlite3_column_int(q,4);
  sqlite3_finalize(q);q=NULL;
  if(!mn_ep_decide(id!=NULL,u,importance,curiosity,fatigue,explore,persist,.12,cooldown,&d))goto done;

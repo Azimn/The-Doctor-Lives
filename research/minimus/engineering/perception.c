@@ -65,11 +65,44 @@ static void rollback(void) {
     puts("{\"atomicity_checks\":11}");
 }
 
+static void runner_margin(void) {
+    double scores[MAX_CAND] = {0};
+    scores[0]=.75;
+    scores[MAX_CAND-1]=.875;
+    REQUIRE(m3_identity(scores,MAX_CAND,.875,.125)==MAX_CAND-1);
+    scores[0]=.875;
+    scores[MAX_CAND-1]=.75;
+    REQUIRE(m3_identity(scores,MAX_CAND,.875,.125)==0);
+    scores[MAX_CAND-1]=nextafter(.75,1.);
+    REQUIRE(m3_identity(scores,MAX_CAND,.875,.125)==-2);
+    scores[MAX_CAND-1]=NAN;
+    REQUIRE(m3_identity(scores,MAX_CAND,.875,.125)==-3);
+    puts("{\"margin_checks\":4}");
+}
+
+static void habituation(void) {
+    Weather w={0};
+    w.rng.mt[0]=UINT32_C(0x80000000);
+    w.rng.index=624;
+    for(unsigned i=0;i<8;i++) w.sens[i]=1.;
+    Driver d[]={{0,.5},{0,.5},{1,.5}};
+    Receipt r[3];
+    REQUIRE(!m3_weather_step(&w,1,d,3,r));
+    REQUIRE(r[0].sensitivity==1. && r[1].sensitivity==.9 && r[2].sensitivity==1.);
+    REQUIRE(fabs(w.sens[0]-.81)<1e-12 && w.seq==3);
+    REQUIRE(!m3_weather_step(&w,2,NULL,0,NULL));
+    REQUIRE(fabs(w.sens[0]-.8157)<1e-12 && fabs(w.sens[1]-.903)<1e-12);
+    REQUIRE(w.seq==3 && w.count==2 && w.sens[2]==1.);
+    puts("{\"habituation_checks\":6}");
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
     else if (!strcmp(argv[1],"conflict")) conflict();
     else if (!strcmp(argv[1],"rollback")) rollback();
+    else if (!strcmp(argv[1],"runner_margin")) runner_margin();
+    else if (!strcmp(argv[1],"habituation")) habituation();
     else return 2;
     return 0;
 }

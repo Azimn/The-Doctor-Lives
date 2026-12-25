@@ -11,15 +11,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
-PERCEPTION = ("identity", "conflict", "rollback")
-CASES = PERCEPTION + ("trace_restart", "weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation")
+CASES = PERCEPTION + ("policy_inputs", "trace_restart", "weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
-    if case == "trace_restart":
+    if case == "policy_inputs":
+        files = ("engineering/policy_inputs.c", "engineering/detail_replay.c",
+                 "runtime/mn_epistemic_policy.h", "runtime/mn_epistemic_native.h")
+    elif case == "trace_restart":
         files = ("engineering/trace_restart.c", "engineering/detail_replay.c",
                  "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
     elif case == "weather_restore":
@@ -83,7 +86,17 @@ def compile_case(case, files):
             abi = abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")]
             (Path(tmp) / "sqlite_probe.inc").write_text(abi)
             extra = ["-I", tmp]
-        if case in ("detail_replay", "weather_restore", "trace_restart"):
+        if case == "policy_inputs":
+            host = (ROOT / files[3]).read_text()
+            start = host.index("static int mn_ep_prepare")
+            actions = host[host.index("static const char *const mn_ep_actions"):].splitlines()[0]
+            (Path(tmp) / "policy_host.inc").write_text(
+                actions + "\n" + host[start:host.index("\n#endif", start)])
+            abi = (ROOT / files[1]).read_text()
+            (Path(tmp) / "sqlite_probe.inc").write_text(
+                abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")])
+            extra = ["-I", tmp]
+        if case in ("detail_replay", "weather_restore", "trace_restart", "policy_inputs"):
             if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                 extra.append("-DPROBE_SQLITE_ABI")

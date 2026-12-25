@@ -17,7 +17,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict or rollback the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
 For weather_restore fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -27,13 +27,18 @@ For detail_replay fetch engineering/run.py, engineering/detail_replay.c, m3/mn_r
 
 For rank_order fetch engineering/run.py, engineering/rank_order.c, m3/mn_reconstruct.c and m3/mn_reconsolidation.c. The runner links the native reconsolidation implementation separately.
 
+For policy_inputs fetch engineering/run.py, engineering/policy_inputs.c, engineering/detail_replay.c, runtime/mn_epistemic_policy.h and runtime/mn_epistemic_native.h. Link against SQLite with JSON1.
+
 For sparse execution explicitly pass the first still pending case below. The automatic mode expects the checkout's results directory. Confirm the target result is absent on the remote branch before starting. Write stdout only after a successful exit to engineering/results/CASE.json. Remove the completed pending line, explain its implication, and replenish with a genuinely different hypothesis, ideally outside memory. If a control fails, preserve the failure and fix its cause. Do not treat a new seed, repeat, empty result, or bookkeeping change as progress.
 
 ## Pending isolated controls
 
-* malformed checks that nonfinite and out-of-domain inputs cannot trigger a decision.
+* runner_margin checks Sensus selection at maximum candidate count with reordered winners, a near tie and a malformed final score.
+* habituation checks Affectus receipt sensitivity across repeated and independent drivers, then recovery during an idle tick.
 
 ## Evidence and limits
+
+At base 933a3f84224d5f4d687aecdac7a291f2e7d6fcc7, malformed rejected all 35 invalid numeric inputs in the donor. The SQLite host still accepted 26 of 40 malformed values across curiosity, fatigue, explore and persist because conversion could turn nonnumeric JSON into plausible scores. With JSON type checks, policy_inputs accepted zero of 40. Four valid controls preserved recall, defaults for absent rows, cooldown and subsequent recall. This uses native preparation and decision code with a fixed policy producer and concern fixture. Full Tower integration and P6D remain separate.
 
 Base 3b1f18862a229a9eea3ee089e1568ce6f6362e63. The reasons control verified all 128 rejection masks. Only a zero rejection mask allowed positive drive. The original mn_trace_load rejected missing thought and policy receipts but accepted a fractional version, a numeric prefix followed by junk in goal relevance and text in the quality vector. The repaired loader requires a JSON integer version and numeric relevance and quality entries in a three-element array. It refused all five damaged histories and recovered after each rollback.
 
