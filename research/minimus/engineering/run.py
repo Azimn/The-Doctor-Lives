@@ -11,28 +11,41 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
-CASES = ("temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+PERCEPTION = ("identity", "conflict", "rollback")
+CASES = PERCEPTION + ("temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
+    files = FILES
+    if case in PERCEPTION:
+        files = ("engineering/perception.c", "m3/weather_sensus.c", "m3/weather_sensus.h")
+    else:
+        check_host()
+    return compile_case(case, files)
+
+
+def check_host():
     host = (ROOT / FILES[-1]).read_text()
     for marker in ("floors[]={.05,.20,.20},caps[]={.12,.10,.10}",
                    "old->detail[k][1]<=.35", "t->detail[k][i]=1.",
                    "context[axis],.35,1,1,cause,axis"):
         if marker not in host:
             raise RuntimeError("Revalidate the probe against changed host code: " + marker)
+
+
+def compile_case(case, files):
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")
         subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
-                        str(HERE / "probe.c"), "-lm", "-o", exe], check=True)
+                        str(ROOT / files[0]), "-lm", "-o", exe], check=True)
         result = json.loads(subprocess.check_output([exe, case], text=True))
     return dict(case=case, result=result,
                 compiler=subprocess.check_output([cc, "--version"], text=True).splitlines()[0],
-                sources={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in FILES},
+                sources={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files},
                 scope="isolated native controls only")
 
 

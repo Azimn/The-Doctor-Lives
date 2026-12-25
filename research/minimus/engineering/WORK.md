@@ -15,15 +15,20 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
+For identity, conflict or rollback the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+
 For sparse execution explicitly pass the first still pending case below. The automatic mode expects the checkout's results directory. Confirm the target result is absent on the remote branch before starting. Write stdout only after a successful exit to engineering/results/CASE.json. Remove the completed pending line, explain its implication, and replenish with a genuinely different hypothesis, ideally outside memory. If a control fails, preserve the failure and fix its cause. Do not treat a new seed, repeat, empty result, or bookkeeping change as progress.
 
 ## Pending isolated controls
 
-* boundaries checks the immediate floating-point neighbors of the detail drive threshold across three axes.
+* conflict tests whether source type and confidence distinguish uncertainty from a veto in Sensus.
+* rollback tests Affectus state, receipt and RNG preservation after a malformed second driver and a repeated tick.
 * reasons checks all combinations of eligibility rejection reasons including simultaneous failures.
 * malformed checks that nonfinite and out-of-domain inputs cannot trigger a decision.
 
 ## Evidence and limits
+
+A fresh sparse checkout passed 18 threshold-neighbor controls. The Sensus identity control preserved the winning object under reordering and returned ambiguity after distinctive evidence was removed. Both are isolated tests.
 
 Base dce9d56ff93d29687df5870299103285598ac870. The temporal probe starts at 1 and uses the maximum permitted drive on every qualifying omission. The native loss function is monotone in drive and the remaining confidence is monotone in prior confidence. This gives an optimistic lower bound. Seven omissions leave 0.36875. Eight leave 0.3265625. The prior-trace check needs a subsequent included detail to generalize, then another recall to observe that representation. For a fresh trace this means at least nine and ten same-root recalls respectively. This calculation is independent of any changes to the live selection policy.
 

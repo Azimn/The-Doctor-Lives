@@ -4,6 +4,7 @@ on:
     branches: [research/project-minimus]
     paths:
       - 'research/minimus/engineering/**'
+      - 'research/minimus/m3/weather_sensus.*'
       - 'research/minimus/runtime/mn_epistemic_policy.h'
       - 'research/minimus/runtime/mnemosyne_source.h'
       - 'research/minimus/m3/mn_reconsolidation.c'
