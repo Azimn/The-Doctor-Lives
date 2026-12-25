@@ -91,3 +91,25 @@ int m3_match_checked(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
     *conflict = worst;
     return worst == 2 ? -4 : winner;
 }
+
+int m3_match_by_id(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
+                   double threshold, double margin, const M3ObjectEvidence *records,
+                   size_t record_count, double confidence_threshold, int *conflict) {
+    M3RowEvidence aligned[MAX_CAND] = {{0}};
+    unsigned char bound[MAX_CAND] = {0};
+    if (count > MAX_CAND || record_count > count || (count && !rows) ||
+        (record_count && !records)) return -3;
+    for (size_t i = 0; i < record_count; ++i) {
+        const char *id = records[i].object_id;
+        if (!id || !*id) return -3;
+        size_t j = 0;
+        while (j < count && rows[j].object_id && strcmp(rows[j].object_id, id)) ++j;
+        if (j == count || !rows[j].object_id || !rows[j].eligible || bound[j]) return -3;
+        aligned[j] = records[i].evidence;
+        bound[j] = 1;
+    }
+    for (size_t i = 0; i < count; ++i)
+        if (rows[i].eligible && !bound[i]) return -3;
+    return m3_match_checked(cue, rows, count, threshold, margin, aligned,
+                            confidence_threshold, conflict);
+}

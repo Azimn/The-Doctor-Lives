@@ -240,6 +240,53 @@ static void checked_match(int invalid) {
            results[0],results[1],results[2]);
 }
 
+static void conflict_binding(int invalid) {
+    const uint32_t ids[]={1,2,3,4}, values[]={5,6};
+    const int seen[]={1,1};
+    const double conf[]={.75,.75};
+    M3FeatureSet cue={ids,4}, partial={ids,3};
+    M3IdentityRow rows[]={{"a",cue,0},{"b",cue,1},{"c",partial,1},{"d",partial,1}};
+    M3AttributeEvidence veto={values,seen,conf,2};
+    M3ObjectEvidence records[]={{"b",{&veto,1}},{"c",{NULL,0}},{"d",{NULL,0}}};
+    int status=-1;
+    if(invalid){
+        const char *bad[]={NULL,"","a","b","unknown"};
+        for(unsigned i=0;i<5;i++){
+            records[2].object_id=bad[i];
+            REQUIRE(m3_match_by_id(cue,rows,4,.75,.125,records,3,.75,&status)==-3);
+            REQUIRE(status==-1);
+        }
+        records[2].object_id="d";
+        REQUIRE(m3_match_by_id(cue,rows,4,.75,.125,records,2,.75,&status)==-3);
+        REQUIRE(status==-1);
+        REQUIRE(m3_match_by_id(cue,rows,4,.75,.125,records,3,.75,&status)==-4 && status==2);
+        puts("{\"invalid_bindings\":6,\"retry_veto\":1}");
+        return;
+    }
+    const int order[][3]={{1,2,3},{1,3,2},{2,1,3},{2,3,1},{3,1,2},{3,2,1}};
+    unsigned vetoes=0, clear=0;
+    for(int winner=1;winner<=3;winner++){
+        for(int i=1;i<=3;i++) rows[i].features=i==winner?cue:partial;
+        for(int owner=1;owner<=3;owner++)for(int p=0;p<6;p++){
+            for(int j=0;j<3;j++){
+                int index=order[p][j];
+                records[j].object_id=rows[index].object_id;
+                records[j].evidence=(M3RowEvidence){index==owner?&veto:NULL,index==owner};
+            }
+            status=-1;
+            int result=m3_match_by_id(cue,rows,4,.75,.125,records,3,.75,&status);
+            if(owner==winner){
+                REQUIRE(result==-4 && status==2);
+                vetoes++;
+            }else{
+                REQUIRE(result==winner && status==0);
+                clear++;
+            }
+        }
+    }
+    printf("{\"winner_vetoes\":%u,\"unrelated_conflicts_ignored\":%u}\n",vetoes,clear);
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -254,6 +301,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"identity_capacity")) identity_capacity();
     else if (!strcmp(argv[1],"identity_conflict")) checked_match(0);
     else if (!strcmp(argv[1],"conflict_atomic")) checked_match(1);
+    else if (!strcmp(argv[1],"conflict_binding")) conflict_binding(0);
+    else if (!strcmp(argv[1],"binding_invalid")) conflict_binding(1);
     else return 2;
     return 0;
 }

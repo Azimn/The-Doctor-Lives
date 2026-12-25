@@ -17,7 +17,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic, conflict_binding, binding_invalid or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
 For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -33,11 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* conflict_atomic checks that malformed evidence after a veto and a tied identity leave the output untouched, followed by a valid retry. Use the perception file set.
-
 * weather_edges checks that positive and negative cached Gaussian values reproduce the next native state at both RNG index boundaries. Use the weather_restore file set.
 
+* binding_invalid checks that null, empty, excluded, duplicate, unknown and missing object IDs leave the conflict result untouched before a valid retry. Use the perception file set.
+
 ## Evidence and limits
+
+Sensus conflict_atomic preserved output on malformed trailing evidence and tied identity, then vetoed the valid retry. The new m3_match_by_id adapter associates separately loaded evidence by object ID before calling the existing checked matcher. It requires one record per eligible object, including explicit empty records. Across all six record orders, three winners and three conflict owners, 18 winner conflicts vetoed and 36 unrelated conflicts left the correct original row selected. This covers the C interface. The host still needs to supply grouped records from its own store.
 
 Affectus weather_rollback recovered cursor 78 after a child exited with an uncommitted SQLite replacement. The next 16 receipts and 16 snapshots matched continuous replay. This fixture does not qualify full BrainStore recovery. At c9f39df61a27c6d129d03f527e911e8dc4b30dc7, weather_domains emitted nine invalid states, eight unreadable and one with a nonbinary cache flag normalized on write. The encoder and decoder now share native range, trajectory and RNG validation. All nine writes were blocked and two valid boundary snapshots round-tripped exactly. Decoder corruption tests use the internal formatter to bypass the new writer guard.
 

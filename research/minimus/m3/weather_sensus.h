@@ -45,4 +45,15 @@ typedef struct {
 int m3_match_checked(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
                      double threshold, double margin, const M3RowEvidence *evidence,
                      double confidence_threshold, int *conflict);
+/* For hosts that load evidence separately. Supply exactly one record per
+ * eligible object, in any order. Use an explicit empty record for no groups.
+ * Missing, extra, excluded or duplicate IDs return -3 without writing conflict.
+ * The winner and veto semantics are those of m3_match_checked. */
+typedef struct {
+    const char *object_id;
+    M3RowEvidence evidence;
+} M3ObjectEvidence;
+int m3_match_by_id(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
+                   double threshold, double margin, const M3ObjectEvidence *records,
+                   size_t record_count, double confidence_threshold, int *conflict);
 #endif
