@@ -70,12 +70,69 @@ static int shape_test(sqlite3 *db,int window){
     return 0;
 }
 
+static int tail_test(sqlite3 *db){
+    M3Weather live, restored;
+    M3WeatherDriver d={1,.5};
+    M3WeatherReceipt receipt;
+    unsigned accepted=0, tested=0, valid=0;
+    CHECK(co_weather_seed(&live));
+    for(int tick=1;tick<=9;tick++){
+        CHECK(!m3_weather_step(&live,tick,&d,1,&receipt));
+        if(tick!=1 && tick!=8 && tick!=9)continue;
+        char *raw=co_weather_encode(db,&live,78);
+        CHECK(raw && decode(db,raw,&restored));
+        sqlite3_free(raw);
+        valid++;
+        for(unsigned axis=0;axis<4;axis++){
+            for(int side=0;side<2;side++){
+                M3Weather bad=live;
+                double *v=side?bad.state:bad.traj[bad.count-1];
+                v[axis]=nextafter(v[axis],v[axis]>0?-1.:1.);
+                raw=co_weather_encode(db,&bad,78);
+                CHECK(raw);
+                accepted+=decode(db,raw,&restored);
+                tested++;
+                sqlite3_free(raw);
+            }
+        }
+    }
+    CHECK(!sqlite3_close(db));
+    if(accepted)fprintf(stderr,"accepted %u of %u inconsistent checkpoints\n",accepted,tested);
+    CHECK(!accepted);
+    printf("{\"rejected\":%u,\"valid\":%u}\n",tested,valid);
+    return 0;
+}
+
+static int counter_test(sqlite3 *db){
+    M3Weather live, restored;
+    sqlite3_int64 cursor;
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,NULL,0,NULL));
+    char *raw=co_weather_encode(db,&live,78);
+    CHECK(raw && decode(db,raw,&restored));
+    const char *paths[]={"$.cursor","$.last_tick","$.event_seq"};
+    for(unsigned i=0;i<3;i++){
+        sqlite3_stmt *q=NULL;
+        CHECK(!sqlite3_prepare_v2(db,"SELECT json_set(?1,?2,json('9223372036854775808'))",
+                                  -1,&q,NULL) && TEXT(1,raw) && TEXT(2,paths[i]));
+        CHECK(sqlite3_step(q)==SQLITE_ROW && col_text(q,0));
+        CHECK(!co_weather_decode(db,col_text(q,0),&restored,&cursor));
+        sqlite3_finalize(q);
+    }
+    sqlite3_free(raw);
+    CHECK(!sqlite3_close(db));
+    puts("{\"overflow_rejected\":3,\"idle_controls\":1}");
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     CHECK(!sqlite3_open(":memory:",&db));
+    if(argc==2 && !strcmp(argv[1],"weather_tail"))return tail_test(db);
+    if(argc==2 && !strcmp(argv[1],"weather_counters"))return counter_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_shape"))return shape_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_window"))return shape_test(db,1);
     CHECK(co_weather_seed(&live));

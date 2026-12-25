@@ -67,6 +67,9 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_in
  sqlite3_finalize(q);q=NULL;
  if(!co_weather_array(db,raw,"$.state",w->state,4)||!co_weather_array(db,raw,"$.sensitivity",w->sens,8)||!co_weather_array(db,raw,"$.opponent",w->opp,8))goto done;
  for(j=0;j<w->count;j++){snprintf(path,sizeof path,"$.trajectory[%u]",j);if(!co_weather_array(db,raw,path,w->traj[j],4))goto done;}
+ /* m3_weather_step copies the final state into the newest trajectory row.
+  * Both vectors use the same exact encoding. Never restore conflicting views. */
+ for(j=0;j<4;j++)if(w->state[j]!=w->traj[w->count-1][j])goto done;
  if(sqlite3_prepare_v2(db,"SELECT value,type FROM json_each(?1,'$.rng_state[1]') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   sqlite3_int64 word=sqlite3_column_int64(q,0);
