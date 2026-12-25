@@ -1,0 +1,19 @@
+{
+  "case": "weather_shape",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "idle_sensitivity": 0.8157,
+    "matched_receipts": 3,
+    "objects_rejected": 5
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/weather_restore.c": "6f04767aad3c35f65493aa3a4b11f7ddeaf07eedaf945762451740f52a288689",
+    "m3/weather_sensus.c": "3721018f2b86eeb2f251bba796bad19cab20765ff4a63d7b0116646dcde13faa",
+    "m3/weather_sensus.h": "de9839ce6251ebb0398d01ded26d74720a7d700bb6e23f578d97b4321be8bf26",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "5ffe0a3c1b9a51aeb488e0530185cac28a173f83ac3048237093fe0dccbea6ba"
+  }
+}

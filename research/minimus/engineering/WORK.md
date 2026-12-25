@@ -19,7 +19,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For weather_restore fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -33,10 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* habituation checks Affectus receipt sensitivity across repeated and independent drivers, then recovery during an idle tick.
 * feature_invalid checks that a malformed trailing candidate invalidates a batch even after a perfect match, and invalid cues fail even with no prior objects.
 
+* weather_window checks repeated encode/decode across the eight-tick trajectory rollover against uninterrupted execution, including 30 receipts. Use the weather_restore file set and pass weather_window.
+
 ## Evidence and limits
+
+Affectus habituation passed six checks. Sensitivity fell to 0.81 after two same-kind drivers and recovered to 0.8157 on an idle tick. At a43de361f3d8b9440f4595bf700e22679d6ad8a4, weather_shape reproduced five accepted object substitutions for state, sensitivity, opponent and two trajectory rows. SQLite json_each enumerates objects too. The decoder now requires arrays and rejected all five. After a valid restore all three next receipts and the encoded successor matched uninterrupted execution. This covers the native codec with an in-memory SQLite fixture, leaving the BrainStore reopen and cursor replay task open.
 
 Sensus runner_margin passed four boundary checks at 64 candidates. The new m3_match_features API feeds native similarity scores into native identity selection without changing either donor. Across all 4,032 ordered placements of an exact match and a seven-of-eight match, the exact match won at margin 0.125. Replacing the runner with an exact match yielded 4,032 ambiguous decisions. Disjoint features yielded a new object. These controls cover the C API only. Next integrate with a host that filters expired candidates and preserves object IDs.
 

@@ -45,7 +45,7 @@ static int co_weather_parse(sqlite3_stmt *q,int i,double *out){
 }
 static int co_weather_array(sqlite3 *db,const char *raw,const char *path,double *out,unsigned n){
  sqlite3_stmt *q=NULL;unsigned i=0;int rc,ok=0;
- if(sqlite3_prepare_v2(db,"SELECT value,type FROM json_each(?1,?2) ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw)||!TEXT(2,path))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT value,type FROM json_each(?1,?2) WHERE json_type(?1,?2)='array' ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw)||!TEXT(2,path))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){if(i>=n||!eq(q,1,"text")||!co_weather_parse(q,0,out+i))goto done;i++;}
  ok=rc==SQLITE_DONE&&i==n;
  done:sqlite3_finalize(q);return ok;

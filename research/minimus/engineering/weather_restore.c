@@ -20,12 +20,64 @@ static int decode(sqlite3 *db,const char *raw,M3Weather *w){
     return co_weather_decode(db,raw,w,&cursor) && cursor==78;
 }
 
-int main(void){
+static int shape_test(sqlite3 *db,int window){
+    M3Weather live,restored;
+    M3WeatherDriver d[]={{0,.5},{0,.5},{1,.5}};
+    M3WeatherReceipt r[3],s[3];
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,d,3,r));
+    CHECK(!m3_weather_step(&live,2,NULL,0,NULL));
+    char *raw=co_weather_encode(db,&live,78);
+    CHECK(raw && decode(db,raw,&restored));
+    CHECK(fabs(restored.sens[0]-.8157)<1e-12 && restored.seq==3);
+    const char *paths[]={"$.state","$.sensitivity","$.opponent","$.trajectory[0]","$.trajectory[1]"};
+    unsigned accepted=0;
+    if(!window){
+        for(unsigned i=0;i<sizeof paths/sizeof paths[0];i++){
+            sqlite3_stmt *q=NULL;
+            CHECK(!sqlite3_prepare_v2(db,"SELECT json_set(?1,?2,json_group_object(key,value))"
+                " FROM json_each(?1,?2)",-1,&q,NULL) && TEXT(1,raw) && TEXT(2,paths[i]));
+            CHECK(sqlite3_step(q)==SQLITE_ROW && col_text(q,0));
+            M3Weather scratch;
+            if(decode(db,col_text(q,0),&scratch)){
+                fprintf(stderr,"accepted object at %s\n",paths[i]);
+                accepted++;
+            }
+            sqlite3_finalize(q);
+        }
+    }
+    sqlite3_free(raw);
+    double idle=restored.sens[0];
+    for(int tick=3;tick<=(window?12:3);tick++){
+        CHECK(!m3_weather_step(&live,tick,d,3,r));
+        CHECK(!m3_weather_step(&restored,tick,d,3,s));
+        for(int i=0;i<3;i++) CHECK(r[i].kind==s[i].kind && r[i].magnitude==s[i].magnitude &&
+            r[i].sensitivity==s[i].sensitivity &&
+            !memcmp(r[i].after,s[i].after,sizeof r[i].after));
+        char *x=co_weather_encode(db,&live,78), *y=co_weather_encode(db,&restored,78);
+        CHECK(x && y && !strcmp(x,y));
+        if(window){
+            CHECK(decode(db,y,&restored));
+            CHECK(restored.count==(unsigned)(tick<8?tick:8));
+        }
+        sqlite3_free(x);sqlite3_free(y);
+    }
+    CHECK(!sqlite3_close(db));
+    CHECK(!accepted);
+    if(window) puts("{\"restarts\":11,\"matched_receipts\":30}");
+    else printf(
+         "{\"objects_rejected\":5,\"matched_receipts\":3,\"idle_sensitivity\":%.4f}\n",idle);
+    return 0;
+}
+
+int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     CHECK(!sqlite3_open(":memory:",&db));
+    if(argc==2 && !strcmp(argv[1],"weather_shape"))return shape_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_window"))return shape_test(db,1);
     CHECK(co_weather_seed(&live));
     /* Four Gaussian draws per tick consume eight MT words. */
     for(int tick=1;tick<=78;++tick){
