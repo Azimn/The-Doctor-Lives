@@ -12,14 +12,18 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback")
-CASES = PERCEPTION + ("detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + ("weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
-    if case == "detail_replay":
+    if case == "weather_restore":
+        files = ("engineering/weather_restore.c", "m3/weather_sensus.c",
+                 "phantasmagorium/ph_fancy_native.c", "runtime/certified_weather.h",
+                 "m3/weather_sensus.h", "phantasmagorium/ph_rng.h", "engineering/detail_replay.c")
+    elif case == "detail_replay":
         files = ("engineering/detail_replay.c", "m3/mn_reconstruct.c",
                  "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
     elif case == "rank_order":
@@ -53,6 +57,21 @@ def compile_case(case, files):
             end = host.index("/* Neutral defaults", start)
             (Path(tmp) / "detail_step.inc").write_text(host[start:end])
             extra = ["-I", tmp, str(ROOT / files[2])]
+        if case == "weather_restore":
+            host = (ROOT / files[3]).read_text()
+            def section(start, end):
+                pos = host.index(start)
+                return host[pos:host.index(end, pos)]
+            code = (section("#define CO_WEATHER_SCHEMA", "static const char *co_weather_dims")
+                    + section("static int co_weather_seed", "static int co_weather_modulation")
+                    + section("static char *co_weather_encode", "static int co_weather_clock"))
+            (Path(tmp) / "weather_host.inc").write_text(code)
+            abi = (ROOT / files[6]).read_text()
+            abi = abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")]
+            abi += "#ifdef PROBE_SQLITE_ABI\nint sqlite3_str_errcode(sqlite3_str*);\n#endif\n"
+            (Path(tmp) / "sqlite_probe.inc").write_text(abi)
+            extra = ["-I", tmp, str(ROOT / files[1]), str(ROOT / files[2])]
+        if case in ("detail_replay", "weather_restore"):
             if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                 extra.append("-DPROBE_SQLITE_ABI")

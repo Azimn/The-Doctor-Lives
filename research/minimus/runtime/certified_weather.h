@@ -51,9 +51,14 @@ static int co_weather_array(sqlite3 *db,const char *raw,const char *path,double 
  done:sqlite3_finalize(q);return ok;
 }
 static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_int64 *cursor){
- sqlite3_stmt *q=NULL;sqlite3_int64 tick,seq,idx;unsigned i=0,j;int rc,ok=0;char path[64],dirs[4];double levels[4],mod[4],confidence;
+ sqlite3_stmt *q=NULL;sqlite3_int64 tick,seq,idx;unsigned i=0,j;uint32_t live_bits=0;int rc,ok=0;char path[64],dirs[4];double levels[4],mod[4],confidence;
  memset(w,0,sizeof *w);
- if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.schema'),json_extract(?1,'$.donor_sha'),json_extract(?1,'$.seed'),json_extract(?1,'$.last_tick'),json_extract(?1,'$.event_seq'),json_extract(?1,'$.cursor'),json_array_length(?1,'$.trajectory'),json_extract(?1,'$.rng_state[0]'),json_extract(?1,'$.rng_state[1][624]'),json_extract(?1,'$.rng_state[2]'),json_array_length(?1,'$.rng_state[1]')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,CO_WEATHER_SCHEMA)||!eq(q,1,CO_WEATHER_DONOR)||sqlite3_column_int(q,2)!=1842||sqlite3_column_int(q,7)!=3||sqlite3_column_int(q,10)!=625)goto done;
+ if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.schema'),json_extract(?1,'$.donor_sha'),json_extract(?1,'$.seed'),json_extract(?1,'$.last_tick'),json_extract(?1,'$.event_seq'),json_extract(?1,'$.cursor'),json_array_length(?1,'$.trajectory'),json_extract(?1,'$.rng_state[0]'),json_extract(?1,'$.rng_state[1][624]'),json_extract(?1,'$.rng_state[2]'),json_array_length(?1,'$.rng_state[1]')"
+ " WHERE json_array_length(?1,'$.rng_state')=3 AND json_type(?1,'$.seed')='integer'"
+ " AND json_type(?1,'$.last_tick')='integer' AND json_type(?1,'$.event_seq')='integer'"
+ " AND json_type(?1,'$.cursor')='integer' AND json_type(?1,'$.rng_state[0]')='integer'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,CO_WEATHER_SCHEMA)||!eq(q,1,CO_WEATHER_DONOR)||sqlite3_column_int64(q,2)!=1842||sqlite3_column_int64(q,7)!=3||sqlite3_column_int(q,10)!=625)goto done;
+ /* Reject numbers outside SQLite's signed integer domain before conversion. */
+ for(j=2;j<=5;j++)if(sqlite3_column_type(q,j)!=SQLITE_INTEGER)goto done;
  tick=sqlite3_column_int64(q,3);seq=sqlite3_column_int64(q,4);*cursor=sqlite3_column_int64(q,5);idx=sqlite3_column_int64(q,8);
  w->count=(uint32_t)sqlite3_column_int64(q,6);
  if(tick<1||seq<0||*cursor<1||idx<0||idx>624||w->count!=(uint32_t)(tick<8?tick:8))goto done;
@@ -62,14 +67,18 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *w,sqlite3_in
  sqlite3_finalize(q);q=NULL;
  if(!co_weather_array(db,raw,"$.state",w->state,4)||!co_weather_array(db,raw,"$.sensitivity",w->sens,8)||!co_weather_array(db,raw,"$.opponent",w->opp,8))goto done;
  for(j=0;j<w->count;j++){snprintf(path,sizeof path,"$.trajectory[%u]",j);if(!co_weather_array(db,raw,path,w->traj[j],4))goto done;}
- if(sqlite3_prepare_v2(db,"SELECT value FROM json_each(?1,'$.rng_state[1]') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw))goto done;
+ if(sqlite3_prepare_v2(db,"SELECT value,type FROM json_each(?1,'$.rng_state[1]') ORDER BY CAST(key AS INTEGER)",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,raw))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   sqlite3_int64 word=sqlite3_column_int64(q,0);
-  if(i>624||sqlite3_column_type(q,0)!=SQLITE_INTEGER||word<0||word>UINT32_MAX)goto done;
-  if(i<624)w->rng.mt[i]=(uint32_t)word;else if(word!=idx)goto done;
+  if(i>624||!eq(q,1,"integer")||sqlite3_column_type(q,0)!=SQLITE_INTEGER||word<0||word>UINT32_MAX)goto done;
+  if(i<624){
+   w->rng.mt[i]=(uint32_t)word;
+   /* The next MT twist discards the low 31 bits of the first word. */
+   live_bits|=i?(uint32_t)word:((uint32_t)word&UINT32_C(0x80000000));
+  }else if(word!=idx)goto done;
   i++;
  }
- ok=rc==SQLITE_DONE&&i==625&&m3_weather_read(w,levels,dirs,mod,&confidence)==0;
+ ok=rc==SQLITE_DONE&&i==625&&live_bits!=0&&m3_weather_read(w,levels,dirs,mod,&confidence)==0;
  done:sqlite3_finalize(q);return ok;
 }
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){

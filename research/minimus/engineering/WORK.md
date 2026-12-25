@@ -4,6 +4,8 @@ Choose the first feasible change below, or a current regression in any organ. Re
 
 ## Ready work
 
+* Affectus. Reopen the actual BrainStore after a weather transaction, replay the same source cursor and require one committed receipt. Check a later valid driver advances exactly once and compare with the uninterrupted trajectory.
+
 * Telos and Expression. Trace why a fresh social offer after a declaration closure leads to a generic greeting. Check the actual selected offer, current visitor, last acknowledged delivery and fresh evidence before changing behavior. Add an adverse case for a different actor or changed subject. The private Declaration Close recovery candidate needs its own prerequisite source, never apply it blindly to this branch.
 * Mnemosyne. Add a separate report against the frozen P6D output comparing selected opportunities, recalls, qualifying omissions and later inclusion. Prove it rejects duplicates and missing arms. Do not change the frozen predicate.
 * Shared recovery. Exercise interrupted written self-hearing and restart for an already acknowledged emission. Require exactly one receipt and one owned memory.
@@ -17,6 +19,8 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict or rollback the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
+For weather_restore fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+
 For detail_replay fetch engineering/run.py, engineering/detail_replay.c, m3/mn_reconstruct.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The host step uses SQLite JSON1. Run python3 research/minimus/engineering/run.py detail_replay.
 
 For rank_order fetch engineering/run.py, engineering/rank_order.c, m3/mn_reconstruct.c and m3/mn_reconsolidation.c. The runner links the native reconsolidation implementation separately.
@@ -25,11 +29,14 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* rollback tests Affectus state, receipt and RNG preservation after a malformed second driver and a repeated tick.
 * reasons checks all combinations of eligibility rejection reasons including simultaneous failures.
 * malformed checks that nonfinite and out-of-domain inputs cannot trigger a decision.
 
 ## Evidence and limits
+
+Base 051fafac82cbb0c00af0602dfc07716ec16288ae. On GCC 14.2 the original rollback fixture failed at perception.c line 49. It seeded only the low 31 bits of MT word zero, which the first twist discards. Kept that state as a rejection control and ran the successful retry with a surviving high bit. Eleven checks cover degenerate-state rejection, a malformed second driver, retry and duplicate tick including untouched receipts.
+
+The original co_weather_decode accepted six of eight malformed fixtures. The low-word-only case failed on the next native step. A Boolean word, oversized version and seed, textual event count and extra RNG element also passed decoding. Fractional and null indices were already refused. The repaired decoder rejects all eight. With the original ph_rng_seed(1842), restoring at tick 78 matched uninterrupted state and receipt fields for 80 further ticks across two twist boundaries. The test extracts the host decoder, seed and encoder, uses the native kernel and SQLite JSON1, and substitutes a 17-digit fixture writer for sd_double. This is an isolated state round trip, not a full BrainStore restart. Reproduce with run.py rollback and run.py weather_restore.
 
 At base 8d5e1a3178d65499392bba222716453ce9ad315e, the extracted native mn_detail_step accepted all ten malformed synthetic inputs. The repaired step rejects all ten, including lost episode metadata, oversized integers and mistyped generalization flags. Both legitimate flag values and a plain non-episode record passed. Two capacity omissions dropped accessibility from 1 to 0.76. Two subsequent inclusions left it at 0.76 with association and time confidence still 1. The continuous and split runs agreed across fresh processes using a test-only transfer of the affected detail and episode identity. This isolates MN-N02, MN-N03 and the host detail transition with in-memory SQLite. It does not demonstrate a sealed-store restart or spontaneous P6D qualification.
 

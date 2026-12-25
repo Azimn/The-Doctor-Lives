@@ -1,0 +1,13 @@
+{
+  "case": "rollback",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "atomicity_checks": 11
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "4172e103559008ee578a9a32e43af2d39870f7ac74efcdfdcc486e7497601fea",
+    "m3/weather_sensus.c": "fdaf36af55c92d18323698ec9c9b68ee4980792d0c3ce72bcb3c3d57914ca0ba",
+    "m3/weather_sensus.h": "67530c8c7210639f6266dbd45ea0e331f71ef54e601c398249bc2e8cb95510dd"
+  }
+}

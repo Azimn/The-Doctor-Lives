@@ -5,6 +5,9 @@ on:
     paths:
       - 'research/minimus/engineering/**'
       - 'research/minimus/m3/weather_sensus.*'
+      - 'research/minimus/runtime/certified_weather.h'
+      - 'research/minimus/phantasmagorium/ph_fancy_native.c'
+      - 'research/minimus/phantasmagorium/ph_rng.h'
       - 'research/minimus/runtime/mn_epistemic_policy.h'
       - 'research/minimus/runtime/mnemosyne_source.h'
       - 'research/minimus/m3/mn_reconsolidation.c'

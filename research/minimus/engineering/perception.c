@@ -34,24 +34,35 @@ static void conflict(void) {
 
 static void rollback(void) {
     Weather w = {0}, before;
+    /* The first twist discards the low 31 bits of word zero. Keep the
+     * degenerate single-low-word state as a late rollback control. */
     w.rng.mt[0] = 1234;
     w.rng.index = 624;
     for (unsigned i=0; i<8; ++i) w.sens[i]=1.;
-    Driver drivers[] = {{0,.5},{1,NAN}};
+    Driver drivers[] = {{0,.5},{1,.5}};
     Receipt receipts[2], saved[2];
-    memset(receipts,0,sizeof receipts);
+    memset(receipts,0xa5,sizeof receipts);
     memcpy(saved,receipts,sizeof receipts);
     memcpy(&before,&w,sizeof w);
+    REQUIRE(m3_weather_step(&w,1,drivers,2,receipts) == -1);
+    REQUIRE(!memcmp(&w,&before,sizeof w));
+    REQUIRE(!memcmp(receipts,saved,sizeof receipts));
+    w.rng.mt[0]=UINT32_C(0x80000000);
+    memcpy(&before,&w,sizeof w);
+    drivers[1].magnitude=NAN;
     REQUIRE(m3_weather_step(&w,1,drivers,2,receipts) == -1);
     REQUIRE(!memcmp(&w,&before,sizeof w));
     REQUIRE(!memcmp(receipts,saved,sizeof receipts));
     drivers[1].magnitude=.5;
     REQUIRE(!m3_weather_step(&w,1,drivers,2,receipts));
     REQUIRE(w.seq==2 && w.tick==1 && w.count==1);
+    memcpy(saved,receipts,sizeof receipts);
+    drivers[0].magnitude=-.75;
     memcpy(&before,&w,sizeof w);
     REQUIRE(m3_weather_step(&w,1,drivers,2,receipts) == -1);
     REQUIRE(!memcmp(&w,&before,sizeof w));
-    puts("{\"atomicity_checks\":7}");
+    REQUIRE(!memcmp(receipts,saved,sizeof receipts));
+    puts("{\"atomicity_checks\":11}");
 }
 
 int main(int argc,char **argv) {
