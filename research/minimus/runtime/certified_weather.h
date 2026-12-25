@@ -39,9 +39,37 @@ static int co_weather_vec(sqlite3_str *out,const double *v,unsigned n,int exact)
  sqlite3_str_appendchar(out,1,']');return sqlite3_str_errcode(out)==SQLITE_OK;
 }
 static int co_weather_parse(sqlite3_stmt *q,int i,double *out){
- const char *v=col_text(q,i);char *end;
- if(sqlite3_column_type(q,i)!=SQLITE_TEXT||!v||!*v)return 0;
- *out=strtod(v,&end);return !*end&&isfinite(*out);
+ const char *v,*p,*digits="0123456789";char *end;double value;
+ if(sqlite3_column_type(q,i)!=SQLITE_TEXT)return 0;
+ v=col_text(q,i);
+ if(!v||!*v||strlen(v)!=(size_t)sqlite3_column_bytes(q,i))return 0;
+ /* The envelope stores decimal strings. strtod also accepts whitespace,
+  * hex floats and other forms the checkpoint writer never produces. */
+ p=v+(*v=='-');
+ if(*p=='0')p++;
+ else{
+  if(*p<'1'||*p>'9')return 0;
+  p+=strspn(p,digits);
+ }
+ if(*p=='.'){
+  p++;
+  if(*p<'0'||*p>'9')return 0;
+  p+=strspn(p,digits);
+ }
+ const char *mantissa_end=p;
+ if(*p=='e'||*p=='E'){
+  p++;
+  if(*p=='+'||*p=='-')p++;
+  if(*p<'0'||*p>'9')return 0;
+  p+=strspn(p,digits);
+ }
+ if(*p)return 0;
+ value=strtod(v,&end);
+ if(end!=p||!isfinite(value))return 0;
+ /* Preserve representable subnormals but reject nonzero input lost to zero. */
+ if(value==0.)for(p=v;p<mantissa_end;p++)if(*p>='1'&&*p<='9')return 0;
+ *out=value;
+ return 1;
 }
 static int co_weather_array(sqlite3 *db,const char *raw,const char *path,double *out,unsigned n){
  sqlite3_stmt *q=NULL;unsigned i=0;int rc,ok=0;

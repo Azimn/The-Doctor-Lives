@@ -289,6 +289,58 @@ static int domain_test(sqlite3 *db,int edges){
     return 0;
 }
 
+static int decimal_test(sqlite3 *db,int tiny){
+    M3Weather live, restored;
+    CHECK(co_weather_seed(&live));
+    CHECK(!m3_weather_step(&live,1,NULL,0,NULL));
+    if(tiny){
+        for(int sign=-1;sign<=1;sign+=2){
+            live.opp[0]=sign*nextafter(0.,1.);
+            live.rng.cached=1;
+            live.rng.cache=-live.opp[0];
+            char *snapshot=co_weather_encode(db,&live,78);
+            CHECK(snapshot && decode(db,snapshot,&restored));
+            CHECK(restored.opp[0]==live.opp[0] && restored.rng.cache==live.rng.cache);
+            sqlite3_free(snapshot);
+        }
+        CHECK(!sqlite3_close(db));
+        puts("{\"subnormal_roundtrips\":2}");
+        return 0;
+    }
+    char *raw=co_weather_encode(db,&live,78);
+    CHECK(raw);
+    const char *paths[]={"$.sensitivity[0]","$.opponent[7]","$.rng_state[2]"};
+    const char *bad[]={"0x1p-1"," 0.5","+0.5",".5","00.5","1.","1e-9999","-1e-9999","1e","nan","0.5junk"};
+    const char *good[]={"0","-0","0.5","5E-1","0.05e+1"};
+    unsigned accepted=0, rejected=0, valid=0;
+    for(size_t i=0;i<sizeof paths/sizeof paths[0];i++){
+        for(int positive=0;positive<2;positive++){
+            size_t n=positive?sizeof good/sizeof good[0]:sizeof bad/sizeof bad[0];
+            for(size_t j=0;j<n;j++){
+                sqlite3_stmt *q=NULL;
+                CHECK(!sqlite3_prepare_v2(db,"SELECT json_set(?1,?2,?3)",-1,&q,NULL));
+                CHECK(TEXT(1,raw) && TEXT(2,paths[i]) && TEXT(3,positive?good[j]:bad[j]));
+                CHECK(sqlite3_step(q)==SQLITE_ROW && col_text(q,0));
+                int ok=decode(db,col_text(q,0),&restored);
+                if(positive){
+                    CHECK(ok);
+                    double value=i==0?restored.sens[0]:i==1?restored.opp[7]:restored.rng.cache;
+                    CHECK(value==(j<2?0.:.5));
+                    valid++;
+                }else if(ok)accepted++;
+                else rejected++;
+                sqlite3_finalize(q);
+            }
+        }
+    }
+    sqlite3_free(raw);
+    CHECK(!sqlite3_close(db));
+    if(accepted)fprintf(stderr,"accepted %u invalid numeric strings of %u\n",accepted,accepted+rejected);
+    CHECK(!accepted);
+    printf("{\"rejected\":%u,\"valid\":%u}\n",rejected,valid);
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -309,6 +361,8 @@ int main(int argc,char **argv){
     if(argc==3 && !strcmp(argv[1],"reopen"))return disk_test(argv[2],0);
     CHECK(!sqlite3_open(":memory:",&db));
     if(argc==2 && !strcmp(argv[1],"weather_domains"))return domain_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_decimal"))return decimal_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_subnormal"))return decimal_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_edges"))return domain_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_write"))return write_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_atomic"))return atomic_test(db);

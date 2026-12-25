@@ -19,7 +19,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic, conflict_binding, binding_invalid or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -33,11 +33,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* weather_edges checks that positive and negative cached Gaussian values reproduce the next native state at both RNG index boundaries. Use the weather_restore file set.
-
 * binding_invalid checks that null, empty, excluded, duplicate, unknown and missing object IDs leave the conflict result untouched before a valid retry. Use the perception file set.
 
+* weather_subnormal checks exact round trips of the smallest positive and negative representable doubles in opponent and cached Gaussian fields. Use the weather_restore file set.
+
 ## Evidence and limits
+
+Affectus weather_edges reproduced both cached successors at RNG indices 0 and 624. At 3b85d1814f5546a40b269071438e5e26f486ce2b, weather_decimal accepted 24 of 33 malformed or underflowing strings across sensitivity, opponent and cached Gaussian inputs. Requiring decimal syntax and rejecting nonzero mantissas lost to zero rejected all 33 and preserved all 15 valid controls. This covers the isolated native decoder with SQLite JSON1. Full BrainStore qualification remains open.
 
 Sensus conflict_atomic preserved output on malformed trailing evidence and tied identity, then vetoed the valid retry. The new m3_match_by_id adapter associates separately loaded evidence by object ID before calling the existing checked matcher. It requires one record per eligible object, including explicit empty records. Across all six record orders, three winners and three conflict owners, 18 winner conflicts vetoed and 36 unrelated conflicts left the correct original row selected. This covers the C interface. The host still needs to supply grouped records from its own store.
 
