@@ -56,4 +56,25 @@ typedef struct {
 int m3_match_by_id(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
                    double threshold, double margin, const M3ObjectEvidence *records,
                    size_t record_count, double confidence_threshold, int *conflict);
+/* One object's cue and prior observations, in any order. Attribute IDs
+ * and value IDs are nonzero. Values are compared only within an attribute. */
+typedef struct {
+    uint32_t attribute, value;
+    int observed;
+    double confidence;
+} M3Observation;
+
+#define M3_OBSERVATION_LIMIT 256
+typedef struct {
+    M3AttributeEvidence groups[M3_OBSERVATION_LIMIT];
+    uint32_t values[M3_OBSERVATION_LIMIT];
+    int observed[M3_OBSERVATION_LIMIT];
+    double confidence[M3_OBSERVATION_LIMIT];
+} M3EvidenceBuffer;
+
+/* Build one record for m3_match_by_id. The record borrows the ID and
+ * buffer until matching finishes. Use a separate buffer per active record.
+ * Returns 0 on success or -3 without modifying either output on error. */
+int m3_group_observations(const char *object_id, const M3Observation *items,
+                          size_t count, M3EvidenceBuffer *buffer, M3ObjectEvidence *out);
 #endif

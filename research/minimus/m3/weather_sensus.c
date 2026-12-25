@@ -113,3 +113,40 @@ int m3_match_by_id(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
     return m3_match_checked(cue, rows, count, threshold, margin, aligned,
                             confidence_threshold, conflict);
 }
+
+int m3_group_observations(const char *object_id, const M3Observation *items,
+                          size_t count, M3EvidenceBuffer *buffer, M3ObjectEvidence *out) {
+    size_t order[M3_OBSERVATION_LIMIT];
+    if (!object_id || !*object_id || !buffer || !out || (count && !items) ||
+        count > M3_OBSERVATION_LIMIT || count > MAX_SET) return -3;
+    /* Sort indices locally so a bad trailing observation cannot replace
+     * part of a previously usable record. Keep repeated observations. */
+    for (size_t i = 0; i < count; ++i) {
+        const M3Observation *item = &items[i];
+        if (!item->attribute || !item->value ||
+            (item->observed != 0 && item->observed != 1) ||
+            !isfinite(item->confidence) || item->confidence < 0 ||
+            item->confidence > 1) return -3;
+        size_t j = i;
+        while (j && items[order[j-1]].attribute > item->attribute) {
+            order[j] = order[j-1];
+            --j;
+        }
+        order[j] = i;
+    }
+    size_t groups = 0;
+    for (size_t i = 0; i < count; ++i) {
+        const M3Observation *item = &items[order[i]];
+        if (!i || item->attribute != items[order[i-1]].attribute) {
+            buffer->groups[groups++] = (M3AttributeEvidence){
+                buffer->values+i, buffer->observed+i, buffer->confidence+i, 0
+            };
+        }
+        buffer->values[i] = item->value;
+        buffer->observed[i] = item->observed;
+        buffer->confidence[i] = item->confidence;
+        buffer->groups[groups-1].count++;
+    }
+    *out = (M3ObjectEvidence){object_id, {groups ? buffer->groups : NULL, groups}};
+    return 0;
+}

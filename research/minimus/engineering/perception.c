@@ -287,6 +287,46 @@ static void conflict_binding(int invalid) {
     printf("{\"winner_vetoes\":%u,\"unrelated_conflicts_ignored\":%u}\n",vetoes,clear);
 }
 
+static void attribute_join(int retry) {
+    const uint32_t ids[]={1,2,3,4};
+    M3FeatureSet cue={ids,4};
+    M3IdentityRow rows[]={{"a",{ids,3},1},{"b",cue,1}};
+    M3ObjectEvidence records[]={{"b",{NULL,0}},{"a",{NULL,0}}};
+    M3EvidenceBuffer buffer;
+    M3Observation source[]={{9,1,1,.95},{3,2,1,.85},{9,1,1,.75},{3,2,1,.75}};
+    if(retry){
+        REQUIRE(!m3_group_observations("b",source,4,&buffer,records));
+        source[0].value=5;
+        source[3].confidence=NAN;
+        REQUIRE(m3_group_observations("a",source,4,&buffer,records)==-3);
+        int status=-1;
+        REQUIRE(m3_match_by_id(cue,rows,2,.75,.125,records,2,.75,&status)==1 && status==0);
+        source[3].confidence=.75;
+        REQUIRE(!m3_group_observations("b",source,4,&buffer,records));
+        REQUIRE(m3_match_by_id(cue,rows,2,.75,.125,records,2,.75,&status)==-4 && status==2);
+        puts("{\"prior_preserved\":1,\"retry_veto\":1}");
+        return;
+    }
+    unsigned results[3]={0};
+    for(int mode=0;mode<3;mode++){
+        source[2].value=mode?2:1;
+        source[2].observed=mode!=1;
+        for(int a=0;a<4;a++)for(int b=0;b<4;b++)for(int c=0;c<4;c++){
+            if(a==b || b==c || a==c)continue;
+            M3Observation items[]={source[a],source[b],source[c],source[6-a-b-c]};
+            REQUIRE(!m3_group_observations("b",items,4,&buffer,records));
+            REQUIRE(records[0].evidence.count==2 && buffer.groups[0].count==2 &&
+                    buffer.groups[1].count==2);
+            int status=-1;
+            int winner=m3_match_by_id(cue,rows,2,.75,.125,records,2,.75,&status);
+            REQUIRE(status==mode && winner==(mode==2?-4:1));
+            results[mode]++;
+        }
+    }
+    printf("{\"clear\":%u,\"uncertain\":%u,\"veto\":%u}\n",
+           results[0],results[1],results[2]);
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -303,6 +343,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"conflict_atomic")) checked_match(1);
     else if (!strcmp(argv[1],"conflict_binding")) conflict_binding(0);
     else if (!strcmp(argv[1],"binding_invalid")) conflict_binding(1);
+    else if (!strcmp(argv[1],"attribute_join")) attribute_join(0);
+    else if (!strcmp(argv[1],"attribute_retry")) attribute_join(1);
     else return 2;
     return 0;
 }
