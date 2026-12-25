@@ -1,0 +1,504 @@
+diff --git a/doctor_lives/data/small_tower_source.json b/doctor_lives/data/small_tower_source.json
+index 2c99576..29a69d4 100644
+--- a/doctor_lives/data/small_tower_source.json
++++ b/doctor_lives/data/small_tower_source.json
+@@ -1,6 +1,6 @@
+ {
+   "repository": "Azimn/Septimus---Web-Sim",
+-  "commit": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
++  "commit": "5303d93023c402c3107c55483bd5dc56ada7ec07",
+   "files": {
+     "canon/Pretorius_v12_450_Events_Complete.jsonl": "718dcc2d5ba4feccdef1690d447edfcebaa9bfb5",
+     "identity.json": "239d876a44bd0b641698b867d938d0489615d6ed",
+@@ -9,7 +9,7 @@
+     "src/commitments.js": "11f3784aaccd4d27cda772e8dae50bc9320ebeea",
+     "src/diary.js": "20af0d92e9bcb55c958e59edf0593baf5d0180b5",
+     "src/doctor_world_cli.js": "1f503866d277d5efcf292eff0aa91c3dcbfbef5c",
+-    "src/doctor_world_port.js": "fe9a3d12f98bde0b0f333c65191573999c065b56",
++    "src/doctor_world_port.js": "b721e436861eb68dce660e99c036d5736b5b4ec2",
+     "src/economy.js": "e48e1e8c12015b752622fe8927357cef45db7947",
+     "src/engine.js": "b9f15e0aba06b0ac440c4765a315c17527d56e91",
+     "src/history.js": "16a3b9983d614a5c54f80f99c5a6ffc53d935374",
+diff --git a/doctor_lives/small_tower.py b/doctor_lives/small_tower.py
+index e091678..72f2b0a 100644
+--- a/doctor_lives/small_tower.py
++++ b/doctor_lives/small_tower.py
+@@ -19,7 +19,7 @@ from .virtual_world_port import VirtualWorldReceipt, VirtualWorldEnvironmentPort
+ from .first_person_governance import first_person_line
+ from .phenomenology import implementation_leaks, control_instruction_markers
+ 
+-PIN = "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
++PIN = "5303d93023c402c3107c55483bd5dc56ada7ec07"
+ MANIFEST = Path(__file__).with_name("data") / "small_tower_source.json"
+ BINDING = "small-tower:world-binding-v1"
+ CURSOR = "small-tower:source-cursor-v1"
+@@ -90,6 +90,8 @@ class SmallTowerSource:
+         return json.loads(proc.stdout)
+ 
+     def initialize(self, epoch):
++        if not isinstance(epoch, str) or not re.fullmatch(r"hunger-v2-[a-zA-Z0-9_-]{1,53}", epoch):
++            raise PermissionError("Experimental provider requires fresh hunger-v2 epoch")
+         if self.world.exists():
+             raise FileExistsError("Existing Tower cannot be silently reenrolled")
+         data = self._invoke({"op":"init","epoch":epoch})
+@@ -102,6 +104,8 @@ class SmallTowerSource:
+             raise PermissionError("Unexpected original world port")
+         if self.world_epoch is not None and value["epoch"] != self.world_epoch:
+             raise PermissionError("Tower epoch changed")
++        if not re.fullmatch(r"hunger-v2-[a-zA-Z0-9_-]{1,53}", value["epoch"]):
++            raise PermissionError("Experimental provider requires hunger-v2 epoch")
+         self.world_epoch = value["epoch"]
+         if not re.fullmatch(r"[a-zA-Z0-9_-]{1,63}", self.world_epoch):
+             raise PermissionError("Invalid Tower epoch")
+@@ -429,8 +433,8 @@ def initialize_tower(state, source, world, *, epoch, neural_config=None):
+     state=Path(state)
+     if state.exists() or Path(world).exists():
+         raise FileExistsError("Use new dedicated rehearsal paths; no live migration")
+-    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,63}",epoch):
+-        raise ValueError("Bounded new Tower epoch required")
++    if not isinstance(epoch, str) or not re.fullmatch(r"hunger-v2-[a-zA-Z0-9_-]{1,53}", epoch):
++        raise ValueError("Experimental provider requires fresh hunger-v2 epoch")
+     state.mkdir(parents=True)
+     with _exclusive_host(state):
+         runtime=SixOrganRuntime.open(state, neural_config=neural_config)
+diff --git a/research/minimus/runtime/Makefile b/research/minimus/runtime/Makefile
+index 8ea2c73..d94cb9e 100644
+--- a/research/minimus/runtime/Makefile
++++ b/research/minimus/runtime/Makefile
+@@ -24,7 +24,7 @@ $(error PCRE2_MODE must be embedded or system)
+ endif
+ NATIVE_FLAGS = -std=c99 -ffp-contract=off -fno-fast-math
+ EXPRESSION = speech_self_hearing.c speech_self_hearing.h speech_delivery.c speech_delivery.h speech_native.c
+-SOURCES = lifecycle.c mn_epistemic_policy.h mn_epistemic_native.h mn_epistemic_outcome.h mnemosyne_reconstruction.h mnemosyne_source.h mn_time.h ../m3/mn_reconstruct.c ../m3/mn_reconsolidation.c tower_experience.c tower_experience.h certified_tower_experience.h tower_host_status.h tower_source_progress.h tower_phanta_life.h ../phantasmagorium/ph_recall_native.c ../phantasmagorium/ph_night_stats.c tower_telos_native.c ../m3/persistent/pf_telos.c tower_regulation.c dialogue_moves.c dialogue_moves.h certified_weather.h tower_weather_drivers.h ../m3/weather_sensus.c ../m3/weather_sensus.h ../phantasmagorium/ph_fancy_native.c ../phantasmagorium/ph_rng.h certified_event.h certified_reflection.h ../m3/conclave.c certified_waking.h certified_policy.h certified_situated.h certified_reply.h certified_prospective.h certified_sleep.h query_tokens.h certified_ownership.h custody.h waking.h expression_lifecycle.h hearing_lifecycle.h sensory_lifecycle.h policy_bridge.h deliberation_retrieval.h owned_memory.h retrieval_scope.h emotional_charge.h social_appraisal.h attention_habituation.h emotion_palette.h recovered_affect_curve.h thought_lifecycle.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c ../m2/state_digest.h $(EXPRESSION) ../m2/first_person.c ../m2/first_person.h ../m2/fp_unicode.h
++SOURCES = tower_source_pin.h lifecycle.c mn_epistemic_policy.h mn_epistemic_native.h mn_epistemic_outcome.h mnemosyne_reconstruction.h mnemosyne_source.h mn_time.h ../m3/mn_reconstruct.c ../m3/mn_reconsolidation.c tower_experience.c tower_experience.h certified_tower_experience.h tower_host_status.h tower_source_progress.h tower_phanta_life.h ../phantasmagorium/ph_recall_native.c ../phantasmagorium/ph_night_stats.c tower_telos_native.c ../m3/persistent/pf_telos.c tower_regulation.c dialogue_moves.c dialogue_moves.h certified_weather.h tower_weather_drivers.h ../m3/weather_sensus.c ../m3/weather_sensus.h ../phantasmagorium/ph_fancy_native.c ../phantasmagorium/ph_rng.h certified_event.h certified_reflection.h ../m3/conclave.c certified_waking.h certified_policy.h certified_situated.h certified_reply.h certified_prospective.h certified_sleep.h query_tokens.h certified_ownership.h custody.h waking.h expression_lifecycle.h hearing_lifecycle.h sensory_lifecycle.h policy_bridge.h deliberation_retrieval.h owned_memory.h retrieval_scope.h emotional_charge.h social_appraisal.h attention_habituation.h emotion_palette.h recovered_affect_curve.h thought_lifecycle.h ../min001/minimus.c ../min001/durable.h ../min001/encoder.c ../m2/canonical_core.c ../m2/ipseity_append.c ../m2/state_digest.h $(EXPRESSION) ../m2/first_person.c ../m2/first_person.h ../m2/fp_unicode.h
+ LIFECYCLE_UNITS = lifecycle.c ../m3/mn_reconstruct.c ../m3/mn_reconsolidation.c tower_experience.c ../phantasmagorium/ph_recall_native.c ../phantasmagorium/ph_night_stats.c tower_telos_native.c ../m3/persistent/pf_telos.c tower_regulation.c dialogue_moves.c ../m3/weather_sensus.c ../phantasmagorium/ph_fancy_native.c ../m3/conclave.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c
+ 
+ .PHONY: all controls
+diff --git a/research/minimus/runtime/certified_reply.h b/research/minimus/runtime/certified_reply.h
+index 837ac4a..19f9ba1 100644
+--- a/research/minimus/runtime/certified_reply.h
++++ b/research/minimus/runtime/certified_reply.h
+@@ -2,11 +2,13 @@
+  * unsupported questions retain the uncertainty response. A current but
+  * conflict-suppressed observation is not eligible public evidence. */
+ static const char co_reply_uncertainty_text[]="I heard your question, but I cannot give you a reliable answer.";
+-enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED, CO_TIRED_HUNGRY, CO_NOT_TIRED_HUNGRY, CO_HUNGRY_TIRED, CO_HUNGRY_NOT_TIRED, CO_RECENT_HEARTH, CO_RECENT_MEAL };
++enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED, CO_TIRED_HUNGRY, CO_NOT_TIRED_HUNGRY, CO_HUNGRY_TIRED, CO_HUNGRY_NOT_TIRED, CO_RECENT_HEARTH, CO_RECENT_MEAL, CO_NOT_HUNGRY, CO_TIRED_NOT_HUNGRY, CO_NOT_HUNGRY_TIRED, CO_NEITHER, CO_NEITHER_REVERSED };
+ static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired.",
+  "I am tired, and I am hungry.","I am not tired, but I am hungry.",
+  "I am hungry, and I am tired.","I am hungry, but I am not tired.",
+- "Yes. I made the hearth ready for dusk.","Yes. I have taken a meal recently."};
++ "Yes. I made the hearth ready for dusk.","Yes. I have taken a meal recently.",
++ "No, I am not hungry.","I am tired, but I am not hungry.","I am not hungry, but I am tired.",
++ "I am neither tired nor hungry.","I am neither hungry nor tired."};
+ /* Reuse exact native lexical span custody for either a salutation followed
+  * by one question or a pair of distinct, independently answerable conditions.
+  * No partial answers: a mixed/ambiguous pair keeps the existing uncertainty.
+@@ -88,7 +90,10 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
+   "(trim(m.text)='I feel worn out' OR instr('. '||trim(m.text)||' ','. I feel worn out. ')>0 OR instr('. '||trim(m.text)||' ','. I am getting tired. ')>0 OR instr('. '||trim(m.text)||' ','. I feel worn out and find it hard to concentrate. ')>0) fatigue_yes,"
+   "(instr('. '||trim(m.text)||' ','. I am not tired. ')>0) fatigue_no,"
+   "(instr('. '||trim(m.text)||' ','. I am painfully hungry. ')>0 OR instr('. '||trim(m.text)||' ','. I could do with something to eat. ')>0) hunger_yes,"
+-  "(instr('. '||trim(m.text)||' ','. I am not hungry. ')>0) hunger_no "
++  "(instr('. '||trim(m.text)||' ','. I am not hungry. ')>0) hunger_no,"
++  /* Do not extend the new negative branch to attributed or ambiguous text.
++   * The current provider's direct body sentences require no quote or colon. */
++  "(instr(m.text,char(34))=0 AND instr(m.text,char(39))=0 AND instr(m.text,'“')=0 AND instr(m.text,'”')=0 AND instr(m.text,'‘')=0 AND instr(m.text,'’')=0 AND instr(m.text,':')=0) negative_scope "
+   "FROM main.meta p JOIN main.meta i ON i.key='expression:event-intent:'||json_extract(p.value,'$.reply_candidate.event_id') "
+   "JOIN main.memories heard ON heard.id=json_extract(p.value,'$.reply_candidate.memory_id') JOIN temp.rt10_memory_owned ho ON ho.id=heard.id "
+   "JOIN main.memories m ON m.id=json_extract(p.value,'$.observation_memory_id') JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN temp.rt10_allowed a ON a.id=m.id JOIN main.events e ON e.id=m.source_event_id "
+@@ -100,9 +105,11 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
+   "SELECT coalesce((SELECT CASE "
+   "WHEN ?2 IN (3,4) AND hunger_yes AND NOT hunger_no AND fatigue_yes AND NOT fatigue_no THEN CASE WHEN ?2=3 THEN 4 ELSE 6 END "
+   "WHEN ?2 IN (3,4) AND hunger_yes AND NOT hunger_no AND fatigue_no AND NOT fatigue_yes THEN CASE WHEN ?2=3 THEN 5 ELSE 7 END "
++  "WHEN ?2 IN (3,4) AND negative_scope AND hunger_no AND NOT hunger_yes AND fatigue_yes AND NOT fatigue_no THEN CASE WHEN ?2=3 THEN 11 ELSE 12 END "
++  "WHEN ?2 IN (3,4) AND negative_scope AND hunger_no AND NOT hunger_yes AND fatigue_no AND NOT fatigue_yes THEN CASE WHEN ?2=3 THEN 13 ELSE 14 END "
+   "WHEN fatigue_q AND fatigue_yes AND NOT fatigue_no THEN 1 "
+   "WHEN fatigue_q AND fatigue_no AND NOT fatigue_yes THEN 3 "
+-  "WHEN hunger_q AND hunger_yes AND NOT hunger_no THEN 2 END FROM eligible),0)",
++  "WHEN hunger_q AND hunger_yes AND NOT hunger_no THEN 2 WHEN hunger_q AND negative_scope AND hunger_no AND NOT hunger_yes THEN 10 END FROM eligible),0)",
+  -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_bind_int(q,2,prefaced)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  *grounded=sqlite3_column_int(q,0);ok=sqlite3_step(q)==SQLITE_DONE;
+  done:sqlite3_finalize(q);return ok;
+@@ -172,14 +179,14 @@ static int co_reply_realize_at(sqlite3 *db,const char *policy,const char *key,co
+  if(!co_reply_condition(db,policy,&grounded))goto done;
+  #ifdef MINIMUS_CERTIFIED_TOWER_EXPERIENCE_H
+  if(!grounded&&epoch&&!co_reply_lived(db,policy,epoch,wake,&grounded,&activity))goto done;
+- if(grounded>=CO_RECENT_HEARTH){activity_memory=activity.memory;activity_operation=activity.action;}
++ if(grounded==CO_RECENT_HEARTH||grounded==CO_RECENT_MEAL){activity_memory=activity.memory;activity_operation=activity.action;}
+  #endif
+- if(grounded<CO_UNKNOWN||grounded>CO_RECENT_MEAL)goto done;
++ if(grounded<CO_UNKNOWN||grounded>CO_NEITHER_REVERSED)goto done;
+  text=co_answers[grounded];
+  hex_digest((const unsigned char*)text,strlen(text),hash);
+  if(sqlite3_prepare_v2(db,"UPDATE main.emissions SET content=?2,content_sha256=?3 WHERE delivery_key=?1 AND state='prepared'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,key)||!TEXT(2,text)||!TEXT(3,hash)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  sqlite3_finalize(q);q=NULL;
+- if(sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.intent',?3,'$.reply_condition',?4,'$.content_sha256',?2,'$.activity_memory_id',?5,'$.operation',?6) WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND json_type(value,'$.reply_candidate')='object'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,hash)||!TEXT(3,grounded?"grounded_condition_reply":"uncertainty_reply")||!INT(4,grounded)||sqlite3_bind_text(q,5,activity_memory,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,6,activity_operation,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++ if(sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(json_remove(value,'$.declaration_memory_id'),'$.intent',?3,'$.reply_condition',?4,'$.content_sha256',?2,'$.activity_memory_id',?5,'$.operation',?6) WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND json_type(value,'$.reply_candidate')='object'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,hash)||!TEXT(3,grounded?"grounded_condition_reply":"uncertainty_reply")||!INT(4,grounded)||sqlite3_bind_text(q,5,activity_memory,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,6,activity_operation,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
+  ok=1;
+  done:sqlite3_finalize(q);return ok;
+ }
+@@ -197,9 +204,10 @@ static int co_reply_intention(sqlite3 *db,const char *policy,const char *key,con
+  if(sqlite3_prepare_v2(db,"SELECT json_extract(value,'$.intent'),json_extract(value,'$.reply_condition'),json_extract(value,'$.activity_memory_id'),json_extract(value,'$.operation') FROM main.meta WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+  if(eq(q,0,"grounded_condition_reply")){
+   if(sqlite3_column_type(q,1)==SQLITE_NULL)text=co_answers[CO_TIRED];
+-  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)>=CO_TIRED&&sqlite3_column_int64(q,1)<=CO_RECENT_MEAL)){
++  else if(sqlite3_column_type(q,1)==SQLITE_INTEGER&&(sqlite3_column_int64(q,1)>=CO_TIRED&&sqlite3_column_int64(q,1)<=CO_NEITHER_REVERSED)){
+    int condition=sqlite3_column_int(q,1);
+-   if(condition>=CO_RECENT_HEARTH&&(!col_text(q,2)||!eq(q,3,condition==CO_RECENT_HEARTH?"prepare":"eat")))goto done;
++   if((condition==CO_RECENT_HEARTH||condition==CO_RECENT_MEAL)&&(!col_text(q,2)||!eq(q,3,condition==CO_RECENT_HEARTH?"prepare":"eat")))goto done;
++   if(condition>CO_RECENT_MEAL&&(sqlite3_column_type(q,2)!=SQLITE_NULL||sqlite3_column_type(q,3)!=SQLITE_NULL))goto done;
+    text=co_answers[condition];
+   }
+   else goto done;
+diff --git a/research/minimus/runtime/certified_situated.h b/research/minimus/runtime/certified_situated.h
+index c72658a..a665f38 100644
+--- a/research/minimus/runtime/certified_situated.h
++++ b/research/minimus/runtime/certified_situated.h
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ /* Bounded source-signed laboratory situated choice. Not Tower motor authority. */
+ #ifndef MINIMUS_CERTIFIED_SITUATED_H
+ #define MINIMUS_CERTIFIED_SITUATED_H
+@@ -177,9 +178,68 @@ static int co_reply_prepare_sql(sqlite3 *db,const char *first,const char *second
+  if(!sql)return SQLITE_NOMEM;
+  rc=sqlite3_prepare_v2(db,sql,len,q,tail);sqlite3_free(sql);return rc;
+ }
++/* An explicitly witnessed declaration can be acknowledged on the next
++ * naturally selected conversation. This is a report of what was heard,
++ * not acceptance of a price, a transaction, or truth of the statement.
++ * One acknowledgment per short recent exchange; do not echo indefinitely. */
++#ifdef MINIMUS_EXPERIMENTAL_DECLARATION_ACK
++static int co_declaration_ack(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,char **memory){
++ sqlite3_stmt *q=NULL,*r=NULL;int rc,ok=0,transport;const char *actor,*source,*digest,*id;const unsigned char *raw;
++ char hash[65],request[71],*prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch);
++ size_t n,o,len;MdMove moves[MD_MAX_MOVES];
++ *memory=NULL;
++ if(!prefix||sqlite3_prepare_v2(db,
++ "WITH latest AS (SELECT m.id,m.text,m.source,m.created_tick,e.id event_id,json_extract(e.payload_json,'$.actor') actor,h.value hv "
++ "FROM main.memories m JOIN main.events e ON e.id=m.source_event_id JOIN main.meta h ON h.key='expression:heard-moves:'||m.id "
++ "WHERE m.kind='social' AND m.created_tick>?3 AND m.created_tick<?2 AND m.created_tick>=?2-8 "
++ "AND substr(m.source,1,length(?4))=?4 ORDER BY m.created_tick DESC,m.id DESC LIMIT 1) "
++ "SELECT l.id,l.text,l.source,l.actor,json_extract(l.hv,'$.content_sha256'),"
++ "json_extract(l.hv,'$.spans[0].offset'),json_extract(l.hv,'$.spans[0].length'),json_extract(l.hv,'$.spans[0].flags'),"
++ "json_extract(l.hv,'$.spans[1].offset'),json_extract(l.hv,'$.spans[1].length'),json_extract(l.hv,'$.spans[1].flags') "
++ "FROM latest l JOIN main.memories m ON m.id=l.id JOIN main.events e ON e.id=l.event_id "
++ "JOIN temp.rt10_memory_owned mo ON mo.id=m.id JOIN temp.rt10_allowed ma ON ma.id=m.id "
++ "JOIN main.policy_decisions p ON p.id=?1 JOIN main.memories present ON present.id=json_extract(p.state_pressure_json,'$.observation_memory_id') "
++ "JOIN temp.rt10_memory_owned po ON po.id=present.id JOIN temp.rt10_allowed pa ON pa.id=present.id JOIN main.events pe ON pe.id=present.source_event_id "
++ "WHERE p.tick=?2 AND p.trigger='native_situated_source_choice' AND p.selected_action='converse' "
++ "AND m.active=1 AND m.external=0 AND e.external=0 AND e.kind=m.kind AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
++ "AND e.source=m.source AND e.tick=m.created_tick AND json_extract(e.payload_json,'$.text')=m.text AND json_type(e.payload_json,'$.actor')='text' "
++ "AND json_extract(l.hv,'$.event_id')=e.id AND json_extract(l.hv,'$.memory_id')=m.id AND json_extract(l.hv,'$.source')=m.source "
++ "AND json_extract(l.hv,'$.actor')=l.actor AND json_extract(l.hv,'$.tick')=m.created_tick AND json_extract(l.hv,'$.status')='segmented' "
++ "AND json_extract(l.hv,'$.authority')='lexical_only' AND json_array_length(l.hv,'$.spans')=2 "
++ "AND present.active=1 AND present.external=0 AND pe.external=0 AND present.kind='virtual_world_observation' AND pe.kind=present.kind "
++ "AND present.evidence_class='lived_runtime_memory' AND pe.evidence_class=present.evidence_class AND pe.source=present.source "
++ "AND pe.tick=present.created_tick AND present.created_tick=?2 AND json_extract(pe.payload_json,'$.text')=present.text "
++ "AND substr(present.source,1,length(?4))=?4 AND instr('. '||trim(present.text)||' ','. I see '||l.actor||' here with me. ')>0 "
++ "AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text')='I could speak with '||l.actor||'.' "
++ "AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
++ "AND NOT EXISTS(SELECT 1 FROM json_each(present.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
++ "AND NOT EXISTS(SELECT 1 FROM main.meta a JOIN main.emissions x ON x.delivery_key=json_extract(a.value,'$.delivery_key') "
++ "JOIN main.memories hm ON hm.id=json_extract(a.value,'$.declaration_memory_id') JOIN main.events he ON he.id=hm.source_event_id "
++ "WHERE a.key LIKE 'expression:tower-intent:%' AND json_extract(a.value,'$.intent')='declaration_ack' "
++ "AND json_extract(a.value,'$.status')='resolved' AND x.state='acknowledged' AND x.before_tick>=?2-32 "
++ "AND hm.text=m.text AND json_extract(he.payload_json,'$.actor')=l.actor)",
++ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||!TEXT(4,prefix))goto done;
++ rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}if(rc!=SQLITE_ROW)goto done;
++ id=col_text(q,0);raw=sqlite3_column_text(q,1);n=(size_t)sqlite3_column_bytes(q,1);source=col_text(q,2);actor=col_text(q,3);digest=col_text(q,4);
++ if(!id||!raw||!source||!actor||!digest||!sensory_actor(actor)||!n||n>MD_MAX_BYTES)goto no_match;
++ hex_digest(raw,n,hash);if(strcmp(hash,digest))goto no_match;
++ transport=md_tower_speech_bounds(actor,raw,n,&o,&len);
++ if(transport!=2||md_segment((const char*)raw+o,len,moves)!=2||moves[0].flags||moves[1].flags)goto no_match;
++ for(int j=0;j<2;j++){int k=5+j*3;if(sqlite3_column_type(q,k)!=SQLITE_INTEGER||sqlite3_column_type(q,k+1)!=SQLITE_INTEGER||sqlite3_column_type(q,k+2)!=SQLITE_INTEGER||
++  sqlite3_column_int64(q,k)!=(sqlite3_int64)(o+moves[j].offset)||sqlite3_column_int64(q,k+1)!=(sqlite3_int64)moves[j].length||sqlite3_column_int64(q,k+2)!=0)goto no_match;}
++ {const char *line="Coal by weight, Doctor. The old account needs no ceremony.";
++ if(len!=strlen(line)||memcmp(raw+o,line,len))goto no_match;}
++ if(!sensory_request(source,request)||sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK||sqlite3_bind_text(r,1,request,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
++ rc=sqlite3_step(r);if(rc==SQLITE_DONE)goto no_match;if(rc!=SQLITE_ROW||sqlite3_step(r)!=SQLITE_DONE)goto done;
++ if(!(*memory=sqlite3_mprintf("%s",id)))goto done;
++ no_match:ok=sqlite3_step(q)==SQLITE_DONE;
++ done:sqlite3_finalize(q);sqlite3_finalize(r);sqlite3_free(prefix);return ok;
++}
++#endif
+ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
+  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
+  sqlite3_int64 last_public=0,public_count=0,report_floor=0;TxEpisode activity={0};const char *report=NULL;
++ char *declaration=NULL;
+  const char *intent="question",*text="Good day. What brings you to the tower today?";
+  /* Initiate a public question on the first neutral conversational opportunity.
+   * Only an owned, acknowledged copy of this exact question inhibits repetition.
+@@ -224,6 +284,12 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   }
+   if(report){intent="experience_report";text=report;}
+  }
++#ifdef MINIMUS_EXPERIMENTAL_DECLARATION_ACK
++ if(asked&&!strcmp(intent,"greeting")&&last_public<wake){
++  if(!co_declaration_ack(db,policy,epoch,wake,last_public,&declaration))goto done;
++  if(declaration){intent="declaration_ack";text="You have made your terms plain. Coal by weight, and no ceremony.";}
++ }
++#endif
+  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);
+  if(k<0||(size_t)k>=sizeof key||wake<0||neural<0)goto done;
+  if(sqlite3_prepare_v2(db,"SELECT EXISTS(SELECT 1 FROM main.sqlite_master WHERE name='emissions' AND type='table')",-1,&q,NULL)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+@@ -236,6 +302,10 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+   * emission, in the same owner transaction. It constrains receipt delivery,
+   * but does not grant independent motor or subject-admission authority. */
+  if(sqlite3_prepare_v2(db,"INSERT INTO main.meta(key,value) SELECT 'expression:tower-intent:'||p.id,json_object('intent',?2,'public',json('true'),'observation_memory_id',json_extract(p.state_pressure_json,'$.observation_memory_id'),'activity_memory_id',?3,'operation',?4,'prior_public_tick',?5,'report_floor_tick',?10,'content_sha256',?6,'lifecycle_version',1,'status','prepared','delivery_key',?8,'prepared_tick',?7,'prepared_neural_tick',?9) FROM main.policy_decisions p WHERE p.id=?1 AND p.tick=?7",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,intent)||sqlite3_bind_text(q,3,report?activity.memory:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,report?activity.action:NULL,-1,SQLITE_TRANSIENT)!=SQLITE_OK||!INT(5,last_public)||!TEXT(6,hash)||!INT(7,wake)||!TEXT(8,key)||!INT(9,neural)||!INT(10,report_floor)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++ if(declaration){
++  sqlite3_finalize(q);q=NULL;
++  if(sqlite3_prepare_v2(db,"UPDATE main.meta SET value=json_set(value,'$.declaration_memory_id',?2) WHERE key='expression:tower-intent:'||?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!TEXT(2,declaration)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
++ }
+  /* Bind the selected encounter or its immediately preceding open question
+   * when the same speaker explicitly holds the floor without changing topic.
+   * This is a reply candidate, not a delivered reply or permission to consume it. */
+@@ -312,7 +382,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const
+  /* PHASE141_REPLY_CANDIDATE_END */
+  if(sqlite3_changes(db)==1){sqlite3_finalize(q);q=NULL;if(!co_reply_realize_at(db,policy,key,epoch,wake))goto done;}
+  ok=1;
+- done:sqlite3_finalize(q);return ok;
++ done:sqlite3_finalize(q);sqlite3_free(declaration);return ok;
+ }
+ 
+ /* Versioned intentions are consumed only by their own authenticated
+@@ -721,7 +791,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
+   * receipt-driven developmental, prospective and procedural families. */
+  if(!b->world||(tower?!*b->world:*b->world)||!valid_int(b->wake,&wake)||!valid_int(b->rev,&rev)||rev>LLONG_MAX-6-(tower&&mn_ep_admission_enabled())||c->generation==LLONG_MAX||!(source=tower?co_tower_observation_source(id,event):sensory_source(id,type,event))||!sensory_request(source,source_request)||!co_situated_identity(source,request,pid,tid)||!(fp=minimus_fp_new())||!co_offer_packet(db,raw,offers,&n,fp)||!read_file(token_path,&token,64)||token.n!=64)goto done;
+  if(tower){
+-  if(strcmp(type,"observation")||sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
++  if(strcmp(type,"observation")||sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,MINIMUS_TOWER_SOURCE_PIN))goto done;
+   sqlite3_finalize(q);q=NULL;
+  }
+  if(sqlite3_prepare_v2(db,"SELECT source_type,key_hex FROM minimus_native_sources WHERE source_id=?1",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,tower?"small-tower":id)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,tower?"world":type)||!(v=col_text(q,1))||strlen(v)!=64||!(secret=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+diff --git a/research/minimus/runtime/sensory_lifecycle.h b/research/minimus/runtime/sensory_lifecycle.h
+index 0014894..fad0b14 100644
+--- a/research/minimus/runtime/sensory_lifecycle.h
++++ b/research/minimus/runtime/sensory_lifecycle.h
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ /* RT-N08: authenticated neutral visual/auditory acquisition.
+  * Provision the source registry in a trusted frozen subject snapshot, then
+  * pin it through the existing custody seal. No runtime source enrollment. */
+@@ -198,7 +199,7 @@ static int sensory_ingress_core(sqlite3 *db,Current *c,const Boundary *b,const c
+      !sensory_id(event)||(strcmp(type,"observation")&&strcmp(type,"action"))||
+      (!strcmp(type,"observation")&&!failed?*world_op!=0:!sensory_id(world_op)))goto done;
+   if(sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch'),json_extract(?1,'$.source')",-1,&q,NULL)!=SQLITE_OK||
+-     !TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,"2e2ffb0658dea77da4b6cece1b783ad236bf30ff"))goto done;
++     !TEXT(1,b->world)||sqlite3_step(q)!=SQLITE_ROW||!eq(q,0,id)||!eq(q,1,MINIMUS_TOWER_SOURCE_PIN))goto done;
+   sqlite3_finalize(q);q=NULL;
+   if(!tsp_ingress_allowed(db,id,type,event))goto done;
+   source=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",id,type,event);
+diff --git a/research/minimus/runtime/test_declaration_ack.c b/research/minimus/runtime/test_declaration_ack.c
+new file mode 100644
+index 0000000..1b131b8
+--- /dev/null
++++ b/research/minimus/runtime/test_declaration_ack.c
+@@ -0,0 +1,53 @@
++#define MINIMUS_CLI_ENTRY minimus_production_main
++#include "lifecycle.c"
++#include <assert.h>
++static void run_sql(sqlite3 *db,const char *s){char *error=NULL;if(sqlite3_exec(db,s,NULL,NULL,&error)!=SQLITE_OK){fprintf(stderr,"%s\n",error);exit(1);}}
++#define SRC "virtual-world:small-tower:epoch:observation:abc"
++#define OBS "virtual-world:small-tower:epoch:observation:def"
++#define LINE "I heard Rosa Brandl say, “Coal by weight, Doctor. The old account needs no ceremony.”"
++static void speech(sqlite3 *db,const char *text){
++ char hash[65],request[71],*sql;size_t o,len,n=strlen(text);MdMove m[MD_MAX_MOVES];
++ hex_digest((const unsigned char*)text,n,hash);assert(sensory_request(SRC,request));
++ assert(md_tower_speech_bounds("Rosa Brandl",(const unsigned char*)text,n,&o,&len)==2);
++ int count=md_segment(text+o,len,m);assert(count==2);
++ sql=sqlite3_mprintf("INSERT INTO memories VALUES('m','e','%q',15,'social',1,0,'lived_runtime_memory','%q','[]');"
++ "INSERT INTO events VALUES('e','%q',15,'social',0,'lived_runtime_memory',json_object('text','%q','actor','Rosa Brandl'));"
++ "INSERT INTO meta VALUES('expression:heard-moves:m',json_object('event_id','e','memory_id','m','source','%q','actor','Rosa Brandl','tick',15,'status','segmented','authority','lexical_only','content_sha256','%q','spans',json_array(json_object('offset',%d,'length',%d,'flags',%d),json_object('offset',%d,'length',%d,'flags',%d))));"
++ "INSERT INTO minimus_native_requests VALUES('%q',14,15);"
++ "INSERT INTO rt10_memory_owned VALUES('m');INSERT INTO rt10_allowed VALUES('m');",SRC,text,SRC,text,SRC,hash,(int)(o+m[0].offset),(int)m[0].length,(int)m[0].flags,(int)(o+m[1].offset),(int)m[1].length,(int)m[1].flags,request);
++ run_sql(db,sql);sqlite3_free(sql);
++}
++static void trial(const char *label,const char *line,const char *change,int expected){
++ sqlite3 *db=NULL;char *mem=NULL;
++ assert(sqlite3_open(":memory:",&db)==SQLITE_OK);
++ run_sql(db,"CREATE TABLE memories(id,source_event_id,source,created_tick,kind,active,external,evidence_class,text,tags_json);"
++ "CREATE TABLE events(id,source,tick,kind,external,evidence_class,payload_json);CREATE TABLE meta(key,value);"
++ "CREATE TABLE policy_decisions(id,tick,trigger,selected_action,state_pressure_json);CREATE TABLE emissions(delivery_key,state,before_tick);"
++ "CREATE TABLE minimus_native_requests(id,prior_tick,final_tick);CREATE TEMP TABLE rt10_memory_owned(id);CREATE TEMP TABLE rt10_allowed(id);"
++ "INSERT INTO memories VALUES('pobs','ep','" OBS "',20,'virtual_world_observation',1,0,'lived_runtime_memory','I see Rosa Brandl here with me.','[]');"
++ "INSERT INTO events VALUES('ep','" OBS "',20,'virtual_world_observation',0,'lived_runtime_memory',json_object('text','I see Rosa Brandl here with me.'));"
++ "INSERT INTO policy_decisions VALUES('p',20,'native_situated_source_choice','converse',json_object('observation_memory_id','pobs','offer_appraisals',json_object('converse',json_object('text','I could speak with Rosa Brandl.'))));"
++ "INSERT INTO rt10_memory_owned VALUES('pobs');INSERT INTO rt10_allowed VALUES('pobs');");
++ speech(db,line);run_sql(db,change);
++ assert(co_declaration_ack(db,"p","epoch",20,12,&mem));printf("%s: %s\n",label,mem?"admitted":"withheld");
++ assert((mem!=NULL)==expected);if(mem)assert(!strcmp(mem,"m"));
++ sqlite3_free(mem);sqlite3_close(db);
++}
++int main(void){
++ trial("exact witnessed declaration",LINE,"",1);
++ trial("unrelated declaration","I heard Rosa Brandl say, “The roses are yellow. The account is closed.”","",0);
++ trial("question","I heard Rosa Brandl say, “Coal by weight, Doctor? The old account needs no ceremony.”","",0);
++ trial("wrong recipient",LINE,"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.offer_appraisals.converse.text','I could speak with Henry Frankenstein.');",0);
++ trial("absent speaker",LINE,"UPDATE memories SET text='I see Henry Frankenstein here with me.' WHERE id='pobs';UPDATE events SET payload_json=json_object('text','I see Henry Frankenstein here with me.') WHERE id='ep';",0);
++ trial("not owned",LINE,"DELETE FROM rt10_memory_owned WHERE id='m';",0);
++ trial("conflict loser",LINE,"DELETE FROM rt10_allowed WHERE id='m';",0);
++ trial("private",LINE,"UPDATE memories SET tags_json='[\"protected\"]' WHERE id='m';",0);
++ trial("stale",LINE,"UPDATE memories SET created_tick=10 WHERE id='m';UPDATE events SET tick=10 WHERE id='e';UPDATE meta SET value=json_set(value,'$.tick',10);",0);
++ trial("unsealed source",LINE,"DELETE FROM minimus_native_requests;",0);
++ trial("tampered lexical digest",LINE,"UPDATE meta SET value=json_set(value,'$.content_sha256','wrong');",0);
++ trial("tampered span",LINE,"UPDATE meta SET value=json_set(value,'$.spans[1].length',2);",0);
++ trial("different source",LINE,"UPDATE memories SET source='virtual-world:small-tower:other:observation:abc' WHERE id='m';",0);
++ trial("already acknowledged",LINE,"INSERT INTO emissions VALUES('prior','acknowledged',14);INSERT INTO meta VALUES('expression:tower-intent:prior',json_object('intent','declaration_ack','status','resolved','delivery_key','prior','declaration_memory_id','m'));",0);
++ trial("newer speech supersedes",LINE,"INSERT INTO memories VALUES('new','new-e','virtual-world:small-tower:epoch:observation:new',17,'social',1,0,'lived_runtime_memory','I hear Henry say: Another subject.','[]');INSERT INTO events VALUES('new-e','virtual-world:small-tower:epoch:observation:new',17,'social',0,'lived_runtime_memory',json_object('text','I hear Henry say: Another subject.','actor','Henry'));INSERT INTO meta VALUES('expression:heard-moves:new','{}');",0);
++ puts("15 native declaration admission checks passed");return 0;
++}
+diff --git a/research/minimus/runtime/test_prospective_lifecycle.c b/research/minimus/runtime/test_prospective_lifecycle.c
+index 7a205be..943b4e6 100644
+--- a/research/minimus/runtime/test_prospective_lifecycle.c
++++ b/research/minimus/runtime/test_prospective_lifecycle.c
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ /* Native participant integration on controlled canonical-shaped SQLite rows.
+  * No provider, HMAC admission, neural step or full sealed-cartridge claim. */
+ #define MINIMUS_CLI_ENTRY minimus_production_main
+@@ -46,7 +47,7 @@ static void fixture(sqlite3 *db){
+         "CREATE TABLE events(id TEXT PRIMARY KEY,source TEXT,tick INTEGER,kind TEXT,external INTEGER,evidence_class TEXT,payload_json TEXT);"
+         "CREATE TABLE thoughts(id TEXT PRIMARY KEY,tick INTEGER,text TEXT,trigger TEXT,generated_by TEXT,source_record_ids_json TEXT,action_tendencies_json TEXT);"
+         "INSERT INTO meta VALUES('tick','100'),('state_version','0'),('" HEAD "','{\"sequence\":0,\"sha256\":null}'),"
+-        "('small-tower:world-binding-v1','{\"epoch\":\"epoch\",\"source\":\"2e2ffb0658dea77da4b6cece1b783ad236bf30ff\"}');");
++        "('small-tower:world-binding-v1','{\"epoch\":\"epoch\",\"source\":\"" MINIMUS_TOWER_SOURCE_PIN "\"}');");
+ }
+ static void episode(sqlite3 *db,int id,int tick,int kept){
+  char *statement;const char *status=kept?"kept":"broken",*kind=kept?"action":"observation",*text=kept?TEST_DONE:TEST_FAILED;
+diff --git a/research/minimus/runtime/tower_host_status.h b/research/minimus/runtime/tower_host_status.h
+index 33e83e9..4544357 100644
+--- a/research/minimus/runtime/tower_host_status.h
++++ b/research/minimus/runtime/tower_host_status.h
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ #ifndef MINIMUS_TOWER_HOST_STATUS_H
+ #define MINIMUS_TOWER_HOST_STATUS_H
+ /* Read only, checked inside the sealed canonical transaction. Exposes the
+@@ -7,7 +8,7 @@ static int co_tower_status(sqlite3 *db,const Boundary *b,const char *epoch){
+  sqlite3_stmt *q=NULL;char *prefix=NULL,*result=NULL;const char *v;int ok=0;
+  if(!b->world||!*b->world||!sensory_id(epoch)||strlen(epoch)>63)goto done;
+  prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);
+- if(!prefix||sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch')=?2 AND json_extract(?1,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||!TEXT(2,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1)goto done;
++ if(!prefix||sqlite3_prepare_v2(db,"SELECT json_extract(?1,'$.epoch')=?2 AND json_extract(?1,'$.source')='" MINIMUS_TOWER_SOURCE_PIN "'",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||!TEXT(2,epoch)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1)goto done;
+  sqlite3_finalize(q);q=NULL;
+  if(sqlite3_prepare_v2(db,"WITH pending AS (SELECT p.id pid,p.selected_action choice,json_extract(p.state_pressure_json,'$.tower_revision') revision,coalesce(json_extract(p.state_pressure_json,'$.tower_dispatch_steps'),1000) dispatch_steps,c.id commitment_id FROM commitments c JOIN policy_decisions p ON c.source='telos:native:tower:'||p.id AND c.id='telos_tower_'||p.id WHERE c.status IN ('open','overdue') AND p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64), seen AS (SELECT substr(source,length(?1)+1) receipt FROM memories WHERE active=1 AND external=0 AND evidence_class='lived_runtime_memory' AND substr(source,1,length(?1))=?1) SELECT json_object('scope','sealed_tower_host_status','pending',json((SELECT json_object('policy',pid,'choice',choice,'revision',revision,'commitment_id',commitment_id,'dispatch_steps',dispatch_steps) FROM pending)),'seen',json((SELECT json_group_array(receipt) FROM (SELECT receipt FROM seen LIMIT 4096))),'seen_truncated',json(CASE WHEN (SELECT count(*) FROM seen)>4096 THEN 'true' ELSE 'false' END)),(SELECT count(*) FROM pending),(SELECT count(*) FROM seen),(SELECT count(*) FROM commitments WHERE status IN ('open','overdue') AND substr(source,1,length('telos:native:tower:'))='telos:native:tower:')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,1)>1||sqlite3_column_int(q,1)!=sqlite3_column_int(q,3)||!(v=col_text(q,0))||!(result=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  sqlite3_finalize(q);q=NULL;if(!EXEC("COMMIT"))goto done;
+diff --git a/research/minimus/runtime/tower_phanta_request.c b/research/minimus/runtime/tower_phanta_request.c
+index 77cfe03..cee7ac9 100644
+--- a/research/minimus/runtime/tower_phanta_request.c
++++ b/research/minimus/runtime/tower_phanta_request.c
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ /* Prepare the original Phantasmagorium request from a verified source and
+  * canonical memory. Read only. Caller owns source authentication, protected
+  * history validation, donor envelope validation and SHA256(source).
+@@ -33,7 +34,7 @@ int tower_phanta_request(sqlite3 *db,const char *epoch,const char *event,const c
+  if(!prefix)goto done;
+  source=sqlite3_mprintf("%saction:%s",prefix,event);obs=sqlite3_mprintf("%sobservation:",prefix);
+  if(!source||!obs)goto done;
+- if(sqlite3_prepare_v2(db,"SELECT created_tick FROM memories WHERE id=?1 AND active=1 AND external=0 AND evidence_class='lived_runtime_memory' AND source=?2 AND text=?3 AND source_event_id IS NOT NULL AND source_event_id<>'' AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1' AND json_extract(value,'$.epoch')=?4 AND json_extract(value,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff') AND json_type(?5)='object'",-1,&q,NULL)!=SQLITE_OK||
++ if(sqlite3_prepare_v2(db,"SELECT created_tick FROM memories WHERE id=?1 AND active=1 AND external=0 AND evidence_class='lived_runtime_memory' AND source=?2 AND text=?3 AND source_event_id IS NOT NULL AND source_event_id<>'' AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1' AND json_extract(value,'$.epoch')=?4 AND json_extract(value,'$.source')='" MINIMUS_TOWER_SOURCE_PIN "') AND json_type(?5)='object'",-1,&q,NULL)!=SQLITE_OK||
+  sqlite3_bind_text(q,1,mid,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,2,source,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
+  sqlite3_bind_text(q,3,text,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_bind_text(q,4,epoch,-1,SQLITE_TRANSIENT)!=SQLITE_OK||
+  sqlite3_bind_text(q,5,files_json,-1,SQLITE_TRANSIENT)!=SQLITE_OK||sqlite3_step(q)!=SQLITE_ROW)goto done;
+diff --git a/research/minimus/runtime/tower_provider/source-manifest.json b/research/minimus/runtime/tower_provider/source-manifest.json
+index 2c99576..29a69d4 100644
+--- a/research/minimus/runtime/tower_provider/source-manifest.json
++++ b/research/minimus/runtime/tower_provider/source-manifest.json
+@@ -1,6 +1,6 @@
+ {
+   "repository": "Azimn/Septimus---Web-Sim",
+-  "commit": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
++  "commit": "5303d93023c402c3107c55483bd5dc56ada7ec07",
+   "files": {
+     "canon/Pretorius_v12_450_Events_Complete.jsonl": "718dcc2d5ba4feccdef1690d447edfcebaa9bfb5",
+     "identity.json": "239d876a44bd0b641698b867d938d0489615d6ed",
+@@ -9,7 +9,7 @@
+     "src/commitments.js": "11f3784aaccd4d27cda772e8dae50bc9320ebeea",
+     "src/diary.js": "20af0d92e9bcb55c958e59edf0593baf5d0180b5",
+     "src/doctor_world_cli.js": "1f503866d277d5efcf292eff0aa91c3dcbfbef5c",
+-    "src/doctor_world_port.js": "fe9a3d12f98bde0b0f333c65191573999c065b56",
++    "src/doctor_world_port.js": "b721e436861eb68dce660e99c036d5736b5b4ec2",
+     "src/economy.js": "e48e1e8c12015b752622fe8927357cef45db7947",
+     "src/engine.js": "b9f15e0aba06b0ac440c4765a315c17527d56e91",
+     "src/history.js": "16a3b9983d614a5c54f80f99c5a6ffc53d935374",
+diff --git a/research/minimus/runtime/tower_provider/tower_read_provider.js b/research/minimus/runtime/tower_provider/tower_read_provider.js
+index 10cf4ff..8fb6396 100644
+--- a/research/minimus/runtime/tower_provider/tower_read_provider.js
++++ b/research/minimus/runtime/tower_provider/tower_read_provider.js
+@@ -5,9 +5,9 @@ const fs=require('node:fs'), path=require('node:path'), crypto=require('node:cry
+ const {spawnSync}=require('node:child_process');
+ const {isDeepStrictEqual}=require('node:util');
+ const {childStdio}=require('./tower_host_guard');
+-const PIN='2e2ffb0658dea77da4b6cece1b783ad236bf30ff';
+-const MANIFEST='2c995769410fb0f84955e20066d7526d20ca4310';
+-const EPOCH=/^[a-zA-Z0-9_-]{1,63}$/;
++const PIN='5303d93023c402c3107c55483bd5dc56ada7ec07';
++const MANIFEST='29a69d477c8ef92095fb31f58b59765d008d2046';
++const EPOCH=/^hunger-v2-[a-zA-Z0-9_-]{1,53}$/;
+ const HEX=/^[a-f0-9]{64}$/;
+ const MAX=16_000_000;
+ const MAP=Object.freeze({
+diff --git a/research/minimus/runtime/tower_provider/tower_sign_receipt.js b/research/minimus/runtime/tower_provider/tower_sign_receipt.js
+index d6e8b35..f46dfd2 100644
+--- a/research/minimus/runtime/tower_provider/tower_sign_receipt.js
++++ b/research/minimus/runtime/tower_provider/tower_sign_receipt.js
+@@ -95,7 +95,7 @@ function fullBodyBand(snapshot,receipt){
+  if(!Array.isArray(lines)||!lines.length||lines.join(' ')!==receipt.first_person||
+     receipt.event_id!==snapshot.revision.slice(0,48))return null;
+  const meanings=new Map([
+- ['I am painfully hungry.','hunger'],['I could do with something to eat.','hunger'],
++ ['I am not hungry.','hunger'],['I am painfully hungry.','hunger'],['I could do with something to eat.','hunger'],
+  ['I feel worn out and find it hard to concentrate.','fatigue'],['I am getting tired.','fatigue'],
+  ['I feel uncomfortable.','comfort'],['I find the solitude wearing.','affiliation'],
+  ['I long for something to occupy my mind.','stimulation']]);
+diff --git a/research/minimus/runtime/tower_source_pin.h b/research/minimus/runtime/tower_source_pin.h
+new file mode 100644
+index 0000000..e6db6e0
+--- /dev/null
++++ b/research/minimus/runtime/tower_source_pin.h
+@@ -0,0 +1,8 @@
++#ifndef MINIMUS_TOWER_SOURCE_PIN_H
++#define MINIMUS_TOWER_SOURCE_PIN_H
++#ifdef MINIMUS_EXPERIMENTAL_HUNGER_PROVIDER
++#define MINIMUS_TOWER_SOURCE_PIN "5303d93023c402c3107c55483bd5dc56ada7ec07"
++#else
++#define MINIMUS_TOWER_SOURCE_PIN "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
++#endif
++#endif
+diff --git a/research/minimus/runtime/tower_source_progress.h b/research/minimus/runtime/tower_source_progress.h
+index 1b2e352..09aa83c 100644
+--- a/research/minimus/runtime/tower_source_progress.h
++++ b/research/minimus/runtime/tower_source_progress.h
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ #ifndef MINIMUS_TOWER_SOURCE_PROGRESS_H
+ #define MINIMUS_TOWER_SOURCE_PROGRESS_H
+ /* Transport progress belongs to the same sealed cartridge as its receipts.
+@@ -58,7 +59,7 @@ static int tsp_world(sqlite3 *db,const Boundary *b,const char *epoch){
+  if(!b->world||!*b->world||!sensory_id(epoch)||strlen(epoch)>63)return 0;
+  if(sqlite3_prepare_v2(db,
+    "SELECT json_extract(?1,'$.epoch')=?2 AND "
+-   "json_extract(?1,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff'",
++   "json_extract(?1,'$.source')='" MINIMUS_TOWER_SOURCE_PIN "'",
+    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,b->world)||!TEXT(2,epoch)||
+    sqlite3_step(q)!=SQLITE_ROW||sqlite3_column_int(q,0)!=1)goto done;
+  ok=sqlite3_step(q)==SQLITE_DONE;
+diff --git a/research/minimus/runtime/tower_telos_native.c b/research/minimus/runtime/tower_telos_native.c
+index bf3e0b4..59258ed 100644
+--- a/research/minimus/runtime/tower_telos_native.c
++++ b/research/minimus/runtime/tower_telos_native.c
+@@ -1,3 +1,4 @@
++#include "tower_source_pin.h"
+ /* Native immediate Tower Telos transaction participant.
+  * Caller must verify original provider event, canonical custody and subject
+  * history before entry. Never an externally callable motor grant.
+@@ -65,7 +66,7 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
+  if(step!=SQLITE_ROW||!tt_eq(q,0,source)||!(v=tt_text(q,1))||!(action=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  CLEAR;
+  if(strcmp(op,!strncmp(action,"move_",5)?"doctor_move":action))goto done;
+- if(!PREP("SELECT m.source_event_id FROM memories m JOIN meta b ON b.key='small-tower:world-binding-v1' WHERE m.id=?1 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.source=?2 AND m.text=?3 AND json_extract(b.value,'$.epoch')=?4 AND json_extract(b.value,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff' AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?5 AS TEXT))")||!B(1,memory_id)||!B(2,expected)||!B(3,text)||!B(4,epoch)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!*v||!(mem_event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
++ if(!PREP("SELECT m.source_event_id FROM memories m JOIN meta b ON b.key='small-tower:world-binding-v1' WHERE m.id=?1 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.source=?2 AND m.text=?3 AND json_extract(b.value,'$.epoch')=?4 AND json_extract(b.value,'$.source')='" MINIMUS_TOWER_SOURCE_PIN "' AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?5 AS TEXT))")||!B(1,memory_id)||!B(2,expected)||!B(3,text)||!B(4,epoch)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!*v||!(mem_event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+  CLEAR;
+  if(!PREP("SELECT json_object('commitment_id',?1,'origin_policy_id',?2,'status',?3,'source_memory_id',?4,'source_event_id',?5)")||!B(1,rid)||!B(2,pid)||!B(3,status)||!B(4,memory_id)||!B(5,mem_event)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!(result=sqlite3_mprintf("%s",v)))goto done;
+  CLEAR;

@@ -1,0 +1,261 @@
+{
+  "integrity": [
+    "ok"
+  ],
+  "memories": [
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:db9bca1d281d9f59324c695ffebb6112c8eb759952b22f03",
+      "I am in my bedchamber. I can see Bed. I could do with something to eat. I can make my way to my library."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L4-844f5231b1e393f6c4329b5e4f6a7c8d",
+      "I reached the adjoining room."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:0efd96348d3fe2cf37026b7633158a07967437245083ebd7",
+      "I am in my library. I can see Historical folios. I can see Private notebook. I could do with something to eat. I can make my way to my bedchamber. I can make my way to my kitchen and hearth. I can make my way to my laboratory."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L8-88a9243ee38ea27dac973a659d058eb0",
+      "I reached the adjoining room."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:54c10d69de91d4be42af5c7f1fec09467482102f2da405f5",
+      "I am in my kitchen and hearth. I can see Hearth. I can see Kettle. I can see Stores shelf. I can see Stove. I could do with something to eat. I can make my way to my library. I can make my way to my garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L12-8585beedc80ebb366001274cb9704102",
+      "I ate from the fresh provisions."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:ad7793aad70bac46314dae1299d20d86ac2f0d7b372fd1e0",
+      "I am in my kitchen and hearth. I can see Hearth. I can see Kettle. I can see Stores shelf. I can see Stove. I am not hungry. I can make my way to my library. I can make my way to my garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L15-9b78c9163eb8f8b3f84bf3b450373d4b",
+      "I reached the adjoining room."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:aedc03db95b9a848e4e7d16b637b8633bcbddea7fd8b4573",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L18-9039978181223e1b9a89a91aaa654de2",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:ed21acb2729703bf5cc2ccd169acd934760a4880c25c172f",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L20-38fd6966e437d63f6d3987c32027c838",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:d179e567abc235f6ccc84ed05098d7165cd7d375c1796be2",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L22-0eb863baee5787c7ec75b32df9bb99d0",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:db7393a3ffe5ffdfdc67018a72d5e2288dbd0ddfebcfcad9",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L24-5aa842b89e3b09252960c4fa049f28ed",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:c4fb6d57db6538eef730dfe5608d0ffc37ebc816e19a5c7a",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L28-99d3e33734b57b418cd7635aa780e99d",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:850283cd7f0e0c7ada03eb5804cd996a53b6f442b6656d68",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L30-3a42e4e1e6d4c62358f610a4e25e71e6",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:b2aa4dbfc7d06c924c4c42fe9306130542c89fbd64a48264",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L32-af4526c45e356ae046936ef62b2906f4",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:8a47610d1f2ae6c2e22e11ed74a36ab396e1ae24c3f257df",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L34-5f91dbdc459287e84dab92f3b4fb8c19",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:91823a77431e7f24eb26472ddc9863758bfd77773965e33b",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L36-65cefaac4534268f98b563652d057f47",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:faaa846c5fd993c8b35d9b8e1ed41e08451e6531a6d3675f",
+      "I am in my garden path. I can see Garden path. I can see Garden plot. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L43-60bfbee69ba710f6b65ca9a591d14eb3",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:3a50120e520820b880da7ea39f8064fa570703fcd4345f16",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L45-69388df0fa85bc31687b38aedf3dfb98",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:5d0070cb96240ea113f2099b3f55014be9ff09bbc23cf9b0",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L47-a24981847d5c9c3f669c05b11cc8611c",
+      "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d"
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L48-efddf40285c2411f73cc14fa068cd045",
+      "I spoke with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L49-8ca9be318b19f9bbb68398c42800b400",
+      "I exchanged a few words with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:4042f4bde39346534ede536489d045226222b549cd0f991d",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L51-262755c7822d9b55b7de002da2a80068",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:155fa2a89b4c93eb13a2be0446a09ddc8a2466a2a7b72523",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L53-b3f11dbf27bbcceec8fb894e59f3feab",
+      "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d"
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L54-88c756ca5dd622314bc1ea89f82e11e9",
+      "I spoke with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L55-bd908e0175514b1a6a19030ba780a4a1",
+      "I exchanged a few words with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:64a17dd6b9897e07bf8a3e145b6551bbb2d3e6fdfa019087",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L57-0211ea5bc57d012a2adfe9a0544ef852",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:706f4a932f77da4bb97c42b3d8a0a8ec2ffc2c0f00d52792",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L59-61f164b2b270996649b422363da24e96",
+      "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d"
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L60-a3b0bc40c828200ef86f99254dc7c1aa",
+      "I spoke with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L61-efe9698af0c0f3c6c5f090a9212dc9f0",
+      "I exchanged a few words with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:337b424e6d2f93bd9596f18903b5ddb3e4cf68ea5389f4b3",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L63-2dc933a236a27c08404b1e41859fada1",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:937c0731fb0b51c55aefaa4cb1c31746b8c6d73ad8b986ca",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I am not hungry. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L65-bafeea386329b7926df0818b6aeaa5a0",
+      "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d"
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L66-20119f7ad8890cd358b2ad35c53db065",
+      "I spoke with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L67-74f850b6a811359a9315bc320b404f7e",
+      "I exchanged a few words with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:ec333ff519d11e82e0a1e8142eed8ca11218d26d17f47117",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L69-37584c9c73bcab7f36d22615239553ed",
+      "I walked along the garden path."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:31444e2c063798dc36ef083d1426cb09f51d884c35e1efe6",
+      "I am in my garden path. I can see The visiting caller. I can see Garden path. I can see Garden plot. I see Rosa Brandl here with me. I can make my way to my kitchen and hearth."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L71-bba0009bfd385f1c5ba6bde8e069b1ec",
+      "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d"
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:observation:L72-71ef5ba99297f193a3b13f85ce7eb603",
+      "I spoke with Rosa Brandl."
+    ],
+    [
+      "virtual-world:small-tower:hunger-v2-declaration:action:L75-6b0a21329f558224340318390d665580",
+      "I exchanged a few words with Rosa Brandl."
+    ]
+  ],
+  "transcripts": [
+    {
+      "file": "policy_1b340817cceaaa1f370183f69f7c1f80.txt",
+      "text": "Good day. I am glad to have another opportunity to talk."
+    },
+    {
+      "file": "policy_38325e40f6011c37fd3c70e65758f3ba.txt",
+      "text": "Good day. I am glad to have another opportunity to talk."
+    },
+    {
+      "file": "policy_e778d84fcdaa59e720939570e6a3ba1f.txt",
+      "text": "On the subject of coal, I have nothing further to add."
+    },
+    {
+      "file": "policy_b9dde4b159759d95a751052f7a6a7959.txt",
+      "text": "You have made your terms plain. Coal by weight, and no ceremony."
+    },
+    {
+      "file": "policy_391defc420b479f0db78da8ee193f30e.txt",
+      "text": "Good day. What brings you to the tower today?"
+    }
+  ]
+}

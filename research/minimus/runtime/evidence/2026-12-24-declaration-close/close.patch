@@ -1,0 +1,87 @@
+--- a/research/minimus/runtime/certified_situated.h
++++ b/research/minimus/runtime/certified_situated.h
+@@ -183,7 +183,7 @@
+  * not acceptance of a price, a transaction, or truth of the statement.
+  * One acknowledgment per short recent exchange; do not echo indefinitely. */
+ #ifdef MINIMUS_EXPERIMENTAL_DECLARATION_ACK
+-static int co_declaration_ack(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,char **memory){
++static int co_declaration_candidate(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,int repeat,char **memory){
+  sqlite3_stmt *q=NULL,*r=NULL;int rc,ok=0,transport;const char *actor,*source,*digest,*id;const unsigned char *raw;
+  char hash[65],request[71],*prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch);
+  size_t n,o,len;MdMove moves[MD_MAX_MOVES];
+@@ -213,12 +213,12 @@
+  "AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text')='I could speak with '||l.actor||'.' "
+  "AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
+  "AND NOT EXISTS(SELECT 1 FROM json_each(present.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
+- "AND NOT EXISTS(SELECT 1 FROM main.meta a JOIN main.emissions x ON x.delivery_key=json_extract(a.value,'$.delivery_key') "
++ "AND (?5 OR NOT EXISTS(SELECT 1 FROM main.meta a JOIN main.emissions x ON x.delivery_key=json_extract(a.value,'$.delivery_key') "
+  "JOIN main.memories hm ON hm.id=json_extract(a.value,'$.declaration_memory_id') JOIN main.events he ON he.id=hm.source_event_id "
+  "WHERE a.key LIKE 'expression:tower-intent:%' AND json_extract(a.value,'$.intent')='declaration_ack' "
+  "AND json_extract(a.value,'$.status')='resolved' AND x.state='acknowledged' AND x.before_tick>=?2-32 "
+- "AND hm.text=m.text AND json_extract(he.payload_json,'$.actor')=l.actor)",
+- -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||!TEXT(4,prefix))goto done;
++ "AND hm.text=m.text AND json_extract(he.payload_json,'$.actor')=l.actor))",
++ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||!INT(3,last_public)||!TEXT(4,prefix)||!INT(5,repeat))goto done;
+  rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}if(rc!=SQLITE_ROW)goto done;
+  id=col_text(q,0);raw=sqlite3_column_text(q,1);n=(size_t)sqlite3_column_bytes(q,1);source=col_text(q,2);actor=col_text(q,3);digest=col_text(q,4);
+  if(!id||!raw||!source||!actor||!digest||!sensory_actor(actor)||!n||n>MD_MAX_BYTES)goto no_match;
+@@ -235,6 +235,46 @@
+  no_match:ok=sqlite3_step(q)==SQLITE_DONE;
+  done:sqlite3_finalize(q);sqlite3_finalize(r);sqlite3_free(prefix);return ok;
+ }
++/* One closure only after the immediately preceding public acknowledgment,
++ * with actual written self-hearing and same current, newly witnessed speech.
++ * Reuse declaration admission; never treat repeated words as a new fact. */
++static int co_declaration_ack(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,char **memory){
++ return co_declaration_candidate(db,policy,epoch,wake,last_public,0,memory);
++}
++#ifdef MINIMUS_EXPERIMENTAL_DECLARATION_CLOSE
++static int co_declaration_close(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 last_public,char **memory){
++ sqlite3_stmt *q=NULL;char *candidate=NULL,*prefix=NULL;int rc,ok=0;
++ *memory=NULL;
++ if(!co_declaration_candidate(db,policy,epoch,wake,last_public,1,&candidate))goto done;
++ if(!candidate){ok=1;goto done;}
++ prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch);
++ if(!prefix||sqlite3_prepare_v2(db,
++ "SELECT 1 FROM main.meta a JOIN main.emissions x ON x.delivery_key=json_extract(a.value,'$.delivery_key') "
++ "JOIN main.memories hm ON hm.id=json_extract(a.value,'$.declaration_memory_id') JOIN main.events he ON he.id=hm.source_event_id "
++ "JOIN temp.rt10_memory_owned ho ON ho.id=hm.id JOIN temp.rt10_allowed ha ON ha.id=hm.id "
++ "JOIN main.memories now ON now.id=?1 JOIN main.events ne ON ne.id=now.source_event_id "
++ "JOIN main.memories heard ON heard.source='local-emission:'||x.delivery_key JOIN temp.rt10_memory_owned o ON o.id=heard.id "
++ "JOIN main.events e ON e.id=heard.source_event_id JOIN main.minimus_native_requests r ON r.id='tower-expression:'||substr(x.delivery_key,length('tower-conversation:')+1) "
++ "WHERE a.key LIKE 'expression:tower-intent:%' AND json_extract(a.value,'$.intent')='declaration_ack' "
++ "AND json_extract(a.value,'$.status')='resolved' AND x.state='acknowledged' AND x.sink_id='local-written-transcript' "
++ "AND x.content='You have made your terms plain. Coal by weight, and no ceremony.' "
++ "AND x.before_tick+1=?2 AND x.before_tick>=?3-16 "
++ "AND json_extract(a.value,'$.content_sha256')=x.content_sha256 "
++ "AND hm.active=1 AND hm.external=0 AND he.external=0 AND hm.kind='social' AND he.kind=hm.kind "
++ "AND hm.evidence_class='lived_runtime_memory' AND he.evidence_class=hm.evidence_class AND he.source=hm.source "
++ "AND he.tick=hm.created_tick AND hm.created_tick<x.before_tick AND json_extract(he.payload_json,'$.text')=hm.text "
++ "AND substr(hm.source,1,length(?4))=?4 AND hm.text=now.text AND json_extract(he.payload_json,'$.actor')=json_extract(ne.payload_json,'$.actor') "
++ "AND NOT EXISTS(SELECT 1 FROM json_each(hm.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
++ "AND heard.active=1 AND heard.external=0 AND heard.kind='confirmed_written_utterance' AND heard.evidence_class='lived_runtime_memory' "
++ "AND heard.created_tick=?2 AND heard.text=?5||x.content||?6 AND e.tick=heard.created_tick AND e.kind=heard.kind "
++ "AND e.source=heard.source AND e.external=0 AND e.evidence_class=heard.evidence_class AND json_extract(e.payload_json,'$.text')=heard.text "
++ "AND r.prior_tick=x.before_neural_tick AND r.final_tick=x.before_neural_tick+1",
++ -1,&q,NULL)!=SQLITE_OK||!TEXT(1,candidate)||!INT(2,last_public)||!INT(3,wake)||!TEXT(4,prefix)||!TEXT(5,hearing_prefix)||!TEXT(6,hearing_end))goto done;
++ rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}if(rc!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE)goto done;
++ *memory=candidate;candidate=NULL;ok=1;
++ done:sqlite3_free(candidate);sqlite3_free(prefix);sqlite3_finalize(q);return ok;
++}
++#endif
+ #endif
+ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const char *epoch,sqlite3_int64 wake,sqlite3_int64 neural){
+  sqlite3_stmt *q=NULL;char key[100],hash[65];int k,ok=0,exists,asked=0;
+@@ -288,6 +328,12 @@
+  if(asked&&!strcmp(intent,"greeting")&&last_public<wake){
+   if(!co_declaration_ack(db,policy,epoch,wake,last_public,&declaration))goto done;
+   if(declaration){intent="declaration_ack";text="You have made your terms plain. Coal by weight, and no ceremony.";}
++#ifdef MINIMUS_EXPERIMENTAL_DECLARATION_CLOSE
++  else {
++   if(!co_declaration_close(db,policy,epoch,wake,last_public,&declaration))goto done;
++   if(declaration){intent="declaration_close";text="On the subject of coal, I have nothing further to add.";}
++  }
++#endif
+  }
+ #endif
+  k=snprintf(key,sizeof key,"tower-conversation:%s",policy);

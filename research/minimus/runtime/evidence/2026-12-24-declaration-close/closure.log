@@ -1,0 +1,28 @@
+exact witnessed declaration: admitted
+unrelated declaration: withheld
+question: withheld
+wrong recipient: withheld
+absent speaker: withheld
+not owned: withheld
+conflict loser: withheld
+private: withheld
+stale: withheld
+unsealed source: withheld
+tampered lexical digest: withheld
+tampered span: withheld
+different source: withheld
+already acknowledged: withheld
+newer speech supersedes: withheld
+15 native declaration admission checks passed
+exact repeated statement after verified acknowledgment: admitted
+not delivered: withheld
+not same speaker: withheld
+different prior topic: withheld
+missing prior self hearing: withheld
+missing prior receipt: withheld
+closed intent: withheld
+private previous statement: withheld
+stale prior delivery: withheld
+current source not owned: withheld
+current source unrelated: withheld
+11 native closure admission checks passed
