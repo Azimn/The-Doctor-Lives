@@ -1,0 +1,275 @@
+{
+  "old": {
+    "choices": [
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_garden",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse"
+    ],
+    "deliveries": [
+      {
+        "key": "tower-conversation:policy_391defc420b479f0db78da8ee193f30e",
+        "text": "Good day. What brings you to the tower today?",
+        "tick": 31,
+        "digest": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_b9dde4b159759d95a751052f7a6a7959",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 38,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_e778d84fcdaa59e720939570e6a3ba1f",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 45,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_38325e40f6011c37fd3c70e65758f3ba",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 52,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_1b340817cceaaa1f370183f69f7c1f80",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 59,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      }
+    ],
+    "actual_visitor_utterances": [
+      {
+        "id": "L47",
+        "sequence": 47,
+        "sha256": "a24981847d5c9c3f669c05b11cc8611c4167a5b6a6a3a5fb575b87f6794d0932",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L53",
+        "sequence": 53,
+        "sha256": "b3f11dbf27bbcceec8fb894e59f3feab3ebd116b5b38a06e5d7e5463980b7610",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L59",
+        "sequence": 59,
+        "sha256": "61f164b2b270996649b422363da24e961ad26eff85d930642d2b6573b3c8dc9d",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L65",
+        "sequence": 65,
+        "sha256": "bafeea386329b7926df0818b6aeaa5a01bd199802e994aa16f03a4661d6d7c0c",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L71",
+        "sequence": 71,
+        "sha256": "bba0009bfd385f1c5ba6bde8e069b1ec102dcfe1715dfd2bc763d941811afe8d",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      }
+    ],
+    "terminal_cycles": 24
+  },
+  "new": {
+    "choices": [
+      "move_library",
+      "move_kitchen",
+      "eat",
+      "move_garden",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse",
+      "walk",
+      "converse"
+    ],
+    "deliveries": [
+      {
+        "key": "tower-conversation:policy_391defc420b479f0db78da8ee193f30e",
+        "text": "Good day. What brings you to the tower today?",
+        "tick": 31,
+        "digest": "c6b72b647b53dd513b08848e4e0dbcaa22d3c30a9836cb5d478cacf680f8772a",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_b9dde4b159759d95a751052f7a6a7959",
+        "text": "You have made your terms plain. Coal by weight, and no ceremony.",
+        "tick": 38,
+        "digest": "9765afc6430bc3468817541c8f13881196aa4dfa1f7027ebed8a4367eb652d18",
+        "source_memory": "mem_ee3fb77f213f942c45c6902d17f2cbf3",
+        "heard": [
+          "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+          33,
+          "virtual-world:small-tower:hunger-v2-declaration:observation:L47-a24981847d5c9c3f669c05b11cc8611c"
+        ]
+      },
+      {
+        "key": "tower-conversation:policy_e778d84fcdaa59e720939570e6a3ba1f",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 45,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_38325e40f6011c37fd3c70e65758f3ba",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 52,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      },
+      {
+        "key": "tower-conversation:policy_1b340817cceaaa1f370183f69f7c1f80",
+        "text": "Good day. I am glad to have another opportunity to talk.",
+        "tick": 59,
+        "digest": "3448bf08e9eee8aa7c6ec894d91b19a8e2d94452c7dccd85627847400ae6143c",
+        "source_memory": null,
+        "heard": null
+      }
+    ],
+    "actual_visitor_utterances": [
+      {
+        "id": "L47",
+        "sequence": 47,
+        "sha256": "a24981847d5c9c3f669c05b11cc8611c4167a5b6a6a3a5fb575b87f6794d0932",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L53",
+        "sequence": 53,
+        "sha256": "b3f11dbf27bbcceec8fb894e59f3feab3ebd116b5b38a06e5d7e5463980b7610",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L59",
+        "sequence": 59,
+        "sha256": "61f164b2b270996649b422363da24e961ad26eff85d930642d2b6573b3c8dc9d",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L65",
+        "sequence": 65,
+        "sha256": "bafeea386329b7926df0818b6aeaa5a01bd199802e994aa16f03a4661d6d7c0c",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      },
+      {
+        "id": "L71",
+        "sequence": 71,
+        "sha256": "bba0009bfd385f1c5ba6bde8e069b1ec102dcfe1715dfd2bc763d941811afe8d",
+        "text": "I heard Rosa Brandl say, \u201cCoal by weight, Doctor. The old account needs no ceremony.\u201d",
+        "kind": "visitor_conversation",
+        "operation": null,
+        "actor": "Rosa Brandl",
+        "socialKind": null,
+        "epistemic": "witnessed_experience",
+        "policyRef": null
+      }
+    ],
+    "terminal_cycles": 24
+  },
+  "matched_choices": 24,
+  "baseline_acknowledgments": 0,
+  "candidate_acknowledgments": 1
+}
