@@ -1,0 +1,46 @@
+"""Run one outstanding experiment from a sparse checkout. No network or database."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
+         "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
+CASES = ("temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+
+
+def run(case):
+    if case not in CASES:
+        raise ValueError(case)
+    host = (ROOT / FILES[-1]).read_text()
+    for marker in ("floors[]={.05,.20,.20},caps[]={.12,.10,.10}",
+                   "old->detail[k][1]<=.35", "t->detail[k][i]=1.",
+                   "context[axis],.35,1,1,cause,axis"):
+        if marker not in host:
+            raise RuntimeError("Revalidate the probe against changed host code: " + marker)
+    cc = os.environ.get("CC", "cc")
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = str(Path(tmp) / "probe")
+        subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                        "-pedantic", "-ffp-contract=off", "-fno-fast-math",
+                        str(HERE / "probe.c"), "-lm", "-o", exe], check=True)
+        result = json.loads(subprocess.check_output([exe, case], text=True))
+    return dict(case=case, result=result,
+                compiler=subprocess.check_output([cc, "--version"], text=True).splitlines()[0],
+                sources={p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in FILES},
+                scope="isolated native controls only")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        raise SystemExit("usage: python3 run.py [case]")
+    case = sys.argv[1] if len(sys.argv) == 2 else next(
+        (c for c in CASES if not (HERE / "results" / (c + ".json")).exists()), None)
+    if not case:
+        raise SystemExit("Coverage complete. Implement a new control or advance another organ.")
+    print(json.dumps(run(case), sort_keys=True, indent=2))
