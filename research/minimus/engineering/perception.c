@@ -136,6 +136,51 @@ static void feature_invalid(void) {
     printf("{\"rejected\":%u,\"valid_controls\":2}\n",rejected);
 }
 
+static void eligible_match(void) {
+    const uint32_t ids[]={1,2,3,4};
+    M3FeatureSet cue={ids,4};
+    M3IdentityRow rows[]={
+        {"obj1",cue,0},{"obj10",{ids,3},0},{"obj2",cue,0},{"obj3",{ids,3},0}
+    };
+    unsigned matched=0, ambiguous=0, fresh=0;
+    for(unsigned mask=0;mask<16;mask++){
+        for(unsigned i=0;i<4;i++) rows[i].eligible=(mask>>i)&1;
+        int result=m3_match_eligible(cue,rows,4,.75,.125);
+        /* Two exact matches tie. Without either, the partials compete. */
+        unsigned contenders=(mask&5)?(mask&5):mask;
+        if(!contenders){
+            REQUIRE(result==-1);
+            fresh++;
+        }else if(contenders&(contenders-1)){
+            REQUIRE(result==-2);
+            ambiguous++;
+        }else{
+            REQUIRE(result>=0 && result<4 && (1u<<result)==contenders);
+            matched++;
+        }
+    }
+    printf("{\"original_rows\":%u,\"ambiguous\":%u,\"new\":%u}\n",matched,ambiguous,fresh);
+}
+
+static void identity_rows(void) {
+    const uint32_t ids[]={1,2};
+    M3FeatureSet cue={ids,2};
+    M3IdentityRow rows[]={{"b",cue,1},{"c",{NULL,2},0}};
+    REQUIRE(m3_match_eligible(cue,rows,2,.75,.1)==0);
+    rows[1].eligible=1;
+    REQUIRE(m3_match_eligible(cue,rows,2,.75,.1)==-3);
+    rows[1].features=cue;
+    rows[1].eligible=2;
+    REQUIRE(m3_match_eligible(cue,rows,2,.75,.1)==-3);
+    rows[1].eligible=0;
+    const char *bad[]={NULL,"","a","b"};
+    for(unsigned i=0;i<4;i++){
+        rows[1].object_id=bad[i];
+        REQUIRE(m3_match_eligible(cue,rows,2,.75,.1)==-3);
+    }
+    puts("{\"rejected\":6,\"excluded_without_storage\":1}");
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -145,6 +190,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"habituation")) habituation();
     else if (!strcmp(argv[1],"feature_match")) feature_match();
     else if (!strcmp(argv[1],"feature_invalid")) feature_invalid();
+    else if (!strcmp(argv[1],"eligible_match")) eligible_match();
+    else if (!strcmp(argv[1],"identity_rows")) identity_rows();
     else return 2;
     return 0;
 }

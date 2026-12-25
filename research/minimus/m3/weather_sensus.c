@@ -51,3 +51,22 @@ int m3_match_features(M3FeatureSet cue, const M3FeatureSet *prior, size_t count,
     }
     return m3_identity(count ? scores : NULL, count, threshold, margin);
 }
+
+int m3_match_eligible(M3FeatureSet cue, const M3IdentityRow *rows, size_t count,
+                      double threshold, double margin) {
+    M3FeatureSet active[MAX_CAND];
+    int original[MAX_CAND];
+    size_t n = 0;
+    if (count > MAX_CAND || (count && !rows)) return -3;
+    for (size_t i = 0; i < count; ++i) {
+        const M3IdentityRow *row = &rows[i];
+        if (!row->object_id || !*row->object_id ||
+            (i && strcmp(rows[i-1].object_id, row->object_id) >= 0) ||
+            (row->eligible != 0 && row->eligible != 1)) return -3;
+        if (!row->eligible) continue;
+        original[n] = (int)i;
+        active[n++] = row->features;
+    }
+    int match = m3_match_features(cue, n ? active : NULL, n, threshold, margin);
+    return match < 0 ? match : original[match];
+}

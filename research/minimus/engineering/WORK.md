@@ -17,7 +17,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict, rollback, runner_margin, feature_match, feature_invalid or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
 For weather_restore, weather_shape or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -33,15 +33,17 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* feature_invalid checks that a malformed trailing candidate invalidates a batch even after a perfect match, and invalid cues fail even with no prior objects.
-
 * weather_window checks repeated encode/decode across the eight-tick trajectory rollover against uninterrupted execution, including 30 receipts. Use the weather_restore file set and pass weather_window.
+
+* identity_rows checks duplicate, unordered and missing IDs, nonbinary eligibility and malformed storage when an excluded row becomes active.
 
 ## Evidence and limits
 
+Sensus feature_invalid rejected ten malformed inputs and passed both valid controls. The new m3_match_eligible adapter applies host eligibility before scoring and maps each winner back to the original row. Across all 16 eligibility masks for two exact and two partial matches, ten returned the correct original row, five remained ambiguous and one returned new. The host still owns expiry policy. Next connect a real host query and check stable object IDs across expiry and restart.
+
 Affectus habituation passed six checks. Sensitivity fell to 0.81 after two same-kind drivers and recovered to 0.8157 on an idle tick. At a43de361f3d8b9440f4595bf700e22679d6ad8a4, weather_shape reproduced five accepted object substitutions for state, sensitivity, opponent and two trajectory rows. SQLite json_each enumerates objects too. The decoder now requires arrays and rejected all five. After a valid restore all three next receipts and the encoded successor matched uninterrupted execution. This covers the native codec with an in-memory SQLite fixture, leaving the BrainStore reopen and cursor replay task open.
 
-Sensus runner_margin passed four boundary checks at 64 candidates. The new m3_match_features API feeds native similarity scores into native identity selection without changing either donor. Across all 4,032 ordered placements of an exact match and a seven-of-eight match, the exact match won at margin 0.125. Replacing the runner with an exact match yielded 4,032 ambiguous decisions. Disjoint features yielded a new object. These controls cover the C API only. Next integrate with a host that filters expired candidates and preserves object IDs.
+Sensus runner_margin passed four boundary checks at 64 candidates. The new m3_match_features API feeds native similarity scores into native identity selection without changing either donor. Across all 4,032 ordered placements of an exact match and a seven-of-eight match, the exact match won at margin 0.125. Replacing the runner with an exact match yielded 4,032 ambiguous decisions. Disjoint features yielded a new object. These controls cover the C API only. See eligible_match above for subsequent coverage.
 
 At base 933a3f84224d5f4d687aecdac7a291f2e7d6fcc7, malformed rejected all 35 invalid numeric inputs in the donor. The SQLite host still accepted 26 of 40 malformed values across curiosity, fatigue, explore and persist because conversion could turn nonnumeric JSON into plausible scores. With JSON type checks, policy_inputs accepted zero of 40. Four valid controls preserved recall, defaults for absent rows, cooldown and subsequent recall. This uses native preparation and decision code with a fixed policy producer and concern fixture. Full Tower integration and P6D remain separate.
 

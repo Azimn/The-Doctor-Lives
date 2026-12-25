@@ -1,0 +1,14 @@
+{
+  "case": "feature_invalid",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "rejected": 10,
+    "valid_controls": 2
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "2ba41d0a3cf23fe62e59413d06eb74588d04cb9d94112d0209dbb0563be8044c",
+    "m3/weather_sensus.c": "51da36137c2b7df9eb84decb6675e2936ab7f4235d51827b0897a432ffb64e71",
+    "m3/weather_sensus.h": "ab67d45311fcd9b70760d0fec23fd0b617d51ec9812c9231092d477437195d9a"
+  }
+}
