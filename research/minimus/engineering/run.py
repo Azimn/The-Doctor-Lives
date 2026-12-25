@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
-PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation")
+PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid")
 CASES = PERCEPTION + ("policy_inputs", "trace_restart", "weather_restore", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 

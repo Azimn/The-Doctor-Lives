@@ -17,7 +17,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 `engineering/run.py`, `engineering/probe.c`, `runtime/mnemosyne_source.h`, `runtime/mn_epistemic_policy.h`, `m3/mn_reconsolidation.c`.
 
-For identity, conflict, rollback, runner_margin or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
+For identity, conflict, rollback, runner_margin, feature_match, feature_invalid or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
 For weather_restore fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -33,10 +33,12 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* runner_margin checks Sensus selection at maximum candidate count with reordered winners, a near tie and a malformed final score.
 * habituation checks Affectus receipt sensitivity across repeated and independent drivers, then recovery during an idle tick.
+* feature_invalid checks that a malformed trailing candidate invalidates a batch even after a perfect match, and invalid cues fail even with no prior objects.
 
 ## Evidence and limits
+
+Sensus runner_margin passed four boundary checks at 64 candidates. The new m3_match_features API feeds native similarity scores into native identity selection without changing either donor. Across all 4,032 ordered placements of an exact match and a seven-of-eight match, the exact match won at margin 0.125. Replacing the runner with an exact match yielded 4,032 ambiguous decisions. Disjoint features yielded a new object. These controls cover the C API only. Next integrate with a host that filters expired candidates and preserves object IDs.
 
 At base 933a3f84224d5f4d687aecdac7a291f2e7d6fcc7, malformed rejected all 35 invalid numeric inputs in the donor. The SQLite host still accepted 26 of 40 malformed values across curiosity, fatigue, explore and persist because conversion could turn nonnumeric JSON into plausible scores. With JSON type checks, policy_inputs accepted zero of 40. Four valid controls preserved recall, defaults for absent rows, cooldown and subsequent recall. This uses native preparation and decision code with a fixed policy producer and concern fixture. Full Tower integration and P6D remain separate.
 

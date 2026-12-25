@@ -38,3 +38,16 @@ int m3_similarity(const uint32_t *a,size_t n,const uint32_t *b,size_t m,double *
 int m3_identity(const double *scores,size_t n,double threshold,double margin){size_t i;int best=-1;double top=0,runner=0;if(n>MAX_CAND||(!scores&&n)||!isfinite(threshold)||threshold<0||threshold>1||!isfinite(margin)||margin<0||margin>1)return -3;for(i=0;i<n;i++){double s=scores[i];if(!isfinite(s)||s<0||s>1)return -3;if(s>top){runner=top;top=s;best=(int)i;}else if(s>runner)runner=s;}if(best<0)return -1;return top>=threshold&&top-runner>=margin?best:-2;}
 /* Conflict per attribute. 0 no conflict, 1 uncertain, 2 vetoed. */
 int m3_conflict(const uint32_t *values,const int *observed,const double *conf,size_t n,double threshold){size_t i;uint32_t first=0,hard=0;int mixed=0,veto=0;if(n>MAX_SET||(!values&&n)||(!observed&&n)||(!conf&&n)||!isfinite(threshold)||threshold<0||threshold>1)return -1;for(i=0;i<n;i++){if(!values[i]||(observed[i]!=0&&observed[i]!=1)||!isfinite(conf[i])||conf[i]<0||conf[i]>1)return -1;if(!i)first=values[i];else if(first!=values[i])mixed=1;if(observed[i]&&conf[i]>=threshold){if(!hard)hard=values[i];else if(hard!=values[i])veto=1;}}return mixed?(veto?2:1):0;}
+
+int m3_match_features(M3FeatureSet cue, const M3FeatureSet *prior, size_t count,
+                      double threshold, double margin) {
+    double scores[MAX_CAND];
+    if (count > MAX_CAND || (!prior && count) || !set_ok(cue.ids, cue.count))
+        return -3;
+    for (size_t i = 0; i < count; ++i) {
+        if (m3_similarity(cue.ids, cue.count, prior[i].ids, prior[i].count,
+                          &scores[i]) != 0)
+            return -3;
+    }
+    return m3_identity(count ? scores : NULL, count, threshold, margin);
+}

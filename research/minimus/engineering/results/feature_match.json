@@ -1,0 +1,15 @@
+{
+  "case": "feature_match",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "ambiguous": 4032,
+    "disjoint_new": 1,
+    "matches": 4032
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "d3ce2e73253104be7eeaff60754dbb58007f04c2e857bf01a16c7b1a18de46ee",
+    "m3/weather_sensus.c": "3721018f2b86eeb2f251bba796bad19cab20765ff4a63d7b0116646dcde13faa",
+    "m3/weather_sensus.h": "de9839ce6251ebb0398d01ded26d74720a7d700bb6e23f578d97b4321be8bf26"
+  }
+}

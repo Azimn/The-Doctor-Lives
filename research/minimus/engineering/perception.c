@@ -96,6 +96,46 @@ static void habituation(void) {
     puts("{\"habituation_checks\":6}");
 }
 
+static void feature_match(void) {
+    const uint32_t ids[]={1,2,3,4,5,6,7,8}, unrelated[]={9};
+    M3FeatureSet cue={ids,8}, partial={ids,7}, other={unrelated,1};
+    M3FeatureSet prior[MAX_CAND];
+    unsigned matches=0, ties=0;
+    for (int i=0;i<MAX_CAND;i++) prior[i]=other;
+    REQUIRE(m3_match_features(cue,prior,MAX_CAND,.875,.125)==-1);
+    for (int i=0;i<MAX_CAND;i++) {
+        prior[i]=cue;
+        for (int j=0;j<MAX_CAND;j++) {
+            if (i==j) continue;
+            prior[j]=partial;
+            REQUIRE(m3_match_features(cue,prior,MAX_CAND,.875,.125)==i);
+            matches++;
+            prior[j]=cue;
+            REQUIRE(m3_match_features(cue,prior,MAX_CAND,.875,.125)==-2);
+            ties++;
+            prior[j]=other;
+        }
+        prior[i]=other;
+    }
+    printf("{\"matches\":%u,\"ambiguous\":%u,\"disjoint_new\":1}\n",matches,ties);
+}
+
+static void feature_invalid(void) {
+    const uint32_t ids[]={1,2}, duplicate[]={1,1}, reversed[]={2,1}, zero[]={0};
+    M3FeatureSet cue={ids,2}, prior[]={cue,cue};
+    const M3FeatureSet bad[]={{duplicate,2},{reversed,2},{zero,1},{NULL,1},{ids,MAX_SET+1}};
+    unsigned rejected=0;
+    for (size_t i=0;i<sizeof bad/sizeof bad[0];i++) {
+        prior[1]=bad[i];
+        REQUIRE(m3_match_features(cue,prior,2,.75,.1)==-3);
+        REQUIRE(m3_match_features(bad[i],NULL,0,.75,.1)==-3);
+        rejected+=2;
+    }
+    REQUIRE(m3_match_features(cue,NULL,0,.75,.1)==-1);
+    REQUIRE(m3_match_features(cue,prior,1,.75,.1)==0);
+    printf("{\"rejected\":%u,\"valid_controls\":2}\n",rejected);
+}
+
 int main(int argc,char **argv) {
     if (argc != 2) return 2;
     if (!strcmp(argv[1],"identity")) identity();
@@ -103,6 +143,8 @@ int main(int argc,char **argv) {
     else if (!strcmp(argv[1],"rollback")) rollback();
     else if (!strcmp(argv[1],"runner_margin")) runner_margin();
     else if (!strcmp(argv[1],"habituation")) habituation();
+    else if (!strcmp(argv[1],"feature_match")) feature_match();
+    else if (!strcmp(argv[1],"feature_invalid")) feature_invalid();
     else return 2;
     return 0;
 }
