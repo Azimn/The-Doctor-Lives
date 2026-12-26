@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_receipt_projection should read ordered per-object observations directly from independent fixture receipts using mn_sensus_item. Reject missing positions and malformed types before publishing, then reconstruct from receipts after restart. Use restart files and keep authentication separate.
+* sensus_feature_receipts should reconstruct ordered feature IDs from independent per-tick fixture rows using caller-supplied interned IDs. Reject duplicate IDs, gaps and extra objects, then combine with mn_sensus_project_receipts for restart recall. Use restart files.
 
 ## Evidence and limits
+
+sensus_receipt_projection uses mn_sensus_item to populate caller-owned observation storage from an ordered read-only query. Seven malformed fixture variants and a short buffer failed before publication. Clearing the buffer and reopening recovered conflict 2. Editing the independent receipt then blocked bound recall without changing status. Isolated GCC fixture only. The host still supplies authenticated identity, expected counts and feature mapping.
 
 sensus_source_drift kept authorization active while an insert trigger changed receipt value 8 to 7. The second comparison rejected publication, preserved pending host work and left no frame rows. Same-tick retry survived reopen. A later receipt change blocked recall until rollback restored conflict 2. In a disposable copy replacing only the final mn_ss_matches call in mn_sensus_publish_bound with 1, the rejection assertion failed. GCC fixture with two fixed projections, no host authentication claim.
 
@@ -81,7 +83,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 

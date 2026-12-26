@@ -139,6 +139,23 @@ static int drift_source(sqlite3 *db,sqlite3_int64 tick,void *ctx,
     return 1;
 }
 
+typedef struct { MnSensusInput *rows; M3Observation buf[3]; size_t capacity; } ReceiptBuffer;
+
+static int project_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                           const MnSensusInput **out,size_t *n){
+    ReceiptBuffer *s=ctx;
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT id,a,v,seen,c,pos FROM main.acquired "
+          "WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&q,NULL));
+    CHECK(!sqlite3_bind_int64(q,1,tick));
+    int ok=mn_sensus_project_receipts(q,s->rows,2,s->buf,s->capacity);
+    CHECK(!sqlite3_finalize(q));
+    if(!ok)return 0;
+    *out=s->rows;
+    *n=2;
+    return 1;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -147,6 +164,49 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_receipt_projection")){
+        ReceiptBuffer src={0};
+        src.rows=in;
+        in[0].items=in[1].items=NULL;
+        CHECK(mn_ss_sql(db,"CREATE TABLE acquired(t,id,a,v,seen,c,pos);"
+              "CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
+              "INSERT INTO acquired VALUES(10,'b',1,8,1,0.9,1),(10,'a',1,7,1,1,0),"
+              "(10,'b',1,7,1,1,0),(11,'a',1,9,1,1,0)"));
+        src.capacity=2;
+        CHECK(!mn_sensus_publish_bound(db,10,project_fixture,&src));
+        src.capacity=3;
+        const char *faults[]={
+            "DELETE FROM acquired WHERE pos=1",
+            "UPDATE acquired SET pos=2 WHERE pos=1",
+            "UPDATE acquired SET pos='1' WHERE pos=1",
+            "UPDATE acquired SET v='8' WHERE pos=1",
+            "UPDATE acquired SET c=1.1 WHERE pos=1",
+            "UPDATE acquired SET id='c' WHERE pos=1",
+            "INSERT INTO acquired SELECT * FROM acquired WHERE pos=1"
+        };
+        size_t rejected=0;
+        for(size_t i=0;i<sizeof faults/sizeof *faults;i++){
+            CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[i]));
+            CHECK(!mn_sensus_publish_bound(db,10,project_fixture,&src));
+            CHECK(!in[0].items && !in[1].items);
+            check_tx(db,0,0);
+            CHECK(mn_ss_sql(db,"ROLLBACK"));
+            rejected++;
+        }
+        CHECK(mn_sensus_publish_bound(db,10,project_fixture,&src));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        memset(src.buf,0,sizeof src.buf);
+        in[0].items=in[1].items=NULL;
+        int status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,project_fixture,&src)==-4 && status==2);
+        CHECK(mn_ss_sql(db,"UPDATE acquired SET v=7 WHERE pos=1"));
+        status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,project_fixture,&src)==-3 && status==99);
+        CHECK(!mn_sensus_publish_bound(db,12,project_fixture,&src));
+        CHECK(!sqlite3_close(db));
+        printf("{\"invalid_receipts_rejected\":%u,\"short_buffer_rejected\":true,\"reopened_conflict\":2,\"changed_source_blocked\":true}\n",(unsigned)rejected);
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_source_drift")){
         M3Observation alt[]={items[0],items[1]};
         alt[1].value=7;

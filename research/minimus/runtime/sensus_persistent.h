@@ -20,6 +20,38 @@ typedef struct {
     size_t count;
 } MnSensusInput;
 
+/* Host supplies authenticated object IDs, features and expected counts in
+ * binary ID order. Query columns: id, attribute, value, seen, confidence,
+ * zero-based position. Caller owns the statement and observation buffer.
+ * On failure discard the buffer. Row pointers change only on success. */
+static inline int mn_sensus_project_receipts(sqlite3_stmt *q,MnSensusInput *rows,
+    size_t n,M3Observation *buf,size_t capacity){
+    if(!q || !rows || !n || n>64 || !buf || sqlite3_column_count(q)!=6 ||
+       !sqlite3_stmt_readonly(q) || sqlite3_stmt_busy(q))return 0;
+    size_t used=0;
+    for(size_t i=0;i<n;i++){
+        const char *id=rows[i].row.object_id;
+        if(!id || !*id || (i && strcmp(rows[i-1].row.object_id,id)>=0) ||
+           !rows[i].count || rows[i].count>M3_OBSERVATION_LIMIT ||
+           rows[i].count>capacity-used)return 0;
+        for(size_t j=0;j<rows[i].count;j++){
+            if(sqlite3_step(q)!=SQLITE_ROW || sqlite3_column_type(q,0)!=SQLITE_TEXT ||
+               sqlite3_column_type(q,5)!=SQLITE_INTEGER ||
+               sqlite3_column_int64(q,5)!=(sqlite3_int64)j)return 0;
+            const char *owner=(const char *)sqlite3_column_text(q,0);
+            if(!owner || (size_t)sqlite3_column_bytes(q,0)!=strlen(id) || strcmp(owner,id) ||
+               mn_sensus_item(q,buf+used) || !(buf[used].confidence>=0 && buf[used].confidence<=1))return 0;
+            used++;
+        }
+    }
+    if(sqlite3_step(q)!=SQLITE_DONE)return 0;
+    for(size_t i=0;i<n;i++){
+        rows[i].items=buf;
+        buf+=rows[i].count;
+    }
+    return 1;
+}
+
 static inline int mn_ss_sql(sqlite3 *db,const char *sql){
     return sqlite3_exec(db,sql,NULL,NULL,NULL)==SQLITE_OK;
 }
