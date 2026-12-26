@@ -103,6 +103,20 @@ static int receipt_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
     return active;
 }
 
+typedef struct { sqlite3 *peer; MnSensusInput *rows; int revoked; } ReceiptRace;
+
+static int racing_source(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                         const MnSensusInput **out,size_t *n){
+    ReceiptRace *race=ctx;
+    int active=receipt_fixture(db,tick,race->rows,out,n);
+    if(active && !race->revoked){
+        CHECK(mn_ss_sql(race->peer,"UPDATE receipt SET active=0 WHERE t=10 AND active=1"));
+        CHECK(sqlite3_changes(race->peer)==1 && sqlite3_get_autocommit(race->peer));
+        race->revoked=1;
+    }
+    return active;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -111,6 +125,31 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_revocation_race")){
+        CHECK(mn_ss_sql(db,"PRAGMA journal_mode=WAL; CREATE TABLE receipt(t INTEGER PRIMARY KEY,active INTEGER);"
+                           "INSERT INTO receipt VALUES(10,1); CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
+        CHECK(!sqlite3_open(argv[2],&writer));
+        ReceiptRace race={writer,in,0};
+        CHECK(!mn_sensus_publish_bound(db,10,racing_source,&race));
+        CHECK(race.revoked && sqlite3_get_autocommit(db));
+        CHECK(!mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        check_tx(writer,0,0);
+        CHECK(mn_ss_sql(writer,"UPDATE receipt SET active=1 WHERE t=10"));
+        CHECK(mn_ss_sql(db,"CREATE TEMP TRIGGER revoke AFTER INSERT ON main.mn_ss_frames "
+                           "BEGIN UPDATE receipt SET active=0 WHERE t=NEW.t; END"));
+        CHECK(!mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        check_tx(writer,0,0);
+        CHECK(mn_ss_sql(db,"DROP TRIGGER temp.revoke"));
+        CHECK(mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        check_tx(writer,0,1);
+        CHECK(!sqlite3_close(writer) && !sqlite3_close(db));
+        CHECK(!sqlite3_open(argv[2],&db));
+        int status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,receipt_fixture,in)==-4 && status==2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"peer_revocation_blocked\":true,\"inactive_retry_blocked\":true,\"trigger_revocation_blocked\":true,\"partial_rows\":0,\"reopened_conflict\":2}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_bound_publish")){
         int status=99;
         CHECK(mn_ss_sql(db,"CREATE TABLE receipt(t INTEGER PRIMARY KEY,active INTEGER);"

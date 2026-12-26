@@ -209,7 +209,8 @@ done:
 typedef int (*MnSensusSource)(sqlite3 *,sqlite3_int64,void *,
                               const MnSensusInput **,size_t *);
 
-/* Read host evidence and persist the frame in the same transaction. */
+/* Publication calls the read-only source twice on success. The second
+ * read must still authorize the exact stored frame after insert triggers. */
 static inline int mn_sensus_publish_bound(sqlite3 *db,sqlite3_int64 tick,
     MnSensusSource source,void *context){
     const MnSensusInput *in=NULL;
@@ -218,6 +219,12 @@ static inline int mn_sensus_publish_bound(sqlite3 *db,sqlite3_int64 tick,
     int standalone=sqlite3_get_autocommit(db);
     if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
     int ok=source(db,tick,context,&in,&n)==1 && mn_sensus_publish(db,tick,in,n);
+    if(ok){
+        in=NULL;
+        n=0;
+        ok=source(db,tick,context,&in,&n)==1 && in && n && n<=64 &&
+           mn_ss_matches(db,tick,in,n);
+    }
     return mn_ss_end(db,standalone,ok);
 }
 
