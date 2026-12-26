@@ -96,7 +96,16 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
-    if(!strcmp(argv[1],"sensus_wal_crash")){
+    if(!strcmp(argv[1],"wal_intact")){
+        expect(db,10,cue,-4,2);
+        expect(db,20,cue,1,0);
+        CHECK(!mn_sensus_publish(db,20,in,2));
+        expect(db,20,cue,1,0);
+        CHECK(!sqlite3_close(db));
+        return 0;
+    }
+    int tail=!strcmp(argv[1],"sensus_wal_tail");
+    if(tail || !strcmp(argv[1],"sensus_wal_crash")){
         CHECK(mn_ss_sql(db,"CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
                            "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0"));
         CHECK(mn_sensus_publish(db,10,in,2));
@@ -104,6 +113,10 @@ int main(int argc,char **argv){
         in[1].count=1;
         CHECK(mn_sensus_publish(db,20,in,2));
         expect(db,20,cue,1,0);
+        if(tail){
+            CHECK(mn_ss_sql(db,"COMMIT"));
+            _Exit(49);
+        }
         CHECK(!sqlite3_db_cacheflush(db));
         _Exit(48);
     }

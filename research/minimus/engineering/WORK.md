@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_wal_tail should truncate a disposable WAL copy inside the final committed page of a second transaction after abrupt exit. Verify the first commit survives, the incomplete second frame is absent and its tick can be retried. Use restart files and a separate clean control copy.
+* sensus_bound_publish should reuse MnSensusSource to publish directly from the host callback inside a savepoint. Reject missing or revoked input without consuming the tick and verify bound recall after reopen. Use restart files. Keep fixture callbacks separate from host authentication.
 
 ## Evidence and limits
+
+sensus_wal_tail used two commits followed by abrupt exit at f919fe9160e9e954dd82cdba72942340ba4141da. The intact copy retained both decisions and rejected replacement. Removing 1, 2048 or 4116 trailing bytes from separate WAL copies lost the second decision in each case. All retained the first veto and accepted a new conflicting observation at the lost tick, verified after reopen. Tick reuse cannot prove source continuity. GCC fixture only, simulated truncation.
 
 sensus_wal_crash tested 7d75e595806b09251e75a7b3d3e6512bd245dd8e with automatic checkpointing disabled. After flushing pending pages and exiting without close, the main database alone had zero frames. The WAL had eight pages and one commit marker. A new process recovered the committed veto and no pending clear frame. Retrying the abandoned tick with conflicting evidence retained both vetoes after reopen. Isolated GCC process exit only, no power loss simulation.
 
@@ -73,7 +75,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 

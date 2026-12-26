@@ -12,7 +12,7 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid", "eligible_match", "identity_rows", "identity_capacity", "identity_conflict", "conflict_atomic", "conflict_binding", "binding_invalid", "attribute_join", "attribute_retry")
-STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch", "sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash")
+STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch", "sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail")
 CASES = PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_short", "weather_seam", "weather_audit", "weather_audit_disk", "weather_restart_snapshot", "weather_restart_dirty", "weather_restart_local", "weather_restart_temp", "weather_storage", "weather_meta_shape", "weather_meta_alias", "weather_orphan", "weather_orphan_view", "weather_receipt_view", "weather_meta_view", "weather_meta_generated", "weather_origin", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
@@ -21,9 +21,9 @@ def run(case):
         raise ValueError(case)
     files = FILES
     if case in STORE:
-        files = ("engineering/sensus_restart.c" if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash") else "engineering/sensus_store.c", "engineering/detail_replay.c",
+        files = ("engineering/sensus_restart.c" if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail") else "engineering/sensus_store.c", "engineering/detail_replay.c",
                  "m3/weather_sensus.c", "m3/weather_sensus.h", "runtime/sensus_observations.h")
-        if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash"):
+        if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail"):
             files += ("runtime/sensus_persistent.h",)
     elif case == "policy_inputs":
         files = ("engineering/policy_inputs.c", "engineering/detail_replay.c",
@@ -123,7 +123,28 @@ def compile_case(case, files):
                         str(ROOT / files[0]), *extra, *libs, "-lm", "-o", exe], check=True)
         if case in STORE:
             db = str(Path(tmp) / "observations.db")
-            if case == "sensus_wal_crash":
+            if case == "sensus_wal_tail":
+                if subprocess.run([exe, case, db]).returncode != 49:
+                    raise RuntimeError("writer failed before second commit")
+                wal = Path(db + "-wal").read_bytes()
+                page = int.from_bytes(wal[8:12], "big")
+                stride = page + 24
+                commits = [i for i in range(32, len(wal), stride)
+                           if int.from_bytes(wal[i+4:i+8], "big")]
+                if page < 512 or len(commits) != 2 or commits[-1]+stride != len(wal):
+                    raise RuntimeError("expected two complete WAL transactions")
+                result = {"commit_markers": len(commits), "cuts": {}}
+                for cut in (0, 1, page//2, page+20):
+                    copy = Path(tmp) / f"cut-{cut}.db"
+                    copy.write_bytes(Path(db).read_bytes())
+                    Path(str(copy)+"-wal").write_bytes(wal[:len(wal)-cut])
+                    if cut:
+                        data = subprocess.check_output([exe, "wal_resume", copy])
+                        result["cuts"][str(cut)] = json.loads(data)
+                    else:
+                        subprocess.run([exe, "wal_intact", copy], check=True)
+                        result.update(intact_frames=2, overwrite_rejected=True)
+            elif case == "sensus_wal_crash":
                 if subprocess.run([exe, case, db]).returncode != 48:
                     raise RuntimeError("WAL writer did not reach abrupt exit")
                 wal = Path(db + "-wal").read_bytes()
