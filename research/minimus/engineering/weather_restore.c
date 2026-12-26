@@ -805,6 +805,59 @@ static int orphan_test(const char *path){
     return 0;
 }
 
+static int view_test(const char *path,int orphan){
+    sqlite3 *db=NULL;
+    M3Weather state;
+    sqlite3_int64 cursor;
+    int active,initial,accepted=0;
+    double mod[4],base[4];
+    CHECK(!sqlite3_open(path,&db));
+    receipt_sql(db,"BEGIN");
+    CHECK(co_weather_restart_modulation(db,base,&active) && active);
+    receipt_sql(db,"COMMIT");
+    receipt_sql(db,"CREATE TEMP TABLE minimus_affectus_events(weather_tick,waking_tick)");
+    receipt_sql(db,"CREATE TEMP TABLE backup AS SELECT * FROM main.meta");
+    for(int i=0;i<2;i++){
+        receipt_sql(db,"BEGIN");
+        if(orphan)receipt_sql(db,"DELETE FROM main.meta");
+        if(!orphan || i){
+            receipt_sql(db,"ALTER TABLE main.minimus_affectus_events RENAME TO stored");
+            if(orphan){
+                receipt_sql(db,"CREATE VIEW main.minimus_affectus_events AS SELECT * FROM main.stored WHERE 0");
+            }else{
+                receipt_sql(db,i ? "DELETE FROM main.stored WHERE weather_tick=12" :
+                                   "DELETE FROM main.stored WHERE weather_tick=2");
+                receipt_sql(db,i ?
+                    "CREATE VIEW main.minimus_affectus_events AS SELECT weather_tick,waking_tick FROM main.stored UNION ALL SELECT 12,120" :
+                    "CREATE VIEW main.minimus_affectus_events AS SELECT weather_tick,waking_tick FROM main.stored UNION ALL SELECT 2,20");
+            }
+        }
+        receipt_sql(db,"COMMIT");
+        receipt_sql(db,"BEGIN");
+        if(co_weather_modulation(db,mod,&active) || active)accepted++;
+        if(co_weather_restart_modulation(db,mod,&active) || active)accepted++;
+        if(co_weather_prepare_advance(db,130,0,NULL,&state,&cursor,&initial)!=-1)accepted++;
+        receipt_sql(db,"COMMIT");
+        if(!orphan || i){
+            receipt_sql(db,"DROP VIEW main.minimus_affectus_events");
+            receipt_sql(db,"ALTER TABLE main.stored RENAME TO minimus_affectus_events");
+        }
+        if(!orphan){
+            receipt_sql(db,i ?
+                "INSERT INTO main.minimus_affectus_events VALUES(12,120,'m12','e12','s12','[]','{}')" :
+                "INSERT INTO main.minimus_affectus_events VALUES(2,20,'m2','e2','s2','[]','{}')");
+        }else receipt_sql(db,"INSERT INTO main.meta SELECT * FROM temp.backup");
+        receipt_sql(db,"BEGIN");
+        CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+        for(int j=0;j<4;j++)CHECK(base[j]==mod[j]);
+        receipt_sql(db,"COMMIT");
+    }
+    if(accepted)fprintf(stderr,"accepted %d of 6 decisions\n",accepted);
+    CHECK(!accepted && !sqlite3_close(db));
+    puts("{\"rejected\":6,\"restored\":2}");
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -812,6 +865,8 @@ int main(int argc,char **argv){
     M3WeatherReceipt a,b;
     if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_meta_shape"))return meta_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_orphan_view"))return view_test(argv[2],1);
+    if(argc==3 && !strcmp(argv[1],"weather_receipt_view"))return view_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_orphan"))return orphan_test(argv[2]);
     if(argc==3 && !strcmp(argv[1],"weather_meta_alias"))return meta_test(argv[2],1);
     if(argc==3 && !strcmp(argv[1],"weather_restart_temp"))return storage_test(argv[2],1);

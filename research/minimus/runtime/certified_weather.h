@@ -129,6 +129,20 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *out,sqlite3_
  if(ok){*out=candidate;*cursor_out=candidate_cursor;}
  return ok;
 }
+/* 1 physical table, 0 absent, -1 unverifiable or derived history.
+ * A view can supply plausible ticks even when the receipt is missing. */
+static int co_weather_receipt_table(sqlite3 *db){
+ sqlite3_stmt *q=NULL;
+ if(!db || sqlite3_prepare_v2(db,"SELECT type,rootpage FROM main.sqlite_master WHERE name="
+    "'minimus_affectus_events' COLLATE NOCASE AND type IN ('table','view')",
+    -1,&q,NULL)!=SQLITE_OK)return -1;
+ int rc=sqlite3_step(q);
+ int result=rc==SQLITE_DONE ? 0 : -1;
+ if(rc==SQLITE_ROW && col_text(q,0) && !strcmp(col_text(q,0),"table") &&
+    sqlite3_column_type(q,1)==SQLITE_INTEGER && sqlite3_column_int64(q,1)>0 &&
+    sqlite3_step(q)==SQLITE_DONE)result=1;
+ return sqlite3_finalize(q)==SQLITE_OK ? result : -1;
+}
 /* The snapshot and its receipt are written in one host transaction.
  * Check both indexed high-water marks and the retained trajectory window.
  * Indexed minima keep the origin visible after the window fills.
@@ -138,6 +152,7 @@ static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlit
  sqlite3_int64 previous=0;
  uint32_t seen=0;
  int rc,ok=0;
+ if(co_weather_receipt_table(db)!=1)return 0;
  if(sqlite3_prepare_v2(db,
    "SELECT weather_tick,waking_tick,(SELECT max(waking_tick) FROM main.minimus_affectus_events)"
    ",(SELECT min(weather_tick) FROM main.minimus_affectus_events)"
@@ -172,7 +187,7 @@ static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,
  sqlite3_stmt *q=NULL;
  sqlite3_int64 tick=0,wake=0;
  int rc;
- if(!db || !weather || weather->tick<1 || cursor<1 ||
+ if(!db || !weather || weather->tick<1 || cursor<1 || co_weather_receipt_table(db)!=1 ||
     sqlite3_prepare_v2(db,"SELECT weather_tick,waking_tick FROM main.minimus_affectus_events ORDER BY weather_tick",
                        -1,&q,NULL)!=SQLITE_OK)return 0;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
@@ -191,14 +206,9 @@ static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,
  * Use the caller's snapshot and never create a table while checking. */
 static int co_weather_no_history(sqlite3 *db){
  sqlite3_stmt *q=NULL;
- if(sqlite3_prepare_v2(db,"SELECT type FROM main.sqlite_master WHERE name="
-     "'minimus_affectus_events' COLLATE NOCASE AND type IN ('table','view')",
-     -1,&q,NULL)!=SQLITE_OK)return 0;
- int rc=sqlite3_step(q);
- int table=rc==SQLITE_ROW && col_text(q,0) && !strcmp(col_text(q,0),"table");
- if(sqlite3_finalize(q)!=SQLITE_OK)return 0;
- if(rc==SQLITE_DONE)return 1;
- if(!table || sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_affectus_events LIMIT 1",
+ int rc,table=co_weather_receipt_table(db);
+ if(table==0)return 1;
+ if(table!=1 || sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_affectus_events LIMIT 1",
      -1,&q,NULL)!=SQLITE_OK)return 0;
  rc=sqlite3_step(q);
  return sqlite3_finalize(q)==SQLITE_OK && rc==SQLITE_DONE;
