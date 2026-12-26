@@ -131,6 +131,7 @@ static int co_weather_decode(sqlite3 *db,const char *raw,M3Weather *out,sqlite3_
 }
 /* The snapshot and its receipt are written in one host transaction.
  * Check both indexed high-water marks and the retained trajectory window.
+ * Indexed minima keep the origin visible after the window fills.
  * Waking ticks may skip, but every weather step needs its own receipt. */
 static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlite3_int64 cursor){
  sqlite3_stmt *q=NULL;
@@ -139,6 +140,9 @@ static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlit
  int rc,ok=0;
  if(sqlite3_prepare_v2(db,
    "SELECT weather_tick,waking_tick,(SELECT max(waking_tick) FROM main.minimus_affectus_events)"
+   ",(SELECT min(weather_tick) FROM main.minimus_affectus_events)"
+   ",(SELECT min(waking_tick) FROM main.minimus_affectus_events)"
+   ",(SELECT waking_tick FROM main.minimus_affectus_events WHERE weather_tick=1)"
    " FROM main.minimus_affectus_events ORDER BY weather_tick DESC LIMIT 8",
    -1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
@@ -149,7 +153,11 @@ static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlit
   wake=sqlite3_column_int64(q,1);
   if(wake<1 || (seen && wake>=previous))goto done;
   if(!seen && (wake!=cursor || sqlite3_column_type(q,2)!=SQLITE_INTEGER ||
-               sqlite3_column_int64(q,2)!=cursor))goto done;
+               sqlite3_column_int64(q,2)!=cursor ||
+               sqlite3_column_type(q,3)!=SQLITE_INTEGER || sqlite3_column_int64(q,3)!=1 ||
+               sqlite3_column_type(q,4)!=SQLITE_INTEGER || sqlite3_column_int64(q,4)<1 ||
+               sqlite3_column_type(q,5)!=SQLITE_INTEGER ||
+               sqlite3_column_int64(q,5)!=sqlite3_column_int64(q,4)))goto done;
   previous=wake;
   seen++;
  }
