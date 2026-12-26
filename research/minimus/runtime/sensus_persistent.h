@@ -36,14 +36,15 @@ static inline int mn_sensus_install(sqlite3 *db){
         "CREATE TABLE IF NOT EXISTS main.mn_ss_features(t INTEGER,id TEXT,pos INTEGER,f INTEGER,PRIMARY KEY(t,id,pos)) WITHOUT ROWID;"
         "CREATE TABLE IF NOT EXISTS main.mn_ss_obs(t INTEGER,id TEXT,pos INTEGER,a INTEGER,v INTEGER,seen INTEGER,c REAL,PRIMARY KEY(t,id,pos)) WITHOUT ROWID;"));
 }
-static inline int mn_ss_insert(sqlite3_stmt *q,sqlite3_int64 tick,const char *id,
+static inline int mn_ss_insert(sqlite3 *db,sqlite3_stmt *q,sqlite3_int64 tick,const char *id,
                                sqlite3_int64 x,sqlite3_int64 y,const M3Observation *o){
     if(sqlite3_reset(q) || sqlite3_bind_int64(q,1,tick) ||
        sqlite3_bind_text(q,2,id,-1,NULL) || sqlite3_bind_int64(q,3,x) ||
        sqlite3_bind_int64(q,4,y))return 0;
     if(o && (sqlite3_bind_int64(q,5,o->value) || sqlite3_bind_int64(q,6,o->observed) ||
              sqlite3_bind_double(q,7,o->confidence)))return 0;
-    return sqlite3_step(q)==SQLITE_DONE;
+    /* A trigger can ignore a row and still return SQLITE_DONE. */
+    return sqlite3_step(q)==SQLITE_DONE && sqlite3_changes(db)==1;
 }
 static inline int mn_sensus_publish(sqlite3 *db,sqlite3_int64 tick,const MnSensusInput *in,size_t n){
     sqlite3_stmt *head=NULL,*obj=NULL,*feat=NULL,*obs=NULL;
@@ -63,11 +64,11 @@ static inline int mn_sensus_publish(sqlite3 *db,sqlite3_int64 tick,const MnSensu
         if(!id || !*id || (i && strcmp(in[i-1].row.object_id,id)>=0) ||
            in[i].row.eligible!=1 || !f.ids || !f.count || f.count>256 || !in[i].count ||
            m3_group_observations(id,in[i].items,in[i].count,&buf,&record) ||
-           !mn_ss_insert(obj,tick,id,f.count,in[i].count,NULL))goto done;
+           !mn_ss_insert(db,obj,tick,id,f.count,in[i].count,NULL))goto done;
         for(size_t j=0;j<f.count;j++)
-            if(!f.ids[j] || (j && f.ids[j]<=f.ids[j-1]) || !mn_ss_insert(feat,tick,id,j,f.ids[j],NULL))goto done;
+            if(!f.ids[j] || (j && f.ids[j]<=f.ids[j-1]) || !mn_ss_insert(db,feat,tick,id,j,f.ids[j],NULL))goto done;
         for(size_t j=0;j<in[i].count;j++)
-            if(!mn_ss_insert(obs,tick,id,j,in[i].items[j].attribute,in[i].items+j))goto done;
+            if(!mn_ss_insert(db,obs,tick,id,j,in[i].items[j].attribute,in[i].items+j))goto done;
     }
     ok=1;
 done:

@@ -81,6 +81,33 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_skipped_observation")){
+        const char *targets[]={"mn_ss_obs","mn_ss_features","mn_ss_objects"};
+        for(int i=0;i<3;i++){
+            char sql[256];
+            sqlite3_stmt *q=NULL;
+            int tick=10+i;
+            snprintf(sql,sizeof sql,"CREATE TEMP TRIGGER skip_row BEFORE INSERT ON main.%s "
+                     "WHEN NEW.id='b'%s BEGIN SELECT RAISE(IGNORE); END",
+                     targets[i],i==2?"":" AND NEW.pos=1");
+            CHECK(mn_ss_sql(db,sql));
+            CHECK(!mn_sensus_publish(db,tick,in,2));
+            CHECK(!sqlite3_prepare_v2(db,"SELECT 1 FROM main.mn_ss_frames WHERE t=?1 "
+                  "UNION ALL SELECT 1 FROM main.mn_ss_objects WHERE t=?1 "
+                  "UNION ALL SELECT 1 FROM main.mn_ss_features WHERE t=?1 "
+                  "UNION ALL SELECT 1 FROM main.mn_ss_obs WHERE t=?1",-1,&q,NULL));
+            CHECK(!sqlite3_bind_int64(q,1,tick) && sqlite3_step(q)==SQLITE_DONE);
+            CHECK(!sqlite3_finalize(q));
+            CHECK(mn_ss_sql(db,"DROP TRIGGER temp.skip_row"));
+            CHECK(mn_sensus_publish(db,tick,in,2));
+        }
+        CHECK(!sqlite3_close(db));
+        CHECK(!sqlite3_open(argv[2],&db));
+        for(int t=10;t<13;t++)expect(db,t,cue,-4,2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"skips_rejected\":3,\"partial_rows\":0,\"same_tick_retries\":3,\"reopened_vetoes\":3}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_dirty_frame")){
         int flags=SQLITE_OPEN_READWRITE|SQLITE_OPEN_SHAREDCACHE;
         CHECK(!sqlite3_close(db));
