@@ -95,6 +95,41 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_stale_writer")){
+        CHECK(mn_ss_sql(db,"PRAGMA journal_mode=WAL"));
+        CHECK(mn_sensus_publish(db,10,in,2));
+        CHECK(!sqlite3_open(argv[2],&writer));
+        CHECK(mn_ss_sql(db,"BEGIN"));
+        expect(db,10,cue,-4,2);
+        in[1].count=1;
+        CHECK(mn_sensus_publish(writer,20,in,2));
+        expect(writer,20,cue,1,0);
+        in[1].count=2;
+        int before=sqlite3_total_changes(db);
+        CHECK(!mn_sensus_publish(db,30,in,2));
+        CHECK(!sqlite3_get_autocommit(db) && sqlite3_total_changes(db)==before);
+        expect(db,10,cue,-4,2);
+        expect(db,20,cue,-3,99);
+        expect(writer,30,cue,-3,99);
+        CHECK(mn_ss_sql(db,"ROLLBACK; BEGIN IMMEDIATE"));
+        expect(db,20,cue,1,0);
+        /* A fresh writer still cannot replace the peer's clear result. */
+        CHECK(!mn_sensus_publish(db,20,in,2));
+        expect(db,20,cue,1,0);
+        CHECK(mn_sensus_publish(db,30,in,2));
+        expect(db,30,cue,-4,2);
+        expect(writer,30,cue,-3,99);
+        CHECK(mn_ss_sql(db,"COMMIT"));
+        expect(writer,30,cue,-4,2);
+        CHECK(!sqlite3_close(writer) && !sqlite3_close(db));
+        CHECK(!sqlite3_open(argv[2],&db));
+        expect(db,10,cue,-4,2);
+        expect(db,20,cue,1,0);
+        expect(db,30,cue,-4,2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"stale_write_changes\":0,\"snapshot_preserved\":true,\"peer_overwrite_rejected\":true,\"fresh_retry_committed\":true,\"reopened_frames\":3}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_busy_release")){
         sqlite3 *peer=NULL;
         CHECK(mn_ss_sql(db,"PRAGMA journal_mode=DELETE; CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
