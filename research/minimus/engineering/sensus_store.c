@@ -82,6 +82,24 @@ int main(int argc,char **argv){
         if(accepted)fprintf(stderr,"accepted %u partial reads, lost %u vetoes\n",accepted,lost);
         CHECK(!accepted && !lost);
         puts("{\"partial_rejected\":2,\"vetoes_lost\":0,\"reset_retries\":2}");
+    }else if(!strcmp(argv[1],"sensus_schema")){
+        sqlite3_stmt *q=NULL;
+        const char *query="SELECT * FROM observations WHERE owner='b'";
+        CHECK(!sqlite3_prepare_v2(db,query,-1,&q,NULL));
+        CHECK(sqlite3_column_count(q)==5);
+        execute(db,"BEGIN");
+        execute(db,"ALTER TABLE observations ADD COLUMN excluded INTEGER DEFAULT 0");
+        execute(db,"DELETE FROM observations WHERE owner='b' AND val=8");
+        int rc=mn_sensus_read_observations(q,"b",buffers,records);
+        CHECK(sqlite3_column_count(q)==6);
+        int match=m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status);
+        if(rc!=-3)fprintf(stderr,"changed projection rc=%d match=%d status=%d\n",rc,match,status);
+        CHECK(rc==-3 && match==-4 && status==2);
+        CHECK(!sqlite3_finalize(q));
+        execute(db,"ROLLBACK");
+        CHECK(!read_rows(db,query,"b",buffers,records));
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        puts("{\"changed_projection_rejected\":1,\"prior_veto_preserved\":1,\"rollback_retry\":1}");
     }else if(!strcmp(argv[1],"sensus_limit")){
         const char *sql="WITH RECURSIVE seq(i) AS (VALUES(1) UNION ALL "
                         "SELECT i+1 FROM seq WHERE i<257) "

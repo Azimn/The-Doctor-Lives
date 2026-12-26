@@ -22,6 +22,9 @@ static inline int mn_sensus_read_observations(sqlite3_stmt *q,const char *id,
     if(!q || sqlite3_stmt_busy(q) || !id || !*id || !buffer || !out || sqlite3_column_count(q)!=5 ||
        !sqlite3_stmt_readonly(q))return -3;
     while((rc=sqlite3_step(q))==SQLITE_ROW){
+        /* SQLite may recompile SELECT * on the first step after DDL.
+         * Validate the actual projection before reading any columns. */
+        if(!n && sqlite3_column_count(q)!=5)return -3;
         if(n==M3_OBSERVATION_LIMIT || sqlite3_column_type(q,0)!=SQLITE_TEXT)return -3;
         const char *owner=(const char *)sqlite3_column_text(q,0);
         if(!owner || (size_t)sqlite3_column_bytes(q,0)!=strlen(id) || strcmp(owner,id))return -3;
