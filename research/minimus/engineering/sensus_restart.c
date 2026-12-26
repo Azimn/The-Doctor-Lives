@@ -81,13 +81,21 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
-    if(!strcmp(argv[1],"sensus_skipped_observation")){
+    int after=!strcmp(argv[1],"sensus_after_delete");
+    if(after || !strcmp(argv[1],"sensus_skipped_observation")){
+        const char *edits[]={
+            "DELETE FROM mn_ss_obs WHERE t=NEW.t AND id='b' AND pos=1",
+            "UPDATE mn_ss_obs SET v=7 WHERE t=NEW.t AND id='b' AND pos=1",
+            "UPDATE mn_ss_objects SET nf=2 WHERE t=NEW.t AND id='a'"
+        };
         const char *targets[]={"mn_ss_obs","mn_ss_features","mn_ss_objects"};
         for(int i=0;i<3;i++){
             char sql[256];
             sqlite3_stmt *q=NULL;
             int tick=10+i;
-            snprintf(sql,sizeof sql,"CREATE TEMP TRIGGER skip_row BEFORE INSERT ON main.%s "
+            if(after)snprintf(sql,sizeof sql,"CREATE TEMP TRIGGER skip_row AFTER INSERT ON main.mn_ss_obs "
+                     "WHEN NEW.id='b' AND NEW.pos=1 BEGIN %s; END",edits[i]);
+            else snprintf(sql,sizeof sql,"CREATE TEMP TRIGGER skip_row BEFORE INSERT ON main.%s "
                      "WHEN NEW.id='b'%s BEGIN SELECT RAISE(IGNORE); END",
                      targets[i],i==2?"":" AND NEW.pos=1");
             CHECK(mn_ss_sql(db,sql));
@@ -105,7 +113,8 @@ int main(int argc,char **argv){
         CHECK(!sqlite3_open(argv[2],&db));
         for(int t=10;t<13;t++)expect(db,t,cue,-4,2);
         CHECK(!sqlite3_close(db));
-        puts("{\"skips_rejected\":3,\"partial_rows\":0,\"same_tick_retries\":3,\"reopened_vetoes\":3}");
+        if(after)puts("{\"deletion_rejected\":1,\"value_edit_rejected\":1,\"metadata_edit_rejected\":1,\"partial_rows\":0,\"same_tick_retries\":3,\"reopened_vetoes\":3}");
+        else puts("{\"skips_rejected\":3,\"partial_rows\":0,\"same_tick_retries\":3,\"reopened_vetoes\":3}");
         return 0;
     }
     if(!strcmp(argv[1],"sensus_dirty_frame")){
