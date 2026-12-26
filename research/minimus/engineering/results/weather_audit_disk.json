@@ -1,0 +1,21 @@
+{
+  "case": "weather_audit_disk",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "bounded_misses": 2,
+    "reopens": 4,
+    "repair_recovered": 1,
+    "restart_rejections": 2,
+    "rollback_preserved": 1
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/weather_restore.c": "6923d8ecfa99de33fb17d2e2168497837d2708aa853fa9f3f589acc4605d6868",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "399f85ea8178eed227bd2eccb62829333535d2000141bd3fa3b2030bc6249d12"
+  }
+}

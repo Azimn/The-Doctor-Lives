@@ -185,14 +185,28 @@ static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,
  sqlite3_finalize(q);
  return rc==SQLITE_DONE && tick==weather->tick && wake==cursor;
 }
-static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
+static int co_weather_read_modulation(sqlite3 *db,double mod[4],int *active,int restart){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
  *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
  if(get(db,CO_WEATHER_META,&raw))goto done;
- if(!raw){ok=1;goto done;}
- if(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)||m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0)goto done;
+ if(!raw){ok=!restart;goto done;}
+ if(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)||
+    (restart && !co_weather_history_valid(db,&weather,cursor))||
+    m3_weather_read(&weather,levels,dirs,mod,&confidence)!=0)goto done;
  *active=1;ok=1;
  done:sqlite3_free(raw);return ok;
+}
+static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
+ return co_weather_read_modulation(db,mod,active,0);
+}
+/* Explicit restart entry point. The caller pins the snapshot through use.
+ * Require a persisted checkpoint and audit the entire tick sequence once. */
+static inline int co_weather_restart_modulation(sqlite3 *db,double mod[4],int *active){
+ if(!db || sqlite3_get_autocommit(db)){
+  *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
+  return 0;
+ }
+ return co_weather_read_modulation(db,mod,active,1);
 }
 /* Internal formatter. Persist only through co_weather_encode. */
 static char *co_weather_format(sqlite3 *db,const M3Weather *w,sqlite3_int64 cursor){

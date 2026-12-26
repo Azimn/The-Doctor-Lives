@@ -14,6 +14,7 @@ static int sd_double(double v,char *out){
     return written>0 && written<64;
 }
 #ifdef PROBE_SQLITE_ABI
+int sqlite3_get_autocommit(sqlite3*);
 char *sqlite3_mprintf(const char*,...);
 #endif
 /* Fixture implementation of the host metadata accessor. */
@@ -522,11 +523,65 @@ static int history_test(sqlite3 *db,const char *name){
     return 0;
 }
 
+static int disk_history(const char *phase,const char *path){
+    sqlite3 *db=NULL;
+    M3Weather live;
+    sqlite3_stmt *q=NULL;
+    char sql[256];
+    CHECK(!sqlite3_open(path,&db));
+    double probe[4];
+    int enabled=1;
+    CHECK(!co_weather_restart_modulation(db,probe,&enabled) && !enabled);
+    receipt_sql(db,"BEGIN");
+    if(!strcmp(phase,"seed")){
+        receipt_sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT)");
+        receipt_sql(db,EVENT_DDL);
+        CHECK(!co_weather_restart_modulation(db,probe,&enabled) && !enabled);
+        CHECK(co_weather_seed(&live));
+        for(int t=1;t<=12;t++){
+            CHECK(!m3_weather_step(&live,t,NULL,0,NULL));
+            snprintf(sql,sizeof sql,"INSERT INTO main.minimus_affectus_events "
+                     "VALUES(%d,%d,'m%d','e%d','s%d','[]','{}')",t,t*10,t,t,t);
+            receipt_sql(db,sql);
+            if(t!=12)continue;
+            char *raw=co_weather_encode(db,&live,t*10);
+            CHECK(raw && !sqlite3_prepare_v2(db,"REPLACE INTO meta VALUES('" CO_WEATHER_META "',?1)",-1,&q,NULL));
+            CHECK(TEXT(1,raw) && sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+            sqlite3_free(raw);
+        }
+    }else{
+        int active=0;
+        double mod[4];
+        CHECK(co_weather_modulation(db,mod,&active) && active);
+        int damaged=!strcmp(phase,"reverse") || !strcmp(phase,"check_history");
+        int ok=co_weather_restart_modulation(db,mod,&active);
+        if(damaged){
+            CHECK(!ok && !active && mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+        }else CHECK(ok && active);
+        if(!strcmp(phase,"reverse")){
+            receipt_sql(db,"INSERT INTO main.minimus_affectus_events VALUES(2,35,'m2','e2','s2','[]','{}')");
+        }else if(!damaged){
+            receipt_sql(db,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=2");
+            CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
+        }else{
+            receipt_sql(db,"UPDATE main.minimus_affectus_events SET waking_tick=20 WHERE weather_tick=2");
+            CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+            puts("{\"reopens\":4,\"rollback_preserved\":1,\"bounded_misses\":2,\"restart_rejections\":2,\"repair_recovered\":1}");
+        }
+    }
+    receipt_sql(db,!strcmp(phase,"rollback")?"ROLLBACK":"COMMIT");
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
+    if(argc==3 && (!strcmp(argv[1],"seed") || !strcmp(argv[1],"rollback") ||
+       !strcmp(argv[1],"commit") || !strcmp(argv[1],"reverse") || !strcmp(argv[1],"check_history")))
+        return disk_history(argv[1],argv[2]);
     if(argc==3 && !strcmp(argv[1],"interrupt")){
         sqlite3_stmt *q=NULL;
         CHECK(!sqlite3_open(argv[2],&db));
