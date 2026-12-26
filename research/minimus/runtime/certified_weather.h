@@ -192,12 +192,17 @@ static int co_weather_load_meta(sqlite3 *db,char **out){
  int rc,failed=1;
  char *copy=NULL;
  *out=NULL;
- if(sqlite3_prepare_v2(db,"SELECT value FROM main.meta WHERE key='" CO_WEATHER_META "'",
+ if(sqlite3_prepare_v2(db,"SELECT value,key FROM main.meta WHERE key='" CO_WEATHER_META "'",
                        -1,&q,NULL)!=SQLITE_OK)goto done;
  rc=sqlite3_step(q);
  if(rc==SQLITE_ROW){
-  const char *text;
-  if(sqlite3_column_type(q,0)!=SQLITE_TEXT)goto done;
+  /* A schema collation can match an alias. Reject it explicitly so a
+   * malformed key cannot masquerade as either a checkpoint or absence. */
+  const char *text,*key;
+  if(sqlite3_column_type(q,0)!=SQLITE_TEXT || sqlite3_column_type(q,1)!=SQLITE_TEXT)goto done;
+  key=col_text(q,1);
+  if(!key || (size_t)sqlite3_column_bytes(q,1)!=sizeof(CO_WEATHER_META)-1 ||
+     strcmp(key,CO_WEATHER_META))goto done;
   text=col_text(q,0);
   if(!text || !*text || strlen(text)!=(size_t)sqlite3_column_bytes(q,0))goto done;
   copy=sqlite3_mprintf("%s",text);

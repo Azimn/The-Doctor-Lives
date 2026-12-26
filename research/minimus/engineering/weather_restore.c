@@ -730,12 +730,54 @@ static int storage_test(const char *path,int temp){
     return 0;
 }
 
+static int meta_test(const char *path,int alias){
+    sqlite3 *db=NULL;
+    double baseline[4],mod[4];
+    int active,accepted=0,restored=0;
+    CHECK(!sqlite3_open(path,&db));
+    CHECK(co_weather_modulation(db,baseline,&active) && active);
+    const char *changes[]={
+        "INSERT INTO main.meta SELECT * FROM original",
+        "UPDATE main.meta SET value=NULL",
+        "DELETE FROM main.meta",
+        "UPDATE main.meta SET key=upper(key)",
+        "UPDATE main.meta SET key=key||' '"
+    };
+    for(int i=alias?3:0;i<(alias?5:3);i++){
+        receipt_sql(db,"ALTER TABLE main.meta RENAME TO original");
+        receipt_sql(db,i==4 ? "CREATE TABLE main.meta(key TEXT COLLATE RTRIM,value TEXT)" :
+                              "CREATE TABLE main.meta(key TEXT COLLATE NOCASE,value TEXT)");
+        receipt_sql(db,"INSERT INTO main.meta SELECT * FROM original");
+        receipt_sql(db,changes[i]);
+        receipt_sql(db,"BEGIN");
+        int ok=co_weather_modulation(db,mod,&active);
+        if(ok!=(i==2) || active)accepted++;
+        else CHECK(mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+        if(co_weather_restart_modulation(db,mod,&active) || active)accepted++;
+        receipt_sql(db,"COMMIT");
+        receipt_sql(db,"DROP TABLE main.meta");
+        receipt_sql(db,"ALTER TABLE main.original RENAME TO meta");
+        receipt_sql(db,"BEGIN");
+        CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+        for(int j=0;j<4;j++)CHECK(mod[j]==baseline[j]);
+        restored++;
+        receipt_sql(db,"COMMIT");
+    }
+    if(accepted)fprintf(stderr,"%d unexpected metadata decisions\n",accepted);
+    CHECK(!accepted && !sqlite3_close(db));
+    printf("{\"restart_rejections\":%d,\"inactive_defaults\":%d,\"restored\":%d}\n",
+           restored,!alias,restored);
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_meta_shape"))return meta_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_meta_alias"))return meta_test(argv[2],1);
     if(argc==3 && !strcmp(argv[1],"weather_restart_temp"))return storage_test(argv[2],1);
     if(argc==3 && !strcmp(argv[1],"weather_storage"))return storage_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_restart_local"))return local_restart_test(argv[2]);
