@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* weather_meta_view should test a derived main.meta checkpoint over a deleted original row with genuine receipts. Verify normal read, restart and advance preflight. Use the weather_restore files.
+* sensus_dirty_frame should test whether mn_sensus_recall accepts a second connection's uncommitted frame with SQLite shared cache and read_uncommitted enabled. Check rollback and a clean retry. Use the sensus_snapshot_restart files.
 
 ## Evidence and limits
+
+At 728be01968779f9484edadc6a2b8e617f4304442 weather_meta_view and weather_meta_generated each accepted a derived checkpoint after deletion of the original with intact receipts. Routine modulation, restart and advance preflight now require a physical main.meta table and ordinary key and value columns using table_xinfo. All six decisions rejected the substitutions. Both restorations matched four original channels and allowed advance preflight. These isolated SQLite controls do not qualify host acquisition or authenticate copied rows in ordinary tables.
 
 weather_orphan_view rejected six decisions with missing metadata under a temporary shadow or empty main view. With metadata present at 8dd0b48a736667413b643a0b0a00285c86037870, weather_receipt_view accepted six decisions when a view supplied a deleted interior or final tick. Receipt checks now require a main table with a positive root page. Routine modulation, restart and advance preflight rejected both substitutions. Restoring the real rows recovered all channels. This checks storage kind, not payload authenticity or full host integration.
 

@@ -22,6 +22,7 @@ int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
 #define SQLITE_TXN_READ 1
 #define SQLITE_TXN_WRITE 2
 int sqlite3_txn_state(sqlite3*,const char*);
+int sqlite3_stricmp(const char*,const char*);
 int sqlite3_get_autocommit(sqlite3*);
 char *sqlite3_mprintf(const char*,...);
 #endif
@@ -858,6 +859,46 @@ static int view_test(const char *path,int orphan){
     return 0;
 }
 
+static int derived_meta_test(const char *path,int generated){
+    sqlite3 *db=NULL;
+    double base[4],mod[4];
+    M3Weather state;
+    sqlite3_int64 cursor;
+    int active,initial,accepted=0;
+    CHECK(!sqlite3_open(path,&db));
+    CHECK(co_weather_modulation(db,base,&active) && active);
+    receipt_sql(db,"BEGIN");
+    receipt_sql(db,"CREATE TABLE saved AS SELECT * FROM main.meta");
+    receipt_sql(db,"DELETE FROM main.meta");
+    receipt_sql(db,"ALTER TABLE main.meta RENAME TO original");
+    if(generated){
+        receipt_sql(db,"CREATE TABLE main.meta(key TEXT PRIMARY KEY,body TEXT,"
+                       "value TEXT GENERATED ALWAYS AS (body) VIRTUAL)");
+        receipt_sql(db,"INSERT INTO main.meta(key,body) SELECT key,value FROM saved");
+    }else{
+        receipt_sql(db,"CREATE VIEW main.meta AS SELECT key,value FROM saved");
+    }
+    receipt_sql(db,"COMMIT");
+    receipt_sql(db,"BEGIN");
+    if(co_weather_modulation(db,mod,&active) || active)accepted++;
+    if(co_weather_restart_modulation(db,mod,&active) || active)accepted++;
+    if(co_weather_prepare_advance(db,130,0,NULL,&state,&cursor,&initial)!=-1)accepted++;
+    receipt_sql(db,"COMMIT");
+    receipt_sql(db,generated?"DROP TABLE main.meta":"DROP VIEW main.meta");
+    receipt_sql(db,"ALTER TABLE main.original RENAME TO meta");
+    receipt_sql(db,"INSERT INTO main.meta SELECT * FROM saved");
+    receipt_sql(db,"BEGIN");
+    CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+    for(int j=0;j<4;j++)CHECK(mod[j]==base[j]);
+    CHECK(co_weather_prepare_advance(db,130,0,NULL,&state,&cursor,&initial)==1 && cursor==120);
+    receipt_sql(db,"COMMIT");
+    CHECK(!sqlite3_close(db));
+    if(accepted)fprintf(stderr,"accepted %d derived checkpoint decisions\n",accepted);
+    CHECK(!accepted);
+    puts("{\"rejected\":3,\"channels_restored\":4,\"advance_retry\":1}");
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -866,6 +907,8 @@ int main(int argc,char **argv){
     if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_meta_shape"))return meta_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_orphan_view"))return view_test(argv[2],1);
+    if(argc==3 && !strcmp(argv[1],"weather_meta_view"))return derived_meta_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_meta_generated"))return derived_meta_test(argv[2],1);
     if(argc==3 && !strcmp(argv[1],"weather_receipt_view"))return view_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_orphan"))return orphan_test(argv[2]);
     if(argc==3 && !strcmp(argv[1],"weather_meta_alias"))return meta_test(argv[2],1);

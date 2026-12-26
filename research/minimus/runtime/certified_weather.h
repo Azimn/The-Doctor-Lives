@@ -213,11 +213,31 @@ static int co_weather_no_history(sqlite3 *db){
  rc=sqlite3_step(q);
  return sqlite3_finalize(q)==SQLITE_OK && rc==SQLITE_DONE;
 }
+/* Check storage before reading a checkpoint or interpreting absence.
+ * table_xinfo marks generated and hidden columns with nonzero flags. */
+static int co_weather_meta_stored(sqlite3 *db){
+ sqlite3_stmt *q=NULL;
+ int rc,fields=0;
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.sqlite_master WHERE type='table' "
+    "AND name='meta' COLLATE NOCASE AND rootpage>0",-1,&q,NULL)!=SQLITE_OK)return 0;
+ int physical=sqlite3_step(q)==SQLITE_ROW && sqlite3_step(q)==SQLITE_DONE;
+ if(sqlite3_finalize(q)!=SQLITE_OK || !physical)return 0;
+ q=NULL;
+ if(sqlite3_prepare_v2(db,"PRAGMA main.table_xinfo(meta)",-1,&q,NULL)!=SQLITE_OK)return 0;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  const char *name=col_text(q,1);
+  if(!name || sqlite3_column_type(q,6)!=SQLITE_INTEGER || sqlite3_column_int(q,6)!=0)continue;
+  if(!sqlite3_stricmp(name,"key"))fields|=1;
+  if(!sqlite3_stricmp(name,"value"))fields|=2;
+ }
+ return sqlite3_finalize(q)==SQLITE_OK && rc==SQLITE_DONE && fields==3;
+}
 static int co_weather_load_meta(sqlite3 *db,char **out){
  sqlite3_stmt *q=NULL;
  int rc,failed=1;
  char *copy=NULL;
  *out=NULL;
+ if(!co_weather_meta_stored(db))return 1;
  if(sqlite3_prepare_v2(db,"SELECT value,key FROM main.meta WHERE key='" CO_WEATHER_META "'",
                        -1,&q,NULL)!=SQLITE_OK)goto done;
  rc=sqlite3_step(q);
