@@ -143,11 +143,11 @@ static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlit
    ",(SELECT min(weather_tick) FROM main.minimus_affectus_events)"
    ",(SELECT min(waking_tick) FROM main.minimus_affectus_events)"
    ",(SELECT waking_tick FROM main.minimus_affectus_events WHERE weather_tick=1)"
-   " FROM main.minimus_affectus_events ORDER BY weather_tick DESC LIMIT 8",
+   " FROM main.minimus_affectus_events ORDER BY weather_tick DESC LIMIT 9",
    -1,&q,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   sqlite3_int64 wake;
-  if(seen>=weather->count || sqlite3_column_type(q,0)!=SQLITE_INTEGER ||
+  if( sqlite3_column_type(q,0)!=SQLITE_INTEGER ||
      sqlite3_column_type(q,1)!=SQLITE_INTEGER ||
      sqlite3_column_int64(q,0)!=weather->tick-seen)goto done;
   wake=sqlite3_column_int64(q,1);
@@ -161,10 +161,29 @@ static int co_weather_receipt_matches(sqlite3 *db,const M3Weather *weather,sqlit
   previous=wake;
   seen++;
  }
- ok=rc==SQLITE_DONE && seen==weather->count && seen>0;
+ ok=rc==SQLITE_DONE && seen==weather->count+(weather->tick>8) && seen>0;
  done:
  sqlite3_finalize(q);
  return ok;
+}
+/* Optional linear audit for maintenance inside the caller's read snapshot.
+ * Normal modulation only visits the window and its immediate predecessor. */
+static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,sqlite3_int64 cursor){
+ sqlite3_stmt *q=NULL;
+ sqlite3_int64 tick=0,wake=0;
+ int rc;
+ if(!db || !weather || weather->tick<1 || cursor<1 ||
+    sqlite3_prepare_v2(db,"SELECT weather_tick,waking_tick FROM main.minimus_affectus_events ORDER BY weather_tick",
+                       -1,&q,NULL)!=SQLITE_OK)return 0;
+ while((rc=sqlite3_step(q))==SQLITE_ROW){
+  if(tick>=weather->tick || sqlite3_column_type(q,0)!=SQLITE_INTEGER ||
+     sqlite3_column_type(q,1)!=SQLITE_INTEGER || sqlite3_column_int64(q,0)!=tick+1 ||
+     sqlite3_column_int64(q,1)<=wake)break;
+  tick++;
+  wake=sqlite3_column_int64(q,1);
+ }
+ sqlite3_finalize(q);
+ return rc==SQLITE_DONE && tick==weather->tick && wake==cursor;
 }
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;

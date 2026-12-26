@@ -55,7 +55,46 @@ int main(int argc,char **argv){
     CHECK(read_rows(db,"SELECT * FROM observations ORDER BY rowid","a",buffers,records)==-3);
     CHECK(read_rows(db,"SELECT * FROM observations WHERE 0","b",buffers,records)==-3);
     CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
-    if(!strcmp(argv[1],"sensus_partial")){
+    if(!strcmp(argv[1],"sensus_batch")){
+        const char *ordered="SELECT * FROM observations ORDER BY owner COLLATE BINARY,rowid";
+        const char *queries[]={ordered,ordered,b,a,
+            "SELECT * FROM observations ORDER BY owner DESC",
+            "SELECT * FROM observations ORDER BY rowid",
+            "SELECT * FROM observations UNION ALL SELECT 'c',1,7,1,1",
+            "SELECT * FROM observations WHERE owner='a' UNION ALL SELECT 'b',1,7,1,1.5",
+            "SELECT 'a',1,7,1,1 UNION ALL SELECT 'b',1,abs(-9223372036854775808),1,1",
+            a,ordered,ordered,ordered};
+        const int expected[]={-4,0,-3,-3,-3,-3,-3,-3,-3,0,-3,-2,-1};
+        const unsigned total=sizeof expected/sizeof expected[0];
+        for(unsigned i=0;i<total;i++){
+            sqlite3_stmt *q=NULL;
+            CHECK(!sqlite3_prepare_v2(db,queries[i],-1,&q,NULL));
+            rows[0].features=i==0 || i==12 ? partial : cue;
+            rows[1].features=i==0 || i==11 ? cue : partial;
+            const uint32_t other[]={8,9};
+            if(i==12)rows[0].features=rows[1].features=(M3FeatureSet){other,2};
+            rows[1].eligible=i!=9 && i!=10;
+            status=99;
+            int rc=mn_sensus_match_snapshot(q,cue,rows,2,.9,.1,.75,&status);
+            if(rc!=expected[i])fprintf(stderr,"case %u got %d\n",i,rc);
+            CHECK(rc==expected[i]);
+            CHECK(status==(rc==-4 ? 2 : rc>=0 ? 0 : 99));
+            CHECK(sqlite3_finalize(q)==(i==8 ? 1 : 0));
+        }
+        printf("{\"scenarios\":%u,\"invalid_rejected\":8,\"clear\":2,\"veto\":1,\"ambiguous\":1,\"novel\":1}\n",total);
+    }else if(!strcmp(argv[1],"sensus_interrupt")){
+        sqlite3_stmt *q=NULL;
+        const char *sql="SELECT 'b',1,7,1,1 UNION ALL SELECT 'b',1,abs(-9223372036854775808),1,1";
+        CHECK(!sqlite3_prepare_v2(db,sql,-1,&q,NULL));
+        CHECK(sqlite3_step(q)==SQLITE_ROW && sqlite3_step(q)==1);
+        CHECK(sqlite3_reset(q)==1);
+        CHECK(mn_sensus_read_observations(q,"b",buffers,records)==-3);
+        CHECK(sqlite3_finalize(q)==1);
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        CHECK(!read_rows(db,b,"b",buffers,records));
+        CHECK(m3_match_by_id(cue,rows,2,.75,.1,records,2,.75,&status)==-4 && status==2);
+        puts("{\"late_error_rejected\":1,\"veto_preserved\":1,\"retry\":1}");
+    }else if(!strcmp(argv[1],"sensus_partial")){
         const char *queries[]={
             "SELECT * FROM observations WHERE owner='b' ORDER BY rowid",
             "SELECT * FROM observations WHERE owner='b' ORDER BY rowid DESC"

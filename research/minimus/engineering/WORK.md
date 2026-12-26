@@ -19,9 +19,9 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic, conflict_binding, binding_invalid, attribute_join, attribute_retry or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For sensus_store, sensus_types, sensus_partial, sensus_limit, sensus_schema and sensus_interrupt fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
+For sensus_store, sensus_types, sensus_partial, sensus_limit, sensus_schema, sensus_interrupt, sensus_batch and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
 
-For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow, weather_gap, weather_short, weather_origin, weather_seam or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow, weather_gap, weather_short, weather_origin, weather_seam, weather_audit, weather_audit_disk or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -35,11 +35,17 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* sensus_interrupt checks that a SQLite evaluation error after a valid first row preserves the earlier veto and permits a fresh retry. Use the sensus_store files and a second row with abs(-9223372036854775808).
+* sensus_snapshot_restart should compare the same multi-owner snapshot across close and reopen with a concurrent writer and a pinned read transaction. Use the sensus_store files.
 
-* weather_seam checks whether tick 4 can be missing or wake after tick 5 at a 12-step checkpoint. Test the immediate predecessor of the retained window with a bounded lookup and preserve valid skipped wakes. Use the weather_restore files.
+* weather_audit_disk should verify the optional complete receipt audit on reopened storage after committed and rolled back interior deletes. Use the weather_restore files.
 
 ## Evidence and limits
+
+Run python3 research/minimus/engineering/run.py integrity with both file sets for the combined suite. verify-integrity additionally compares four new result files and source hashes to the baseline in this commit. Later source changes require reviewing drift.
+
+Sensus interrupt verified failure after a valid row, preserved the veto and retried. The new mn_sensus_match_snapshot consumes a single ordered statement and validates contiguous owner blocks before returning the donor decision. The caller supplies eligibility and all observations. Thirteen scenarios included eight invalid batches, two clear outcomes, a veto, ambiguity and novelty. This API has only been exercised in the native fixture.
+
+At 00c358a16085e770ab85e0f1b27566111d1699b3 the bounded Affectus check missed deletion and wake reversal at tick four of twelve and the same faults at tick two. The normal path now checks one predecessor. The optional linear co_weather_history_valid checks all tick and wake pairs in a caller snapshot. Each rejected both targeted mutations and accepted both rollbacks. Older interior gaps still require explicit audit. Neither test qualifies full host restart or payload integrity.
 
 Affectus weather_short rejected tick zero at all seven partial window lengths and restored activation after every rollback. With the reader at 5e7b2a50a9b764a5ce88dd85f8e0538976c0c435, weather_origin accepted all five corruptions. Tick zero escaped at steps 8 and 12. At step 12, deleting tick one, setting its wake negative or moving it after the second wake also escaped. Indexed lookups now require the history to start at tick one with the earliest positive wake. All five were rejected with five successful rollback recoveries. This native modulation fixture does not validate every intervening historical event or qualify full host restart.
 

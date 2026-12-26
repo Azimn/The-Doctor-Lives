@@ -468,7 +468,9 @@ static int history_test(sqlite3 *db,const char *name){
     int active,accepted=0,recovered=0;
     const int brief=!strcmp(name,"weather_short");
     const int origin=!strcmp(name,"weather_origin");
-    const int expected=brief ? 7 : origin ? 5 : 18;
+    const int seam=!strcmp(name,"weather_seam");
+    const int audit=!strcmp(name,"weather_audit");
+    const int expected=seam || audit ? 2 : brief ? 7 : origin ? 5 : 18;
     char sql[256];
     sqlite3_stmt *q=NULL;
     receipt_sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT)");
@@ -479,16 +481,20 @@ static int history_test(sqlite3 *db,const char *name){
         snprintf(sql,sizeof sql,"INSERT INTO main.minimus_affectus_events "
                  "VALUES(%d,%d,'m%d','e%d','s%d','[]','{}')",t,t*10,t,t,t);
         receipt_sql(db,sql);
-        if(brief ? t>7 : (t!=8 && t!=12))continue;
+        if(seam || audit ? t!=12 : brief ? t>7 : (t!=8 && t!=12))continue;
         char *raw=co_weather_encode(db,&live,t*10);
         CHECK(raw && !sqlite3_prepare_v2(db,"REPLACE INTO meta VALUES('" CO_WEATHER_META "',?1)",-1,&q,NULL));
         CHECK(TEXT(1,raw) && sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
         sqlite3_free(raw);
         CHECK(co_weather_modulation(db,mod,&active) && active);
-        int mutations=brief ? 1 : origin ? (t==8 ? 1 : 4) : 9;
+        int mutations=seam || audit ? 2 : brief ? 1 : origin ? (t==8 ? 1 : 4) : 9;
         for(int i=1;i<=mutations;i++){
             receipt_sql(db,"BEGIN");
-            if(brief || origin){
+            if(seam || audit){
+                int tick=seam ? 4 : 2;
+                if(i==1)snprintf(sql,sizeof sql,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=%d",tick);
+                else snprintf(sql,sizeof sql,"UPDATE main.minimus_affectus_events SET waking_tick=%d WHERE weather_tick=%d",tick*10+15,tick);
+            }else if(brief || origin){
                 const char *changes[]={
                     "INSERT INTO main.minimus_affectus_events VALUES(0,1,'m0','e0','s0','[]','{}')",
                     "DELETE FROM main.minimus_affectus_events WHERE weather_tick=1",
@@ -502,10 +508,11 @@ static int history_test(sqlite3 *db,const char *name){
                 snprintf(sql,sizeof sql,"UPDATE main.minimus_affectus_events SET waking_tick=%d WHERE weather_tick=%d",
                          i==8 ? t*10-15 : 0,t-3);
             receipt_sql(db,sql);
-            if(co_weather_modulation(db,mod,&active) || active)accepted++;
+            if(audit ? co_weather_history_valid(db,&live,t*10) : (co_weather_modulation(db,mod,&active) || active))accepted++;
             receipt_sql(db,"ROLLBACK");
             CHECK(co_weather_modulation(db,mod,&active) && active);
             recovered++;
+            if(audit)CHECK(co_weather_history_valid(db,&live,t*10));
         }
     }
     if(accepted)fprintf(stderr,"accepted %d of %d damaged histories\n",accepted,recovered);
@@ -539,7 +546,8 @@ int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"weather_duplicate"))return duplicate_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_receipt"))return receipt_test(db,0);
     if(argc==2 && (!strcmp(argv[1],"weather_gap") || !strcmp(argv[1],"weather_short") ||
-                   !strcmp(argv[1],"weather_origin")))return history_test(db,argv[1]);
+                   !strcmp(argv[1],"weather_origin") || !strcmp(argv[1],"weather_seam") ||
+                   !strcmp(argv[1],"weather_audit")))return history_test(db,argv[1]);
     if(argc==2 && !strcmp(argv[1],"weather_shadow"))return receipt_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_order"))return duplicate_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_subnormal"))return decimal_test(db,1);
