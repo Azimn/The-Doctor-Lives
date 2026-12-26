@@ -185,10 +185,35 @@ static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,
  sqlite3_finalize(q);
  return rc==SQLITE_DONE && tick==weather->tick && wake==cursor;
 }
+/* Validate the stored type and full UTF-8 length before copying to C text.
+ * Missing is distinct from malformed for initial activation. */
+static int co_weather_load_meta(sqlite3 *db,char **out){
+ sqlite3_stmt *q=NULL;
+ int rc,failed=1;
+ char *copy=NULL;
+ *out=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT value FROM main.meta WHERE key='" CO_WEATHER_META "'",
+                       -1,&q,NULL)!=SQLITE_OK)goto done;
+ rc=sqlite3_step(q);
+ if(rc==SQLITE_ROW){
+  const char *text;
+  if(sqlite3_column_type(q,0)!=SQLITE_TEXT)goto done;
+  text=col_text(q,0);
+  if(!text || !*text || strlen(text)!=(size_t)sqlite3_column_bytes(q,0))goto done;
+  copy=sqlite3_mprintf("%s",text);
+  if(!copy)goto done;
+  rc=sqlite3_step(q);
+ }
+ failed=rc!=SQLITE_DONE;
+ done:
+ if(sqlite3_finalize(q)!=SQLITE_OK || failed){sqlite3_free(copy);return 1;}
+ *out=copy;
+ return 0;
+}
 static int co_weather_read_modulation(sqlite3 *db,double mod[4],int *active,int restart){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
  *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
- if(get(db,CO_WEATHER_META,&raw))goto done;
+ if(co_weather_load_meta(db,&raw))goto done;
  if(!raw){ok=!restart;goto done;}
  if(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)||
     (restart && !co_weather_history_valid(db,&weather,cursor))||
@@ -310,7 +335,7 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
  char fingerprint[65],dirs[4],number[64];double levels[4],mod[4],confidence,valence;sqlite3_int64 cursor=-1;
  const char *v;void *fp=NULL;int ok=0,n=0,count=0,i,world_start=0;
  *advanced=0;
- if(get(db,CO_WEATHER_META,&raw))goto done;
+ if(co_weather_load_meta(db,&raw))goto done;
  if(!raw&&!start&&!world_op){ok=1;goto done;}
  world_start=!raw&&world_op&&!start;
  if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-3)goto done;

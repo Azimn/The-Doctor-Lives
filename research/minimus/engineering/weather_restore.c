@@ -675,12 +675,69 @@ static int local_restart_test(const char *path){
     return 0;
 }
 
+static int storage_test(const char *path,int temp){
+    sqlite3 *db=NULL;
+    double baseline[4],mod[4];
+    int active;
+    CHECK(!sqlite3_open(path,&db));
+    receipt_sql(db,"BEGIN");
+    CHECK(co_weather_restart_modulation(db,baseline,&active) && active);
+    if(temp){
+        receipt_sql(db,"CREATE TEMP TABLE meta(key,value)");
+        receipt_sql(db,"INSERT INTO temp.meta VALUES('" CO_WEATHER_META "','{}')");
+        CHECK(sqlite3_txn_state(db,"temp")==SQLITE_TXN_WRITE);
+        CHECK(sqlite3_txn_state(db,"main")==SQLITE_TXN_READ);
+        CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+        for(int i=0;i<4;i++)CHECK(mod[i]==baseline[i]);
+        receipt_sql(db,"UPDATE main.meta SET value=value");
+        CHECK(sqlite3_txn_state(db,"main")==SQLITE_TXN_WRITE);
+        CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
+        receipt_sql(db,"ROLLBACK");
+        puts("{\"temp_channels_preserved\":4,\"main_upgrade_blocked\":1}");
+    }else{
+        receipt_sql(db,"COMMIT");
+        const char *changes[]={
+            "UPDATE main.meta SET value=value||char(0)||'trailing'",
+            "UPDATE main.meta SET value=cast(value as blob)"
+        };
+        unsigned accepted=0;
+        for(int i=0;i<2;i++){
+            receipt_sql(db,"BEGIN");
+            receipt_sql(db,changes[i]);
+            receipt_sql(db,"COMMIT");
+            receipt_sql(db,"BEGIN");
+            char *prefix=NULL;
+            CHECK(!get(db,CO_WEATHER_META,&prefix) && prefix);
+            M3Weather w;
+            sqlite3_int64 cursor;
+            CHECK(co_weather_decode(db,prefix,&w,&cursor));
+            sqlite3_free(prefix);
+            if(co_weather_restart_modulation(db,mod,&active) || active)accepted++;
+            else CHECK(mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+            receipt_sql(db,"COMMIT");
+            receipt_sql(db,"UPDATE main.meta SET value=CASE WHEN typeof(value)='blob' "
+                           "THEN cast(value as text) ELSE substr(value,1,length(value)) END");
+            receipt_sql(db,"BEGIN");
+            CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+            for(int j=0;j<4;j++)CHECK(mod[j]==baseline[j]);
+            receipt_sql(db,"COMMIT");
+        }
+        if(accepted)fprintf(stderr,"accepted %u invalid stored checkpoints\n",accepted);
+        CHECK(!accepted);
+        puts("{\"invalid_rejected\":2,\"legacy_decodable\":2,\"recovered\":2}");
+    }
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_restart_temp"))return storage_test(argv[2],1);
+    if(argc==3 && !strcmp(argv[1],"weather_storage"))return storage_test(argv[2],0);
     if(argc==3 && !strcmp(argv[1],"weather_restart_local"))return local_restart_test(argv[2]);
     if(argc==3 && !strcmp(argv[1],"weather_restart_dirty"))return snapshot_test(argv[2],1);
     if(argc==3 && (!strcmp(argv[1],"seed") || !strcmp(argv[1],"rollback") ||
