@@ -73,6 +73,18 @@ static int binding_test(sqlite3 *db,const char *path,MnSensusInput *in,M3Feature
     return 0;
 }
 
+static void check_tx(sqlite3 *db,int host,int frame){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT (SELECT count(*) FROM host_note WHERE id=42),"
+        "(SELECT count(*) FROM mn_ss_frames),(SELECT count(*) FROM mn_ss_objects),"
+        "(SELECT count(*) FROM mn_ss_features),(SELECT count(*) FROM mn_ss_obs)",-1,&q,NULL));
+    CHECK(sqlite3_step(q)==SQLITE_ROW);
+    CHECK(sqlite3_column_int(q,0)==host && sqlite3_column_int(q,1)==frame &&
+          sqlite3_column_int(q,2)==2*frame && sqlite3_column_int(q,3)==7*frame &&
+          sqlite3_column_int(q,4)==3*frame);
+    CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -81,6 +93,32 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_nested_recovery")){
+        CHECK(mn_ss_sql(db,"CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
+        for(int commit=0;commit<=1;commit++){
+            CHECK(!sqlite3_open(argv[2],&writer));
+            CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE; INSERT INTO host_note VALUES(42);"
+                "CREATE TEMP TRIGGER change_value AFTER INSERT ON main.mn_ss_obs "
+                "WHEN NEW.pos=1 BEGIN UPDATE mn_ss_obs SET v=7 WHERE t=NEW.t AND pos=1; END"));
+            CHECK(!mn_sensus_publish(db,10,in,2));
+            check_tx(db,1,0);
+            check_tx(writer,0,0);
+            CHECK(mn_ss_sql(db,"DROP TRIGGER temp.change_value"));
+            CHECK(mn_sensus_publish(db,10,in,2));
+            check_tx(db,1,1);
+            expect(db,10,cue,-4,2);
+            check_tx(writer,0,0);
+            CHECK(mn_ss_sql(db,commit?"COMMIT":"ROLLBACK"));
+            check_tx(writer,commit,commit);
+            CHECK(!sqlite3_close(writer) && !sqlite3_close(db));
+            CHECK(!sqlite3_open(argv[2],&db));
+            check_tx(db,commit,commit);
+            expect(db,10,cue,commit?-4:-3,commit?2:99);
+        }
+        CHECK(!sqlite3_close(db));
+        puts("{\"host_writes_preserved\":2,\"premature_visibility\":0,\"same_tick_retries\":2,\"rollback_empty\":true,\"committed_conflict\":2}");
+        return 0;
+    }
     int after=!strcmp(argv[1],"sensus_after_delete");
     if(after || !strcmp(argv[1],"sensus_skipped_observation")){
         const char *edits[]={
