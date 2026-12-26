@@ -7,6 +7,8 @@
 #define SQLITE_OPEN_READWRITE 2
 #define SQLITE_OPEN_SHAREDCACHE 0x00020000
 int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
+int sqlite3_get_autocommit(sqlite3*);
+int sqlite3_total_changes(sqlite3*);
 #define SQLITE_FLOAT 2
 double sqlite3_column_double(sqlite3_stmt*,int);
 int sqlite3_column_count(sqlite3_stmt*);
@@ -93,6 +95,31 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_busy_release")){
+        sqlite3 *peer=NULL;
+        CHECK(mn_ss_sql(db,"PRAGMA journal_mode=DELETE; CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
+        CHECK(!sqlite3_open(argv[2],&peer));
+        for(int reserved=0;reserved<=1;reserved++){
+            CHECK(mn_ss_sql(peer,reserved?"BEGIN IMMEDIATE":"BEGIN"));
+            check_tx(peer,0,0);
+            int before=sqlite3_total_changes(db);
+            CHECK(!mn_sensus_publish(db,10,in,2));
+            /* A reader blocks commit after all 13 inserts, a writer blocks the first. */
+            CHECK(sqlite3_total_changes(db)-before==(reserved?0:13));
+            CHECK(sqlite3_get_autocommit(db));
+            check_tx(db,0,0);
+            check_tx(peer,0,0);
+            CHECK(mn_ss_sql(peer,"ROLLBACK"));
+        }
+        CHECK(mn_sensus_publish(db,10,in,2));
+        check_tx(peer,0,1);
+        CHECK(!sqlite3_close(peer) && !sqlite3_close(db));
+        CHECK(!sqlite3_open(argv[2],&db));
+        expect(db,10,cue,-4,2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"reader_blocked_inserts_rolled_back\":13,\"writer_blocked_inserts\":0,\"transactions_left_open\":0,\"same_tick_retry\":true,\"reopened_conflict\":2}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_nested_recovery")){
         CHECK(mn_ss_sql(db,"CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
         for(int commit=0;commit<=1;commit++){

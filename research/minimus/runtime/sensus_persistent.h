@@ -3,6 +3,7 @@
 #include "sensus_observations.h"
 #include <stdlib.h>
 #ifdef PROBE_SQLITE_ABI
+int sqlite3_get_autocommit(sqlite3*);
 int sqlite3_changes(sqlite3*);
 int sqlite3_exec(sqlite3*,const char*,int(*)(void*,int,char**,char**),void*,char**);
 int sqlite3_bind_int64(sqlite3_stmt*,int,sqlite3_int64);
@@ -22,15 +23,19 @@ typedef struct {
 static inline int mn_ss_sql(sqlite3 *db,const char *sql){
     return sqlite3_exec(db,sql,NULL,NULL,NULL)==SQLITE_OK;
 }
-static inline int mn_ss_end(sqlite3 *db,int ok){
+static inline int mn_ss_end(sqlite3 *db,int standalone,int ok){
     if(ok && mn_ss_sql(db,"RELEASE mn_sensus_frame"))return 1;
-    if(mn_ss_sql(db,"ROLLBACK TO mn_sensus_frame"))
+    /* A busy outer RELEASE can fail again even after ROLLBACK TO. */
+    if(standalone){
+        if(!sqlite3_get_autocommit(db))mn_ss_sql(db,"ROLLBACK");
+    }else if(mn_ss_sql(db,"ROLLBACK TO mn_sensus_frame"))
         mn_ss_sql(db,"RELEASE mn_sensus_frame");
     return 0;
 }
 static inline int mn_sensus_install(sqlite3 *db){
+    int standalone=db && sqlite3_get_autocommit(db);
     if(!db || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
-    return mn_ss_end(db,mn_ss_sql(db,
+    return mn_ss_end(db,standalone,mn_ss_sql(db,
         "CREATE TABLE IF NOT EXISTS main.mn_ss_frames(t INTEGER PRIMARY KEY,n INTEGER NOT NULL);"
         "CREATE TABLE IF NOT EXISTS main.mn_ss_objects(t INTEGER,id TEXT COLLATE BINARY,nf INTEGER,no INTEGER,PRIMARY KEY(t,id)) WITHOUT ROWID;"
         "CREATE TABLE IF NOT EXISTS main.mn_ss_features(t INTEGER,id TEXT,pos INTEGER,f INTEGER,PRIMARY KEY(t,id,pos)) WITHOUT ROWID;"
@@ -103,6 +108,7 @@ static inline int mn_sensus_publish(sqlite3 *db,sqlite3_int64 tick,const MnSensu
     M3EvidenceBuffer buf;
     M3ObjectEvidence record;
     int ok=0;
+    int standalone=db && sqlite3_get_autocommit(db);
     if(!db || tick<1 || !in || !n || n>64 || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
     if(sqlite3_prepare_v2(db,"INSERT INTO main.mn_ss_frames SELECT ?1,?2 WHERE ?1>coalesce((SELECT max(t) FROM main.mn_ss_frames),0)",-1,&head,NULL) ||
        sqlite3_bind_int64(head,1,tick) || sqlite3_bind_int64(head,2,n) || sqlite3_step(head)!=SQLITE_DONE ||
@@ -125,7 +131,7 @@ static inline int mn_sensus_publish(sqlite3 *db,sqlite3_int64 tick,const MnSensu
     ok=mn_ss_matches(db,tick,in,n);
 done:
     sqlite3_finalize(head);sqlite3_finalize(obj);sqlite3_finalize(feat);sqlite3_finalize(obs);
-    return mn_ss_end(db,ok);
+    return mn_ss_end(db,standalone,ok);
 }
 
 /* A savepoint cannot isolate a shared-cache reader in dirty-read mode.
@@ -147,6 +153,7 @@ static inline int mn_sensus_recall(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet c
     uint32_t (*features)[256]=NULL;
     size_t n=0;
     int rc,status=-1,result=-3;
+    int standalone=db && sqlite3_get_autocommit(db);
     if(!db || !conflict || tick<1 || !mn_ss_isolated(db) || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
     features=calloc(64,sizeof *features);
     if(!features || sqlite3_prepare_v2(db,
@@ -191,7 +198,7 @@ done:
     sqlite3_finalize(q);sqlite3_finalize(obs);
     for(size_t i=0;i<n;i++)free((void *)rows[i].object_id);
     free(features);
-    if(!mn_ss_end(db,result!=-3))return -3;
+    if(!mn_ss_end(db,standalone,result!=-3))return -3;
     if(result>=0 || result==-4)*conflict=status;
     return result;
 }
@@ -208,12 +215,13 @@ static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3Featur
     const MnSensusInput *in=NULL;
     size_t n=0;
     int result=-3,status=-1;
+    int standalone=db && sqlite3_get_autocommit(db);
     if(!db || tick<1 || !source || !conflict || !mn_ss_isolated(db) || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
     if(source(db,tick,context,&in,&n)!=1 || !in || !n || n>64 ||
        !mn_ss_matches(db,tick,in,n))goto done;
     result=mn_sensus_recall(db,tick,cue,threshold,margin,confidence,&status);
 done:
-    if(!mn_ss_end(db,result!=-3))return -3;
+    if(!mn_ss_end(db,standalone,result!=-3))return -3;
     if(result>=0 || result==-4)*conflict=status;
     return result;
 }

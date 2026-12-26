@@ -1,0 +1,20 @@
+{
+  "case": "sensus_busy_release",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "reader_blocked_inserts_rolled_back": 13,
+    "reopened_conflict": 2,
+    "same_tick_retry": true,
+    "transactions_left_open": 0,
+    "writer_blocked_inserts": 0
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/sensus_restart.c": "b51e27147e6f6acff9b8495ebb3e3332e3ce0b4e17a2bfd026c2b53a23549711",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+    "runtime/sensus_persistent.h": "6d5c2c2d03111a43495dde7ad1208499196753f26a316c31848759b9c3db4730"
+  }
+}
