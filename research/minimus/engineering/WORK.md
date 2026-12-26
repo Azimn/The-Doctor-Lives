@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_dirty_frame should test whether mn_sensus_recall accepts a second connection's uncommitted frame with SQLite shared cache and read_uncommitted enabled. Check rollback and a clean retry. Use the sensus_snapshot_restart files.
+* sensus_skipped_observation should suppress one observation insert with a temporary RAISE(IGNORE) trigger. Require publish failure, no partial frame and successful same-tick retry after trigger removal. Use the sensus_snapshot_restart files.
 
 ## Evidence and limits
+
+sensus_dirty_frame reproduced conflict 2 on both recall paths before a second connection committed its frame (f26e82a2a7f1f62d6578f27e39c6235c9f069de5). With shared cache, raw SQL saw both the pending insert and a pending edit clearing the contradiction. Both recall APIs now reject read_uncommitted mode even on private caches, leaving conflict outputs untouched (4/4). After rollback and restoring isolation, the inserted frame was absent and the committed veto survived the edit. GCC isolated fixture only.
 
 At 728be01968779f9484edadc6a2b8e617f4304442 weather_meta_view and weather_meta_generated each accepted a derived checkpoint after deletion of the original with intact receipts. Routine modulation, restart and advance preflight now require a physical main.meta table and ordinary key and value columns using table_xinfo. All six decisions rejected the substitutions. Both restorations matched four original channels and allowed advance preflight. These isolated SQLite controls do not qualify host acquisition or authenticate copied rows in ordinary tables.
 
@@ -59,7 +61,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 

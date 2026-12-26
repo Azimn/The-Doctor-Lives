@@ -4,6 +4,9 @@
 #include <string.h>
 #include "sqlite_probe.inc"
 #ifdef PROBE_SQLITE_ABI
+#define SQLITE_OPEN_READWRITE 2
+#define SQLITE_OPEN_SHAREDCACHE 0x00020000
+int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
 #define SQLITE_FLOAT 2
 double sqlite3_column_double(sqlite3_stmt*,int);
 int sqlite3_column_count(sqlite3_stmt*);
@@ -78,6 +81,35 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_dirty_frame")){
+        int flags=SQLITE_OPEN_READWRITE|SQLITE_OPEN_SHAREDCACHE;
+        CHECK(!sqlite3_close(db));
+        CHECK(!sqlite3_open_v2(argv[2],&db,flags,NULL));
+        CHECK(!sqlite3_open_v2(argv[2],&writer,flags,NULL));
+        for(int edit=0;edit<2;edit++){
+            sqlite3_stmt *q=NULL;
+            int plain=99,bound=99;
+            if(edit)CHECK(mn_sensus_publish(writer,10,in,2));
+            CHECK(mn_ss_sql(writer,"BEGIN IMMEDIATE"));
+            if(edit)CHECK(mn_ss_sql(writer,"UPDATE main.mn_ss_obs SET v=7 WHERE id='b' AND pos=1"));
+            else CHECK(mn_sensus_publish(writer,10,in,2));
+            CHECK(mn_ss_sql(db,"PRAGMA read_uncommitted=ON"));
+            CHECK(!sqlite3_prepare_v2(db,"SELECT v FROM main.mn_ss_obs WHERE t=10 AND id='b' AND pos=1",-1,&q,NULL));
+            CHECK(sqlite3_step(q)==SQLITE_ROW && sqlite3_column_int(q,0)==(edit?7:8));
+            CHECK(!sqlite3_finalize(q));
+            int a=mn_sensus_recall(db,10,cue,.75,.1,.75,&plain);
+            int b=mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&bound,fixture_source,in);
+            if(a!=-3 || b!=-3)fprintf(stderr,"edit=%d plain=%d/%d bound=%d/%d\n",edit,a,plain,b,bound);
+            CHECK(a==-3 && b==-3 && plain==99 && bound==99);
+            CHECK(mn_ss_sql(writer,"ROLLBACK"));
+            CHECK(mn_ss_sql(db,"PRAGMA read_uncommitted=OFF"));
+            expect(db,10,cue,edit?-4:-3,edit?2:99);
+            if(edit)CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&bound,fixture_source,in)==-4 && bound==2);
+        }
+        CHECK(!sqlite3_close(writer) && !sqlite3_close(db));
+        puts("{\"dirty_values_visible\":2,\"recalls_blocked\":4,\"rollback_absent\":true,\"restored_conflict\":2}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_host_binding"))return binding_test(db,argv[2],in,cue);
     if(!strcmp(argv[1],"crash")){
         CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));

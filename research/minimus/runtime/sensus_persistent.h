@@ -75,6 +75,16 @@ done:
     return mn_ss_end(db,ok);
 }
 
+/* A savepoint cannot isolate a shared-cache reader in dirty-read mode.
+ * Require isolation without changing the caller's connection settings. */
+static inline int mn_ss_isolated(sqlite3 *db){
+    sqlite3_stmt *q=NULL;
+    int ok=sqlite3_prepare_v2(db,"PRAGMA read_uncommitted",-1,&q,NULL)==SQLITE_OK &&
+           sqlite3_step(q)==SQLITE_ROW && sqlite3_column_type(q,0)==SQLITE_INTEGER &&
+           sqlite3_column_int(q,0)==0 && sqlite3_step(q)==SQLITE_DONE;
+    return sqlite3_finalize(q)==SQLITE_OK && ok;
+}
+
 /* Match a specific host tick. The returned index follows binary ID order.
  * A nested savepoint preserves the caller's snapshot and transaction. */
 static inline int mn_sensus_recall(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
@@ -84,7 +94,7 @@ static inline int mn_sensus_recall(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet c
     uint32_t (*features)[256]=NULL;
     size_t n=0;
     int rc,status=-1,result=-3;
-    if(!db || !conflict || tick<1 || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
+    if(!db || !conflict || tick<1 || !mn_ss_isolated(db) || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
     features=calloc(64,sizeof *features);
     if(!features || sqlite3_prepare_v2(db,
        "SELECT o.id,o.nf,o.no,h.n FROM main.mn_ss_objects o JOIN main.mn_ss_frames h ON h.t=o.t "
@@ -146,7 +156,7 @@ static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3Featur
     size_t n=0;
     sqlite3_stmt *f=NULL,*o=NULL;
     int result=-3,status=-1;
-    if(!db || tick<1 || !source || !conflict || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
+    if(!db || tick<1 || !source || !conflict || !mn_ss_isolated(db) || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
     if(source(db,tick,context,&in,&n)!=1 || !in || !n || n>64 ||
        sqlite3_prepare_v2(db,"SELECT id,pos,f FROM main.mn_ss_features WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&f,NULL) ||
        sqlite3_prepare_v2(db,"SELECT id,a,v,seen,c,pos FROM main.mn_ss_obs WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&o,NULL) ||
