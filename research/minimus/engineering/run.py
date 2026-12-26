@@ -13,7 +13,7 @@ FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid", "eligible_match", "identity_rows", "identity_capacity", "identity_conflict", "conflict_atomic", "conflict_binding", "binding_invalid", "attribute_join", "attribute_retry")
 STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit")
-CASES = PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
@@ -29,7 +29,7 @@ def run(case):
     elif case == "trace_restart":
         files = ("engineering/trace_restart.c", "engineering/detail_replay.c",
                  "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
-    elif case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback"):
+    elif case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback"):
         files = ("engineering/weather_restore.c", "m3/weather_sensus.c",
                  "phantasmagorium/ph_fancy_native.c", "runtime/certified_weather.h",
                  "m3/weather_sensus.h", "phantasmagorium/ph_rng.h", "engineering/detail_replay.c")
@@ -67,7 +67,7 @@ def compile_case(case, files):
             end = host.index("/* Neutral defaults", start)
             (Path(tmp) / "detail_step.inc").write_text(host[start:end])
             extra = ["-I", tmp, str(ROOT / files[2])]
-        if case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback"):
+        if case in ("weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback"):
             host = (ROOT / files[3]).read_text()
             def section(start, end):
                 pos = host.index(start)
@@ -107,7 +107,7 @@ def compile_case(case, files):
             (Path(tmp) / "sqlite_probe.inc").write_text(
                 abi[abi.index("#ifdef PROBE_SQLITE_ABI"):abi.index("int mn_p6_detail(")])
             extra = ["-I", tmp, str(ROOT / files[2])]
-        if case in STORE or case in ("detail_replay", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "trace_restart", "policy_inputs"):
+        if case in STORE or case in ("detail_replay", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "trace_restart", "policy_inputs"):
             if subprocess.run([cc, "-E", "-x", "c", "-"], input=b"#include <sqlite3.h>\n",
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
                 extra.append("-DPROBE_SQLITE_ABI")

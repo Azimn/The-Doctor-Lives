@@ -462,6 +462,47 @@ static int receipt_test(sqlite3 *db,int shadow){
     return 0;
 }
 
+static int gap_test(sqlite3 *db){
+    M3Weather live;
+    double mod[4];
+    int active,accepted=0,recovered=0;
+    char sql[256];
+    sqlite3_stmt *q=NULL;
+    receipt_sql(db,"CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT)");
+    receipt_sql(db,EVENT_DDL);
+    CHECK(co_weather_seed(&live));
+    for(int t=1;t<=12;t++){
+        CHECK(!m3_weather_step(&live,t,NULL,0,NULL));
+        snprintf(sql,sizeof sql,"INSERT INTO main.minimus_affectus_events "
+                 "VALUES(%d,%d,'m%d','e%d','s%d','[]','{}')",t,t*10,t,t,t);
+        receipt_sql(db,sql);
+        if(t!=8 && t!=12)continue;
+        char *raw=co_weather_encode(db,&live,t*10);
+        CHECK(raw && !sqlite3_prepare_v2(db,"REPLACE INTO meta VALUES('" CO_WEATHER_META "',?1)",-1,&q,NULL));
+        CHECK(TEXT(1,raw) && sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+        sqlite3_free(raw);
+        CHECK(co_weather_modulation(db,mod,&active) && active);
+        for(int i=1;i<=9;i++){
+            receipt_sql(db,"BEGIN");
+            if(i<=7)
+                snprintf(sql,sizeof sql,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=%d",t-i);
+            else
+                snprintf(sql,sizeof sql,"UPDATE main.minimus_affectus_events SET waking_tick=%d WHERE weather_tick=%d",
+                         i==8 ? t*10-15 : 0,t-3);
+            receipt_sql(db,sql);
+            if(co_weather_modulation(db,mod,&active) || active)accepted++;
+            receipt_sql(db,"ROLLBACK");
+            CHECK(co_weather_modulation(db,mod,&active) && active);
+            recovered++;
+        }
+    }
+    if(accepted)fprintf(stderr,"accepted %d of %d damaged histories\n",accepted,recovered);
+    CHECK(!accepted && recovered==18);
+    printf("{\"rejected\":%d,\"rollback_recoveries\":%d}\n",recovered-accepted,recovered);
+    CHECK(!sqlite3_close(db));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
@@ -485,6 +526,7 @@ int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"weather_decimal"))return decimal_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_duplicate"))return duplicate_test(db,0);
     if(argc==2 && !strcmp(argv[1],"weather_receipt"))return receipt_test(db,0);
+    if(argc==2 && !strcmp(argv[1],"weather_gap"))return gap_test(db);
     if(argc==2 && !strcmp(argv[1],"weather_shadow"))return receipt_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_order"))return duplicate_test(db,1);
     if(argc==2 && !strcmp(argv[1],"weather_subnormal"))return decimal_test(db,1);
