@@ -204,10 +204,22 @@ done:
 }
 /* The host must independently authenticate and project the source receipts
  * for this tick. Return 1 only for a complete eligible frame. Borrowed data
- * must remain valid until recall returns. Do not derive it from mn_ss_*.
+ * must remain valid until publication or recall returns. Do not derive it from mn_ss_*.
  * The reader must preserve the transaction and perform no writes. */
 typedef int (*MnSensusSource)(sqlite3 *,sqlite3_int64,void *,
                               const MnSensusInput **,size_t *);
+
+/* Read host evidence and persist the frame in the same transaction. */
+static inline int mn_sensus_publish_bound(sqlite3 *db,sqlite3_int64 tick,
+    MnSensusSource source,void *context){
+    const MnSensusInput *in=NULL;
+    size_t n=0;
+    if(!db || tick<1 || !source || !mn_ss_isolated(db))return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=source(db,tick,context,&in,&n)==1 && mn_sensus_publish(db,tick,in,n);
+    return mn_ss_end(db,standalone,ok);
+}
 
 static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
     double threshold,double margin,double confidence,int *conflict,

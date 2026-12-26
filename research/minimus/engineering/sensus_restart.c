@@ -88,6 +88,21 @@ static void check_tx(sqlite3 *db,int host,int frame){
     CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
 }
 
+/* Test-only authorization flag independent of the Sensus cache. */
+static int receipt_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                           const MnSensusInput **out,size_t *n){
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_get_autocommit(db));
+    CHECK(!sqlite3_prepare_v2(db,"SELECT active FROM main.receipt WHERE t=?",-1,&q,NULL));
+    CHECK(!sqlite3_bind_int64(q,1,tick));
+    int active=sqlite3_step(q)==SQLITE_ROW && sqlite3_column_int(q,0)==1;
+    CHECK(!sqlite3_finalize(q));
+    /* Even populated outputs must be ignored on refusal. */
+    *out=ctx;
+    *n=2;
+    return active;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -96,6 +111,32 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_bound_publish")){
+        int status=99;
+        CHECK(mn_ss_sql(db,"CREATE TABLE receipt(t INTEGER PRIMARY KEY,active INTEGER);"
+                           "CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
+        CHECK(!mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        CHECK(mn_ss_sql(db,"INSERT INTO receipt VALUES(10,0)"));
+        CHECK(!mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        CHECK(mn_ss_sql(db,"UPDATE receipt SET active=1; PRAGMA read_uncommitted=ON"));
+        CHECK(!mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        CHECK(mn_ss_sql(db,"PRAGMA read_uncommitted=OFF"));
+        check_tx(db,0,0);
+        CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));
+        CHECK(mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        check_tx(db,0,1);
+        CHECK(mn_ss_sql(db,"ROLLBACK"));
+        check_tx(db,0,0);
+        CHECK(mn_sensus_publish_bound(db,10,receipt_fixture,in));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,receipt_fixture,in)==-4 && status==2);
+        CHECK(mn_ss_sql(db,"UPDATE receipt SET active=0"));
+        status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,receipt_fixture,in)==-3 && status==99);
+        CHECK(!sqlite3_close(db));
+        puts("{\"publication_refusals\":3,\"host_rollback\":true,\"same_tick_retry\":true,\"reopened_conflict\":2,\"revoked_recall_blocked\":true}");
+        return 0;
+    }
     if(!strcmp(argv[1],"wal_intact")){
         expect(db,10,cue,-4,2);
         expect(db,20,cue,1,0);
