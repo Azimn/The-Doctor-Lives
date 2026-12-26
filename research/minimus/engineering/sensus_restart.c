@@ -23,6 +23,53 @@ static void expect(sqlite3 *db,int tick,M3FeatureSet cue,int result,int status){
     CHECK(got==result && actual==status);
 }
 
+/* Fixture source is independent of the reopened candidate cache. */
+static int fixture_source(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                          const MnSensusInput **out,size_t *n){
+    (void)db;
+    if(tick!=10 || !ctx)return 0;
+    *out=ctx;
+    *n=2;
+    return 1;
+}
+
+static int binding_test(sqlite3 *db,const char *path,MnSensusInput *in,M3FeatureSet cue){
+    CHECK(mn_sensus_publish(db,10,in,2));
+    CHECK(!sqlite3_close(db));
+    CHECK(!sqlite3_open(path,&db));
+    const char *changes[]={
+        "UPDATE mn_ss_obs SET v=7 WHERE id='b' AND pos=1",
+        "UPDATE mn_ss_obs SET a=2 WHERE id='b' AND pos=1",
+        "UPDATE mn_ss_obs SET seen=0 WHERE id='b' AND pos=1",
+        "UPDATE mn_ss_obs SET c=0.25 WHERE id='b' AND pos=1",
+        "UPDATE mn_ss_features SET f=5 WHERE id='b' AND pos=3",
+        "UPDATE mn_ss_obs SET v=9 WHERE id='a'",
+        "UPDATE mn_ss_obs SET pos=4 WHERE id='a'"
+    };
+    unsigned rejected=0,cleared=0;
+    int status=99;
+    CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,fixture_source,NULL)==-3 && status==99);
+    for(size_t i=0;i<sizeof changes/sizeof changes[0];i++){
+        CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,changes[i]) && sqlite3_changes(db)==1);
+        int rc=mn_sensus_recall(db,10,cue,.75,.1,.75,&status);
+        const int winners[]={1,1,1,1,0,-4,-4};
+        const int conflicts[]={0,0,1,1,0,2,2};
+        CHECK(rc==winners[i] && status==conflicts[i]);
+        if(rc==1 && status==0)cleared++;
+        CHECK(rc!=-3);
+        status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,fixture_source,in)==-3 && status==99);
+        rejected++;
+        CHECK(mn_ss_sql(db,"ROLLBACK"));
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,fixture_source,in)==-4 && status==2);
+    }
+    CHECK(cleared==2 && rejected==7);
+    CHECK(!sqlite3_close(db));
+    printf("{\"unbound_clear_b\":%u,\"bound_rejected\":%u,\"restored_veto\":%u,\"missing_source_rejected\":1}\n",
+           cleared,rejected,rejected);
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -31,6 +78,7 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_host_binding"))return binding_test(db,argv[2],in,cue);
     if(!strcmp(argv[1],"crash")){
         CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));
         CHECK(mn_sensus_publish(db,40,in,2));

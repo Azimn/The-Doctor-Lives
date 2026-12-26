@@ -35,11 +35,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* sensus_host_binding should authenticate the frame against existing source receipts and reject a valid-looking value substitution before recall. Use the restart files plus the host evidence reader.
-
 * weather_restart_snapshot should pin a WAL reader across a second connection committing an interior deletion. Verify the existing transaction stays consistent and a fresh one rejects the damage. Use the weather_restore files.
 
+* sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
+
 ## Evidence and limits
+
+sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unbound recall cleared b twice, returned b uncertain twice, selected a once and preserved two vetoes under seven substitutions. The initial test incorrectly expected at least three clear b outcomes. The regression now asserts every donor winner and conflict code separately. mn_sensus_recall_bound checks eligible owner IDs, ordered features and all observation fields against a caller-provided source within the recall savepoint. All seven edits and an unavailable source were rejected without changing conflict. All seven rollbacks restored the veto. The fixture supplies original inputs independently of the disk cache. This tests comparison only. Authenticating the host source remains open.
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 

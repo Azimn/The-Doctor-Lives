@@ -132,4 +132,58 @@ done:
     if(result>=0 || result==-4)*conflict=status;
     return result;
 }
+/* The host must independently authenticate and project the source receipts
+ * for this tick. Return 1 only for a complete eligible frame. Borrowed data
+ * must remain valid until recall returns. Do not derive it from mn_ss_*.
+ * The reader must preserve the transaction and perform no writes. */
+typedef int (*MnSensusSource)(sqlite3 *,sqlite3_int64,void *,
+                              const MnSensusInput **,size_t *);
+
+static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
+    double threshold,double margin,double confidence,int *conflict,
+    MnSensusSource source,void *context){
+    const MnSensusInput *in=NULL;
+    size_t n=0;
+    sqlite3_stmt *f=NULL,*o=NULL;
+    int result=-3,status=-1;
+    if(!db || tick<1 || !source || !conflict || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
+    if(source(db,tick,context,&in,&n)!=1 || !in || !n || n>64 ||
+       sqlite3_prepare_v2(db,"SELECT id,pos,f FROM main.mn_ss_features WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&f,NULL) ||
+       sqlite3_prepare_v2(db,"SELECT id,a,v,seen,c,pos FROM main.mn_ss_obs WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&o,NULL) ||
+       sqlite3_bind_int64(f,1,tick) || sqlite3_bind_int64(o,1,tick))goto done;
+    for(size_t i=0;i<n;i++){
+        const char *id=in[i].row.object_id;
+        M3FeatureSet set=in[i].row.features;
+        if(!id || !*id || in[i].row.eligible!=1 || (i && strcmp(in[i-1].row.object_id,id)>=0) ||
+           !set.ids || !set.count || set.count>256 || !in[i].items ||
+           !in[i].count || in[i].count>M3_OBSERVATION_LIMIT)goto done;
+        for(int pass=0;pass<2;pass++){
+            sqlite3_stmt *q=pass?o:f;
+            int pos=pass?5:1;
+            for(size_t j=0;j<(pass?in[i].count:set.count);j++){
+                if(sqlite3_step(q)!=SQLITE_ROW || sqlite3_column_type(q,0)!=SQLITE_TEXT ||
+                   sqlite3_column_type(q,pos)!=SQLITE_INTEGER ||
+                   sqlite3_column_int64(q,pos)!=(sqlite3_int64)j)goto done;
+                const char *owner=(const char *)sqlite3_column_text(q,0);
+                if(!owner || (size_t)sqlite3_column_bytes(q,0)!=strlen(id) || strcmp(owner,id))goto done;
+                if(pass){
+                    M3Observation got;
+                    const M3Observation *want=in[i].items+j;
+                    if(mn_sensus_item(q,&got) || got.attribute!=want->attribute ||
+                       got.value!=want->value || got.observed!=want->observed ||
+                       got.confidence!=want->confidence)goto done;
+                }else if(sqlite3_column_type(q,2)!=SQLITE_INTEGER ||
+                         sqlite3_column_int64(q,2)!=set.ids[j])goto done;
+            }
+        }
+    }
+    if(sqlite3_step(f)!=SQLITE_DONE || sqlite3_step(o)!=SQLITE_DONE)goto done;
+    result=mn_sensus_recall(db,tick,cue,threshold,margin,confidence,&status);
+done:
+    sqlite3_finalize(f);
+    sqlite3_finalize(o);
+    if(!mn_ss_end(db,result!=-3))return -3;
+    if(result>=0 || result==-4)*conflict=status;
+    return result;
+}
 #endif
