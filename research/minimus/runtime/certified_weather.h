@@ -199,9 +199,9 @@ static int co_weather_read_modulation(sqlite3 *db,double mod[4],int *active,int 
 static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
  return co_weather_read_modulation(db,mod,active,0);
 }
-/* Explicit restart entry point. The caller pins the snapshot through use.
- * Require a persisted checkpoint and audit the entire tick sequence once. */
-static inline int co_weather_restart_modulation(sqlite3 *db,double mod[4],int *active){
+/* Validate within a caller transaction, including provisional repairs.
+ * This result alone cannot establish that a repair survived commit. */
+static inline int co_weather_validate_local(sqlite3 *db,double mod[4],int *active){
  /* A shared-cache reader may otherwise consume another connection's
   * uncommitted repairs. Never change the caller's isolation settings. */
  sqlite3_stmt *q=NULL;
@@ -214,6 +214,22 @@ static inline int co_weather_restart_modulation(sqlite3 *db,double mod[4],int *a
   return 0;
  }
  return co_weather_read_modulation(db,mod,active,1);
+}
+/* Restart requires a read snapshot on main. A released savepoint still
+ * belongs to its outer writer. Never commit or roll back for the caller. */
+static inline int co_weather_restart_modulation(sqlite3 *db,double mod[4],int *active){
+#ifdef SQLITE_TXN_WRITE
+ if(db){
+  int state=sqlite3_txn_state(db,"main");
+  if(state==SQLITE_TXN_NONE || state==SQLITE_TXN_READ)
+   return co_weather_validate_local(db,mod,active);
+ }
+#else
+ /* Without transaction introspection we cannot certify restart. */
+ (void)db;
+#endif
+ *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
+ return 0;
 }
 /* Internal formatter. Persist only through co_weather_encode. */
 static char *co_weather_format(sqlite3 *db,const M3Weather *w,sqlite3_int64 cursor){

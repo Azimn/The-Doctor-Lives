@@ -17,6 +17,10 @@ static int sd_double(double v,char *out){
 #define SQLITE_OPEN_READWRITE 2
 #define SQLITE_OPEN_SHAREDCACHE 0x00020000
 int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
+#define SQLITE_TXN_NONE 0
+#define SQLITE_TXN_READ 1
+#define SQLITE_TXN_WRITE 2
+int sqlite3_txn_state(sqlite3*,const char*);
 int sqlite3_get_autocommit(sqlite3*);
 char *sqlite3_mprintf(const char*,...);
 #endif
@@ -565,10 +569,11 @@ static int disk_history(const char *phase,const char *path){
             receipt_sql(db,"INSERT INTO main.minimus_affectus_events VALUES(2,35,'m2','e2','s2','[]','{}')");
         }else if(!damaged){
             receipt_sql(db,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=2");
-            CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
+            CHECK(!co_weather_validate_local(db,mod,&active) && !active);
         }else{
             receipt_sql(db,"UPDATE main.minimus_affectus_events SET waking_tick=20 WHERE weather_tick=2");
-            CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+            CHECK(co_weather_validate_local(db,mod,&active) && active);
+            CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
             puts("{\"reopens\":4,\"rollback_preserved\":1,\"bounded_misses\":2,\"restart_rejections\":2,\"repair_recovered\":1}");
         }
     }
@@ -635,12 +640,48 @@ static int snapshot_test(const char *path,int dirty){
     return 0;
 }
 
+static int local_restart_test(const char *path){
+    sqlite3 *db=NULL;
+    int active;
+    double original[4],mod[4];
+    const char *repair="INSERT INTO main.minimus_affectus_events VALUES(2,20,'m2','e2','s2','[]','{}')";
+    CHECK(!sqlite3_open(path,&db));
+    receipt_sql(db,"BEGIN");
+    CHECK(co_weather_restart_modulation(db,original,&active) && active);
+    receipt_sql(db,"COMMIT");
+    receipt_sql(db,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=2");
+    for(int nested=0;nested<2;nested++){
+        receipt_sql(db,"BEGIN");
+        if(nested)receipt_sql(db,"SAVEPOINT repair");
+        receipt_sql(db,repair);
+        if(nested)receipt_sql(db,"RELEASE repair");
+        CHECK(co_weather_validate_local(db,mod,&active) && active);
+        CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
+        CHECK(mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+        receipt_sql(db,"ROLLBACK");
+        receipt_sql(db,"BEGIN");
+        CHECK(!co_weather_restart_modulation(db,mod,&active) && !active);
+        receipt_sql(db,"COMMIT");
+    }
+    receipt_sql(db,repair);
+    CHECK(!sqlite3_close(db));
+    CHECK(!sqlite3_open(path,&db));
+    receipt_sql(db,"BEGIN");
+    CHECK(co_weather_restart_modulation(db,mod,&active) && active);
+    for(int i=0;i<4;i++)CHECK(original[i]==mod[i]);
+    receipt_sql(db,"COMMIT");
+    CHECK(!sqlite3_close(db));
+    puts("{\"local_validations\":2,\"restart_rejections\":2,\"rollback_gaps\":2,\"reopened_channels\":4}");
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
     if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_restart_local"))return local_restart_test(argv[2]);
     if(argc==3 && !strcmp(argv[1],"weather_restart_dirty"))return snapshot_test(argv[2],1);
     if(argc==3 && (!strcmp(argv[1],"seed") || !strcmp(argv[1],"rollback") ||
        !strcmp(argv[1],"commit") || !strcmp(argv[1],"reverse") || !strcmp(argv[1],"check_history")))
