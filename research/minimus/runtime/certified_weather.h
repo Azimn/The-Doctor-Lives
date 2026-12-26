@@ -187,6 +187,22 @@ static inline int co_weather_history_valid(sqlite3 *db,const M3Weather *weather,
 }
 /* Validate the stored type and full UTF-8 length before copying to C text.
  * Missing is distinct from malformed for initial activation. */
+/* A missing checkpoint is ordinary only before the first receipt.
+ * Use the caller's snapshot and never create a table while checking. */
+static int co_weather_no_history(sqlite3 *db){
+ sqlite3_stmt *q=NULL;
+ if(sqlite3_prepare_v2(db,"SELECT type FROM main.sqlite_master WHERE name="
+     "'minimus_affectus_events' COLLATE NOCASE AND type IN ('table','view')",
+     -1,&q,NULL)!=SQLITE_OK)return 0;
+ int rc=sqlite3_step(q);
+ int table=rc==SQLITE_ROW && col_text(q,0) && !strcmp(col_text(q,0),"table");
+ if(sqlite3_finalize(q)!=SQLITE_OK)return 0;
+ if(rc==SQLITE_DONE)return 1;
+ if(!table || sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_affectus_events LIMIT 1",
+     -1,&q,NULL)!=SQLITE_OK)return 0;
+ rc=sqlite3_step(q);
+ return sqlite3_finalize(q)==SQLITE_OK && rc==SQLITE_DONE;
+}
 static int co_weather_load_meta(sqlite3 *db,char **out){
  sqlite3_stmt *q=NULL;
  int rc,failed=1;
@@ -212,8 +228,23 @@ static int co_weather_load_meta(sqlite3 *db,char **out){
  failed=rc!=SQLITE_DONE;
  done:
  if(sqlite3_finalize(q)!=SQLITE_OK || failed){sqlite3_free(copy);return 1;}
+ if(!copy && !co_weather_no_history(db))return 1;
  *out=copy;
  return 0;
+}
+/* -1 invalid, 0 inactive, 1 ready for the host acquisition checks. */
+static int co_weather_prepare_advance(sqlite3 *db,sqlite3_int64 wake,int start,const char *world_op,
+                                      M3Weather *state,sqlite3_int64 *position,int *initial){
+ M3Weather weather;
+ sqlite3_int64 cursor=-1;
+ int world_start=0,ok=-1;
+ char *raw=NULL;
+ if(co_weather_load_meta(db,&raw))goto done;
+ if(!raw&&!start&&!world_op){ok=0;goto done;}
+ world_start=!raw&&world_op&&!start;
+ if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-3)goto done;
+ *state=weather;*position=cursor;*initial=world_start;ok=1;
+ done:sqlite3_free(raw);return ok;
 }
 static int co_weather_read_modulation(sqlite3 *db,double mod[4],int *active,int restart){
  M3Weather weather;char *raw=NULL,dirs[4];double levels[4],confidence;sqlite3_int64 cursor;int ok=0;
@@ -336,14 +367,12 @@ static int co_weather_dream_driver(sqlite3 *db,sqlite3_int64 wake,const char *so
 }
 static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,int start,int *advanced,const char *world_op){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;M3Weather weather;M3WeatherDriver driver[3];M3WeatherReceipt receipt[3];
- char *raw=NULL,*snapshot=NULL,*source=NULL,*event=NULL,*content=NULL,*report=NULL,*key=NULL,*binding=NULL,*dream_memory=NULL;
+ char *snapshot=NULL,*source=NULL,*event=NULL,*content=NULL,*report=NULL,*key=NULL,*binding=NULL,*dream_memory=NULL;
  char fingerprint[65],dirs[4],number[64];double levels[4],mod[4],confidence,valence;sqlite3_int64 cursor=-1;
  const char *v;void *fp=NULL;int ok=0,n=0,count=0,i,world_start=0;
  *advanced=0;
- if(co_weather_load_meta(db,&raw))goto done;
- if(!raw&&!start&&!world_op){ok=1;goto done;}
- world_start=!raw&&world_op&&!start;
- if((raw&&start)||(!raw&&!co_weather_seed(&weather))||(raw&&(!co_weather_decode(db,raw,&weather,&cursor)||!co_weather_receipt_matches(db,&weather,cursor)))||wake<=cursor||weather.tick==LLONG_MAX||weather.seq>=LLONG_MAX-3)goto done;
+ int ready=co_weather_prepare_advance(db,wake,start,world_op,&weather,&cursor,&world_start);
+ if(ready<=0){ok=ready==0;goto done;}
  /* Bind to actual current owned perception. The caller is either the
   * in-flight authenticated acquisition or start after its durable receipt. */
  if(sqlite3_prepare_v2(db,"SELECT m.source,e.id,json_extract(e.payload_json,'$.actor'),json_extract(e.payload_json,'$.scalars.valence'),json_extract(h.value,'$.memory_binding.fingerprint'),m.text FROM main.memories m JOIN main.events e ON e.id=m.source_event_id JOIN main.meta h ON h.key='ipseity:tower-history:acquisition:'||m.id WHERE m.id=?1 AND m.created_tick=?2 AND e.tick=?2 AND m.active=1 AND m.external=0 AND e.external=0 AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND m.kind=e.kind AND m.source=e.source AND ((?3=0 AND m.kind IN ('observation','social') AND substr(m.source,1,length('laboratory-home:sensory:'))='laboratory-home:sensory:') OR (?3=1 AND m.kind IN ('virtual_world_observation','social') AND substr(m.source,1,length('virtual-world:small-tower:'))='virtual-world:small-tower:')) AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(h.value,'$.memory_binding.id')=m.id",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,memory)||!INT(2,wake)||!INT(3,world_op!=NULL)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(source=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(event=sqlite3_mprintf("%s",v))||!(v=col_text(q,4))||!(binding=sqlite3_mprintf("%s",v)))goto done;
@@ -413,7 +442,7 @@ static int co_weather_apply(sqlite3 *db,sqlite3_int64 wake,const char *memory,in
  key=sqlite3_mprintf(PREFIX "affect:%s",memory);if(!key||!co_append_entry(db,key,"affect",content,NULL,wake)||!co_weather_clock(db))goto done;
  rt_fault("weather-admitted");
  *advanced=1;ok=1;
- done:sqlite3_finalize(q);if(builder)sqlite3_free(sqlite3_str_finish(builder));sqlite3_free(raw);sqlite3_free(snapshot);sqlite3_free(source);sqlite3_free(event);sqlite3_free(content);sqlite3_free(report);sqlite3_free(key);sqlite3_free(binding);sqlite3_free(dream_memory);minimus_fp_free(fp);return ok;
+ done:sqlite3_finalize(q);if(builder)sqlite3_free(sqlite3_str_finish(builder));sqlite3_free(snapshot);sqlite3_free(source);sqlite3_free(event);sqlite3_free(content);sqlite3_free(report);sqlite3_free(key);sqlite3_free(binding);sqlite3_free(dream_memory);minimus_fp_free(fp);return ok;
 }
 static int co_weather_start(sqlite3 *db,Current *c,const Boundary *b,const char *memory,sqlite3_int64 expected){
  sqlite3_stmt *q=NULL;Boundary after={0};sqlite3_int64 wake,rev,end;char request[121],hash[65];int n,advanced=0,ok=0;
