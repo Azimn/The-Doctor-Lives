@@ -14,6 +14,9 @@ static int sd_double(double v,char *out){
     return written>0 && written<64;
 }
 #ifdef PROBE_SQLITE_ABI
+#define SQLITE_OPEN_READWRITE 2
+#define SQLITE_OPEN_SHAREDCACHE 0x00020000
+int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
 int sqlite3_get_autocommit(sqlite3*);
 char *sqlite3_mprintf(const char*,...);
 #endif
@@ -574,11 +577,71 @@ static int disk_history(const char *phase,const char *path){
     return 0;
 }
 
+static int snapshot_test(const char *path,int dirty){
+    sqlite3 *reader=NULL,*writer=NULL;
+    sqlite3_stmt *q=NULL;
+    double before[4],mod[4];
+    int active;
+    int flags=SQLITE_OPEN_READWRITE | (dirty ? SQLITE_OPEN_SHAREDCACHE : 0);
+    CHECK(!sqlite3_open_v2(path,&reader,flags,NULL));
+    CHECK(!sqlite3_prepare_v2(reader,"PRAGMA journal_mode=WAL",-1,&q,NULL));
+    CHECK(sqlite3_step(q)==SQLITE_ROW && eq(q,0,"wal"));
+    CHECK(!sqlite3_finalize(q));
+    CHECK(!sqlite3_open_v2(path,&writer,flags,NULL));
+    if(dirty){
+        receipt_sql(writer,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=2");
+        receipt_sql(writer,"BEGIN IMMEDIATE");
+        receipt_sql(writer,"INSERT INTO main.minimus_affectus_events VALUES(2,20,'m2','e2','s2','[]','{}')");
+        receipt_sql(reader,"PRAGMA read_uncommitted=ON");
+        receipt_sql(reader,"BEGIN");
+        CHECK(co_weather_read_modulation(reader,mod,&active,1) && active);
+        CHECK(!co_weather_restart_modulation(reader,mod,&active) && !active);
+        CHECK(mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+        receipt_sql(reader,"ROLLBACK");
+        receipt_sql(writer,"ROLLBACK");
+        receipt_sql(reader,"PRAGMA read_uncommitted=OFF");
+        receipt_sql(reader,"BEGIN");
+        CHECK(!co_weather_restart_modulation(reader,mod,&active) && !active);
+        receipt_sql(reader,"COMMIT");
+        receipt_sql(writer,"INSERT INTO main.minimus_affectus_events VALUES(2,20,'m2','e2','s2','[]','{}')");
+        receipt_sql(reader,"BEGIN");
+        CHECK(co_weather_restart_modulation(reader,mod,&active) && active);
+        receipt_sql(reader,"COMMIT");
+        CHECK(co_weather_modulation(reader,before,&active) && active);
+        for(int i=0;i<4;i++)CHECK(mod[i]==before[i]);
+        puts("{\"uncommitted_repair_rejected\":1,\"safe_retry\":1}");
+    }else{
+        receipt_sql(reader,"BEGIN");
+        CHECK(co_weather_restart_modulation(reader,before,&active) && active);
+        receipt_sql(writer,"BEGIN IMMEDIATE");
+        receipt_sql(writer,"DELETE FROM main.minimus_affectus_events WHERE weather_tick=2");
+        receipt_sql(writer,"COMMIT");
+        CHECK(co_weather_restart_modulation(reader,mod,&active) && active);
+        for(int i=0;i<4;i++)CHECK(mod[i]==before[i]);
+        receipt_sql(reader,"COMMIT");
+        receipt_sql(reader,"BEGIN");
+        CHECK(!co_weather_restart_modulation(reader,mod,&active) && !active);
+        CHECK(mod[0]==1 && mod[1]==0 && mod[2]==0 && mod[3]==1);
+        receipt_sql(writer,"INSERT INTO main.minimus_affectus_events VALUES(2,20,'m2','e2','s2','[]','{}')");
+        CHECK(!co_weather_restart_modulation(reader,mod,&active) && !active);
+        receipt_sql(reader,"COMMIT");
+        receipt_sql(reader,"BEGIN");
+        CHECK(co_weather_restart_modulation(reader,mod,&active) && active);
+        for(int i=0;i<4;i++)CHECK(mod[i]==before[i]);
+        receipt_sql(reader,"COMMIT");
+        puts("{\"pinned_views\":2,\"fresh_rejection\":1,\"recovered_channels\":4}");
+    }
+    CHECK(!sqlite3_close(writer) && !sqlite3_close(reader));
+    return 0;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL;
     M3Weather live,recovered;
     M3WeatherDriver driver={0,.5};
     M3WeatherReceipt a,b;
+    if(argc==3 && !strcmp(argv[1],"weather_restart_snapshot"))return snapshot_test(argv[2],0);
+    if(argc==3 && !strcmp(argv[1],"weather_restart_dirty"))return snapshot_test(argv[2],1);
     if(argc==3 && (!strcmp(argv[1],"seed") || !strcmp(argv[1],"rollback") ||
        !strcmp(argv[1],"commit") || !strcmp(argv[1],"reverse") || !strcmp(argv[1],"check_history")))
         return disk_history(argv[1],argv[2]);

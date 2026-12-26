@@ -202,7 +202,14 @@ static int co_weather_modulation(sqlite3 *db,double mod[4],int *active){
 /* Explicit restart entry point. The caller pins the snapshot through use.
  * Require a persisted checkpoint and audit the entire tick sequence once. */
 static inline int co_weather_restart_modulation(sqlite3 *db,double mod[4],int *active){
- if(!db || sqlite3_get_autocommit(db)){
+ /* A shared-cache reader may otherwise consume another connection's
+  * uncommitted repairs. Never change the caller's isolation settings. */
+ sqlite3_stmt *q=NULL;
+ int isolated=db && !sqlite3_get_autocommit(db) &&
+    sqlite3_prepare_v2(db,"PRAGMA read_uncommitted",-1,&q,NULL)==SQLITE_OK &&
+    sqlite3_step(q)==SQLITE_ROW && sqlite3_column_type(q,0)==SQLITE_INTEGER &&
+    sqlite3_column_int(q,0)==0 && sqlite3_step(q)==SQLITE_DONE;
+ if(sqlite3_finalize(q)!=SQLITE_OK || !isolated){
   *active=0;mod[0]=mod[3]=1.;mod[1]=mod[2]=0.;
   return 0;
  }

@@ -21,7 +21,7 @@ For identity, conflict, rollback, runner_margin, feature_match, feature_invalid,
 
 For sensus_store, sensus_types, sensus_partial, sensus_limit, sensus_schema, sensus_interrupt, sensus_batch fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
 
-For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow, weather_gap, weather_short, weather_origin, weather_seam, weather_audit, weather_audit_disk, weather_restart_snapshot or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
+For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow, weather_gap, weather_short, weather_origin, weather_seam, weather_audit, weather_audit_disk, weather_restart_snapshot, weather_restart_dirty, weather_restart_local or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
 For trace_restart fetch engineering/run.py, engineering/trace_restart.c, engineering/detail_replay.c, m3/mn_reconsolidation.c and runtime/mnemosyne_source.h. The test requires SQLite JSON1 and OpenSSL development files for the fixture digest only. Run python3 research/minimus/engineering/run.py trace_restart.
 
@@ -35,11 +35,13 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* weather_restart_snapshot should pin a WAL reader across a second connection committing an interior deletion. Verify the existing transaction stays consistent and a fresh one rejects the damage. Use the weather_restore files.
-
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
+* weather_restart_local should test a same-connection uncommitted repair followed by rollback and distinguish transaction-local validation from a durable restart. Preserve weather_audit_disk repair semantics. Use the weather_restore files.
+
 ## Evidence and limits
+
+weather_restart_snapshot held two WAL reader views stable across a committed deletion and reinsertion. Fresh transactions rejected the gap then recovered all four modulation channels. At c7096d33e067e99bf988a4597a9fd2475b97ed5c weather_restart_dirty exposed a shared-cache reader accepting another connection's uncommitted repair with read_uncommitted enabled. The full audit alone still accepts that transient state in the control. The restart entry now rejects unsafe or unverifiable isolation without changing caller settings. After rollback, the gap remained invalid under normal isolation. Committing the repair restored activation. The dirty fixture requires SQLite shared-cache support. This does not establish production host integration.
 
 sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unbound recall cleared b twice, returned b uncertain twice, selected a once and preserved two vetoes under seven substitutions. The initial test incorrectly expected at least three clear b outcomes. The regression now asserts every donor winner and conflict code separately. mn_sensus_recall_bound checks eligible owner IDs, ordered features and all observation fields against a caller-provided source within the recall savepoint. All seven edits and an unavailable source were rejected without changing conflict. All seven rollbacks restored the veto. The fixture supplies original inputs independently of the disk cache. This tests comparison only. Authenticating the host source remains open.
 
