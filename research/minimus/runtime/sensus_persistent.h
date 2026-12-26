@@ -1,0 +1,135 @@
+#ifndef MN_SENSUS_PERSISTENT_H
+#define MN_SENSUS_PERSISTENT_H
+#include "sensus_observations.h"
+#include <stdlib.h>
+#ifdef PROBE_SQLITE_ABI
+int sqlite3_changes(sqlite3*);
+int sqlite3_exec(sqlite3*,const char*,int(*)(void*,int,char**,char**),void*,char**);
+int sqlite3_bind_int64(sqlite3_stmt*,int,sqlite3_int64);
+int sqlite3_bind_double(sqlite3_stmt*,int,double);
+int sqlite3_reset(sqlite3_stmt*);
+#endif
+
+/* Opt-in adapter on the host connection. Caller authenticates observations,
+ * supplies the existing clock and filters excluded candidates before writing.
+ * Each frame is complete and immutable through this API. */
+typedef struct {
+    M3IdentityRow row;
+    const M3Observation *items;
+    size_t count;
+} MnSensusInput;
+
+static inline int mn_ss_sql(sqlite3 *db,const char *sql){
+    return sqlite3_exec(db,sql,NULL,NULL,NULL)==SQLITE_OK;
+}
+static inline int mn_ss_end(sqlite3 *db,int ok){
+    if(ok && mn_ss_sql(db,"RELEASE mn_sensus_frame"))return 1;
+    if(mn_ss_sql(db,"ROLLBACK TO mn_sensus_frame"))
+        mn_ss_sql(db,"RELEASE mn_sensus_frame");
+    return 0;
+}
+static inline int mn_sensus_install(sqlite3 *db){
+    if(!db || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    return mn_ss_end(db,mn_ss_sql(db,
+        "CREATE TABLE IF NOT EXISTS main.mn_ss_frames(t INTEGER PRIMARY KEY,n INTEGER NOT NULL);"
+        "CREATE TABLE IF NOT EXISTS main.mn_ss_objects(t INTEGER,id TEXT COLLATE BINARY,nf INTEGER,no INTEGER,PRIMARY KEY(t,id)) WITHOUT ROWID;"
+        "CREATE TABLE IF NOT EXISTS main.mn_ss_features(t INTEGER,id TEXT,pos INTEGER,f INTEGER,PRIMARY KEY(t,id,pos)) WITHOUT ROWID;"
+        "CREATE TABLE IF NOT EXISTS main.mn_ss_obs(t INTEGER,id TEXT,pos INTEGER,a INTEGER,v INTEGER,seen INTEGER,c REAL,PRIMARY KEY(t,id,pos)) WITHOUT ROWID;"));
+}
+static inline int mn_ss_insert(sqlite3_stmt *q,sqlite3_int64 tick,const char *id,
+                               sqlite3_int64 x,sqlite3_int64 y,const M3Observation *o){
+    if(sqlite3_reset(q) || sqlite3_bind_int64(q,1,tick) ||
+       sqlite3_bind_text(q,2,id,-1,NULL) || sqlite3_bind_int64(q,3,x) ||
+       sqlite3_bind_int64(q,4,y))return 0;
+    if(o && (sqlite3_bind_int64(q,5,o->value) || sqlite3_bind_int64(q,6,o->observed) ||
+             sqlite3_bind_double(q,7,o->confidence)))return 0;
+    return sqlite3_step(q)==SQLITE_DONE;
+}
+static inline int mn_sensus_publish(sqlite3 *db,sqlite3_int64 tick,const MnSensusInput *in,size_t n){
+    sqlite3_stmt *head=NULL,*obj=NULL,*feat=NULL,*obs=NULL;
+    M3EvidenceBuffer buf;
+    M3ObjectEvidence record;
+    int ok=0;
+    if(!db || tick<1 || !in || !n || n>64 || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    if(sqlite3_prepare_v2(db,"INSERT INTO main.mn_ss_frames SELECT ?1,?2 WHERE ?1>coalesce((SELECT max(t) FROM main.mn_ss_frames),0)",-1,&head,NULL) ||
+       sqlite3_bind_int64(head,1,tick) || sqlite3_bind_int64(head,2,n) || sqlite3_step(head)!=SQLITE_DONE ||
+       sqlite3_changes(db)!=1 ||
+       sqlite3_prepare_v2(db,"INSERT INTO main.mn_ss_objects VALUES(?,?,?,?)",-1,&obj,NULL) ||
+       sqlite3_prepare_v2(db,"INSERT INTO main.mn_ss_features VALUES(?,?,?,?)",-1,&feat,NULL) ||
+       sqlite3_prepare_v2(db,"INSERT INTO main.mn_ss_obs VALUES(?,?,?,?,?,?,?)",-1,&obs,NULL))goto done;
+    for(size_t i=0;i<n;i++){
+        const char *id=in[i].row.object_id;
+        M3FeatureSet f=in[i].row.features;
+        if(!id || !*id || (i && strcmp(in[i-1].row.object_id,id)>=0) ||
+           in[i].row.eligible!=1 || !f.ids || !f.count || f.count>256 || !in[i].count ||
+           m3_group_observations(id,in[i].items,in[i].count,&buf,&record) ||
+           !mn_ss_insert(obj,tick,id,f.count,in[i].count,NULL))goto done;
+        for(size_t j=0;j<f.count;j++)
+            if(!f.ids[j] || (j && f.ids[j]<=f.ids[j-1]) || !mn_ss_insert(feat,tick,id,j,f.ids[j],NULL))goto done;
+        for(size_t j=0;j<in[i].count;j++)
+            if(!mn_ss_insert(obs,tick,id,j,in[i].items[j].attribute,in[i].items+j))goto done;
+    }
+    ok=1;
+done:
+    sqlite3_finalize(head);sqlite3_finalize(obj);sqlite3_finalize(feat);sqlite3_finalize(obs);
+    return mn_ss_end(db,ok);
+}
+
+/* Match a specific host tick. The returned index follows binary ID order.
+ * A nested savepoint preserves the caller's snapshot and transaction. */
+static inline int mn_sensus_recall(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
+    double threshold,double margin,double confidence,int *conflict){
+    sqlite3_stmt *q=NULL,*obs=NULL;
+    M3IdentityRow rows[64];
+    uint32_t (*features)[256]=NULL;
+    size_t n=0;
+    int rc,status=-1,result=-3;
+    if(!db || !conflict || tick<1 || !mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return -3;
+    features=calloc(64,sizeof *features);
+    if(!features || sqlite3_prepare_v2(db,
+       "SELECT o.id,o.nf,o.no,h.n FROM main.mn_ss_objects o JOIN main.mn_ss_frames h ON h.t=o.t "
+       "WHERE o.t=?1 AND o.no=(SELECT count(*) FROM main.mn_ss_obs b WHERE b.t=o.t AND b.id=o.id) "
+       "ORDER BY o.id COLLATE BINARY",-1,&q,NULL) || sqlite3_bind_int64(q,1,tick))goto done;
+    size_t expected=0;
+    while((rc=sqlite3_step(q))==SQLITE_ROW){
+        if(n==64 || sqlite3_column_type(q,0)!=SQLITE_TEXT)goto done;
+        for(int j=1;j<=3;j++){
+            sqlite3_int64 v=sqlite3_column_int64(q,j);
+            if(sqlite3_column_type(q,j)!=SQLITE_INTEGER || v<1 || v>(j==3?64:256))goto done;
+        }
+        expected=sqlite3_column_int(q,3);
+        const char *id=(const char *)sqlite3_column_text(q,0);
+        if(!id || !*id || strlen(id)!=(size_t)sqlite3_column_bytes(q,0))goto done;
+        char *copy=malloc(strlen(id)+1);
+        if(!copy)goto done;
+        strcpy(copy,id);
+        rows[n]=(M3IdentityRow){copy,{features[n],(size_t)sqlite3_column_int(q,1)},1};
+        n++;
+    }
+    if(rc!=SQLITE_DONE || !n || n!=expected)goto done;
+    sqlite3_finalize(q);q=NULL;
+    if(sqlite3_prepare_v2(db,"SELECT id,pos,f FROM main.mn_ss_features WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&q,NULL) ||
+       sqlite3_bind_int64(q,1,tick))goto done;
+    for(size_t i=0;i<n;i++)for(size_t j=0;j<rows[i].features.count;j++){
+        if(sqlite3_step(q)!=SQLITE_ROW || sqlite3_column_type(q,0)!=SQLITE_TEXT ||
+           sqlite3_column_type(q,1)!=SQLITE_INTEGER || sqlite3_column_type(q,2)!=SQLITE_INTEGER ||
+           sqlite3_column_int64(q,1)!=(sqlite3_int64)j)goto done;
+        const char *id=(const char *)sqlite3_column_text(q,0);
+        sqlite3_int64 value=sqlite3_column_int64(q,2);
+        if(!id || strcmp(id,rows[i].object_id) || strlen(id)!=(size_t)sqlite3_column_bytes(q,0) ||
+           value<1 || value>UINT32_MAX)goto done;
+        features[i][j]=(uint32_t)value;
+    }
+    if(sqlite3_step(q)!=SQLITE_DONE ||
+       sqlite3_prepare_v2(db,"SELECT id,a,v,seen,c FROM main.mn_ss_obs WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&obs,NULL) ||
+       sqlite3_bind_int64(obs,1,tick))goto done;
+    result=mn_sensus_match_snapshot(obs,cue,rows,n,threshold,margin,confidence,&status);
+done:
+    sqlite3_finalize(q);sqlite3_finalize(obs);
+    for(size_t i=0;i<n;i++)free((void *)rows[i].object_id);
+    free(features);
+    if(!mn_ss_end(db,result!=-3))return -3;
+    if(result>=0 || result==-4)*conflict=status;
+    return result;
+}
+#endif

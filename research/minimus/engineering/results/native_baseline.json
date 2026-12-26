@@ -1,0 +1,309 @@
+{
+  "compilers": [
+    "cc (Debian 14.2.0-19) 14.2.0"
+  ],
+  "drift": [],
+  "failures": {},
+  "results": {
+    "attribute_join": {
+      "clear": 24,
+      "uncertain": 24,
+      "veto": 24
+    },
+    "attribute_retry": {
+      "prior_preserved": 1,
+      "retry_veto": 1
+    },
+    "binding_invalid": {
+      "invalid_bindings": 6,
+      "retry_veto": 1
+    },
+    "boundaries": {
+      "drive_boundary_checks": 18
+    },
+    "causes": {
+      "omission_controls": 48
+    },
+    "conflict": {
+      "conflict_checks": 4
+    },
+    "conflict_atomic": {
+      "retry_veto": 1,
+      "unchanged_outputs": 2
+    },
+    "conflict_binding": {
+      "unrelated_conflicts_ignored": 36,
+      "winner_vetoes": 18
+    },
+    "detail_replay": {
+      "accessibility": 0.76,
+      "association": 1.0,
+      "flag_controls": 2,
+      "malformed_rejected": 10,
+      "matched_process_restart": true,
+      "temporal_confidence": 1.0
+    },
+    "eligible_match": {
+      "ambiguous": 5,
+      "new": 1,
+      "original_rows": 10
+    },
+    "feature_invalid": {
+      "rejected": 10,
+      "valid_controls": 2
+    },
+    "feature_match": {
+      "ambiguous": 4032,
+      "disjoint_new": 1,
+      "matches": 4032
+    },
+    "habituation": {
+      "habituation_checks": 6
+    },
+    "identity": {
+      "identity_checks": 7
+    },
+    "identity_capacity": {
+      "capacity_checks": 3
+    },
+    "identity_conflict": {
+      "clear": 16,
+      "uncertain": 15,
+      "vetoed": 1
+    },
+    "identity_rows": {
+      "excluded_without_storage": 1,
+      "rejected": 6
+    },
+    "malformed": {
+      "rejected_invalid_inputs": 35
+    },
+    "policy_inputs": {
+      "rejected": 40,
+      "valid_controls": 4
+    },
+    "pressure": {
+      "pressure_controls": 1764,
+      "recall_decisions": 119
+    },
+    "rank_order": {
+      "axis_checks": 5400,
+      "changed_axes": 2520,
+      "permutations": 120,
+      "rank_trials": 360
+    },
+    "reasons": {
+      "independent_reason_masks": 128
+    },
+    "rollback": {
+      "atomicity_checks": 11
+    },
+    "runner_margin": {
+      "margin_checks": 4
+    },
+    "sensus_batch": {
+      "ambiguous": 1,
+      "clear": 2,
+      "invalid_rejected": 8,
+      "novel": 1,
+      "scenarios": 13,
+      "veto": 1
+    },
+    "sensus_interrupt": {
+      "late_error_rejected": 1,
+      "retry": 1,
+      "veto_preserved": 1
+    },
+    "sensus_limit": {
+      "at_limit": 256,
+      "overflow_rejected": 1,
+      "prior_veto_preserved": 1
+    },
+    "sensus_partial": {
+      "partial_rejected": 2,
+      "reset_retries": 2,
+      "vetoes_lost": 0
+    },
+    "sensus_schema": {
+      "changed_projection_rejected": 1,
+      "prior_veto_preserved": 1,
+      "rollback_retry": 1
+    },
+    "sensus_snapshot_restart": {
+      "corruptions_rejected": 6,
+      "pinned_reader": true,
+      "process_restart": true,
+      "replayed_frames": 2,
+      "rollback_recoveries": 6,
+      "rolled_back_absent": true,
+      "unfinished_write_absent": true,
+      "writer_visible_after_commit": true
+    },
+    "sensus_store": {
+      "clear": 2,
+      "prior_veto_preserved": 1,
+      "rejected_queries": 2,
+      "vetoes": 2
+    },
+    "sensus_types": {
+      "prior_veto_preserved": 1,
+      "rejected": 6
+    },
+    "temporal": {
+      "after": 0.3265625,
+      "before": 0.36875,
+      "earliest_inclusion": 9,
+      "earliest_later_recall": 10,
+      "omissions": 8
+    },
+    "trace_restart": {
+      "axes": [
+        1,
+        1,
+        1,
+        0.76,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "matched_disk_restart": true,
+      "rejected": 5,
+      "successor": "793ce53129c2174b800bb450d04f742581495d74fede725db8362347779a75b7",
+      "versions": 4
+    },
+    "weather_atomic": {
+      "changed_outputs": 0,
+      "rejected": 4,
+      "valid_retries": 4
+    },
+    "weather_audit": {
+      "rejected": 2,
+      "rollback_recoveries": 2
+    },
+    "weather_counters": {
+      "idle_controls": 1,
+      "overflow_rejected": 3
+    },
+    "weather_decimal": {
+      "rejected": 33,
+      "valid": 15
+    },
+    "weather_disk": {
+      "cursor": 78,
+      "matched_receipts": 16,
+      "matched_snapshots": 16,
+      "uncommitted_update": false
+    },
+    "weather_domains": {
+      "boundary_roundtrips": 2,
+      "invalid_states_blocked": 9
+    },
+    "weather_duplicate": {
+      "changed_outputs": 0,
+      "rejected": 14,
+      "valid_retry": 1
+    },
+    "weather_edges": {
+      "cached_successors": 2
+    },
+    "weather_gap": {
+      "rejected": 18,
+      "rollback_recoveries": 18
+    },
+    "weather_order": {
+      "reordered_roundtrips": 1
+    },
+    "weather_origin": {
+      "rejected": 5,
+      "rollback_recoveries": 5
+    },
+    "weather_receipt": {
+      "inactive_default": 1,
+      "rejected": 6,
+      "rollback_recoveries": 6
+    },
+    "weather_restore": {
+      "malformed_rejected": 8,
+      "matched_receipts": 80,
+      "matched_ticks": 80
+    },
+    "weather_rollback": {
+      "cursor": 78,
+      "matched_receipts": 16,
+      "matched_snapshots": 16,
+      "uncommitted_update": true
+    },
+    "weather_seam": {
+      "rejected": 2,
+      "rollback_recoveries": 2
+    },
+    "weather_shadow": {
+      "shadow_ignored": 2
+    },
+    "weather_shape": {
+      "idle_sensitivity": 0.8157,
+      "matched_receipts": 3,
+      "objects_rejected": 5
+    },
+    "weather_short": {
+      "rejected": 7,
+      "rollback_recoveries": 7
+    },
+    "weather_subnormal": {
+      "subnormal_roundtrips": 2
+    },
+    "weather_tail": {
+      "rejected": 24,
+      "valid": 3
+    },
+    "weather_window": {
+      "matched_receipts": 30,
+      "restarts": 11
+    },
+    "weather_write": {
+      "invalid_writes_blocked": 6,
+      "max_counters_preserved": 3
+    }
+  },
+  "scope": "isolated controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/perception.c": "9b37df3660b6ef76da58a8c37036635190282711615a9a7f667c3767290c96ed",
+    "engineering/policy_inputs.c": "c66df087efbf7fc207a85df5be2042577852e00db41cd7db36bcda1ddf0c41d9",
+    "engineering/probe.c": "2f4f271994edb23ef16d5874a96e98b4cdb4a3daa93afce7da4c54aa6aac8454",
+    "engineering/rank_order.c": "c937791f47bc84a0d7d6f14fd93bb2b235d94baeaf54797cfc78782e959f2cd4",
+    "engineering/sensus_restart.c": "3610ad5e199fa6f500cae3ccc2bdca16210e1673f95db924f8952df12506762e",
+    "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+    "engineering/trace_restart.c": "f6c2e36ba876454b4e4cc7fff14bab32737f35ab5f505e636247225fba92d47f",
+    "engineering/weather_restore.c": "a333cc2c081713c4a5c606747229930234bb47f872e34329d47195a1f6042a0d",
+    "m3/mn_reconsolidation.c": "660f6ddb305ff95f8a73a36c7d6c0224d87ef0420e417be1218b631b86472991",
+    "m3/mn_reconstruct.c": "1fa97942d9bc63436f0b57887a608548f4bf5051624f69178dfe717db96a9123",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "bdffe5e8809b9f76e097bc1fa9e35e99f2063f05742c4ba0711bad9bdcf6a0c1",
+    "runtime/mn_epistemic_native.h": "881fe51fef043505e6fc14e2a76a4ad731dda954e9b6cc4ac7f795c5f723d5a1",
+    "runtime/mn_epistemic_policy.h": "6ac11b81ba49137df6233471618c4bccf776f165285947b360c16605ce063ed7",
+    "runtime/mnemosyne_source.h": "d3ec1a4e68bc6705855270a5a658caaa5cf99beb36ddcb7655e9704edb728ec0",
+    "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+    "runtime/sensus_persistent.h": "bb7fd8c633a49297dc4e762c291b70038f76e72894c0c7f578fc7fd3778aca66"
+  }
+}

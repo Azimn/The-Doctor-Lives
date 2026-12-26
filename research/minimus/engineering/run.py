@@ -12,7 +12,7 @@ ROOT = HERE.parent
 FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid", "eligible_match", "identity_rows", "identity_capacity", "identity_conflict", "conflict_atomic", "conflict_binding", "binding_invalid", "attribute_join", "attribute_retry")
-STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch")
+STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch", "sensus_snapshot_restart")
 CASES = PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_short", "weather_seam", "weather_audit", "weather_origin", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
@@ -21,8 +21,10 @@ def run(case):
         raise ValueError(case)
     files = FILES
     if case in STORE:
-        files = ("engineering/sensus_store.c", "engineering/detail_replay.c",
+        files = ("engineering/sensus_restart.c" if case == "sensus_snapshot_restart" else "engineering/sensus_store.c", "engineering/detail_replay.c",
                  "m3/weather_sensus.c", "m3/weather_sensus.h", "runtime/sensus_observations.h")
+        if case == "sensus_snapshot_restart":
+            files += ("runtime/sensus_persistent.h",)
     elif case == "policy_inputs":
         files = ("engineering/policy_inputs.c", "engineering/detail_replay.c",
                  "runtime/mn_epistemic_policy.h", "runtime/mn_epistemic_native.h")
@@ -120,7 +122,13 @@ def compile_case(case, files):
                         "-pedantic", "-ffp-contract=off", "-fno-fast-math",
                         str(ROOT / files[0]), *extra, *libs, "-lm", "-o", exe], check=True)
         if case in STORE:
-            result = json.loads(subprocess.check_output([exe, case, str(Path(tmp) / "observations.db")]))
+            db = str(Path(tmp) / "observations.db")
+            result = json.loads(subprocess.check_output([exe, case, db]))
+            if case == "sensus_snapshot_restart":
+                if subprocess.run([exe, "crash", db]).returncode != 47:
+                    raise RuntimeError("unfinished writer did not reach the exit point")
+                result.update(json.loads(subprocess.check_output([exe, "resume", db])))
+                result["unfinished_write_absent"] = True
         elif case in ("weather_disk", "weather_rollback"):
             path = str(Path(tmp) / "weather.db")
             subprocess.run([exe, "save", path], check=True)

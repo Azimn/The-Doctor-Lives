@@ -19,7 +19,7 @@ From the repository root run `python3 research/minimus/engineering/run.py` with 
 
 For identity, conflict, rollback, runner_margin, feature_match, feature_invalid, eligible_match, identity_rows, identity_capacity, identity_conflict, conflict_atomic, conflict_binding, binding_invalid, attribute_join, attribute_retry or habituation the only files needed are engineering/run.py, engineering/perception.c, m3/weather_sensus.c and m3/weather_sensus.h. These cases work even if the memory host changes.
 
-For sensus_store, sensus_types, sensus_partial, sensus_limit, sensus_schema, sensus_interrupt, sensus_batch and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
+For sensus_store, sensus_types, sensus_partial, sensus_limit, sensus_schema, sensus_interrupt, sensus_batch fetch engineering/run.py, engineering/sensus_store.c, engineering/detail_replay.c, m3/weather_sensus.c, m3/weather_sensus.h and runtime/sensus_observations.h. Link SQLite. The runner uses a temporary database.
 
 For weather_restore, weather_shape, weather_tail, weather_counters, weather_atomic, weather_write, weather_disk, weather_rollback, weather_domains, weather_edges, weather_decimal, weather_subnormal, weather_duplicate, weather_order, weather_receipt, weather_shadow, weather_gap, weather_short, weather_origin, weather_seam, weather_audit, weather_audit_disk or weather_window fetch engineering/run.py, engineering/weather_restore.c, engineering/detail_replay.c (SQLite declarations), runtime/certified_weather.h, m3/weather_sensus.c, m3/weather_sensus.h, phantasmagorium/ph_fancy_native.c and phantasmagorium/ph_rng.h. Run python3 research/minimus/engineering/run.py weather_restore with SQLite JSON1 available.
 
@@ -35,11 +35,19 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 ## Pending isolated controls
 
-* sensus_snapshot_restart should compare the same multi-owner snapshot across close and reopen with a concurrent writer and a pinned read transaction. Use the sensus_store files.
-
 * weather_audit_disk should verify the optional complete receipt audit on reopened storage after committed and rolled back interior deletes. Use the weather_restore files.
 
+* sensus_host_binding should authenticate the frame against existing source receipts and reject a valid-looking value substitution before recall. Use the restart files plus the host evidence reader.
+
 ## Evidence and limits
+
+For sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+
+The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
+
+A pinned reader retained the veto while a second connection committed a clear frame. Reopening in a new process reproduced both decisions, excluded a rollback and excluded a writer that called _Exit before commit. Six damaged frames failed closed and recovered after rollback. This does not simulate power loss.
+
+From engineering run python3 regression.py --baseline results/native_baseline.json against a full checkout. The suite compares measured outcomes, permitting a compiler change. Review new cases and source hashes separately. This baseline covers 56 isolated controls only.
 
 Run python3 research/minimus/engineering/run.py integrity with both file sets for the combined suite. verify-integrity additionally compares four new result files and source hashes to the baseline in this commit. Later source changes require reviewing drift.
 
