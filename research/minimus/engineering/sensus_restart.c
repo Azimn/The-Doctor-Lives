@@ -8,6 +8,7 @@
 #define SQLITE_OPEN_SHAREDCACHE 0x00020000
 int sqlite3_open_v2(const char*,sqlite3**,int,const char*);
 int sqlite3_get_autocommit(sqlite3*);
+int sqlite3_db_cacheflush(sqlite3*);
 int sqlite3_total_changes(sqlite3*);
 #define SQLITE_FLOAT 2
 double sqlite3_column_double(sqlite3_stmt*,int);
@@ -95,6 +96,36 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_wal_crash")){
+        CHECK(mn_ss_sql(db,"CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
+                           "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0"));
+        CHECK(mn_sensus_publish(db,10,in,2));
+        CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));
+        in[1].count=1;
+        CHECK(mn_sensus_publish(db,20,in,2));
+        expect(db,20,cue,1,0);
+        CHECK(!sqlite3_db_cacheflush(db));
+        _Exit(48);
+    }
+    if(!strcmp(argv[1],"wal_base")){
+        check_tx(db,0,0);
+        CHECK(!sqlite3_close(db));
+        return 0;
+    }
+    if(!strcmp(argv[1],"wal_resume")){
+        check_tx(db,0,1);
+        expect(db,10,cue,-4,2);
+        expect(db,20,cue,-3,99);
+        /* Retry with conflicting evidence instead of the abandoned clear frame. */
+        CHECK(mn_sensus_publish(db,20,in,2));
+        CHECK(!sqlite3_close(db));
+        CHECK(!sqlite3_open(argv[2],&db));
+        expect(db,10,cue,-4,2);
+        expect(db,20,cue,-4,2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"committed_recovered\":1,\"pending_absent\":true,\"retry_conflict\":2}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_stale_writer")){
         CHECK(mn_ss_sql(db,"PRAGMA journal_mode=WAL"));
         CHECK(mn_sensus_publish(db,10,in,2));
