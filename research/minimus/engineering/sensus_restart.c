@@ -117,6 +117,28 @@ static int racing_source(sqlite3 *db,sqlite3_int64 tick,void *ctx,
     return active;
 }
 
+/* Independent fixture receipt selects one of two stable projections. */
+typedef struct {
+    const MnSensusInput *original,*changed;
+    int reads,last;
+} DriftSource;
+
+static int drift_source(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                        const MnSensusInput **out,size_t *n){
+    DriftSource *s=ctx;
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT v FROM main.receipt WHERE t=? AND active=1",-1,&q,NULL));
+    CHECK(!sqlite3_bind_int64(q,1,tick));
+    CHECK(sqlite3_step(q)==SQLITE_ROW && sqlite3_column_type(q,0)==SQLITE_INTEGER);
+    s->last=sqlite3_column_int(q,0);
+    CHECK(s->last==7 || s->last==8);
+    CHECK(sqlite3_step(q)==SQLITE_DONE && !sqlite3_finalize(q));
+    s->reads++;
+    *out=s->last==8?s->original:s->changed;
+    *n=2;
+    return 1;
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -125,6 +147,37 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_source_drift")){
+        M3Observation alt[]={items[0],items[1]};
+        alt[1].value=7;
+        MnSensusInput changed[]={in[0],in[1]};
+        changed[1].items=alt;
+        DriftSource src={in,changed,0,0};
+        CHECK(mn_ss_sql(db,"CREATE TABLE receipt(t INTEGER PRIMARY KEY,active INTEGER,v INTEGER);"
+            "INSERT INTO receipt VALUES(10,1,8); CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
+            "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames BEGIN "
+            "UPDATE receipt SET v=7 WHERE t=NEW.t; END;"
+            "BEGIN IMMEDIATE; INSERT INTO host_note VALUES(42)"));
+        CHECK(!mn_sensus_publish_bound(db,10,drift_source,&src));
+        CHECK(src.reads==2 && src.last==7 && !sqlite3_get_autocommit(db));
+        check_tx(db,1,0);
+        CHECK(mn_ss_sql(db,"DROP TRIGGER temp.drift"));
+        CHECK(mn_sensus_publish_bound(db,10,drift_source,&src));
+        CHECK(src.reads==4 && src.last==8);
+        CHECK(mn_ss_sql(db,"COMMIT"));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        check_tx(db,1,1);
+        int status=99;
+        CHECK(mn_ss_sql(db,"BEGIN; UPDATE receipt SET v=7"));
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,drift_source,&src)==-3);
+        CHECK(status==99 && src.last==7);
+        CHECK(mn_ss_sql(db,"ROLLBACK"));
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,drift_source,&src)==-4);
+        CHECK(status==2 && src.last==8);
+        CHECK(!sqlite3_close(db));
+        puts("{\"active_drift_rejected\":true,\"partial_rows\":0,\"host_write_preserved\":true,\"retry_committed\":true,\"changed_recall_blocked\":true,\"restored_conflict\":2}");
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_revocation_race")){
         CHECK(mn_ss_sql(db,"PRAGMA journal_mode=WAL; CREATE TABLE receipt(t INTEGER PRIMARY KEY,active INTEGER);"
                            "INSERT INTO receipt VALUES(10,1); CREATE TABLE host_note(id INTEGER PRIMARY KEY)"));
