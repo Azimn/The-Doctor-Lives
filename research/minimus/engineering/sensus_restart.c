@@ -193,7 +193,8 @@ int main(int argc,char **argv){
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
     int rebuild=!strcmp(argv[1],"sensus_receipt_rebuild");
-    if(rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
+    int batch=!strcmp(argv[1],"sensus_recovery_batch");
+    if(batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -216,6 +217,43 @@ int main(int argc,char **argv){
             "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
             "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
         CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
+        if(batch){
+            const sqlite3_int64 ticks[]={10,20,30},duplicate[]={10,20,20},reverse[]={20,10};
+            CHECK(mn_ss_sql(db,"INSERT INTO headers VALUES(30,30,1,0);"
+                "INSERT INTO manifest SELECT 30,id,nf,no,eligible FROM manifest WHERE t=10;"
+                "INSERT INTO interned SELECT 30,id,pos,f FROM interned WHERE t=10;"
+                "INSERT INTO acquired SELECT 30,id,a,v,seen,c,pos FROM acquired WHERE t=10;"
+                "BEGIN IMMEDIATE; CREATE TABLE host_marker(id INTEGER); INSERT INTO host_marker VALUES(1)"));
+            CHECK(!mn_sensus_recover_batch(db,duplicate,3,&src));
+            CHECK(!mn_sensus_recover_batch(db,reverse,2,&src));
+            int before=sqlite3_total_changes(db);
+            CHECK(!mn_sensus_recover_batch(db,ticks,3,&src));
+            CHECK(sqlite3_total_changes(db)>before && !sqlite3_get_autocommit(db));
+            expect(db,10,cue,0,0);
+            expect(db,20,cue,-3,99);
+            expect(db,30,cue,-3,99);
+            CHECK(mn_ss_sql(db,"UPDATE host_marker SET id=2 WHERE id=1"));
+            CHECK(sqlite3_changes(db)==1);
+            CHECK(mn_ss_sql(db,"UPDATE headers SET active=1 WHERE requested=30;"
+                "CREATE TEMP TRIGGER invalidate AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=30 "
+                "BEGIN UPDATE headers SET active=0 WHERE requested=20; END"));
+            CHECK(!mn_sensus_recover_batch(db,ticks,3,&src));
+            expect(db,20,cue,-3,99);
+            expect(db,30,cue,-3,99);
+            CHECK(mn_ss_sql(db,"DROP TRIGGER temp.invalidate"));
+            CHECK(mn_sensus_recover_batch(db,ticks,3,&src));
+            CHECK(mn_ss_sql(db,"COMMIT"));
+            CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+            before=sqlite3_total_changes(db);
+            CHECK(mn_sensus_recover_batch(db,ticks,3,&src));
+            CHECK(sqlite3_total_changes(db)==before);
+            expect(db,10,cue,0,0);
+            expect(db,20,cue,-4,2);
+            expect(db,30,cue,0,0);
+            CHECK(!sqlite3_close(db));
+            puts("{\"rollback_cases\":2,\"ordering_refusals\":2,\"host_write_preserved\":true,\"recovered\":2,\"reopened\":3,\"replay_writes\":0}");
+            return 0;
+        }
         if(rebuild){
             CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
             const char *faults[]={

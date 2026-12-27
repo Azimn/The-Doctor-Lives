@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_recovery_batch should recover an ordered suffix of receipt ticks inside one host savepoint. Verify that a revoked final tick rolls back earlier new frames, preserves preexisting frames and permits retry after authorization. Use restart files.
+* sensus_recovery_cursor should read an ordered authorized tick list from a host query within the recovery transaction. Reject duplicate, missing expected endpoint and overflow before writes. Exercise retry and restart with the batch API. Use restart files.
 
 ## Evidence and limits
+
+sensus_recovery_batch verifies existing ticks and appends missing suffix frames under one savepoint. Revocation at the last tick and trigger revocation of an earlier tick each rolled back new frames while preserving host work. Duplicate and reversed ticks were refused. Retry restored two frames and replay verified all three after reopen without writes. GCC fixture only. Host supplies the ordered tick list, authenticated queries and feature mapping.
 
 sensus_receipt_rebuild adds explicit append-only restart recovery from independent fixture receipts. A missing tick 20 was rebuilt after reopen and verified after another reopen without writes. Revoked and stale receipts, an orphan feature and an altered observation were refused with unchanged SQLite total changes. Tick 10 retained its match and tick 20 its conflict. Historical gaps below the maximum tick remain excluded. Isolated GCC fixture only, host authentication and feature interning remain external.
 
@@ -91,7 +93,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_receipt_rebuild, sensus_frame_receipts, sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_recovery_batch, sensus_receipt_rebuild, sensus_frame_receipts, sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 

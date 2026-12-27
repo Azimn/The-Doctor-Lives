@@ -400,6 +400,27 @@ static inline int mn_sensus_recover_receipts(sqlite3 *db,sqlite3_int64 tick,
     return mn_ss_end(db,standalone,result!=MN_SS_REFUSED)?result:MN_SS_REFUSED;
 }
 
+/* Verify existing ticks and append missing suffix frames atomically.
+ * The host owns the ordered tick list and any enclosing transaction. */
+static inline int mn_sensus_recover_batch(sqlite3 *db,const sqlite3_int64 *ticks,
+                                         size_t count,MnSensusReceipts *src){
+    if(!db || !src || !ticks || !count || ticks[0]<1 || !mn_ss_isolated(db))return 0;
+    for(size_t i=1;i<count;i++)if(ticks[i]<=ticks[i-1])return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=1;
+    for(size_t i=0;ok && i<count;i++)
+        ok=mn_sensus_recover_receipts(db,ticks[i],src)!=MN_SS_REFUSED;
+    /* Later inserts may have changed earlier receipts through triggers. */
+    for(size_t i=0;ok && i<count;i++){
+        const MnSensusInput *in=NULL;
+        size_t n=0;
+        ok=mn_sensus_frame_receipts(db,ticks[i],src,&in,&n) &&
+           mn_ss_matches(db,ticks[i],in,n);
+    }
+    return mn_ss_end(db,standalone,ok);
+}
+
 static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
     double threshold,double margin,double confidence,int *conflict,
     MnSensusSource source,void *context){
