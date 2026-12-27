@@ -467,6 +467,48 @@ static inline int mn_sensus_recover_identity(sqlite3 *db,const char *sql,
                              NULL,count,checkpoint,src);
 }
 
+/* Independent host frames must remain immutable and separate from receipt
+ * scratch until release. The host authenticates their provenance. */
+typedef struct {
+    sqlite3_int64 tick;
+    const MnSensusInput *rows;
+    size_t count;
+} MnSensusCheckpointFrame;
+
+static inline int mn_sensus_recover_content(sqlite3 *db,const char *sql,
+    const sqlite3_int64 *ticks,size_t count,MnSensusReceipts *src,
+    const MnSensusCheckpointFrame *frames){
+    if(!db || !sql || !ticks || !count || !src || !frames || !mn_ss_isolated(db))return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=1;
+    for(size_t k=0;ok && k<count;k++){
+        const MnSensusInput *in=NULL;
+        size_t n=0;
+        ok=frames[k].tick==ticks[k] && frames[k].rows &&
+           mn_sensus_frame_receipts(db,ticks[k],src,&in,&n) && n==frames[k].count;
+        for(size_t i=0;ok && i<n;i++){
+            const MnSensusInput *ref=frames[k].rows+i;
+            M3FeatureSet f=in[i].row.features;
+            ok=ref->row.object_id && !strcmp(ref->row.object_id,in[i].row.object_id) &&
+               ref->row.eligible==in[i].row.eligible && ref->row.features.ids &&
+               ref->row.features.count==f.count &&
+               !memcmp(f.ids,ref->row.features.ids,f.count*sizeof *f.ids) &&
+               ref->items && ref->count==in[i].count;
+            for(size_t j=0;ok && j<ref->count;j++){
+                const M3Observation *a=ref->items+j,*b=in[i].items+j;
+                ok=a->attribute==b->attribute && a->value==b->value &&
+                   a->observed==b->observed && a->confidence==b->confidence;
+            }
+        }
+    }
+    if(ok)ok=mn_sensus_recover_identity(db,sql,ticks,count,src);
+    /* A trigger may change a later receipt before it is materialized. */
+    for(size_t k=0;ok && k<count;k++)
+        ok=mn_ss_matches(db,ticks[k],frames[k].rows,frames[k].count);
+    return mn_ss_end(db,standalone,ok);
+}
+
 static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
     double threshold,double margin,double confidence,int *conflict,
     MnSensusSource source,void *context){

@@ -196,7 +196,8 @@ int main(int argc,char **argv){
     int batch=!strcmp(argv[1],"sensus_recovery_batch");
     int cursor=!strcmp(argv[1],"sensus_recovery_cursor");
     int identity=!strcmp(argv[1],"sensus_recovery_identity");
-    if(identity || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
+    int content=!strcmp(argv[1],"sensus_recovery_content");
+    if(content || identity || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -219,7 +220,7 @@ int main(int argc,char **argv){
             "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
             "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
         CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
-        if(identity || cursor){
+        if(content || identity || cursor){
             sqlite3_int64 buf[3];
             const char *sql="SELECT t FROM main.authorized WHERE t<=?1 ORDER BY t";
             CHECK(mn_ss_sql(db,"CREATE TABLE authorized(t); INSERT INTO authorized VALUES(10),(20),(30),(40);"
@@ -228,6 +229,52 @@ int main(int argc,char **argv){
                 "INSERT INTO interned SELECT 30,id,pos,f FROM interned WHERE t=10;"
                 "INSERT INTO acquired SELECT 30,id,a,v,seen,c,pos FROM acquired WHERE t=10"));
             int before=sqlite3_total_changes(db);
+            if(content){
+                const sqlite3_int64 ticks[]={10,20,30};
+                MnSensusCheckpointFrame frames[3];
+                MnSensusInput saved[3][3];
+                char ids[3][6];
+                uint32_t keys[3][9];
+                M3Observation obs[3][4];
+                CHECK(mn_ss_sql(db,"BEGIN"));
+                for(int k=0;k<3;k++){
+                    MnSensusReceipts snapshot={
+                        src.header,src.objects,src.features,src.observations,
+                        saved[k],3,ids[k],6,keys[k],9,obs[k],4};
+                    frames[k].tick=ticks[k];
+                    CHECK(mn_sensus_frame_receipts(db,ticks[k],&snapshot,&frames[k].rows,&frames[k].count));
+                }
+                CHECK(mn_ss_sql(db,"COMMIT; UPDATE acquired SET v=11 WHERE t=30; SAVEPOINT baseline"));
+                CHECK(mn_sensus_recover_identity(db,sql,ticks,3,&src));
+                CHECK(mn_ss_sql(db,"ROLLBACK TO baseline; RELEASE baseline"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                CHECK(mn_ss_sql(db,"UPDATE acquired SET v=7,c=0.8 WHERE t=30"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                CHECK(mn_ss_sql(db,"UPDATE acquired SET c=1 WHERE t=30;"
+                    "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=20 "
+                    "BEGIN UPDATE acquired SET v=11 WHERE t=30; END"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(sqlite3_total_changes(db)>before);
+                expect(db,20,cue,-3,99);
+                expect(db,30,cue,-3,99);
+                CHECK(mn_ss_sql(db,"DROP TRIGGER temp.drift"));
+                CHECK(mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+                before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,10,cue,0,0);
+                expect(db,20,cue,-4,2);
+                expect(db,30,cue,0,0);
+                CHECK(!sqlite3_close(db));
+                puts("{\"identity_accepted_change\":true,\"preflight_refusals\":2,\"refusal_writes\":0,\"late_change_rollback\":true,\"reopened\":3,\"replay_writes\":0}");
+                return 0;
+            }
             if(identity){
                 const sqlite3_int64 checkpoint[]={10,20,30};
                 /* Give the substitute a complete valid receipt. */
