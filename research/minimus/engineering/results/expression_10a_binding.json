@@ -1,0 +1,19 @@
+{
+  "base": "7a2db1c5f903c222edd22d20e09975b8ee4ab4b4",
+  "command": "python3 research/minimus/runtime/test_reply_binding.py",
+  "scope": "SQLite preparation query only. GCC strict C99 syntax check of extracted function. 1 tired, 0 unknown.",
+  "before": {
+    "valid": 1,
+    "wrong_actor": 1,
+    "wrong_digest": 1,
+    "stale": 0,
+    "restored": 1
+  },
+  "after": {
+    "valid": 1,
+    "wrong_actor": 0,
+    "wrong_digest": 0,
+    "stale": 0,
+    "restored": 1
+  }
+}
