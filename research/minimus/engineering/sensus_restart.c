@@ -195,7 +195,8 @@ int main(int argc,char **argv){
     int rebuild=!strcmp(argv[1],"sensus_receipt_rebuild");
     int batch=!strcmp(argv[1],"sensus_recovery_batch");
     int cursor=!strcmp(argv[1],"sensus_recovery_cursor");
-    if(cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
+    int identity=!strcmp(argv[1],"sensus_recovery_identity");
+    if(identity || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -218,7 +219,7 @@ int main(int argc,char **argv){
             "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
             "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
         CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
-        if(cursor){
+        if(identity || cursor){
             sqlite3_int64 buf[3];
             const char *sql="SELECT t FROM main.authorized WHERE t<=?1 ORDER BY t";
             CHECK(mn_ss_sql(db,"CREATE TABLE authorized(t); INSERT INTO authorized VALUES(10),(20),(30),(40);"
@@ -227,6 +228,41 @@ int main(int argc,char **argv){
                 "INSERT INTO interned SELECT 30,id,pos,f FROM interned WHERE t=10;"
                 "INSERT INTO acquired SELECT 30,id,a,v,seen,c,pos FROM acquired WHERE t=10"));
             int before=sqlite3_total_changes(db);
+            if(identity){
+                const sqlite3_int64 checkpoint[]={10,20,30};
+                /* Give the substitute a complete valid receipt. */
+                CHECK(mn_ss_sql(db,"INSERT INTO headers VALUES(21,21,1,1);"
+                    "INSERT INTO manifest SELECT 21,id,nf,no,eligible FROM manifest WHERE t=10;"
+                    "INSERT INTO interned SELECT 21,id,pos,f FROM interned WHERE t=10;"
+                    "INSERT INTO acquired SELECT 21,id,a,v,seen,c,pos FROM acquired WHERE t=10;"
+                    "UPDATE authorized SET t=21 WHERE t=20; SAVEPOINT baseline"));
+                CHECK(mn_sensus_recover_cursor(db,sql,10,30,3,buf,3,&src));
+                expect(db,21,cue,0,0);
+                CHECK(mn_ss_sql(db,"ROLLBACK TO baseline; RELEASE baseline"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,21,cue,-3,99);
+                CHECK(mn_ss_sql(db,"UPDATE authorized SET t=20 WHERE t=21;"
+                    "CREATE TEMP TRIGGER swap AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=30 "
+                    "BEGIN UPDATE authorized SET t=21 WHERE t=20; END"));
+                CHECK(!mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                expect(db,20,cue,-3,99);
+                expect(db,30,cue,-3,99);
+                CHECK(mn_ss_sql(db,"DROP TRIGGER temp.swap"));
+                CHECK(mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+                before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,10,cue,0,0);
+                expect(db,20,cue,-4,2);
+                expect(db,21,cue,-3,99);
+                expect(db,30,cue,0,0);
+                CHECK(!sqlite3_close(db));
+                puts("{\"cursor_accepted_swap\":true,\"checkpoint_rejected_swap\":true,\"refusal_writes\":0,\"late_swap_rollback\":true,\"reopened\":3,\"replay_writes\":0}");
+                return 0;
+            }
             CHECK(!mn_sensus_recover_cursor(db,sql,10,30,3,buf,2,&src));
             CHECK(!mn_sensus_recover_cursor(db,sql,10,35,3,buf,3,&src));
             CHECK(!mn_sensus_recover_cursor(db,sql,10,30,2,buf,3,&src));

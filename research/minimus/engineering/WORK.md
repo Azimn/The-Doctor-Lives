@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_recovery_identity should check the complete ordered tick sequence against an independent host checkpoint before writing. Test a substituted interior tick with unchanged endpoints and count. Use restart files.
+* sensus_recovery_content should reject changed observation values at unchanged ticks against an independent host record before rebuilding a missing frame. Use restart files.
 
 ## Evidence and limits
+
+sensus_recovery_identity compares every authorized tick with an immutable host sequence before writes and before release. The endpoint cursor accepted a valid substitute at 21 instead of 20. The checkpoint API refused it without writes, rolled back a late substitution and verified three frames after reopen without writes. This isolated control assumes independent host checkpoint provenance and covers tick identity only.
 
 sensus_recovery_cursor reads authorized ticks through the checkpoint in the batch transaction. Six invalid inputs caused zero writes. Changing an interior tick during recovery rolled back both frames. Retry restored them and three frames verified after reopening without writes. The trusted host still supplies SQL, count, endpoints and source authentication. Stable interior substitutions require independent verification.
 
@@ -97,7 +99,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_recovery_cursor, sensus_recovery_batch, sensus_receipt_rebuild, sensus_frame_receipts, sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_recovery_identity, sensus_recovery_cursor, sensus_recovery_batch, sensus_receipt_rebuild, sensus_frame_receipts, sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 
