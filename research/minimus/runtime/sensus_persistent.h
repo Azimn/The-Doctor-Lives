@@ -303,6 +303,53 @@ done:
 typedef int (*MnSensusSource)(sqlite3 *,sqlite3_int64,void *,
                               const MnSensusInput **,size_t *);
 
+/* Host supplies trusted, tick-filtered SELECTs over authenticated receipts.
+ * Header returns exactly one (tick, object count, authorized) row. Remaining
+ * queries follow the projection readers' contracts. Bind ?1 to the tick.
+ * Use dedicated scratch storage per operation, discard on failure. */
+typedef struct {
+    const char *header,*objects,*features,*observations;
+    MnSensusInput *rows;
+    size_t row_capacity;
+    char *names;
+    size_t name_bytes;
+    uint32_t *ids;
+    size_t id_capacity;
+    M3Observation *items;
+    size_t item_capacity;
+} MnSensusReceipts;
+
+static inline int mn_sensus_frame_receipts(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+    const MnSensusInput **out,size_t *count){
+    MnSensusReceipts *s=ctx;
+    if(!db || !s || !out || !count || tick<1 || sqlite3_get_autocommit(db) ||
+       !mn_ss_isolated(db))return 0;
+    const char *sql[]={s->header,s->objects,s->features,s->observations};
+    size_t n=0;
+    for(int i=0;i<4;i++){
+        sqlite3_stmt *q=NULL;
+        int ok=sql[i] && !sqlite3_prepare_v2(db,sql[i],-1,&q,NULL) && q &&
+               sqlite3_stmt_readonly(q) && !sqlite3_bind_int64(q,1,tick);
+        if(ok && i==0){
+            ok=sqlite3_column_count(q)==3 && sqlite3_step(q)==SQLITE_ROW &&
+               sqlite3_column_type(q,0)==SQLITE_INTEGER && sqlite3_column_int64(q,0)==tick &&
+               sqlite3_column_type(q,1)==SQLITE_INTEGER &&
+               sqlite3_column_type(q,2)==SQLITE_INTEGER && sqlite3_column_int64(q,2)==1;
+            if(ok){
+                sqlite3_int64 v=sqlite3_column_int64(q,1);
+                ok=v>0 && v<=64 && (size_t)v<=s->row_capacity && sqlite3_step(q)==SQLITE_DONE;
+                if(ok)n=(size_t)v;
+            }
+        }else if(ok && i==1)ok=mn_sensus_project_objects(q,s->rows,n,s->names,s->name_bytes);
+        else if(ok && i==2)ok=mn_sensus_project_features(q,s->rows,n,s->ids,s->id_capacity);
+        else if(ok)ok=mn_sensus_project_receipts(q,s->rows,n,s->items,s->item_capacity);
+        if(sqlite3_finalize(q) || !ok)return 0;
+    }
+    *out=s->rows;
+    *count=n;
+    return 1;
+}
+
 /* Publication calls the read-only source twice on success. The second
  * read must still authorize the exact stored frame after insert triggers. */
 static inline int mn_sensus_publish_bound(sqlite3 *db,sqlite3_int64 tick,

@@ -192,6 +192,57 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_frame_receipts")){
+        MnSensusInput rows[3];
+        char names[6];
+        uint32_t features[9];
+        M3Observation observations[4];
+        MnSensusReceipts src={
+            "SELECT t,n,active FROM main.headers WHERE requested=?1",
+            "SELECT id,nf,no,eligible FROM main.manifest WHERE t=?1 ORDER BY id",
+            "SELECT id,pos,f FROM main.interned WHERE t=?1 ORDER BY id,pos",
+            "SELECT id,a,v,seen,c,pos FROM main.acquired WHERE t=?1 ORDER BY id,pos",
+            rows,3,names,sizeof names,features,9,observations,4};
+        CHECK(mn_ss_sql(db,"CREATE TABLE headers(requested,t,n,active);"
+            "INSERT INTO headers VALUES(10,10,1,1),(20,20,3,1);"
+            "CREATE TABLE manifest(t,id,nf,no,eligible);"
+            "INSERT INTO manifest VALUES(10,'b',4,1,1),(20,'a',3,1,1),(20,'b',4,2,1),(20,'c',2,1,1);"
+            "CREATE TABLE interned(t,id,pos,f); INSERT INTO interned VALUES"
+            "(10,'b',0,1),(10,'b',1,2),(10,'b',2,3),(10,'b',3,4),"
+            "(20,'a',0,1),(20,'a',1,2),(20,'a',2,3),(20,'c',0,5),(20,'c',1,6);"
+            "INSERT INTO interned SELECT 20,id,pos,f FROM interned WHERE t=10;"
+            "CREATE TABLE acquired(t,id,a,v,seen,c,pos); INSERT INTO acquired VALUES"
+            "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
+            "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
+        CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
+        src.row_capacity=2;
+        CHECK(!mn_sensus_publish_bound(db,20,mn_sensus_frame_receipts,&src));
+        src.row_capacity=3;
+        CHECK(mn_sensus_publish_bound(db,20,mn_sensus_frame_receipts,&src));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        memset(rows,0,sizeof rows);
+        memset(names,0,sizeof names);
+        memset(features,0,sizeof features);
+        memset(observations,0,sizeof observations);
+        int status=99;
+        CHECK(mn_sensus_recall_bound(db,20,cue,.75,.1,.75,&status,mn_sensus_frame_receipts,&src)==-4 && status==2);
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,mn_sensus_frame_receipts,&src)==0 && status==0);
+        const char *faults[]={"UPDATE headers SET t=10","UPDATE headers SET active=0",
+            "UPDATE headers SET n=2","UPDATE headers SET n='3'",
+            "INSERT INTO headers VALUES(20,20,3,1)"};
+        unsigned rejected=0;
+        for(size_t i=0;i<sizeof faults/sizeof *faults;i++){
+            CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[i]));
+            status=99;
+            CHECK(mn_sensus_recall_bound(db,20,cue,.75,.1,.75,&status,mn_sensus_frame_receipts,&src)==-3 && status==99);
+            CHECK(mn_ss_sql(db,"ROLLBACK"));
+            rejected++;
+        }
+        CHECK(mn_sensus_recall_bound(db,20,cue,.75,.1,.75,&status,mn_sensus_frame_receipts,&src)==-4 && status==2);
+        CHECK(!sqlite3_close(db));
+        printf("{\"header_faults_rejected\":%u,\"short_buffer_blocked\":true,\"single_match\":0,\"three_object_conflict\":2,\"rollback_restored\":true}\n",rejected);
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_object_receipts")){
         ObjectSource src={0};
         src.features.obs.rows=in;

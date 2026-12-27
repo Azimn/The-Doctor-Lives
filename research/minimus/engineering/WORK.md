@@ -37,9 +37,11 @@ For sparse execution explicitly pass the first still pending case below. The aut
 
 * sensus_source_projection should derive MnSensusInput from independently authenticated acquisition receipts using the original feature mapping. Test stale and revoked sources. Use the restart files and locate the host producer before wiring the callback.
 
-* sensus_frame_receipts should compose all three projection readers in a reusable host callback using a verified per-tick object count instead of the two-object fixture constant. Test one and three objects, stale tick and revoked authorization after reopen. Use restart files.
+* sensus_receipt_rebuild should recover an absent cached frame from authorized independent receipts after restart without replacing an existing frame. Verify stale or revoked sources cannot rebuild, and distinguish an absent frame from a corrupted existing one. Use restart files.
 
 ## Evidence and limits
+
+sensus_frame_receipts combines all three projections using host-supplied queries in the bound transaction. One-object match and three-object conflict survived reopen with cleared buffers. Short storage blocked publication. Stale tick, revocation, wrong count, text count and duplicate header each blocked recall without changing status. Rollback restored conflict 2. GCC fixture only. Host authentication, query scoping and original feature interning remain external.
 
 sensus_object_receipts rebuilt IDs and counts from an independent fixture manifest and used both feature and observation readers. Eight invalid manifests and a short name buffer were rejected. Clearing buffers and reopening retained conflict 2. Changing an observation count then blocked recall. Isolated GCC fixture with two expected objects. Authentication and original feature interning remain host responsibilities.
 
@@ -87,7 +89,7 @@ sensus_host_binding uses the sensus_snapshot_restart files. After reopening, unb
 
 weather_audit_disk used five processes and four reopens. The bounded modulation path accepted a committed deletion of tick 2 and its reinsertion with a wake later than tick 3 at a 12-step checkpoint. The new opt-in co_weather_restart_modulation requires an explicit transaction and a checkpoint, then audits all ticks and wakes before activation. Both damaged histories returned inactive neutral modulation. Rollback preserved activation and restoring the correct wake recovered it. This synthetic SQLite test does not authenticate payloads or activate the API in the production host.
 
-For sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
+For sensus_frame_receipts, sensus_object_receipts, sensus_feature_receipts, sensus_receipt_projection, sensus_source_drift, sensus_revocation_race, sensus_bound_publish, sensus_wal_tail, sensus_wal_crash, sensus_stale_writer, sensus_busy_release, sensus_nested_recovery, sensus_after_delete, sensus_skipped_observation, sensus_dirty_frame and sensus_snapshot_restart fetch engineering/run.py, engineering/sensus_restart.c, engineering/detail_replay.c, runtime/sensus_persistent.h, runtime/sensus_observations.h and both m3/weather_sensus files. Run python3 research/minimus/engineering/run.py sensus_snapshot_restart.
 
 The opt-in C99 adapter installs four tables on the supplied connection. Publish complete, authenticated, eligible rows in binary ID order once per host tick. The caller owns the outer commit and retains responsibility for source and expiry checks. Recall takes the original tick, current cue and thresholds and returns the index within that ordered frame. No automatic pruning or production host activation. Counts detect missing rows but cannot authenticate equal-sized substitutions.
 
