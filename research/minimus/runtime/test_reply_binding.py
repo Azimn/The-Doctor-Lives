@@ -33,3 +33,25 @@ for case, changes, tick in [
 print(json.dumps(results))
 if list(results.values()) != [1, 0, 0, 0, 1]:
     raise SystemExit(1)
+
+# Keep memory and event synchronized. Only attribution and subject vary.
+subjects = {}
+db.execute("SAVEPOINT subjects")
+for label, question, observation in [
+    ("quoted", "Are you tired?", 'Henry said "It is late. I feel worn out. Good night."'),
+    ("curly", "Are you hungry?", "Rosa said “It is late. I am painfully hungry. Help.”"),
+    ("single", "Are you tired?", "Henry said 'It is late. I am not tired. Goodbye.'"),
+    ("third_person", "Is Henry tired?", "I feel worn out."),
+    ("direct", "Are you hungry?", "I'm in the kitchen. I am painfully hungry."),
+    ("negative", "Are you tired?", "I am not tired."),
+    ("conflict", "Are you tired?", "I am not tired. I feel worn out."),
+]:
+    db.execute("UPDATE memories SET text=? WHERE id='heard'", ("I hear Rosa say: " + question,))
+    db.execute("UPDATE memories SET text=? WHERE id='body'", (observation,))
+    db.execute("UPDATE events SET payload_json=json_object('text',?) WHERE id='obs'", (observation,))
+    subjects[label] = db.execute(query, ("p",)).fetchone()[0]
+db.execute("ROLLBACK TO subjects")
+db.execute("RELEASE subjects")
+print(json.dumps(subjects))
+if list(subjects.values()) != [0, 0, 0, 0, 2, 3, 0]:
+    raise SystemExit(1)

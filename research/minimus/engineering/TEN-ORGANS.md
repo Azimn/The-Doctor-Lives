@@ -109,3 +109,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 10A partial | [Native ACK restart controls](results/expression_10a_restart.json). GCC C99 participant test rejected a bad receipt and duplicate ACK, recovered after rollback and verified replay without writes after reopen. Henry unchanged. Next 10A authenticated host and sink, visitor, subject, defer, recurrent self-hearing and Clang remain open.
 
 10A partial | [Two-actor selection through restart](results/expression_10a_selection.json). Replaced preselected candidate with situated SQL. Both matched visitors eligible, neither crossed visitor nor defer bound a candidate. Rosa resolved and Henry unchanged on reopen. Next 10A authenticated delivery, subject controls, recurrent self-hearing and Clang.
+
+10A partial | [Quotation regression](results/expression_10a_quotation.json). Three quoted claims previously became first-person answers. Tested quote forms now yield uncertainty, including mixed observations. Direct hunger and fatigue denial preserved. Next 10A authenticated host delivery and recurrent self-hearing, Clang and broader attribution controls remain open.

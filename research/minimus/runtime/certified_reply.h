@@ -3,6 +3,7 @@
 static const char co_reply_uncertainty_text[]="I heard your question, but I cannot give you a reliable answer.";
 enum co_condition { CO_UNKNOWN, CO_TIRED, CO_HUNGRY, CO_NOT_TIRED };
 static const char *const co_answers[]={co_reply_uncertainty_text,"Yes, I am tired.","Yes, I am hungry.","No, I am not tired."};
+/* Mixed quoted observations lack per-speaker spans. Keep them uncertain. */
 static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
  sqlite3_stmt *q=NULL;int ok=0;
  if(sqlite3_prepare_v2(db,
@@ -21,6 +22,8 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
   "AND json_extract(i.value,'$.memory_id')=heard.id AND heard.active=1 "
   "AND json_extract(i.value,'$.content_sha256')=json_extract(p.value,'$.reply_candidate.content_sha256') "
   "AND json_extract(i.value,'$.intent')='consider_reply' AND json_extract(i.value,'$.status')='unresolved' "
+  "AND instr(m.text,char(34))=0 AND instr(m.text,char(8220))=0 AND instr(m.text,char(8221))=0 "
+  "AND instr(m.text,char(8216))=0 AND instr(' '||m.text,' '||char(39))=0 AND instr(m.text,':'||char(39))=0 "
   "AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='virtual_world_observation' AND e.kind=m.kind "
   "AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class AND e.source=m.source AND e.tick=m.created_tick "
   "AND m.created_tick=json_extract(p.value,'$.prepared_tick') AND json_extract(e.payload_json,'$.text')=m.text "

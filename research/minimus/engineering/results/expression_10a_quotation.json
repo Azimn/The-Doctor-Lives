@@ -1,0 +1,9 @@
+{
+  "base": "c85929c7800dc65cfacbccdf6d94c1efdf8b6ecc",
+  "command": "cd runtime && gcc -std=c99 -Wall -Wextra -Werror -pedantic -I\"$SQLITE_HEADERS\" test_reply_restart.c -l:libsqlite3.so.0 -o reply_test && python3 test_reply_restart.py",
+  "cwd": "research/minimus",
+  "scope": "SQLite query fixtures and native participant. 0 uncertain, 1 tired, 2 hungry, 3 not tired. Conservative whole-observation filter for tested quote forms, not general speaker attribution.",
+  "before": "{\"valid\": 1, \"wrong_actor\": 0, \"wrong_digest\": 0, \"stale\": 0, \"restored\": 1}\n{\"quoted\": 1, \"curly\": 2, \"single\": 3, \"third_person\": 0, \"direct\": 2, \"negative\": 3, \"conflict\": 0}\n",
+  "after": "bad receipt rejected, rollback retried, duplicate refused, replay writes=0\n{\"valid\": 1, \"wrong_actor\": 0, \"wrong_digest\": 0, \"stale\": 0, \"restored\": 1}\n{\"quoted\": 0, \"curly\": 0, \"single\": 0, \"third_person\": 0, \"direct\": 2, \"negative\": 3, \"conflict\": 0}\nh Henry converse Henry\nheard Henry converse None\nh Rosa converse None\nheard Rosa defer None\nheard Rosa converse Rosa\nRosa responded, Henry byte-identical after reopen\n",
+  "exit": 0
+}
