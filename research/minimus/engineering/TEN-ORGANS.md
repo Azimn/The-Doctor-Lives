@@ -10,7 +10,7 @@ Work in passes A then B then C, numerical order within each pass. Attempt the ea
 
 ## 01 Phantasmagorium
 
-- [ ] 01A Bring over the PH-N02 generator and optional replay selector with attribution. Reproduce fancy_replay on main.
+- [x] 01A Bring over the PH-N02 generator and optional replay selector with attribution. Reproduce fancy_replay on main.
 - [ ] 01B Bind tags to recorded waking reactivations and tally actual retained themes after sleep.
 - [ ] 01C Compare uniform, priority-only and diverse replay over full nights. Verify fictional attribution, oscillator, cache, random continuation and resource cost across restart.
 
@@ -79,3 +79,5 @@ Work in passes A then B then C, numerical order within each pass. Attempt the ea
 ## Evidence log
 
 Append concise records by task ID with relative links. No completion credited at queue creation.
+
+01A | [GCC results and source hashes](results/fancy_replay.json). Base 3ee9e786a0149cab85461b7256513f582931afc6. Existing PH-N02 generator and RNG header matched [the pinned donor](https://github.com/Azimn/The-Doctor-Lives/tree/ffe438efff8ef37a358216aa54611c67d5e327b7/research/minimus/phantasmagorium) byte for byte. Added its optional selector and control unchanged, merging only fancy_replay dispatch into the main runner. Both trees exited 0 with identical JSON from `CC=gcc python3 research/minimus/engineering/run.py fancy_replay`. Across 256 synthetic seeds the first four slots had 231 baseline and 579 tagged hits. Zero tags preserved order. Pool membership, correspondence positions and RNG continuation passed. Additional strict GCC C99 builds with -pedantic-errors compared binary traces of each 257-ID pool followed by the post-draw PhRng per mode per seed. Both SHA256 values were 1bd945eb8c7a1e00b89903745d2b39bb5aad7901136843cbd2e4f71586f44493 on this host. Clang unavailable locally, remains required at G1. Recorded waking data and retention remain open under 01B/C. Next 02A.
