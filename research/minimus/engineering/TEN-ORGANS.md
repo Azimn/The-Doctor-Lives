@@ -99,3 +99,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 08A partial | [Telos origin regression](results/telos_08a_origin.json). Unknown policy origins bypassed duplicate protection. Reservation and completion now require exact native or historical Noesis origins. GCC passed 80 checks including rollback and restart. Keep open for strict Clang and tracing an authenticated host opportunity through route selection and completion.
 
 09A partial | [Conclave input integrity](results/conclave_09a_input.json). All five traditions accepted a hidden suffix after NUL. All five now reject it before drafting. Visible and prefix controls passed strict GCC. Keep open for Clang and rival interpretation tracing through a real decision.
+
+06A partial | [SQLite fixture evidence](results/p6d_06a_trace.json). After original verification run `python3 research/minimus/runtime/p6d_root_trace.py OUTPUT_DIR` on the four closed, checkpointed stores. Tracks first later inclusion by root and detail slot. Missing and byte-identical stores rejected. Original stores unavailable, natural results pending. Next independent task 10A.

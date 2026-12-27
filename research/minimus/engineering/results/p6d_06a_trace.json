@@ -1,0 +1,66 @@
+{
+  "base": "b19ae49ed8d118f5f87d1da45c11f91f1f2ca89e",
+  "command": "python3 research/minimus/runtime/test_p6d_root_trace.py",
+  "scope": "Synthetic SQLite only. Missing and byte-identical stores rejected. Independent provenance requires original verification.",
+  "exit": 0,
+  "roots": {
+    "a": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selections": [
+        2,
+        4,
+        5
+      ],
+      "details": [
+        {
+          "tick": 2,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": 5
+        },
+        {
+          "tick": 4,
+          "slot": 1,
+          "omission_cause": 0
+        },
+        {
+          "tick": 5,
+          "slot": 0,
+          "omission_cause": 0
+        }
+      ]
+    },
+    "b": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selections": [
+        3,
+        6
+      ],
+      "details": [
+        {
+          "tick": 3,
+          "slot": 0,
+          "omission_cause": 0
+        },
+        {
+          "tick": 6,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": null
+        }
+      ]
+    }
+  }
+}

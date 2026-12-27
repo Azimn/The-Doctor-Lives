@@ -1,0 +1,56 @@
+"""Controlled SQLite fixtures only, never qualification inputs."""
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import tempfile
+import unittest
+
+from p6d_root_trace import ARMS, audit
+
+
+class TraceTest(unittest.TestCase):
+    def test_arms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for arm in ARMS:
+                path = root / arm / "native.sqlite3"
+                path.parent.mkdir()
+                db = sqlite3.connect(path)
+                db.executescript("""
+                    CREATE TABLE memories(id,created_tick,source,external,active,evidence_class,kind);
+                    CREATE TABLE meta(key);
+                    CREATE TABLE thoughts(generated_by);
+                    CREATE TABLE policy_decisions(id,tick,selected_record_ids_json,state_pressure_json);
+                """)
+                db.execute("INSERT INTO meta VALUES(?)", (arm,))
+                for key in ("a", "b"):
+                    db.execute("INSERT INTO memories VALUES(?,1,':action:x',0,1,'lived_runtime_memory','virtual_world_observation')", (key,))
+                    db.execute("INSERT INTO meta VALUES(?)", ("ipseity:tower-history:acquisition:" + key,))
+                for tick, index, slot, cause in [(2,0,0,1), (3,1,0,0), (4,0,1,0), (5,0,0,0), (6,1,0,1)]:
+                    p = dict(memory_id="ab"[index], selected_slot=index,
+                             episode_time=dict(slot=slot), detail_metrics=[dict(omission_cause=cause)] * 2)
+                    db.execute("INSERT INTO thoughts VALUES(?)", ("neural_policy:" + str(tick),))
+                    db.execute("INSERT INTO policy_decisions VALUES(?,?,?,?)",
+                               (tick, tick, '["a","b"]', json.dumps(dict(mnemosyne_p4=p, mnemosyne_p6={}))))
+                db.commit()
+                db.close()
+            report = audit(root)
+            self.assertEqual(len(report), 4)
+            for arm in report.values():
+                a, b = arm["roots"]["a"], arm["roots"]["b"]
+                self.assertEqual(a["opportunities"], [2,3,4,5,6])
+                self.assertEqual(a["selections"], [2,4,5])
+                self.assertEqual(a["details"][0]["later_inclusion"], 5)
+                self.assertIsNone(b["details"][-1]["later_inclusion"])
+            print(json.dumps(report["intact"]["roots"]))
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "missing arm"):
+                audit(root)
+            shutil.copyfile(root / "intact" / "native.sqlite3", path)
+            with self.assertRaisesRegex(ValueError, "duplicate store"):
+                audit(root)
+
+
+if __name__ == "__main__":
+    unittest.main()
