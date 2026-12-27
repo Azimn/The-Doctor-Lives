@@ -421,6 +421,36 @@ static inline int mn_sensus_recover_batch(sqlite3 *db,const sqlite3_int64 *ticks
     return mn_ss_end(db,standalone,ok);
 }
 
+/* Trusted host SELECT returns authorized ticks through ?1 in chronological
+ * order. Count and endpoints come independently from the host checkpoint.
+ * Scratch is private to this call and must not alias receipt buffers. */
+static inline int mn_sensus_recover_cursor(sqlite3 *db,const char *sql,
+    sqlite3_int64 first,sqlite3_int64 last,size_t expected,
+    sqlite3_int64 *ticks,size_t capacity,MnSensusReceipts *src){
+    if(!db || !sql || !src || !ticks || !expected || expected>capacity ||
+       first<1 || last<first || !mn_ss_isolated(db))return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=1;
+    for(int pass=0;ok && pass<2;pass++){
+        sqlite3_stmt *q=NULL;
+        ok=!sqlite3_prepare_v2(db,sql,-1,&q,NULL) && q &&
+           sqlite3_stmt_readonly(q) && sqlite3_column_count(q)==1 &&
+           !sqlite3_bind_int64(q,1,last);
+        for(size_t i=0;ok && i<expected;i++){
+            ok=sqlite3_step(q)==SQLITE_ROW && sqlite3_column_type(q,0)==SQLITE_INTEGER;
+            if(!ok)break;
+            sqlite3_int64 t=sqlite3_column_int64(q,0);
+            ok=(i ? t>ticks[i-1] : t==first) && (!pass || ticks[i]==t);
+            if(!pass)ticks[i]=t;
+        }
+        ok=ok && ticks[expected-1]==last && sqlite3_step(q)==SQLITE_DONE;
+        if(sqlite3_finalize(q))ok=0;
+        if(ok && !pass)ok=mn_sensus_recover_batch(db,ticks,expected,src);
+    }
+    return mn_ss_end(db,standalone,ok);
+}
+
 static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
     double threshold,double margin,double confidence,int *conflict,
     MnSensusSource source,void *context){
