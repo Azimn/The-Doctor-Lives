@@ -156,6 +156,20 @@ static int project_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
     return 1;
 }
 
+typedef struct { ReceiptBuffer obs; uint32_t ids[7]; size_t capacity; } FeatureSource;
+
+static int feature_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                           const MnSensusInput **out,size_t *n){
+    FeatureSource *src=ctx;
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT id,pos,f FROM main.interned "
+          "WHERE t=? ORDER BY id COLLATE BINARY,pos",-1,&q,NULL));
+    CHECK(!sqlite3_bind_int64(q,1,tick));
+    int ok=mn_sensus_project_features(q,src->obs.rows,2,src->ids,src->capacity);
+    CHECK(!sqlite3_finalize(q));
+    return ok && project_fixture(db,tick,&src->obs,out,n);
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -164,6 +178,54 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_feature_receipts")){
+        FeatureSource src={0};
+        src.obs.rows=in;
+        src.obs.capacity=3;
+        src.capacity=6;
+        in[0].items=in[1].items=NULL;
+        in[0].row.features.ids=in[1].row.features.ids=NULL;
+        CHECK(mn_ss_sql(db,"CREATE TABLE acquired(t,id,a,v,seen,c,pos);"
+              "CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
+              "INSERT INTO acquired VALUES(10,'b',1,8,1,0.9,1),(10,'a',1,7,1,1,0),(10,'b',1,7,1,1,0);"
+              "CREATE TABLE interned(t,id,pos,f); INSERT INTO interned VALUES"
+              "(10,'b',3,4),(10,'a',2,3),(10,'a',1,2),(10,'b',0,1),"
+              "(10,'a',0,1),(10,'b',2,3),(10,'b',1,2),(11,'b',3,9)"));
+        CHECK(!mn_sensus_publish_bound(db,10,feature_fixture,&src));
+        src.capacity=7;
+        const char *faults[]={
+            "UPDATE interned SET f=3 WHERE pos=3",
+            "UPDATE interned SET pos=4 WHERE pos=3",
+            "INSERT INTO interned VALUES(10,'c',0,1)",
+            "UPDATE interned SET f='4' WHERE pos=3",
+            "UPDATE interned SET f=4294967296 WHERE pos=3",
+            "DELETE FROM interned WHERE pos=3",
+            "UPDATE interned SET f=0 WHERE pos=0"
+        };
+        size_t rejected=0;
+        for(size_t i=0;i<sizeof faults/sizeof *faults;i++){
+            CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[i]));
+            CHECK(!mn_sensus_publish_bound(db,10,feature_fixture,&src));
+            CHECK(!in[0].row.features.ids && !in[1].row.features.ids);
+            check_tx(db,0,0);
+            CHECK(mn_ss_sql(db,"ROLLBACK"));
+            rejected++;
+        }
+        CHECK(mn_sensus_publish_bound(db,10,feature_fixture,&src));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        memset(src.ids,0,sizeof src.ids);
+        memset(src.obs.buf,0,sizeof src.obs.buf);
+        in[0].items=in[1].items=NULL;
+        in[0].row.features.ids=in[1].row.features.ids=NULL;
+        int status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,feature_fixture,&src)==-4 && status==2);
+        CHECK(mn_ss_sql(db,"UPDATE interned SET f=5 WHERE t=10 AND pos=3"));
+        status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,feature_fixture,&src)==-3 && status==99);
+        CHECK(!sqlite3_close(db));
+        printf("{\"invalid_sets_rejected\":%u,\"short_buffer_rejected\":true,\"reopened_conflict\":2,\"feature_change_blocked\":true}\n",(unsigned)rejected);
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_receipt_projection")){
         ReceiptBuffer src={0};
         src.rows=in;

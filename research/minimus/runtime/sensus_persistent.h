@@ -52,6 +52,39 @@ static inline int mn_sensus_project_receipts(sqlite3_stmt *q,MnSensusInput *rows
     return 1;
 }
 
+/* Ordered query of object ID, zero-based position and host-interned feature ID.
+ * Caller supplies expected counts and scratch storage. Discard storage on
+ * failure. Assign feature pointers only after validating the entire query. */
+static inline int mn_sensus_project_features(sqlite3_stmt *q,MnSensusInput *rows,
+    size_t n,uint32_t *buf,size_t capacity){
+    if(!q || !rows || !n || n>64 || !buf || sqlite3_column_count(q)!=3 ||
+       !sqlite3_stmt_readonly(q) || sqlite3_stmt_busy(q))return 0;
+    size_t used=0;
+    for(size_t i=0;i<n;i++){
+        const char *id=rows[i].row.object_id;
+        if(!id || !*id || (i && strcmp(rows[i-1].row.object_id,id)>=0) ||
+           !rows[i].row.features.count || rows[i].row.features.count>256 ||
+           rows[i].row.features.count>capacity-used)return 0;
+        for(size_t j=0;j<rows[i].row.features.count;j++){
+            if(sqlite3_step(q)!=SQLITE_ROW || sqlite3_column_type(q,0)!=SQLITE_TEXT ||
+               sqlite3_column_type(q,1)!=SQLITE_INTEGER ||
+               sqlite3_column_int64(q,1)!=(sqlite3_int64)j)return 0;
+            const char *owner=(const char *)sqlite3_column_text(q,0);
+            if(!owner || (size_t)sqlite3_column_bytes(q,0)!=strlen(id) || strcmp(owner,id) ||
+               sqlite3_column_type(q,2)!=SQLITE_INTEGER)return 0;
+            sqlite3_int64 feature=sqlite3_column_int64(q,2);
+            if(feature<1 || feature>UINT32_MAX || (j && feature<=buf[used-1]))return 0;
+            buf[used++]=(uint32_t)feature;
+        }
+    }
+    if(sqlite3_step(q)!=SQLITE_DONE)return 0;
+    for(size_t i=0;i<n;i++){
+        rows[i].row.features.ids=buf;
+        buf+=rows[i].row.features.count;
+    }
+    return 1;
+}
+
 static inline int mn_ss_sql(sqlite3 *db,const char *sql){
     return sqlite3_exec(db,sql,NULL,NULL,NULL)==SQLITE_OK;
 }
