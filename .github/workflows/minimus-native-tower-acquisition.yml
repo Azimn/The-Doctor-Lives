@@ -1,7 +1,7 @@
 name: MINIMUS authentic Tower acquisition
 on:
   push:
-    branches: [research/project-minimus]
+    branches: [main, research/project-minimus]
     paths:
       - 'research/minimus/**'
       - 'tests/test_shared_emotion_palette.py'
