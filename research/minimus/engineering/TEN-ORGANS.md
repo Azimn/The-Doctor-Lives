@@ -113,3 +113,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 10A partial | [Quotation regression](results/expression_10a_quotation.json). Three quoted claims previously became first-person answers. Tested quote forms now yield uncertainty, including mixed observations. Direct hunger and fatigue denial preserved. Next 10A authenticated host delivery and recurrent self-hearing, Clang and broader attribution controls remain open.
 
 08A partial | [Intention thought lineage](results/telos_08a_thought.json). Native closure accepted an unrelated thought reference. Now verifies the linked thought, producer, text and prior memory. GCC passed 88 checks including four new corruption controls. Authenticated host and Clang pending. Next independent task 09A.
+
+08A partial | [Intention chronology](results/telos_08a_chronology.json). Future intention accepted before fix. Require intention tick within origin and completion decision bounds and canonical native thought ID. GCC passed 94 checks including pre-origin, future and relabelled controls. Authenticated host and Clang pending. Next independent task 09A.
