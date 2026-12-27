@@ -1,0 +1,17 @@
+{
+  "base": "8ab5e09b24c30261d175e7c201e41c4fc887de25",
+  "command": "gcc -std=c99 -pedantic -Wall -Wextra -Werror engineering/conclave_input.c -o check && ./check",
+  "cwd": "research/minimus",
+  "runs": [
+    {
+      "patched": false,
+      "exit": 1,
+      "stdout": "agrippan-wheel visible=correspondence:moon:celestial:moon hidden_rc=1\nllullian-ars visible=question:plain:possibility hidden_rc=1\nbrunian-memory visible=mnemonic:event1:7 hidden_rc=1\nficinian-temperament visible=temperament:moon hidden_rc=1\ngeomantic-shield visible=divinatory:event1:room1 hidden_rc=1\n"
+    },
+    {
+      "patched": true,
+      "exit": 0,
+      "stdout": "agrippan-wheel visible=correspondence:moon:celestial:moon hidden_rc=-1\nllullian-ars visible=question:plain:possibility hidden_rc=-1\nbrunian-memory visible=mnemonic:event1:7 hidden_rc=-1\nficinian-temperament visible=temperament:moon hidden_rc=-1\ngeomantic-shield visible=divinatory:event1:room1 hidden_rc=-1\n"
+    }
+  ]
+}
