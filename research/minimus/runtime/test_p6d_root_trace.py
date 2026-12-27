@@ -44,6 +44,23 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(a["details"][0]["later_inclusion"], 5)
                 self.assertIsNone(b["details"][-1]["later_inclusion"])
             print(json.dumps(report["intact"]["roots"]))
+            for mutation, reason in [
+                ("INSERT INTO thoughts VALUES('neural_policy:2')", "duplicate decision"),
+                ("UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json, '$.mnemosyne_p4.selected_slot', -1) WHERE tick=3", "invalid selection"),
+                ("UPDATE policy_decisions SET selected_record_ids_json='[\"a\",\"a\"]' WHERE tick=2", "duplicate candidate"),
+                ("UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json, '$.mnemosyne_p4.episode_time.slot', -1) WHERE tick=2", "invalid detail"),
+            ]:
+                with self.subTest(reason=reason):
+                    original = path.read_bytes()
+                    try:
+                        db = sqlite3.connect(path)
+                        db.execute(mutation)
+                        db.commit()
+                        db.close()
+                        with self.assertRaisesRegex(ValueError, reason):
+                            audit(root)
+                    finally:
+                        path.write_bytes(original)
             path.unlink()
             with self.assertRaisesRegex(ValueError, "missing arm"):
                 audit(root)

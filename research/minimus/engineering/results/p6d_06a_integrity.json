@@ -1,0 +1,8 @@
+{
+  "base": "61dda5688ea7baf93f4810b28943751203ee485d",
+  "command": "python3 research/minimus/runtime/test_p6d_root_trace.py",
+  "scope": "Synthetic SQLite. Audit integrity only. Frozen study unchanged.",
+  "before": "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='duplicate decision')\nFAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid selection')\nFAIL: test_arms (__main__.TraceTest.test_arms) (reason='duplicate candidate')\nFAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid detail')\nRan 1 test in 0.054s\nFAILED (failures=4)\n",
+  "after": ".\n----------------------------------------------------------------------\nRan 1 test in 0.029s\n\nOK\n{\"a\": {\"opportunities\": [2, 3, 4, 5, 6], \"selections\": [2, 4, 5], \"details\": [{\"tick\": 2, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": 5}, {\"tick\": 4, \"slot\": 1, \"omission_cause\": 0}, {\"tick\": 5, \"slot\": 0, \"omission_cause\": 0}]}, \"b\": {\"opportunities\": [2, 3, 4, 5, 6], \"selections\": [3, 6], \"details\": [{\"tick\": 3, \"slot\": 0, \"omission_cause\": 0}, {\"tick\": 6, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": null}]}}\n",
+  "exit": 0
+}

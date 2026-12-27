@@ -101,3 +101,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 09A partial | [Conclave input integrity](results/conclave_09a_input.json). All five traditions accepted a hidden suffix after NUL. All five now reject it before drafting. Visible and prefix controls passed strict GCC. Keep open for Clang and rival interpretation tracing through a real decision.
 
 06A partial | [SQLite fixture evidence](results/p6d_06a_trace.json). After original verification run `python3 research/minimus/runtime/p6d_root_trace.py OUTPUT_DIR` on the four closed, checkpointed stores. Tracks first later inclusion by root and detail slot. Missing and byte-identical stores rejected. Original stores unavailable, natural results pending. Next independent task 10A.
+
+06A partial | [Audit integrity regression](results/p6d_06a_integrity.json). Four malformed fixtures previously passed silently. Reject repeated decision joins, duplicate first-four candidates and negative selection or detail indexes. Valid counts preserved. Original arm stores still required. Next independent task 10A.

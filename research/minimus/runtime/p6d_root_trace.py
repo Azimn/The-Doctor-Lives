@@ -11,7 +11,7 @@ from test_p6d_autonomous_qualification import ARMS
 def trace(path):
     # Same acquisition and policy filters as the frozen audit_arm.
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
-        records = db.execute("""SELECT p.tick,p.selected_record_ids_json,p.state_pressure_json
+        records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json
              FROM policy_decisions p JOIN thoughts w ON w.generated_by='neural_policy:'||p.id
              WHERE json_type(p.state_pressure_json,'$.mnemosyne_p6')='object'
              ORDER BY p.tick,p.id""").fetchall()
@@ -23,11 +23,22 @@ def trace(path):
         raise ValueError("no P6 records")
     result = {}
     pending = {}
-    for tick, ids, raw in records:
+    decisions = set()
+    for decision, tick, ids, raw in records:
+        if decision in decisions:
+            raise ValueError("duplicate decision")
+        decisions.add(decision)
         selected = json.loads(ids)
         p = json.loads(raw)["mnemosyne_p4"]
         mid = p["memory_id"]
-        if selected[p["selected_slot"]] != mid:
+        index = p["selected_slot"]
+        if (not isinstance(selected, list) or type(index) is not int
+                or not 0 <= index < len(selected)
+                or not all(isinstance(key, str) and key for key in selected[:4])):
+            raise ValueError("invalid selection")
+        if len(set(selected[:4])) != len(selected[:4]):
+            raise ValueError("duplicate candidate")
+        if selected[index] != mid:
             raise ValueError("selection mismatch")
         for key in selected[:4]:
             if key in roots and roots[key][0] < tick and ":action:" in roots[key][1]:
@@ -41,7 +52,11 @@ def trace(path):
         item = result[mid]
         item["selections"].append(tick)
         slot = ep["slot"]
-        cause = p["detail_metrics"][slot]["omission_cause"]
+        metrics = p["detail_metrics"]
+        if (not isinstance(metrics, list) or type(slot) is not int
+                or not 0 <= slot < len(metrics)):
+            raise ValueError("invalid detail slot")
+        cause = metrics[slot]["omission_cause"]
         if type(cause) is not int or cause < 0:
             raise ValueError("invalid omission cause")
         event = dict(tick=tick, slot=slot, omission_cause=cause)
