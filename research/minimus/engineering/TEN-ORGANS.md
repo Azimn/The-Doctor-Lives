@@ -105,3 +105,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 06A partial | [Audit integrity regression](results/p6d_06a_integrity.json). Four malformed fixtures previously passed silently. Reject repeated decision joins, duplicate first-four candidates and negative selection or detail indexes. Valid counts preserved. Original arm stores still required. Next independent task 10A.
 
 10A partial | [Issue 141 preparation controls](results/expression_10a_binding.json). Actor and digest mismatches now yield unknown before realization. Valid and restored Rosa questions remain grounded. Verify visitor, subject, defer and exactly-once ACK with Henry pending under GCC and Clang before closure.
+
+10A partial | [Native ACK restart controls](results/expression_10a_restart.json). GCC C99 participant test rejected a bad receipt and duplicate ACK, recovered after rollback and verified replay without writes after reopen. Henry unchanged. Next 10A authenticated host and sink, visitor, subject, defer, recurrent self-hearing and Clang remain open.
