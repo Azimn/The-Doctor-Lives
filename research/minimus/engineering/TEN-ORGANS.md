@@ -115,3 +115,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 08A partial | [Intention thought lineage](results/telos_08a_thought.json). Native closure accepted an unrelated thought reference. Now verifies the linked thought, producer, text and prior memory. GCC passed 88 checks including four new corruption controls. Authenticated host and Clang pending. Next independent task 09A.
 
 08A partial | [Intention chronology](results/telos_08a_chronology.json). Future intention accepted before fix. Require intention tick within origin and completion decision bounds and canonical native thought ID. GCC passed 94 checks including pre-origin, future and relabelled controls. Authenticated host and Clang pending. Next independent task 09A.
+
+09A partial | [Current reading binding](results/conclave_09a_binding.json). Same-context foreign and reported rows each displaced one pair and added a cue. Both selectors now require the owned event and world_verified source. Five pairs and six distinct cues preserved in controls. Next 09A trace rival readings through actual host selection and verify Clang.

@@ -1,0 +1,8 @@
+{
+  "base": "8df27d3810001aa8eb7dc879c087c67b19bb1a9a",
+  "command": "python3 research/minimus/runtime/test_conclave_binding.py",
+  "scope": "Production SQLite queries on synthetic rows. GCC strict C99 supporting checkout lifecycle smoke test with patched header, not host qualification.",
+  "before": "0foreign foreign pairs 1 foreign cues 1\n0reported foreign pairs 1 foreign cues 1\n0withdrawn foreign pairs 0 foreign cues 0\n['0foreign', '0reported']\n",
+  "after": "trial/runtime/lifecycle.c\n0foreign foreign pairs 0 foreign cues 0\n0reported foreign pairs 0 foreign cues 0\n0withdrawn foreign pairs 0 foreign cues 0\n5 pairs, 6 distinct cues, all controls restored\n",
+  "exit": 0
+}
