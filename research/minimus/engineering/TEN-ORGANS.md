@@ -1,0 +1,81 @@
+# MINIMUS completion queue on main
+
+Main is the development target. Research baseline [ffe438efff8ef37a358216aa54611c67d5e327b7](https://github.com/Azimn/The-Doctor-Lives/blob/ffe438efff8ef37a358216aa54611c67d5e327b7/research/minimus/engineering/WORK.md) is read-only. [Register](https://github.com/Azimn/The-Doctor-Lives/blob/ffe438efff8ef37a358216aa54611c67d5e327b7/research/minimus/release/INTEGRATION-REGISTER.md) and [roadmap](https://github.com/Azimn/The-Doctor-Lives/blob/ffe438efff8ef37a358216aa54611c67d5e327b7/research/minimus/release/QUALIFICATION-ROADMAP.md) govern acceptance. Main supersedes the previous branch destination only. These are outstanding verification and integration tasks, including work already demonstrated in narrower settings. A checkbox records evidence on main. It cannot confer release approval.
+
+## Execution
+
+Start at 01A. First copy only missing compatible dependencies under research/minimus from the pinned baseline, preserving paths, notices and modes. For 01A use engineering/run.py, engineering/fancy_replay.c, phantasmagorium/ph_rng.h, ph_fancy_native.c and ph_replay.h in that last directory. Run `python3 research/minimus/engineering/run.py fancy_replay` on both trees. Compare measured outputs, pool membership, correspondence placement and random state. Record fresh results and source hashes. Keep the selector optional.
+
+Work in passes A then B then C, numerical order within each pass. Attempt the earliest feasible open ID. Skip blocked dependencies immediately, record why and revisit when inputs change. If a gate fails, add a concrete repair under its ID and advance another organ. For work already implemented, exercise it on main and close only with fresh evidence. Each checked ID needs a linked evidence file with base SHA, command, compiler, measured outcome, controls and limits in the same commit. Keep a failed gate open. Preserve independent work and maintain a next action.
+
+## 01 Phantasmagorium
+
+- [ ] 01A Bring over the PH-N02 generator and optional replay selector with attribution. Reproduce fancy_replay on main.
+- [ ] 01B Bind tags to recorded waking reactivations and tally actual retained themes after sleep.
+- [ ] 01C Compare uniform, priority-only and diverse replay over full nights. Verify fictional attribution, oscillator, cache, random continuation and resource cost across restart.
+
+## 02 Synthetic Ipseity
+
+- [ ] 02A Trace one-use authorization and ordered first-person admission through the Tower transaction.
+- [ ] 02B Interrupt between state, clock and history writes. Verify atomic rollback and exactly one retry.
+- [ ] 02C Check protected founder lineage, reject duplicate or foreign authority and demonstrate downstream causal availability.
+
+## 03 Sensus
+
+- [ ] 03A Reload independently persisted host checkpoints in a fresh process. Reject missing, stale and altered records.
+- [ ] 03B Connect authenticated observation binding, conflict and uncertainty to actual recall.
+- [ ] 03C Exercise Unicode, capacity, interrupted rebuild and zero-write replay against uninterrupted control.
+
+## 04 Corpus
+
+- [ ] 04A Trace physiological needs to authentic bodily offers without hidden world inputs.
+- [ ] 04B Verify successful and failed actions change only justified bodily state.
+- [ ] 04C Compare fatigue, recovery and regulation across sleep, restart and sustained activity against donor.
+
+## 05 Affectus
+
+- [ ] 05A Reopen BrainStore after weather commit. Replay one cursor and require one receipt.
+- [ ] 05B Advance a later driver once and compare weather and RNG with uninterrupted state.
+- [ ] 05C Test context changes, social effects and recovery. Keep habituation experimental until separately qualified.
+
+## 06 Mnemosyne
+
+- [ ] 06A Report opportunities, selections, omissions and later inclusion from frozen P6D stores. Reject duplicate or absent arms.
+- [ ] 06B Verify authenticated acquisition, sealed trace restart, concern resolution, reconsolidation and dream provenance.
+- [ ] 06C Demonstrate spontaneous recurrence, uncertain detail inclusion, generalized successor and later recall with protected exact history and suppressed forgotten cues under frozen P6D.
+
+## 07 Noesis
+
+- [ ] 07A Validate historical NPZ migration, 4096 substrate and checkpoint restore against reference.
+- [ ] 07B Exercise learning and situated choices in the shared host with interruption and resumption.
+- [ ] 07C Compare held-out choices and latency against P99 and donor controls. Verify checkpoint continuity.
+
+## 08 Telos
+
+- [ ] 08A Trace typed opportunity origin and route through reservation and authenticated completion.
+- [ ] 08B Test competing commitments, interruption, prerequisite detection and single fulfillment after restart.
+- [ ] 08C Verify selected recall changes pursuit and closure. Test fresh social offers after closure with changed actor and subject.
+
+## 09 Conclave
+
+- [ ] 09A Trace all five traditions and rival interpretations into a real decision.
+- [ ] 09B Retain conflict and revision across restart in the shared history.
+- [ ] 09C Compare matched spoke removals and restoration. Verify reflection cannot enter factual history as observation.
+
+## 10 Expression
+
+- [ ] 10A Verify selected actor, visitor, subject and fresh evidence against issue 141 before changing speech.
+- [ ] 10B Interrupt preparation, delivery, ACK and written self-hearing. Require one acknowledged emission and one owned memory.
+- [ ] 10C Test Unicode, renderer substitution, multi-speaker privacy, factual grounding and no duplicate delivery on restart.
+
+## Integrated acceptance
+
+- [ ] G1 Reconcile all original donor and register gates with exact native artifacts under strict GCC and Clang C99, matched lesion, sham, restoration and held-out controls. Keep P6D at four independent cold-founder arms of 40 terminal activities under original Tower physics. Diagnostic runs cannot pass it.
+- [ ] G2 Verify one offline brain, store and clock in a full wake, act, remember, sleep, dream and resume cycle with interrupted delivery and restart. No mandatory Python, provider or network at runtime.
+- [ ] G3 Run at least 24 real elapsed hours independently on declared hardware. Record physical cadence, commitments, consequences, continued activity and recovery. Poll durable evidence while doing other work. Never substitute simulated time.
+- [ ] G4 Measure full workload peak RAM, CPU, latency, binary size, dependencies and database growth separately from instrumentation. Report against original limits including 16 MiB preference and 32 MiB design target.
+- [ ] G5 Run frozen adaptive, social, restart and comparison scenarios. Score independent human believability separately from cognitive fidelity. Check traceability, privacy and delivery. Record remaining advanced forgetting research separately. No automatic release.
+
+## Evidence log
+
+Append concise records by task ID with relative links. No completion credited at queue creation.
