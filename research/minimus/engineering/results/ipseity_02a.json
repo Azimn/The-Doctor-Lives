@@ -1,0 +1,21 @@
+{
+  "admissions": [
+    {
+      "sequence": 1,
+      "writes": 4,
+      "replay_writes": 0
+    },
+    {
+      "sequence": 1,
+      "writes": 4,
+      "replay_writes": 0
+    }
+  ],
+  "rejected_replays": 2,
+  "committed_before_noesis": true,
+  "checkpoint_reopens": 2,
+  "base": "079032d133e7ca9c9d71c01f668aee7d66067f40",
+  "command": "python3 research/minimus/engineering/trace_ipseity_02a.py",
+  "host": "Python 3.12.16",
+  "scope": "Original TowerIpseity host on unbound disposable BrainStores, reconstruction off then on. No native or founder qualification."
+}
