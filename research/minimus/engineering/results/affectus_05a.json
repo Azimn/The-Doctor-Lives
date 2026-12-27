@@ -1,0 +1,12 @@
+{
+  "source_receipts": 1,
+  "tick": 1,
+  "replay": true,
+  "version_delta": 0,
+  "envelope_equal": true,
+  "conflict_rejected": true,
+  "base": "bbfe4e2153d1b5157a7295e04fd7efd9b6e11a44",
+  "command": "python3 research/minimus/engineering/trace_affectus_05a.py /path/to/original-tower",
+  "host": "Python 3.12.16",
+  "scope": "Two processes, original Tower observation, one source receipt. No physical action or nonzero driver on initial commit."
+}

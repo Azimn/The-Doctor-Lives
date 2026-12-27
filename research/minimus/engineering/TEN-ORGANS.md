@@ -34,7 +34,7 @@ Work in passes A then B then C, numerical order within each pass. Attempt the ea
 
 ## 05 Affectus
 
-- [ ] 05A Reopen BrainStore after weather commit. Replay one cursor and require one receipt.
+- [x] 05A Reopen BrainStore after weather commit. Replay one cursor and require one receipt.
 - [ ] 05B Advance a later driver once and compare weather and RNG with uninterrupted state.
 - [ ] 05C Test context changes, social effects and recovery. Keep habituation experimental until separately qualified.
 
@@ -89,3 +89,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 02A | [Host trace](results/ipseity_02a.json). From repo root run `python3 research/minimus/engineering/trace_ipseity_02a.py`. Local checkout 5713b2f1d067be1710c1a21213b0257f03066adf matched main 079032d133e7ca9c9d71c01f668aee7d66067f40 for tower_ipseity.py, store.py, mnemosyne_pilot.py and test_six_organ_mnemosyne_pilot.py by Git blob. The existing controlled gap fixture exercised real TowerIpseity.record with reconstruction off and on. Each consumed its grant, linked sequence 1, made four row changes, refused immediate reuse without changes, committed before Noesis and verified history after reopening. All ten pilot tests passed. Python test instrumentation only, no runtime dependency added. This closes the transaction trace only. Unbound stores do not qualify native admission, frozen founder lineage, spontaneous recall or P6D. Next 04A.
 
 04A | [Corpus trace and reproduction command](results/corpus_04a.json). Base 1f3b0392826f841c0be496d9d5485f6422b815f6. Strict GCC 14.2 C99 matched the reference in 64 verified Small Tower cases crossing kitchen and bedchamber, hunger 39/40/69/70, energy 29/30/59/60 and visible versus withheld targets. Only first-person narrative and offer keys reached native appraisal. No target-specific bodily offer survived perception removal in 32 controls. Food and rest scores each had three levels and stayed invariant to the unrelated need. Existing test_tower_regulation.py also passed 80,368 comparisons plus controls. Controlled test inputs only. Motor consequences and sustained regulation remain 04B/C, Clang remains open at G1. Next 05A.
+
+05A | [Restart trace and command](results/affectus_05a.json). Base bbfe4e2153d1b5157a7295e04fd7efd9b6e11a44. Verified six core host and donor blobs against main. A disposable 128-neuron host committed one original Tower observation and reopened BrainStore in a second process. Replay returned tick 1 with one source receipt, unchanged revision and byte-identical weather envelope including RNG. A conflicting driver for that source was refused without mutation. Four canonical weather tests also passed. Host regression only. Driver trajectory comparison remains 05B and native compiler gates remain open. Next 06A.
