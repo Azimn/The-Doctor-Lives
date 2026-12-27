@@ -202,6 +202,10 @@ int main(int argc,char **argv){
    "UPDATE meta SET value=json_set(value,'$.epoch','foreign') WHERE key='telos:tower-prospective:telos_prospective_journey'",
    "UPDATE meta SET value=json_set(value,'$.prior_policy_id','unrelated') WHERE key='telos:tower-prospective:telos_prospective_journey'",
    "UPDATE meta SET value=json_remove(value,'$.prior_policy_id') WHERE key='telos:tower-prospective:telos_prospective_journey'",
+   "UPDATE meta SET value=json_set(value,'$.content[0].source_refs[2]','unrelated') WHERE key='" PREFIX "prospective:telos_prospective_journey'",
+   "UPDATE thoughts SET generated_by='ipseity_prospective:other' WHERE id='thought_prospective_journey'",
+   "UPDATE thoughts SET source_record_ids_json='[]' WHERE id='thought_prospective_journey'",
+   "UPDATE thoughts SET text='different intention' WHERE id='thought_prospective_journey'",
    "UPDATE meta SET value=json_set(value,'$.content[0].source_refs[1]','unrelated') WHERE key='" PREFIX "prospective:telos_prospective_journey'",
    "UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.prospective_goals.links.read',json_array('telos_prospective_journey','telos_prospective_other')) WHERE id='task'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task';UPDATE commitments SET created_tick=99 WHERE id='telos_tower_task'",
@@ -209,7 +213,7 @@ int main(int argc,char **argv){
    "DELETE FROM events WHERE id='finish'"
   };
   const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","external event refuses",
-       "changed goal importance refuses closure","foreign goal epoch refuses closure","changed sealed prior outcome refuses closure","missing sealed prior outcome refuses closure","lost owning intention reference refuses closure",
+       "changed goal importance refuses closure","foreign goal epoch refuses closure","changed sealed prior outcome refuses closure","missing sealed prior outcome refuses closure","foreign thought reference refuses closure","foreign thought producer refuses closure","missing thought source refuses closure","altered thought refuses closure","lost owning intention reference refuses closure",
        "mixed invalid link rolls entire closure back","decision predating commitment refuses closure","missing source event refuses closure"};
   size_t i;
   for(i=0;i<sizeof mutations/sizeof mutations[0];i++){

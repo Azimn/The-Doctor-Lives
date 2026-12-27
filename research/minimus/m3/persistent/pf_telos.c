@@ -108,6 +108,7 @@ static int native_goal(sqlite3 *db,const char *rid,const char *pid){
     sqlite3_stmt *s=query(db,
       "SELECT 1 FROM commitments c JOIN meta g ON g.key='" META "'||c.id "
       "JOIN meta h ON h.key='ipseity:tower-history:prospective:'||c.id "
+      "JOIN thoughts t ON t.id=json_extract(h.value,'$.content[0].source_refs[2]') "
       "JOIN policy_decisions origin ON origin.id=json_extract(g.value,'$.origin_policy_id') "
       "JOIN policy_decisions p ON p.id=%Q JOIN meta b ON b.key='small-tower:world-binding-v1' "
       "WHERE c.id=%Q AND c.status='open' AND c.outcome IS NULL AND c.id=json_extract(g.value,'$.id') "
@@ -126,6 +127,9 @@ static int native_goal(sqlite3 *db,const char *rid,const char *pid){
       "AND json_extract(h.value,'$.content[0].attribution')='self_observed' AND json_type(h.value,'$.content[0].external')='false' "
       "AND json_extract(h.value,'$.content[0].source_refs[0]')=c.id "
       "AND json_extract(h.value,'$.content[0].source_refs[1]')=origin.id "
+      "AND t.trigger='ipseity_prospective_intention' AND t.generated_by='ipseity_prospective:'||origin.id "
+      "AND t.text=json_extract(h.value,'$.content[0].text') "
+      "AND json_array_length(t.source_record_ids_json)=1 AND json_extract(t.source_record_ids_json,'$[0]')=json_extract(g.value,'$.prior_memory_id') "
       "AND json_extract(h.value,'$.content[0].source_refs[3]')=json_extract(g.value,'$.prior_memory_id') "
       "AND json_extract(h.value,'$.content[0].text')='I intend to '||c.description||'.'",
       pid,rid);

@@ -111,3 +111,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 10A partial | [Two-actor selection through restart](results/expression_10a_selection.json). Replaced preselected candidate with situated SQL. Both matched visitors eligible, neither crossed visitor nor defer bound a candidate. Rosa resolved and Henry unchanged on reopen. Next 10A authenticated delivery, subject controls, recurrent self-hearing and Clang.
 
 10A partial | [Quotation regression](results/expression_10a_quotation.json). Three quoted claims previously became first-person answers. Tested quote forms now yield uncertainty, including mixed observations. Direct hunger and fatigue denial preserved. Next 10A authenticated host delivery and recurrent self-hearing, Clang and broader attribution controls remain open.
+
+08A partial | [Intention thought lineage](results/telos_08a_thought.json). Native closure accepted an unrelated thought reference. Now verifies the linked thought, producer, text and prior memory. GCC passed 88 checks including four new corruption controls. Authenticated host and Clang pending. Next independent task 09A.
