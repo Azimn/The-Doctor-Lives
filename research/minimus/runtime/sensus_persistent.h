@@ -20,6 +20,35 @@ typedef struct {
     size_t count;
 } MnSensusInput;
 
+/* Host authenticates the manifest and supplies the expected object count.
+ * Read binary-ordered ID, feature count, observation count and eligibility.
+ * Discard scratch names on failure. Rows are assigned only on success. */
+static inline int mn_sensus_project_objects(sqlite3_stmt *q,MnSensusInput *rows,
+    size_t n,char *names,size_t capacity){
+    MnSensusInput staged[64];
+    if(!q || !rows || !names || !n || n>64 || sqlite3_column_count(q)!=4 ||
+       !sqlite3_stmt_readonly(q) || sqlite3_stmt_busy(q))return 0;
+    for(size_t i=0;i<n;i++){
+        if(sqlite3_step(q)!=SQLITE_ROW || sqlite3_column_type(q,0)!=SQLITE_TEXT ||
+           sqlite3_column_type(q,1)!=SQLITE_INTEGER || sqlite3_column_type(q,2)!=SQLITE_INTEGER ||
+           sqlite3_column_type(q,3)!=SQLITE_INTEGER || sqlite3_column_int64(q,3)!=1)return 0;
+        sqlite3_int64 nf=sqlite3_column_int64(q,1),no=sqlite3_column_int64(q,2);
+        if(nf<1 || nf>256 || no<1 || no>M3_OBSERVATION_LIMIT)return 0;
+        const char *id=(const char *)sqlite3_column_text(q,0);
+        int len=sqlite3_column_bytes(q,0);
+        if(!id || len<=0 || (size_t)len>=capacity || memchr(id,0,(size_t)len) ||
+           (i && strcmp(staged[i-1].row.object_id,id)>=0))return 0;
+        size_t bytes=(size_t)len+1;
+        memcpy(names,id,bytes);
+        staged[i]=(MnSensusInput){{names,{NULL,(size_t)nf},1},NULL,(size_t)no};
+        names+=bytes;
+        capacity-=bytes;
+    }
+    if(sqlite3_step(q)!=SQLITE_DONE)return 0;
+    memcpy(rows,staged,n*sizeof *rows);
+    return 1;
+}
+
 /* Host supplies authenticated object IDs, features and expected counts in
  * binary ID order. Query columns: id, attribute, value, seen, confidence,
  * zero-based position. Caller owns the statement and observation buffer.

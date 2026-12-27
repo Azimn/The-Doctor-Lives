@@ -170,6 +170,20 @@ static int feature_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
     return ok && project_fixture(db,tick,&src->obs,out,n);
 }
 
+typedef struct { FeatureSource features; char names[8]; size_t capacity; } ObjectSource;
+
+static int object_fixture(sqlite3 *db,sqlite3_int64 tick,void *ctx,
+                          const MnSensusInput **out,size_t *n){
+    ObjectSource *src=ctx;
+    sqlite3_stmt *q=NULL;
+    CHECK(!sqlite3_prepare_v2(db,"SELECT id,nf,no,eligible FROM main.manifest "
+          "WHERE t=? ORDER BY id COLLATE BINARY",-1,&q,NULL));
+    CHECK(!sqlite3_bind_int64(q,1,tick));
+    int ok=mn_sensus_project_objects(q,src->features.obs.rows,2,src->names,src->capacity);
+    CHECK(!sqlite3_finalize(q));
+    return ok && feature_fixture(db,tick,&src->features,out,n);
+}
+
 int main(int argc,char **argv){
     sqlite3 *db=NULL,*writer=NULL;
     CHECK(argc==3 && !sqlite3_open(argv[2],&db));
@@ -178,6 +192,57 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_object_receipts")){
+        ObjectSource src={0};
+        src.features.obs.rows=in;
+        src.features.obs.capacity=3;
+        src.features.capacity=7;
+        src.capacity=3;
+        memset(in,0,sizeof in);
+        CHECK(mn_ss_sql(db,"CREATE TABLE acquired(t,id,a,v,seen,c,pos);"
+              "CREATE TABLE host_note(id INTEGER PRIMARY KEY);"
+              "INSERT INTO acquired VALUES(10,'b',1,8,1,0.9,1),(10,'a',1,7,1,1,0),(10,'b',1,7,1,1,0);"
+              "CREATE TABLE interned(t,id,pos,f); INSERT INTO interned VALUES"
+              "(10,'b',3,4),(10,'a',2,3),(10,'a',1,2),(10,'b',0,1),"
+              "(10,'a',0,1),(10,'b',2,3),(10,'b',1,2),(11,'b',3,9)"));
+        CHECK(mn_ss_sql(db,"CREATE TABLE manifest(t,id,nf,no,eligible);"
+              "INSERT INTO manifest VALUES(10,'b',4,2,1),(10,'a',3,1,1),(11,'c',1,1,1)"));
+        CHECK(!mn_sensus_publish_bound(db,10,object_fixture,&src));
+        src.capacity=sizeof src.names;
+        const char *faults[]={
+            "UPDATE manifest SET id='b'||char(0)||'x' WHERE id='b'",
+            "UPDATE manifest SET id='a' WHERE id='b'",
+            "UPDATE manifest SET nf=257 WHERE id='b'",
+            "UPDATE manifest SET no=0 WHERE id='b'",
+            "UPDATE manifest SET nf='4' WHERE id='b'",
+            "UPDATE manifest SET eligible=0 WHERE id='b'",
+            "DELETE FROM manifest WHERE id='b'",
+            "INSERT INTO manifest VALUES(10,'c',1,1,1)"
+        };
+        size_t rejected=0;
+        for(size_t i=0;i<sizeof faults/sizeof *faults;i++){
+            CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[i]));
+            CHECK(!mn_sensus_publish_bound(db,10,object_fixture,&src));
+            CHECK(!in[0].row.object_id && !in[1].row.object_id);
+            check_tx(db,0,0);
+            CHECK(mn_ss_sql(db,"ROLLBACK"));
+            rejected++;
+        }
+        CHECK(mn_sensus_publish_bound(db,10,object_fixture,&src));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        memset(in,0,sizeof in);
+        memset(src.names,0,sizeof src.names);
+        memset(src.features.ids,0,sizeof src.features.ids);
+        memset(src.features.obs.buf,0,sizeof src.features.obs.buf);
+        int status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,object_fixture,&src)==-4 && status==2);
+        CHECK(mn_ss_sql(db,"UPDATE manifest SET no=1 WHERE id='b'"));
+        status=99;
+        CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,object_fixture,&src)==-3 && status==99);
+        CHECK(!sqlite3_close(db));
+        printf("{\"invalid_manifests\":%u,\"short_buffer_rejected\":true,\"reopened_conflict\":2,\"count_change_blocked\":true}\n",(unsigned)rejected);
+        return 0;
+    }
     if(!strcmp(argv[1],"sensus_feature_receipts")){
         FeatureSource src={0};
         src.obs.rows=in;
