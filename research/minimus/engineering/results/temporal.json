@@ -1,0 +1,18 @@
+{
+  "case": "temporal",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "after": 0.3265625,
+    "before": 0.36875,
+    "earliest_inclusion": 9,
+    "earliest_later_recall": 10,
+    "omissions": 8
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/probe.c": "2f4f271994edb23ef16d5874a96e98b4cdb4a3daa93afce7da4c54aa6aac8454",
+    "m3/mn_reconsolidation.c": "660f6ddb305ff95f8a73a36c7d6c0224d87ef0420e417be1218b631b86472991",
+    "runtime/mn_epistemic_policy.h": "6ac11b81ba49137df6233471618c4bccf776f165285947b360c16605ce063ed7",
+    "runtime/mnemosyne_source.h": "ebf2764c20ca4511b2e3f7db48ae12a2633f029482eee99be916883b497869a0"
+  }
+}

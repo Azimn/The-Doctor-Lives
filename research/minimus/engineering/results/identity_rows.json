@@ -1,0 +1,14 @@
+{
+  "case": "identity_rows",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "excluded_without_storage": 1,
+    "rejected": 6
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "a78bef929ac3a6ffac0cc9cb89bc4116eeb4e3337d5c93d66e14ce46bc0c3944",
+    "m3/weather_sensus.c": "51da36137c2b7df9eb84decb6675e2936ab7f4235d51827b0897a432ffb64e71",
+    "m3/weather_sensus.h": "ab67d45311fcd9b70760d0fec23fd0b617d51ec9812c9231092d477437195d9a"
+  }
+}

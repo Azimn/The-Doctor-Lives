@@ -1,0 +1,167 @@
+{
+  "status": "expression_component_pass",
+  "initial_tick": 4,
+  "cases": {
+    "no_sink": {
+      "reply": "I shall consider the matter carefully.",
+      "writes": [],
+      "errors": [],
+      "memory": [
+        [
+          "local-conversation:000000000000000000000000002dc6c1",
+          "I read a message from User: \u201cWhat are you considering today?\u201d",
+          "communication",
+          "lived_runtime_memory",
+          0
+        ]
+      ],
+      "turn": [
+        [
+          "delivered"
+        ]
+      ],
+      "speech": [],
+      "neural_tick": 5,
+      "waking_tick": 5,
+      "memory_count": 106,
+      "history_count": 43,
+      "context_sha256": "2cab3b1b8f2f90e559b5b45b17f9d618698dfce868c2391b926b5bc705b67921",
+      "native_calls": {
+        "step": 1,
+        "reinforce": 0,
+        "scores": 2
+      },
+      "max_abs": {
+        "v": 1.1920928955078125e-07,
+        "rate": 5.960464477539063e-08,
+        "bias": 0.0,
+        "w": 0.0,
+        "eligibility": 0.0,
+        "motor_w": 0.0,
+        "motor_b": 0.0,
+        "probabilities": 2.7500220156628785e-09
+      },
+      "max_policy_abs": 0.0,
+      "policies": 0
+    },
+    "acknowledged": {
+      "reply": "I shall consider the matter carefully.",
+      "writes": [
+        [
+          "I shall consider the matter carefully.",
+          "000000000000000000000000002f4d61"
+        ]
+      ],
+      "errors": [],
+      "memory": [
+        [
+          "local-conversation:000000000000000000000000002f4d61",
+          "I read a message from User: \u201cWhat are you considering today?\u201d",
+          "communication",
+          "lived_runtime_memory",
+          0
+        ],
+        [
+          "local-emission:000000000000000000000000002f4d61",
+          "I see my words appear in the conversation: \u201cI shall consider the matter carefully.\u201d",
+          "confirmed_written_utterance",
+          "lived_runtime_memory",
+          0
+        ]
+      ],
+      "turn": [
+        [
+          "delivered"
+        ]
+      ],
+      "speech": [
+        [
+          "acknowledged",
+          "I shall consider the matter carefully.",
+          "test-file"
+        ]
+      ],
+      "neural_tick": 6,
+      "waking_tick": 6,
+      "memory_count": 107,
+      "history_count": 45,
+      "context_sha256": "2cab3b1b8f2f90e559b5b45b17f9d618698dfce868c2391b926b5bc705b67921",
+      "native_calls": {
+        "step": 2,
+        "reinforce": 0,
+        "scores": 3
+      },
+      "max_abs": {
+        "v": 2.384185791015625e-07,
+        "rate": 8.940696716308594e-08,
+        "bias": 0.0,
+        "w": 0.0,
+        "eligibility": 0.0,
+        "motor_w": 0.0,
+        "motor_b": 0.0,
+        "probabilities": 1.4140714016397382e-09
+      },
+      "max_policy_abs": 0.0,
+      "policies": 0
+    },
+    "bad_ack": {
+      "reply": null,
+      "writes": [
+        [
+          "I shall consider the matter carefully.",
+          "0000000000000000000000000030d401"
+        ]
+      ],
+      "errors": [
+        "SpeechEmissionUncertain",
+        "SpeechEmissionUncertain"
+      ],
+      "memory": [
+        [
+          "local-conversation:0000000000000000000000000030d401",
+          "I read a message from User: \u201cWhat are you considering today?\u201d",
+          "communication",
+          "lived_runtime_memory",
+          0
+        ]
+      ],
+      "turn": [
+        [
+          "published"
+        ]
+      ],
+      "speech": [
+        [
+          "emitting",
+          "I shall consider the matter carefully.",
+          null
+        ]
+      ],
+      "neural_tick": 5,
+      "waking_tick": 5,
+      "memory_count": 106,
+      "history_count": 43,
+      "context_sha256": "2cab3b1b8f2f90e559b5b45b17f9d618698dfce868c2391b926b5bc705b67921",
+      "native_calls": {
+        "step": 1,
+        "reinforce": 0,
+        "scores": 2
+      },
+      "max_abs": {
+        "v": 1.1920928955078125e-07,
+        "rate": 5.960464477539063e-08,
+        "bias": 0.0,
+        "w": 0.0,
+        "eligibility": 0.0,
+        "motor_w": 0.0,
+        "motor_b": 0.0,
+        "probabilities": 2.7500220156628785e-09
+      },
+      "max_policy_abs": 0.0,
+      "policies": 0
+    }
+  },
+  "source_unchanged": true,
+  "base_unchanged": true,
+  "world_unchanged": true
+}

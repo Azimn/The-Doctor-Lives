@@ -1,0 +1,43 @@
+{
+  "case": "trace_restart",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "axes": [
+      1,
+      1,
+      1,
+      0.76,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "matched_disk_restart": true,
+    "rejected": 5,
+    "successor": "793ce53129c2174b800bb450d04f742581495d74fede725db8362347779a75b7",
+    "versions": 4
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/trace_restart.c": "f6c2e36ba876454b4e4cc7fff14bab32737f35ab5f505e636247225fba92d47f",
+    "m3/mn_reconsolidation.c": "660f6ddb305ff95f8a73a36c7d6c0224d87ef0420e417be1218b631b86472991",
+    "runtime/mnemosyne_source.h": "d3ec1a4e68bc6705855270a5a658caaa5cf99beb36ddcb7655e9704edb728ec0"
+  }
+}

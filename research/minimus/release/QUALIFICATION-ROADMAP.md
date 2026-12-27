@@ -1,0 +1,22 @@
+# MINIMUS qualification roadmap
+
+Owner direction, 2026-12-21: move from expanding organs to qualifying the integrated organism. Preserve the verified portable native C99 Tower assembly, one authoritative brain, store and clock, protected lineage, existing native regressions, and all ten organ responsibilities. Current verified starting point: 77482211a226a259b218b24b36c29187e093263c. This roadmap changes research priority, not the formal release gates.
+
+| Order | Milestone | Evidence required |
+|---|---|---|
+| 1 | P6D essential temporal generalization | Natural recurring selected recollection, authentic source-driven temporal uncertainty, an included uncertain detail and an actual generalized successor, then a later recall of the generalized representation. Match intact, isolated P6D lesion, explicit no-op sham and restoration. Keep exact historical source immutable and suppress forgotten exact cues in subjective retrieval. |
+| 2 | Full functional qualification | Reconcile every original organ acceptance gate against exact reference and native evidence; run missing matched causal and held-out functional controls. Do not infer completion from assembled paths. |
+| 3 | Long-duration autonomy | At least 24 elapsed hours of continuous independent offline operation, including autonomous waking and sleeping, dreams, recall, commitments, physical consequences, recovery and continued activity. Measure both actual elapsed host time and original simulated physical cadence; do not substitute simulated time for 24 real hours. |
+| 4 | Resource qualification | Full-brain RAM, CPU, latency, executable size, dependencies and DB growth on declared supported hardware under the sustained workload; preferred 16 MiB RAM, design target 32 MiB peak. Distinguish cognitive binary from host, provider and test instrumentation costs. |
+| 5 | Broader behavioral validation | Frozen controlled, adaptive, multi-speaker and restart scenarios, matched causal controls and comparisons to existing systems. Evaluate cognitive fidelity separately from independent human conversational believability, and require factual traceability, no fabrication, unauthorized disclosure or duplicate acknowledged emission. |
+| 6 | Advanced memory degradation | Selective forgetting, associative degradation and non-temporal representation generalization. Do not delay sustained autonomy solely for these additional research extensions. |
+
+Qualification depends on observed behavior, not on source presence or approval of a proposal. Maintain strict GCC and Clang C99 controls and original source acceptance tests. Publish each substantive increment to the research branch using a non-forced expected-head update with fresh readback and exact-head CI inspection. No production merge or release.
+
+## P6D essential experiment
+
+The original reference thresholds and protected root identity remain fixed. Use the unmodified founder and original Tower physics for a predeclared 40 terminal activities per arm, no supplied policy action, no fabricated cue, no forced memory or interference. The four independent cold-founder arms use the same native executable and existing certified provider. The sham explicitly sets the P6D lesion switch to zero, the lesion sets it to one, and restoration removes it. These are matched fresh-run controls, not a demonstration of an in-place lesion followed by restoration of a developed checkpoint.
+
+Run `research/minimus/runtime/test_p6d_autonomous_qualification.py` with the pinned reference, original Tower and compiled native executable. It invokes the existing natural life, source/history, P4/P5/P6, cadence and assembly verifiers, then measures actual selected root recurrence, candidate opportunity, temporal confidence, included-detail opportunities and later generalization from the resulting stores. Default exit is nonzero if the spontaneous gate is not met. `--observe-only` is explicitly diagnostic and must never be reported as a qualification pass.
+
+If the gate fails because repeated selected recollections are absent, diagnose the existing selection and endogenous recall path before proposing a bounded donor-compatible change. Do not lower confidence thresholds, change the trial horizon after observing results, manufacture time cues, force a specific trace, or count separate episodes as versions of one root. A longer prospective trial can be declared separately in advance with its own independent controls. No 24-hour test or resource/behavioral completion is claimed by this protocol.

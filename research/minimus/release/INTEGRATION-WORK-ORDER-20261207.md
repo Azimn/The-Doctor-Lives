@@ -1,0 +1,12 @@
+# MINIMUS integration work order (2026-12-07)
+
+Research branch only. Existing charter, functional floor, V1.0, separate conversation engines, M0-M5 and owner release gates remain controlling. This is execution order, not release permission.
+
+1. Keep both native compiler matrices green on the exact integration head. Reuse sealed original founder, Tower and source receipts; record observed results, not assumed completion. Latest fully green head before this iteration: faf8f80a39f0fbce0e88fbb1c9361a1fe8eedc04 (RT-N03 47935953132; Tower 47935953244; brain-tests 47935953372). EC-R08 changed competence but not thought content in its trial.
+2. Connect actual dream recall to source-bound associative retrieval; preserve nonfactual status and ownership. First slice in this change: optional bounded scratch bonus for the real recalled journal's lived cues. Unit controls are not whole-brain evidence. Tower test compares cold intact, lesion and restored previews. Next: persisted endogenous selection with source audit and matched actual behavior; integrate full donor fidelity when available.
+3. Make Conclave rival readings and uncertainty/revision participate in ordinary Noesis without a host selecting reflection. Use conflicting authenticated evidence, blind held-out variants and disconfirmation. No separate belief authority.
+4. Couple Affectus, reconstructive Mnemosyne and Telos to spontaneous competing concerns, plans and actual independently chosen tests. Demonstrate change in selected actions and revision, not merely narration or need scores. Add resource-matched simple rule/search and random controls.
+5. Complete received testimony, actor attribution and public/private Expression intent, acknowledgement and self-hearing within the same cartridge. Preserve private content and separate Pretorius 2015.
+6. Run a single continuous ten-organ held-out experimental/social lifetime, with restart, failures, sham, individual lesions and restoration; measure genuine outcomes, transfer, and native RSS/CPU. Preserve lineage and original donor comparisons; review outstanding historical/P99 and formal gates before requesting release approval.
+
+Every iteration must implement a bounded code seam or meaningful executable regression, preserve previous tests, record failures, and verify the current head before advancing. No fabricated results, no production merge, no LLM dependency. Prefer a simple mechanism if it meets the same outcome requirements.

@@ -1,0 +1,16 @@
+# EX-N02: native length-aware speech journal candidate
+
+Status: scoped component controls passed; not assembled, not full native Expression or independent brain. AS-004 dependency-removal work, separate from IP-N02 and psychology experiments. Existing AS-002/003 sources unchanged.
+
+Reference source: bc8f1e085a8604e4c65a24c96090aa4cd2513f62 doctor_lives/speech_emission.py blob 5de59a67172b9c5b3b1d09ad323f81a0ffcc89b2; original ASCII native candidate blob 4a13ec3af67d6c500dfd48bde16a16138267b7c9. AS-002 adapter dispatches Unicode to Python; EX-N02 is a successor candidate using the same current SQLite journal schema, no second journal in deployment. Length-aware UTF-8 byte spans preserve embedded NUL and Unicode without normalization, enforce 4000 Unicode scalar speech limit and Python strip whitespace set, SHA256 over exact bytes. Native init, idempotent prepare, transactional begin, acknowledgment, acknowledged replay; BEGIN IMMEDIATE serializes competing attempts. A positive begin permits trusted external sink invocation only after commit; uncertain or failed begin must not invoke it. Acknowledged replay must not invoke sink. No authorization inferred from digest; trusted external sink and caller still required.
+
+Tested locally with GCC 14.2.0 and Clang 17.0.0 on modern Linux x86_64. Strict C99 flags. Source blob 9d17226799af62f54b618f792d5a23236791802a and test blob d93b6a94af5c9db28bbab099ccc34afc01dac71d. Both passed the same 16 scenario groups, not 32 independent observations. Six valid speech cases (accented, CJK/emoji, decomposed, embedded NUL, 4000 supplementary scalars, NUL alone), seven invalid cases, uncertain retry, two-thread competing begin (one winner) and tampered content. Python hashlib and SQLite row assertions confirm exact text, keys, digests, ticks and ACK metadata; actual scratch file output once per valid case. Database integrity checked; every call opens a new connection, not a cold-process crash trial. No authentic subject self-hearing/admission, native receipt reconstruction, original journal differential runner or standalone sink yet. Python test is an oracle only; native module links SQLite and OpenSSL. GCC shared library 20592 bytes, not total deployment size. No power-loss, adversarial caller, legacy schema migration, Windows or Pentium III qualification. The native domain is deliberately bounded (nonnegative int64 ticks, valid Unicode, bounded ACK metadata); unsupported reference cases must be inventoried and never silently dropped. Existing malformed/legacy journals require further validation and explicit migration. Complete native receipt reading, schema validation, native sink interface and matched AS-003/AS-004 integration before replacing the original adapter. No production promotion.
+
+Reproduce from this directory:
+```sh
+gcc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -shared -fPIC speech_native.c -lsqlite3 -lcrypto -o speech_native.so
+python test_speech_native.py speech_native.so
+clang -std=c99 -O2 -Wall -Wextra -Werror -pedantic -shared -fPIC speech_native.c -lsqlite3 -lcrypto -o speech_native_clang.so
+python test_speech_native.py speech_native_clang.so
+```
+Expected: 16 scenario groups passed for each compiler. Do not disable assertions. All formal MINIMUS gates unchanged.

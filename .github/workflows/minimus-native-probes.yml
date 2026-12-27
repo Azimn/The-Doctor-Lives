@@ -1,0 +1,35 @@
+name: MINIMUS native probe verification
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/engineering/**'
+      - 'research/minimus/m3/weather_sensus.*'
+      - 'research/minimus/runtime/certified_weather.h'
+      - 'research/minimus/phantasmagorium/ph_fancy_native.c'
+      - 'research/minimus/phantasmagorium/ph_rng.h'
+      - 'research/minimus/runtime/mn_epistemic_policy.h'
+      - 'research/minimus/runtime/mn_epistemic_native.h'
+      - 'research/minimus/runtime/mnemosyne_source.h'
+      - 'research/minimus/m3/mn_reconsolidation.c'
+      - 'research/minimus/m3/mn_reconstruct.c'
+      - '.github/workflows/minimus-native-probes.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reproduce recorded native measurements
+        working-directory: research/minimus/engineering
+        env:
+          CC: ${{ matrix.cc }}
+        run: python3 verify.py

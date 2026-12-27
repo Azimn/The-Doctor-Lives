@@ -1,0 +1,42 @@
+name: MINIMUS SR-N03 event role differential
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - '.github/workflows/minimus-sr-n03.yml'
+      - 'research/minimus/m3/event_differential.py'
+      - 'research/minimus/m3/event_relation.c'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen sources
+        run: |
+          mkdir -p results/sr-n03
+          git show a88a65a1803ffcf1d8ea06646675a59c8dc0545a:research/animus_br/event_roles.py > "$RUNNER_TEMP/event_roles.py"
+          git show 6346cc73d6d4088544ffd9e936cf6c24953a8aa2:research/minimus/m3/event_relation.c | cmp - research/minimus/m3/event_relation.c
+          git show fee8b2a738bd32cbe7c1294a133b4cf365a255db:research/minimus/m3/event_differential.py | cmp - research/minimus/m3/event_differential.py
+          git rev-parse HEAD > results/sr-n03/source-commit.txt
+          ${{ matrix.compiler }} --version > results/sr-n03/compiler.txt
+      - name: Execute matched cross-runtime challenge
+        run: python research/minimus/m3/event_differential.py --reference "$RUNNER_TEMP/event_roles.py" --cc ${{ matrix.compiler }} --out results/sr-n03/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sr-n03-${{ matrix.compiler }}-${{ github.sha }}
+          path: results/sr-n03/
+          retention-days: 90

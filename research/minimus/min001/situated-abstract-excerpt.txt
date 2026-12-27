@@ -1,0 +1,17 @@
+        for family in families.values():
+            for action in ACTIONS:
+                family[action] = max(-family_cap, min(family_cap, family[action]))
+
+        combined = {action: 0.0 for action in ACTIONS}
+        for action in ACTIONS:
+            combined[action] = max(
+                -total_cap,
+                min(total_cap, sum(family[action] for family in families.values())),
+            )
+
+        pre_normalization = {
+            action: max(1e-9, base[action] + combined[action])
+            for action in ACTIONS
+        }
+        total = sum(pre_normalization.values())
+        adjusted = {action: pre_normalization[action] / total for action in ACTIONS}

@@ -1,0 +1,15 @@
+# SR-N02: frozen cross-runtime language challenge evidence
+
+2026-12-01. Research only. Frozen challenge dc6dba1bf0ffeb36c9d2edfad9540221d41d4d02; workflow 573f2459cadab70bbd88b2d667388eeee54ab41a. Pinned ANIMUS interpreter commit 9ff71ba93795548b3f429d62bda8dcf505e3e533, blob b55da8015252996166fb1b3d827279b2a5beeeb1; native SR-N01 blob 261cf66963d45ec586bd4dbf1484e0c1ab61482a. Both blob identities verified at runtime.
+
+## Actual execution
+
+[Run 46751679380](https://github.com/Azimn/The-Doctor-Lives/actions/runs/46751679380), GCC job 143016209235 and Clang job 143016209862 both completed successfully. Actual job logs reviewed. Both compilers returned identical outcomes: 34/34 Python/native parity, 28/34 authored semantic expectations met, five unexpected abstentions, one overclaim, 8/8 simulated eligibility and source projection guards. GCC library 15152 bytes; Clang 15280 bytes including shared-library overhead. These are duplicate compiler observations of the same 34 cases, not 68 independent language samples. Challenge expectations were authored by the implementing investigator before execution, not independent human labels. No production corpus, actual Tower behavior or independent cognitive lifetimes are represented.
+
+Unexpected abstentions: inverted copular question, promise fulfillment paraphrase, promise violation paraphrase, postponed rehearsal paraphrase, and shutter closure paraphrase. Overclaim: directional versus evaluative reading of right in 'The exit is right' versus 'The exit is correct'. Both engines faithfully reproduce the same limitations. All failures retained. Successful workflow exit means the parity and guard conditions passed, not that the language qualification gate passed.
+
+## Interpretation and next work
+
+The parallel ANIMUS discourse stage reports bounded inverted-question handling and same-speaker singular anaphora work; do not duplicate that development or assume it is in this pinned baseline. Freeze and verify its newer source separately before comparative runs. The native kernel does not parse natural language. Its adapter uses ephemeral interned IDs from already interpreted claims and retains the original Interpretation outside the C call. Source projection controls used simulated view items, not authenticated world events. No new persistence or authority, policy weights, or action selection. No claim of native behavioral integration or comprehensive semantic competence.
+
+Next investigate event and role semantics (actor, action, patient, result, temporal and modal scope), contextual word-sense disambiguation and source-preserving uncertainty, in coordination with ANIMUS existing semantic development. Use separate unseen challenge domains and independent labeling where available. Keep SR-N02 frozen and rerun as regression; do not patch the lexicon merely to pass its cases. Compare revised interpreter versus pinned baseline before native transfer. Then evaluate actual source-bound knowledge-guided decisions, matched selective impairments and restoration, relationship effects, and authenticated consequences. No gate waiver or production merge.

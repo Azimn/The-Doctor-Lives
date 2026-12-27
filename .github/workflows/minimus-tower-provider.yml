@@ -1,0 +1,30 @@
+name: MINIMUS original Tower read boundary
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - 'research/minimus/runtime/tower_provider/**'
+      - '.github/workflows/minimus-tower-provider.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Azimn/Septimus---Web-Sim
+          ref: 2e2ffb0658dea77da4b6cece1b783ad236bf30ff
+          path: original-tower
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned manifest
+        run: test "$(git hash-object research/minimus/runtime/tower_provider/source-manifest.json)" = 2c995769410fb0f84955e20066d7526d20ca4310
+      - name: Exercise genuine original world
+        env:
+          MINIMUS_TOWER_ROOT: ${{ github.workspace }}/original-tower
+        run: node --test research/minimus/runtime/tower_provider/test_tower_read_provider.js

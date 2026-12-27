@@ -1,0 +1,20 @@
+{
+  "case": "weather_rollback",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "cursor": 78,
+    "matched_receipts": 16,
+    "matched_snapshots": 16,
+    "uncommitted_update": true
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/weather_restore.c": "40cadc315699943d497f12c63984c7a70b280c9940c617694de95a5850af4ac8",
+    "m3/weather_sensus.c": "136a05efebd776d965d9a6d7a7b80579bf5d49f45188c0bec64e75ddddd172f5",
+    "m3/weather_sensus.h": "632ce33eaf5d92daa7506303635393285c84f70bbcb741e88622a75d59f9c005",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "ed62915b0a091ce43e294876c96034457097306dfea1e0b7d49088d8194dccfa"
+  }
+}

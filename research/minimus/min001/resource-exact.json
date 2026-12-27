@@ -1,0 +1,98 @@
+{
+  "status": "host_resource_component_pass",
+  "arms": {
+    "python": {
+      "runs": [
+        {
+          "operation_wall": 0.06953833,
+          "process_wall": 1.3193624720001935,
+          "peak_rss_kib": 112268
+        },
+        {
+          "operation_wall": 0.061275648,
+          "process_wall": 1.2159786300003361,
+          "peak_rss_kib": 112396
+        },
+        {
+          "operation_wall": 0.063856791,
+          "process_wall": 1.2594578769999316,
+          "peak_rss_kib": 112272
+        },
+        {
+          "operation_wall": 0.063819385,
+          "process_wall": 1.3588013270000374,
+          "peak_rss_kib": 112396
+        },
+        {
+          "operation_wall": 0.058083639,
+          "process_wall": 1.2881217090002792,
+          "peak_rss_kib": 112524
+        }
+      ],
+      "median_operation_wall": 0.063819385,
+      "pooled_operation_p95": 0.0049744918,
+      "median_process_wall": 1.2881217090002792,
+      "peak_rss_kib": 112524
+    },
+    "native": {
+      "runs": [
+        {
+          "operation_wall": 0.018157439,
+          "process_wall": 0.0448478360003719,
+          "peak_rss_kib": 2944
+        },
+        {
+          "operation_wall": 0.016688114,
+          "process_wall": 0.0450273310002558,
+          "peak_rss_kib": 2944
+        },
+        {
+          "operation_wall": 0.019922847,
+          "process_wall": 0.04685582100000829,
+          "peak_rss_kib": 2944
+        },
+        {
+          "operation_wall": 0.01624761,
+          "process_wall": 0.040888738999910856,
+          "peak_rss_kib": 2944
+        },
+        {
+          "operation_wall": 0.017302215,
+          "process_wall": 0.045777678999911586,
+          "peak_rss_kib": 2944
+        }
+      ],
+      "median_operation_wall": 0.017302215,
+      "pooled_operation_p95": 0.0008032493000000002,
+      "median_process_wall": 0.0450273310002558,
+      "peak_rss_kib": 2944
+    }
+  },
+  "final_max_abs": {
+    "v": 4.76837158203125e-7,
+    "rate": 4.470348358154297e-8,
+    "bias": 0,
+    "w": 3.725290298461914e-9,
+    "eligibility": 2.7939677238464355e-9,
+    "motor_w": 1.30385160446167e-8,
+    "motor_b": 3.4924596548080444e-10,
+    "probabilities": 2.1898351618143685e-8
+  },
+  "tick": 160,
+  "probe_executable_bytes": 31040,
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-std=c99",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "numpy": "2.3.5",
+  "thread_env": "1"
+}

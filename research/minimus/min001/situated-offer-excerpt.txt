@@ -1,0 +1,10 @@
+        commitment = max(families["commitments"][tendency],
+                         families["commitments"]["persist"])
+        specific = (commitment + families["history"][tendency]
+                    + families["relationships"][tendency]
+                    + families["concerns"][tendency])
+        specific = max(-.05, min(.05, specific))
+        base[key] = NEURAL_WEIGHT * abstract["action_scores"][tendency]
+        goal_pressure = prospective["scores"][key] if prospective else 0.0
+        scores[key] = (base[key] + regulatory_pressure.get(key, 0.0) + specific
+                       + outcome_scores[key] + goal_pressure + procedure_scores[key])

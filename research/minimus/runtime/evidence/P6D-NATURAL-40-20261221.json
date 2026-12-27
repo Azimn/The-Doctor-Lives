@@ -1,0 +1,253 @@
+{
+  "arms": {
+    "intact": {
+      "axis_decreases": [
+        21,
+        21,
+        14
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 28,
+      "distinct_episode_roots": 37,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 38,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 2,
+      "max_selected_opportunities": 4,
+      "minimum_temporal_confidence": 0.9,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 4,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 12
+    },
+    "lesion": {
+      "axis_decreases": [
+        21,
+        21,
+        14
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 28,
+      "distinct_episode_roots": 37,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 38,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 2,
+      "max_selected_opportunities": 4,
+      "minimum_temporal_confidence": 0.9,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 4,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 12
+    },
+    "restored": {
+      "axis_decreases": [
+        21,
+        21,
+        14
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 28,
+      "distinct_episode_roots": 37,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 38,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 2,
+      "max_selected_opportunities": 4,
+      "minimum_temporal_confidence": 0.9,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 4,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 12
+    },
+    "sham": {
+      "axis_decreases": [
+        21,
+        21,
+        14
+      ],
+      "below_threshold_reactivation_count": 0,
+      "completed": 40,
+      "contested_episode_recalls": 28,
+      "distinct_episode_roots": 37,
+      "eligible_exact_detail_recalls": 0,
+      "eligible_recall_ticks": [],
+      "episode_recalls": 38,
+      "failed": 0,
+      "later_generalized_recalls": 0,
+      "max_recalls_per_episode": 2,
+      "max_selected_opportunities": 4,
+      "minimum_temporal_confidence": 0.9,
+      "p6_successors": 40,
+      "physical_elapsed_pulses": 1412,
+      "repeated_selected_episode_roots": 4,
+      "spontaneous_generalizations": 0,
+      "transitions": [],
+      "uncontested_controls": 12
+    }
+  },
+  "audit_gate_exit": 1,
+  "cycles_per_arm": 40,
+  "executable_sha256": "1c8bf6f15a4d75b68a8de4bcf97d33a16a267e5f04ef32e80af442073780e502",
+  "execution": "Local GCC C99 system SQLite/PCRE2 runtime; four cold founder native host runs, then read-only independent audit. Each original regression completed successfully.",
+  "lesion_matched_eligible_opportunity": false,
+  "lesion_no_generalization": true,
+  "log_sha256": {
+    "intact": "dea7c8fea25acd5f13d32941118a991fd62b6a7446fae8faf71d4ed5825f4100",
+    "lesion": "bd3a6a86d98d62e040afd13d79956508242edb82d1b358e8227239183496e9de",
+    "restored": "58ff95ec453b18761d2fb81cce8d69f48da4e7736d61aac90eb9aef10a14ed18",
+    "sham": "507c84358e534e0f1284bb4192977e689992083e0b8107a28d5398918feef276"
+  },
+  "original_verifier_receipts": {
+    "intact": [
+      {
+        "distinct_protected_sources": 39,
+        "full_organ_qualified": false,
+        "native_p4_thoughts": 40
+      },
+      {
+        "full_organ_qualified": false,
+        "native_p5_admissions": 40,
+        "native_p6_detail_axis_changes": [
+          21,
+          21,
+          14
+        ],
+        "native_p6_distinct_lineages": 39,
+        "native_p6_episode_generalizations": 0,
+        "native_p6_later_recalls": 1,
+        "native_p6_successors": 40,
+        "native_p6_uncontested_controls": 12
+      },
+      {
+        "verified_dream_lineage": 2
+      },
+      {
+        "actual_route_cadence_comparisons": 35,
+        "physical_duration_matches_original": true,
+        "physical_duration_used_for_policy": true,
+        "physical_receipt_count": 43,
+        "positive_route_elapsed": 35,
+        "verified_elapsed_pulses": 1412
+      }
+    ],
+    "lesion": [
+      {
+        "distinct_protected_sources": 39,
+        "full_organ_qualified": false,
+        "native_p4_thoughts": 40
+      },
+      {
+        "full_organ_qualified": false,
+        "native_p5_admissions": 40,
+        "native_p6_detail_axis_changes": [
+          21,
+          21,
+          14
+        ],
+        "native_p6_distinct_lineages": 39,
+        "native_p6_episode_generalizations": 0,
+        "native_p6_later_recalls": 1,
+        "native_p6_successors": 40,
+        "native_p6_uncontested_controls": 12
+      },
+      {
+        "verified_dream_lineage": 2
+      },
+      {
+        "actual_route_cadence_comparisons": 35,
+        "physical_duration_matches_original": true,
+        "physical_duration_used_for_policy": true,
+        "physical_receipt_count": 43,
+        "positive_route_elapsed": 35,
+        "verified_elapsed_pulses": 1412
+      }
+    ],
+    "restored": [
+      {
+        "distinct_protected_sources": 39,
+        "full_organ_qualified": false,
+        "native_p4_thoughts": 40
+      },
+      {
+        "full_organ_qualified": false,
+        "native_p5_admissions": 40,
+        "native_p6_detail_axis_changes": [
+          21,
+          21,
+          14
+        ],
+        "native_p6_distinct_lineages": 39,
+        "native_p6_episode_generalizations": 0,
+        "native_p6_later_recalls": 1,
+        "native_p6_successors": 40,
+        "native_p6_uncontested_controls": 12
+      },
+      {
+        "verified_dream_lineage": 2
+      },
+      {
+        "actual_route_cadence_comparisons": 35,
+        "physical_duration_matches_original": true,
+        "physical_duration_used_for_policy": true,
+        "physical_receipt_count": 43,
+        "positive_route_elapsed": 35,
+        "verified_elapsed_pulses": 1412
+      }
+    ],
+    "sham": [
+      {
+        "distinct_protected_sources": 39,
+        "full_organ_qualified": false,
+        "native_p4_thoughts": 40
+      },
+      {
+        "full_organ_qualified": false,
+        "native_p5_admissions": 40,
+        "native_p6_detail_axis_changes": [
+          21,
+          21,
+          14
+        ],
+        "native_p6_distinct_lineages": 39,
+        "native_p6_episode_generalizations": 0,
+        "native_p6_later_recalls": 1,
+        "native_p6_successors": 40,
+        "native_p6_uncontested_controls": 12
+      },
+      {
+        "verified_dream_lineage": 2
+      },
+      {
+        "actual_route_cadence_comparisons": 35,
+        "physical_duration_matches_original": true,
+        "physical_duration_used_for_policy": true,
+        "physical_receipt_count": 43,
+        "positive_route_elapsed": 35,
+        "verified_elapsed_pulses": 1412
+      }
+    ]
+  },
+  "qualification_harness_commit": "ec2fc7d7e0c598abc5036f53b47cdcebab45a025",
+  "reference_sha": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "runtime_source_commit": "77482211a226a259b218b24b36c29187e093263c",
+  "sham_restoration_equivalent": true,
+  "spontaneous_p6d_qualified": false,
+  "study": "P6D natural Tower causal qualification v1",
+  "tower_sha": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff"
+}

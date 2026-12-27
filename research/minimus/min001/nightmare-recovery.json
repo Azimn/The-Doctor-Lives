@@ -1,0 +1,240 @@
+{
+  "status": "recovery_controls_pass",
+  "source_hashes": [
+    "d9b3eca5ebc3bfa530abae18b3b0c19949d383654f3a4ab96a0f1d006256d861",
+    "d112e7ef94fe58fccdd0bd0154351be80662c463a57f632dc476ee49f1544288",
+    "31e31c0a87e155c072227b086cf012a5f1dcb5aa2de51f676b909ae8255454a8"
+  ],
+  "actual_seed": 595089749198044935,
+  "actual_nightmare": false,
+  "reconstructed_result_digests": 3,
+  "continuity_files_exact": 8,
+  "cases": [
+    {
+      "seed": 0,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 1,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 2,
+      "nightmare": false,
+      "recollection": false,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 3,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 4,
+      "nightmare": true,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": true
+    },
+    {
+      "seed": 5,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 6,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 7,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 8,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 9,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 10,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 11,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 12,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 13,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 14,
+      "nightmare": false,
+      "recollection": false,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 15,
+      "nightmare": true,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": true
+    },
+    {
+      "seed": 16,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 17,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 18,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 19,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 20,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 21,
+      "nightmare": false,
+      "recollection": false,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 22,
+      "nightmare": true,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": true
+    },
+    {
+      "seed": 23,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 24,
+      "nightmare": false,
+      "recollection": false,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 25,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 26,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 27,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 28,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 29,
+      "nightmare": true,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": true
+    },
+    {
+      "seed": 30,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    },
+    {
+      "seed": 31,
+      "nightmare": false,
+      "recollection": true,
+      "same_day_echo": false,
+      "following_day_echo": false
+    }
+  ],
+  "source_unchanged": true,
+  "native_integration_exercised": false
+}

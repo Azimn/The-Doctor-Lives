@@ -1,0 +1,19 @@
+{
+  "case": "weather_restore",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "malformed_rejected": 8,
+    "matched_receipts": 80,
+    "matched_ticks": 80
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/weather_restore.c": "76719ef8257a30b29fb8f0391f9a2269d6e0ce5acbf0a864836dd734f55223a9",
+    "m3/weather_sensus.c": "fdaf36af55c92d18323698ec9c9b68ee4980792d0c3ce72bcb3c3d57914ca0ba",
+    "m3/weather_sensus.h": "67530c8c7210639f6266dbd45ea0e331f71ef54e601c398249bc2e8cb95510dd",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "b9d860093ab6ea116f4ac98728f8bb16fbc47ce73c1193128ce7dcdf5af56ce2"
+  }
+}

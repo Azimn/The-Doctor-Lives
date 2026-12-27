@@ -1,0 +1,5 @@
+PCRE2 10.46
+https://github.com/PCRE2Project/pcre2
+b2bd4254b379b9d7dc9a3dda060a7e27009ccdff
+src tree d7a5132253ed9c808de5ae2f5b841685eecfbdab
+Unmodified source; upstream repository CI and gitlink dependency directory excluded. See LICENCE.md and COPYING.

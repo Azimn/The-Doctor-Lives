@@ -1,0 +1,26 @@
+{
+  "status": "source_persistence_inventory_partial",
+  "function_definitions": 1133,
+  "sql_named_calls": 543,
+  "meta_calls": 66,
+  "statement_kinds": {
+    "read": 317,
+    "pragma_review": 29,
+    "schema": 118,
+    "row_mutation": 145,
+    "transaction": 29,
+    "schema_index": 28,
+    "non_sql_motor": 1
+  },
+  "schema_table_names": 49,
+  "row_mutation_targets": 48,
+  "multi_module_targets": 16,
+  "mutation_sites_in_observed_functions": 63,
+  "meta_sites_in_observed_functions": 37,
+  "exact_meta_keys": 11,
+  "additional_literal_prefixes": 4,
+  "symbolic_meta_keys": 51,
+  "unresolved_leading_sql_verbs": 0,
+  "full_report_sha256": "1c6f52ed5a5b7dbf8c4e0c24d01b6686a03b32e72e306e680839074ac9accdf9",
+  "prior_sha256": "493551e7ea862f7431e588535c009c407a5db82f61b5e8210548a517070aa484"
+}

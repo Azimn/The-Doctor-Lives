@@ -1,0 +1,1 @@
+    selected = max(sorted(scores), key=scores.get)

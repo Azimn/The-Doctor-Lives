@@ -1,0 +1,15 @@
+# Legacy encoder diagnostic evidence
+
+Protocol frozen in 0a4776195929f457d4695fc87b519aaf0cb44273. Exact existing encoder.c blob 4e1b180587513988fa0eb5f23ebd7a3e9d081cea, original test_encoder.py blob cdc43bc4528ba22c157f39e6fb39b0dcbf2ee1e5 and certified neural.py blob a6c3125917062c07b923c17e27bc82cbaabbfaa5 checked locally. All 250 source-kit SHA256 manifest entries verified. No modification of the original encoder or oracle.
+
+GCC Debian 14.2.0-19, x86_64 Linux, compiled unchanged encoder with diagnostic driver using -m32 -march=pentium3 -mfpmath=387 -fexcess-precision=standard -std=c99 -O2 -ffreestanding -fno-builtin -fno-pie -no-pie -fno-stack-protector -ffp-contract=off -fno-fast-math -Wall -Wextra -Werror -nostdlib -static. Result 14060 bytes, ELF32 little-endian i386 static executable, no interpreter segment, no undefined symbols, SHA256 aa60cd590e9cf737b544fe44142d691a495d8be917d5c82297e5addc74f67245. First diagnostic build also linked; final build adds a separate host smoke mode to validate the framed test proxy. Actual ELF32 launch returned Exec format error (shell exit 126); this environment has no compatible user-mode emulator. No 32-bit fixture execution or numerical parity is claimed, and the ELF header alone is not proof of Pentium III CPU compatibility. The custom bounded 64 KiB scratch allocator, x87 sqrtf and direct Linux i386 system calls are test-only, not general libc or a deployable organ. Only ordinary fixture input sizes are supported. No runtime resource measurements inferred from executable size.
+
+The separate x86_64 host-smoke build uses system libc and libm with the same unchanged encoder and framing proxy. Exact B1 fixture completed 208 hash cases, 2497 encoder cases (227 texts, 11 action settings), all 1,333,398 compared values with max abs error 0, ten invalid controls (sentinel output unchanged), complete Unicode lowercase scan. This validates framing and test procedure on the current host, not the i386-specific shim or x87 behavior. Host binary 20760 bytes. Report preserved. Proxy assumes little-endian host and trusted diagnostic process; no hard per-response timeout, so wrap in a host timeout during qualification.
+
+Reproduce from certified full source with MINIMUS files in place, Python NumPy/SciPy for oracle only:
+OPENBLAS_NUM_THREADS=1 python research/minimus/min001/test_legacy_encoder.py --host-smoke
+OPENBLAS_NUM_THREADS=1 python research/minimus/min001/test_legacy_encoder.py --build-only /tmp/minimus-encoder32
+OPENBLAS_NUM_THREADS=1 timeout 120 python research/minimus/min001/test_legacy_encoder.py
+For an installed qemu-i386 emulator, use --runner qemu-i386 (emulation not physical hardware). No emulator result here.
+
+P99 source acquisition: p99-donor-blobs.json generated directly from pinned recursive Git tree, all 364 tracked donor blobs and their modes, sizes and hashes, 5056968 aggregate source bytes (not distribution size). Direct git ls-remote failed DNS again. No P99 checkout or benchmark. Exact donor retrieval and full recurrent build with real 32-bit libc remain needed. M0 and MIN-001 open; M2 not started. No production or donor changes.

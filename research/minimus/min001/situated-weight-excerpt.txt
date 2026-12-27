@@ -1,0 +1,1 @@
+NEURAL_WEIGHT = 0.20

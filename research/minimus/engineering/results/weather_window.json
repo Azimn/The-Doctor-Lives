@@ -1,0 +1,18 @@
+{
+  "case": "weather_window",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "matched_receipts": 30,
+    "restarts": 11
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/weather_restore.c": "69c1318e8f52fd8e1925a5aab81224e57921838eb72a1b42c4fce164a18fe6b4",
+    "m3/weather_sensus.c": "51da36137c2b7df9eb84decb6675e2936ab7f4235d51827b0897a432ffb64e71",
+    "m3/weather_sensus.h": "ab67d45311fcd9b70760d0fec23fd0b617d51ec9812c9231092d477437195d9a",
+    "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+    "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd",
+    "runtime/certified_weather.h": "5ea6aff0b5b166e5a93494c361c27c4d1548bc982ad7ad9b3fc18cd4d000ecdd"
+  }
+}

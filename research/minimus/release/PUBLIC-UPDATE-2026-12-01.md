@@ -1,0 +1,9 @@
+# Development update: building a persistent, lightweight cognitive architecture
+
+I'm developing a successor to my P99 research prototype that preserves ten cooperating cognitive faculties in a compact, eventually native C99 runtime. The goal is a continuous artificial character, not a chatbot that simply loads a persona description at the start of each interaction.
+
+Recent experiments have focused on intention formation, reconstructive memory, imagination and continuity across shutdowns. In one controlled comparison, a new intention-retention mechanism produced four prospective intentions where the original architecture formed none. Three were fulfilled through independently selected activities, and one remained open through an autonomously selected sleep and dream. In a separate checkpoint comparison, withholding one intention from the character's available cognitive context changed its next action. Restoring that context restored the original decision.
+
+These are bounded research results, not proof of consciousness or a release-ready native system. The tests used an existing reference host, and the full sequence from interrupted intention through dream, spontaneous recollection and subsequent fulfillment remains under qualification. The next priority is integrating the mechanisms, retaining source provenance and testing sustained behavior across independently developed states.
+
+A related engineering improvement now permits paired experiment checkpoints to recover after an interrupted process without advancing one experimental arm twice. I'm keeping the development evidence, reproducible tests, limitations and integration decisions documented as the project evolves. The end goal is still the same: a complete, persistent, renderer-independent character whose behavior arises from the cooperating faculties rather than an external planner.

@@ -1,0 +1,14 @@
+{
+  "case": "conflict_binding",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "unrelated_conflicts_ignored": 36,
+    "winner_vetoes": 18
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/perception.c": "c874dcc0207a6fb99abbd9164d6518c55bc0c2529179dafd652022b9fffcd5e3",
+    "m3/weather_sensus.c": "b5d3ebeb3d19b44e3082fb55ffd955bc63b09cd53aa2c96689387b433bcea6b1",
+    "m3/weather_sensus.h": "4c183fec9aa1f385da14b94d6c71dfbd57ccbb0f84faa08010be391f33c4b508"
+  }
+}

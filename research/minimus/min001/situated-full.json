@@ -1,0 +1,110 @@
+{
+  "status": "composition_component_pass",
+  "oracle": "full_blob_verified_extraction",
+  "frames": 80,
+  "contexts_per_frame": 16,
+  "paired_contexts": 1280,
+  "abstract_scores_compared": 12800,
+  "offer_scores_compared": 7280,
+  "max_abstract_abs": 4.938966365053421e-08,
+  "max_offer_abs": 9.203906789490013e-09,
+  "max_neural_abs": {
+    "v": 4.76837158203125e-07,
+    "rate": 4.470348358154297e-08,
+    "bias": 0,
+    "w": 1.862645149230957e-09,
+    "eligibility": 2.7939677238464355e-09,
+    "motor_w": 1.1175870895385742e-08,
+    "motor_b": 4.656612873077393e-10,
+    "probabilities": 4.8152275375357156e-08
+  },
+  "exact_tied_winners": 480,
+  "min_positive_gap_to_lower_offer": 0.00031661577312486547,
+  "floor_frames": 80,
+  "local_clipping_frames": 80,
+  "divergences": [],
+  "contexts": {
+    "baseline": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 0
+    },
+    "abstract_needs": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 80
+    },
+    "abstract_relationships": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 80
+    },
+    "abstract_commitments": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 80
+    },
+    "abstract_history": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 80
+    },
+    "abstract_concerns": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 0,
+      "changed_abstract_vs_baseline": 80
+    },
+    "local_commitments": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "local_history": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "local_relationships": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "local_concerns": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "external_regulatory": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "external_outcome": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "external_goal": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "external_procedure": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    },
+    "clip_floor": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 80
+    },
+    "single_offer": {
+      "frames": 80,
+      "changed_concrete_vs_baseline": 80,
+      "changed_abstract_vs_baseline": 0
+    }
+  },
+  "initial_unchanged": true,
+  "final_sha256": "99a4fd5c06bbc5e8d5a7abc07d8d030576a339ddf5ec6aff7ab3f816440b03a8"
+}

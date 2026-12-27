@@ -1,0 +1,179 @@
+name: MINIMUS RT-N03 native cartridge integration
+on:
+  push:
+    branches: [research/project-minimus]
+    paths:
+      - '.github/workflows/minimus-rt-n03.yml'
+      - 'research/minimus/**'
+      - 'tests/test_shared_emotion_palette.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build exact common executable and regression probes
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make CC="$CC" all controls matcher-controls
+          "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic -shared -fPIC speech_self_hearing.c -lsqlite3 -lcrypto -o build/speech-regression.so
+          "$CC" -std=c99 -O2 -Wall -Wextra -Werror -pedantic speech_delivery_probe.c -lsqlite3 -lcrypto -o build/speech-probe
+          ldd build/minimus-lifecycle | tee build/runtime-dependencies.txt
+          if grep -Ei 'libcrypto|libssl|libpython|libpcre2' build/runtime-dependencies.txt; then exit 1; fi
+          wc -c build/minimus-lifecycle
+      - name: Verify pinned embedded matcher against original lexical predicates
+        working-directory: research/minimus/runtime
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD:research/minimus/vendor/pcre2/src)" = d7a5132253ed9c808de5ae2f5b841685eecfbdab
+          mkdir -p "$RUNNER_TEMP/oracle/doctor_lives"
+          touch "$RUNNER_TEMP/oracle/doctor_lives/__init__.py"
+          for file in first_person_governance.py phenomenology.py self_reference_governor.py; do
+            git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/$file > "$RUNNER_TEMP/oracle/doctor_lives/$file"
+          done
+          python ../m2/test_first_person.py --root "$RUNNER_TEMP/oracle" --lib build/first-person.so | tee build/embedded-lexical-report.json
+          python test_matcher_budget.py --lib build/first-person.so | tee build/matcher-budget.json
+      - name: Compare certified v2 subject form without enabling ownership
+        working-directory: research/minimus/runtime
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/certified-form/doctor_lives"
+          touch "$RUNNER_TEMP/certified-form/doctor_lives/__init__.py"
+          for file in first_person_governance.py phenomenology.py self_reference_governor.py; do
+            git show 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0:doctor_lives/$file > "$RUNNER_TEMP/certified-form/doctor_lives/$file"
+          done
+          python test_certified_subject_form.py --root "$RUNNER_TEMP/certified-form" --lib build/first-person.so | tee build/certified-subject-form.json
+      - name: Verify situated dream recollection provenance
+        working-directory: research/minimus/runtime
+        run: |
+          python test_situated_dream.py
+          python test_situated_social_recall.py
+          python test_expression_question_history.py
+          python test_expression_activity.py "${{ matrix.compiler }}"
+          python test_dream_association_chronology.py
+      - name: Verify situated Conclave interpretation continuity
+        working-directory: research/minimus/runtime
+        run: python test_situated_conclave_prior.py
+      - name: Verify native prospective Conclave evidence and receipt binding
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          set -o pipefail
+          python ../m3/test_conclave_evidence_native.py "$CC" | tee build/conclave-evidence.json
+          python ../m3/test_conclave_binding.py "$CC" | tee build/conclave-binding.json
+      - name: Run native cartridge controls
+        working-directory: research/minimus/runtime
+        run: |
+          git show bc8f1e085a8604e4c65a24c96090aa4cd2513f62:doctor_lives/store.py > "$RUNNER_TEMP/store.py"
+          python test_rt_n03.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --store-source "$RUNNER_TEMP/store.py" --out build/rt-n03-results
+      - name: Verify whole-cartridge custody and transaction recovery
+        working-directory: research/minimus/runtime
+        run: python test_custody.py --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --db build/rt-n03-results/native.sqlite3 --out build/custody-results
+      - name: Verify common executable lexical preflight
+        working-directory: research/minimus/runtime
+        run: python test_rt_n04.py --exe build/minimus-lifecycle --db build/rt-n03-results/native.sqlite3 --out build/rt-n04-results
+      - name: Prepare exact original cognitive oracle
+        run: |
+          mkdir -p "$RUNNER_TEMP/original"
+          git archive bc8f1e085a8604e4c65a24c96090aa4cd2513f62 doctor_lives | tar -x -C "$RUNNER_TEMP/original"
+          python -m pip install numpy==2.2.6 scipy==1.15.3
+      - name: Audit mixed certified history in the common executable
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/certified-history"
+          git -C "$GITHUB_WORKSPACE" archive 5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0 doctor_lives | tar -x -C "$RUNNER_TEMP/certified-history"
+          python test_certified_history.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-history-results | tee build/certified-history.json
+          python test_certified_memory_fingerprints.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-memory-fingerprints | tee build/certified-memory-fingerprints.json
+          baseline="$RUNNER_TEMP/retrieval-baseline"
+          mkdir -p "$baseline"
+          git -C "$GITHUB_WORKSPACE" archive aa615a0b4a8205f853921d6dd5cc06926505b0a9 research/minimus/runtime research/minimus/m2 research/minimus/min001 | tar -x -C "$baseline"
+          (cd "$baseline/research/minimus/runtime" && "$CC" -I"$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2" -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 "$GITHUB_WORKSPACE/research/minimus/runtime/build/pcre2/libpcre2-8.a" -lm -o "$baseline/minimus-lifecycle")
+          python test_rt_n10_certified.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --out build/certified-retrieval-results --baseline "$baseline/minimus-lifecycle" | tee build/certified-retrieval.log
+      - name: Continue certified owned quiet waking from actual original founder
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_certified_waking.py --root "$RUNNER_TEMP/certified-history" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --out build/certified-waking-results
+      - name: Compare native self-perception to developed original individual
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n06.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --out build/rt-n06-results
+      - name: Compare checkpoint memory footprint against exact previous runtime
+        working-directory: research/minimus/runtime
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          git show b3fd622996f38e03af9e4373b7d496dd8ef7b8a6:research/minimus/runtime/lifecycle.c > lifecycle-baseline.c
+          test "$(git hash-object lifecycle-baseline.c)" = c6ad23dcbc287efaaaa0260878aecc4bdfd89a0f
+          "$CC" -Ibuild/pcre2 -DPCRE2_STATIC -std=c99 -O2 -Wall -Wextra -Werror -pedantic -ffp-contract=off -fno-fast-math -DMINIMUS_RUNTIME_SHA256 lifecycle-baseline.c ../min001/encoder.c speech_self_hearing.c ../m2/first_person.c -lsqlite3 build/pcre2/libpcre2-8.a -lm -o build/minimus-baseline
+          python test_rt_n07_memory.py --before build/minimus-baseline --after build/minimus-lifecycle --db build/rt-n06-results/fault-base.sqlite3 --out build/rt-n07-results
+          rm lifecycle-baseline.c
+      - name: Compare authenticated native sensory ingress to original
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n08.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --fault build/minimus-lifecycle-fault --rt06 build/rt-n06-results --out build/rt-n08-results
+      - name: Compare read-only native no-query deliberation scoring
+        working-directory: research/minimus/runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python test_rt_n09_bridge.py --root "$RUNNER_TEMP/original" --exe build/minimus-lifecycle --rt06 build/rt-n06-results --out build/rt-n09-bridge-results
+      - name: Re-run previous Expression component controls
+        working-directory: research/minimus/runtime
+        run: |
+          python test_speech_native.py build/speech-regression.so
+          python test_speech_delivery.py build/speech-probe
+          python test_self_hearing.py build/speech-regression.so
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rt-n03-${{ matrix.compiler }}-${{ github.sha }}
+          path: |
+            research/minimus/runtime/build/runtime-dependencies.txt
+            research/minimus/runtime/build/conclave-evidence.json
+            research/minimus/runtime/build/conclave-binding.json
+            research/minimus/runtime/build/rt-n03-results/report.json
+            research/minimus/runtime/build/embedded-lexical-report.json
+            research/minimus/runtime/build/certified-subject-form.json
+            research/minimus/runtime/build/certified-history.json
+            research/minimus/runtime/build/certified-memory-fingerprints.json
+            research/minimus/runtime/build/certified-retrieval-results/report.json
+            research/minimus/runtime/build/certified-retrieval-results/resources.json
+            research/minimus/runtime/build/certified-waking-results/report.json
+            research/minimus/runtime/build/certified-retrieval.log
+            research/minimus/runtime/build/matcher-budget.json
+            research/minimus/runtime/build/custody-results/report.json
+            research/minimus/runtime/build/rt-n06-results/report.json
+            research/minimus/runtime/build/rt-n07-results/report.json
+            research/minimus/runtime/build/rt-n08-results/report.json
+            research/minimus/runtime/build/rt-n09-bridge-results/report.json
+            research/minimus/runtime/build/rt-n08-results/continuous-report.json
+            research/minimus/runtime/build/rt-n08-results/integrated-report.json
+          retention-days: 90

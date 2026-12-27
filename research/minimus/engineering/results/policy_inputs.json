@@ -1,0 +1,15 @@
+{
+  "case": "policy_inputs",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "rejected": 40,
+    "valid_controls": 4
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/policy_inputs.c": "c66df087efbf7fc207a85df5be2042577852e00db41cd7db36bcda1ddf0c41d9",
+    "runtime/mn_epistemic_native.h": "881fe51fef043505e6fc14e2a76a4ad731dda954e9b6cc4ac7f795c5f723d5a1",
+    "runtime/mn_epistemic_policy.h": "6ac11b81ba49137df6233471618c4bccf776f165285947b360c16605ce063ed7"
+  }
+}

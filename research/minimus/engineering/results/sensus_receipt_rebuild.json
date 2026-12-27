@@ -1,0 +1,20 @@
+{
+  "case": "sensus_receipt_rebuild",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "earlier_match": 0,
+    "rebuilt": 1,
+    "refused_without_writes": 4,
+    "reopened_conflict": 2,
+    "verified_without_writes": 1
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/sensus_restart.c": "06fec27ca4a8b376b2da72a5ac2cd48df25f2c8754c7d0e265d6d89deda6a175",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+    "runtime/sensus_persistent.h": "1ae3daa13214afe791631e20f79157b4743f40700ff8e2479826fc2ae551e343"
+  }
+}

@@ -1,0 +1,7 @@
+# RT-N05 whole-cartridge custody evidence
+
+Implementation c6b8ed89c9bfe0f154811e7c5575512de01eeaa8. [GCC/Clang qualification](https://github.com/Azimn/The-Doctor-Lives/actions/runs/46999379546): 24 custody checks per compiler, original-schema structural fixture, inherited RT-N03/04, embedded lexical and Expression regressions pass. Native binary 273168 bytes GCC and 253568 bytes Clang at this checkpoint. Subsequent actual RT-N06 and RT-N07 acquisition trials use this custody mechanism and pass their exact original-state and fault-recovery comparisons.
+
+Seal covers schema, original canonical and auxiliary typed table values, row ordering, journal and operational requests; neural BLOB integrity is separately verified. Atomic seal/checkpoint/request updates on supported mutations. Drift in events, needs, auxiliary values, journal, prior requests, schema or seal is rejected. Explicit legacy migration verifies an independently trusted expected fingerprint, does not alter canonical experience and never silently adopts an unsealed database. Fault/retry controls preserve coherent transaction boundaries. This is detection of unintended drift, not adversarial database authentication. No second cognitive clock, ledger or authority.
+
+Reproduce with test_custody.py under the checked-in integration CI. Structural tests alone do not establish complete cognitive operation; see RT-N06-EVIDENCE.md for actual original acquisition parity. No formal milestone promotion.
