@@ -4,6 +4,8 @@ Choose the first feasible change below, or a current regression in any organ. Re
 
 ## Ready work
 
+* Phantasmagorium. Compare fancy_replay with uniform and tag-only ranking on recorded waking counts across a complete night. Measure downstream retained themes and preserve fictional attribution. Keep PH-N02 unchanged.
+
 * Affectus. Reopen the actual BrainStore after a weather transaction, replay the same source cursor and require one committed receipt. Check a later valid driver advances exactly once and compare with the uninterrupted trajectory.
 
 * Telos and Expression. Trace why a fresh social offer after a declaration closure leads to a generic greeting. Check the actual selected offer, current visitor, last acknowledged delivery and fresh evidence before changing behavior. Add an adverse case for a different actor or changed subject. The private Declaration Close recovery candidate needs its own prerequisite source, never apply it blindly to this branch.
@@ -40,6 +42,10 @@ For sparse execution explicitly pass the first still pending case below. The aut
 * sensus_checkpoint_restart should reload independent host checkpoint frames after process exit, reject missing or stale records and verify clean recovery. Use restart files.
 
 ## Evidence and limits
+
+Run python3 research/minimus/engineering/run.py fancy_replay with engineering/fancy_replay.c and phantasmagorium/{ph_replay.h,ph_rng.h,ph_fancy_native.c}. Across 256 paired seeds with eight labels and one rotating synthetic tag of two, the first four slots contained 231 versus 579 tagged recipes and 1378 versus 1719 summed distinct themes. Zero tags reproduced donor order. All recipe sets, correspondence positions and RNG states matched. This optional C99 selector tests allocation only, without learned tags or evidence of improved retention.
+
+Design references are Yang et al. (https://doi.org/10.1126/science.adk8261) on waking reactivation and sleep replay, and EDER (https://openreview.net/pdf/bcc7a437c4c2d4730a4471def48b05d826821007.pdf) on diverse replay. The selector uses diminishing counts, not a determinantal process.
 
 sensus_recovery_content compares receipts with immutable host frames before rebuilding and checks the resulting cache before release. Tick identity alone accepted a changed value. Value and confidence changes each caused zero writes with content checks. A trigger changing a later receipt rolled back recovery. Three frames verified after database reopen without writes. This isolated fixture retained the original checkpoint in memory. Host authentication and process restart remain open.
 

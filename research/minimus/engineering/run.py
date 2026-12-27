@@ -13,13 +13,16 @@ FILES = ("engineering/probe.c", "runtime/mn_epistemic_policy.h",
          "m3/mn_reconsolidation.c", "runtime/mnemosyne_source.h")
 PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation", "feature_match", "feature_invalid", "eligible_match", "identity_rows", "identity_capacity", "identity_conflict", "conflict_atomic", "conflict_binding", "binding_invalid", "attribute_join", "attribute_retry")
 STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch", "sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail", "sensus_bound_publish", "sensus_revocation_race", "sensus_source_drift", "sensus_receipt_projection", "sensus_feature_receipts", "sensus_object_receipts", "sensus_frame_receipts", "sensus_receipt_rebuild", "sensus_recovery_batch", "sensus_recovery_cursor", "sensus_recovery_identity", "sensus_recovery_content")
-CASES = PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_short", "weather_seam", "weather_audit", "weather_audit_disk", "weather_restart_snapshot", "weather_restart_dirty", "weather_restart_local", "weather_restart_temp", "weather_storage", "weather_meta_shape", "weather_meta_alias", "weather_orphan", "weather_orphan_view", "weather_receipt_view", "weather_meta_view", "weather_meta_generated", "weather_origin", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
+CASES = ("fancy_replay",) + PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_short", "weather_seam", "weather_audit", "weather_audit_disk", "weather_restart_snapshot", "weather_restart_dirty", "weather_restart_local", "weather_restart_temp", "weather_storage", "weather_meta_shape", "weather_meta_alias", "weather_orphan", "weather_orphan_view", "weather_receipt_view", "weather_meta_view", "weather_meta_generated", "weather_origin", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
 
 def run(case):
     if case not in CASES:
         raise ValueError(case)
     files = FILES
+    if case == "fancy_replay":
+        return compile_case(case, ("engineering/fancy_replay.c", "phantasmagorium/ph_replay.h",
+                                   "phantasmagorium/ph_fancy_native.c", "phantasmagorium/ph_rng.h"))
     if case in STORE:
         files = ("engineering/sensus_restart.c" if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail", "sensus_bound_publish", "sensus_revocation_race", "sensus_source_drift", "sensus_receipt_projection", "sensus_feature_receipts", "sensus_object_receipts", "sensus_frame_receipts", "sensus_receipt_rebuild", "sensus_recovery_batch", "sensus_recovery_cursor", "sensus_recovery_identity", "sensus_recovery_content") else "engineering/sensus_store.c", "engineering/detail_replay.c",
                  "m3/weather_sensus.c", "m3/weather_sensus.h", "runtime/sensus_observations.h")
@@ -57,7 +60,7 @@ def check_host():
 
 
 def compile_case(case, files):
-    extra = [str(ROOT / files[2])] if case == "rank_order" else []
+    extra = [str(ROOT / files[2])] if case in ("rank_order", "fancy_replay") else []
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")
