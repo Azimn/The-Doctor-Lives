@@ -1,0 +1,31 @@
+{
+  "tower": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "matched": 64,
+  "withheld": 32,
+  "scores": {
+    "rest": [
+      0,
+      0.045,
+      0.08
+    ],
+    "sleep": [
+      0,
+      0.16,
+      0.2
+    ],
+    "eat": [
+      -0.16,
+      0.16,
+      0.2
+    ],
+    "cook": [
+      -0.16,
+      0.075,
+      0.1
+    ]
+  },
+  "base": "1f3b0392826f841c0be496d9d5485f6422b815f6",
+  "command": "CC=gcc python3 research/minimus/engineering/trace_corpus_04a.py /path/to/original-tower",
+  "scope": "Controlled Tower perception and offer appraisal only. No motor or long-life claim."
+}
