@@ -123,6 +123,13 @@ int main(int argc,char **argv){
  /* A previous decision's candidate must not reserve a duplicate open
   * target/room/epoch under a distinct policy identity. */
  sql(db,"BEGIN IMMEDIATE");policy(db,"duplicate","move_library",audit);
+ sql(db,"UPDATE policy_decisions SET trigger='unknown_origin' WHERE id='duplicate'");
+ check(!cp_reserve(db,"duplicate","move_library",audit,100,&added)&&added==0,
+       "unknown policy origin cannot bypass native duplicate guard");
+ sql(db,"UPDATE policy_decisions SET trigger='noesis_world_affordance'||char(0)||'suffix' WHERE id='duplicate'");
+ check(!cp_reserve(db,"duplicate","move_library",audit,100,&added)&&added==0,
+       "embedded NUL cannot impersonate historical policy");
+ sql(db,"UPDATE policy_decisions SET trigger='native_situated_source_choice' WHERE id='duplicate'");
  check(!cp_reserve(db,"duplicate","move_library",audit,100,&added)&&added==0,
        "stale candidate cannot reserve a duplicate open goal");
  check(truth(db,"SELECT count(*)=0 FROM commitments WHERE id='telos_prospective_duplicate'")&&
@@ -198,6 +205,7 @@ int main(int argc,char **argv){
    "UPDATE meta SET value=json_set(value,'$.content[0].source_refs[1]','unrelated') WHERE key='" PREFIX "prospective:telos_prospective_journey'",
    "UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.prospective_goals.links.read',json_array('telos_prospective_journey','telos_prospective_other')) WHERE id='task'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task';UPDATE commitments SET created_tick=99 WHERE id='telos_tower_task'",
+   "UPDATE policy_decisions SET trigger='unknown_origin' WHERE id='task'",
    "DELETE FROM events WHERE id='finish'"
   };
   const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","external event refuses",

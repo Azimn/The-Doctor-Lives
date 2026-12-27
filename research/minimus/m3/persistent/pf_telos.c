@@ -23,6 +23,15 @@ static int execq(sqlite3 *db,const char *fmt,...) {
 }
 static const char *txt(sqlite3_stmt *s,int i){return (const char *)sqlite3_column_text(s,i);}
 static int eq(const char *a,const char *b){return a&&b&&!strcmp(a,b);}
+/* Only the historical Noesis producer may use the legacy path. */
+static int pf_policy_origin(sqlite3_stmt *s,int col,int *native){
+    const char *origin;
+    if(sqlite3_column_type(s,col)!=SQLITE_TEXT)return 0;
+    origin=txt(s,col);
+    if(!origin||strlen(origin)!=(size_t)sqlite3_column_bytes(s,col))return 0;
+    *native=eq(origin,"native_situated_source_choice");
+    return *native||eq(origin,"noesis_world_affordance");
+}
 static int start(sqlite3 *db){return db&&!sqlite3_get_autocommit(db)&&sqlite3_txn_state(db,"main")==SQLITE_TXN_WRITE&&execq(db,"SAVEPOINT pf_telos");}
 static int finish(sqlite3 *db,int result){
     if(result>=0&&execq(db,"RELEASE pf_telos"))return result;
@@ -42,7 +51,8 @@ int pf_reserve(sqlite3 *db,const char *pid,const char *choice,const char *raw,co
     if(sqlite3_column_type(s,2)==SQLITE_NULL){result=0;goto done;}
     if(!eq(txt(s,1),choice))goto done;
     if(sqlite3_column_type(s,3)==SQLITE_NULL|| (txt(s,4)&&!eq(txt(s,4),"[]"))){result=0;goto done;}
-    native=eq(txt(s,5),"native_situated_source_choice");created=sqlite3_column_int64(s,0);candidate=sqlite3_mprintf("%s",txt(s,3));sqlite3_finalize(s);s=NULL;
+    if(!pf_policy_origin(s,5,&native))goto done;
+    created=sqlite3_column_int64(s,0);candidate=sqlite3_mprintf("%s",txt(s,3));sqlite3_finalize(s);s=NULL;
     rid=sqlite3_mprintf("telos_prospective_%s",pid);
     if(!candidate||!rid||!raw||!thought||!*thought||!prior_json)goto done;
     s=query(db,"WITH c(v) AS (VALUES(%Q)),g(v) AS (VALUES(%Q)),e(v) AS (SELECT json_set(c.v,'$.id',%Q,'$.origin_policy_id',%Q,'$.description','return to '||json_extract(c.v,'$.room')||' to '||replace(json_extract(c.v,'$.target'),'_',' ')) FROM c) "
@@ -135,7 +145,8 @@ int pf_complete(sqlite3 *db,const char *pid,const char *outcome){
     if(!s||sqlite3_step(s)!=SQLITE_ROW)goto done;
     if(sqlite3_column_type(s,2)==SQLITE_NULL||!strncmp(txt(s,0),"move_",5)){result=0;goto done;}
     if(!txt(s,1))goto done;
-    native=eq(txt(s,3),"native_situated_source_choice");action=sqlite3_mprintf("%s",txt(s,0));room=sqlite3_mprintf("%s",txt(s,1));sqlite3_finalize(s);s=NULL;
+    if(!pf_policy_origin(s,3,&native))goto done;
+    action=sqlite3_mprintf("%s",txt(s,0));room=sqlite3_mprintf("%s",txt(s,1));sqlite3_finalize(s);s=NULL;
     if(!action||!room)goto done;
     s=query(db,"SELECT m.text,CAST((SELECT value FROM meta WHERE key='tick') AS INTEGER) FROM memories m WHERE m.id=json_extract(%Q,'$.source_memory_id') AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.source_event_id=json_extract(%Q,'$.source_event_id')",outcome,outcome);
     if(!s||sqlite3_step(s)!=SQLITE_ROW)goto done;
