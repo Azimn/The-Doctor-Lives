@@ -14,6 +14,7 @@ with sqlite3.connect(":memory:") as db:
     CREATE TABLE memories(id TEXT PRIMARY KEY,source TEXT,source_event_id TEXT,created_tick INTEGER,kind TEXT,active INTEGER,external INTEGER,evidence_class TEXT,text TEXT,tags_json TEXT);
     CREATE TABLE events(id TEXT PRIMARY KEY,source TEXT,tick INTEGER,kind TEXT,external INTEGER,evidence_class TEXT,payload_json TEXT);
     CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);
     """)
     def encounter(mid, actor, tick, scope=prefix, own=True, tags="[]"):
         src = scope + mid
@@ -22,8 +23,8 @@ with sqlite3.connect(":memory:") as db:
         db.execute("INSERT INTO events VALUES(?,?,?,'social',0,'lived_runtime_memory',?)",(mid,src,tick,json.dumps(dict(actor=actor,text=msg))))
         if own:
             db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
-    def ids(observation, tick=20):
-        return [r[0] for r in db.execute(sql,(prefix,tick,observation))]
+    def ids(observation, tick=20, offer=None):
+        return [r[0] for r in db.execute(sql,(prefix,tick,observation,offer))]
     encounter("clara","Clara Mercer",5)
     encounter("edith","Edith Vale",6)
     encounter("future","Clara Mercer",21)
@@ -37,6 +38,21 @@ with sqlite3.connect(":memory:") as db:
     assert ids("I see Clara Mercerfield.") == []
     assert ids("I see XClara Mercer.") == []
     assert ids("I see CLARA MERCER.") == ["clara"]
+    # Most recent generic recall is Edith, but the winning signed offer
+    # names Clara and only her pending question may bind.
+    for mid,actor in (("clara","Clara Mercer"),("edith","Edith Vale")):
+        db.execute("INSERT INTO meta VALUES(?,?)",("expression:event-intent:"+mid,json.dumps(dict(memory_id=mid,actor=actor,status="unresolved",intent="consider_reply"))))
+    scene="I see Clara Mercer here with me. I see Edith Vale here with me."
+    assert ids(scene)==["edith","clara"]
+    assert ids(scene,offer="I could speak with Clara Mercer.")==["clara"]
+    assert ids(scene,offer="I could converse with Edith Vale.")==["edith"]
+    assert ids(scene,offer="I could converse.")==[]
+    assert ids("I remember Clara Mercer.",offer="I could speak with Clara Mercer.")==[]
+    assert ids("I see Clara Mercerfield.",offer="I could speak with Clara Mercer.")==[]
+    db.execute("UPDATE meta SET value=json_set(value,'$.intent','defer') WHERE key='expression:event-intent:clara'")
+    assert ids(scene,offer="I could speak with Clara Mercer.")==[]
+    db.execute("UPDATE meta SET value=json_set(value,'$.intent','consider_reply','$.status','superseded') WHERE key='expression:event-intent:clara'")
+    assert ids(scene,offer="I could speak with Clara Mercer.")==[]
     db.execute("UPDATE events SET payload_json=json_set(payload_json,'$.text','different') WHERE id='clara'")
     assert ids("I see Clara Mercer.") == []
 print("Situated social recall: actor matching, source ownership, chronology, privacy and source linkage passed")

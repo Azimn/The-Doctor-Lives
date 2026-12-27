@@ -46,6 +46,11 @@ jobs:
 
       - name: Build canonical native runtime
         run: make -C research/minimus/runtime CC=${{ matrix.cc }} all controls
+      - name: Actor-specific reply binding and custody controls
+        run: |
+          python research/minimus/runtime/test_reply_candidate.py research/minimus/runtime/certified_situated.h
+          python research/minimus/runtime/test_situated_social_recall.py
+          python research/minimus/runtime/test_reply_custody.py research/minimus/runtime/certified_situated.h --helper research/minimus/runtime/certified_reply.h --cc ${{ matrix.cc }}
       - name: Native prospective lifecycle and scoped revision controls
         run: |
           make -C research/minimus/runtime CC=${{ matrix.cc }} prospective-controls mnemosyne-controls

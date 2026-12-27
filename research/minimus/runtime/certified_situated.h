@@ -225,7 +225,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   "WITH eligible AS ( "
   " SELECT e.id event_id,m.id memory_id,json_extract(i.value,'$.actor') actor,json_extract(i.value,'$.content_sha256') digest "
   " FROM main.policy_decisions p "
-  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.social_context.memory_id') "
+  " JOIN main.memories m ON m.id=json_extract(p.state_pressure_json,'$.reply_context.memory_id') "
   " JOIN temp.rt10_memory_owned o ON o.id=m.id "
   " JOIN main.events e ON e.id=m.source_event_id "
   " JOIN main.meta i ON i.key='expression:event-intent:'||e.id "
@@ -237,6 +237,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class "
   " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2 "
   " AND json_extract(e.payload_json,'$.text')=m.text AND json_extract(e.payload_json,'$.actor')=json_extract(i.value,'$.actor') "
+  " AND json_extract(p.state_pressure_json,'$.offer_appraisals.converse.text') IN ('I could speak with '||json_extract(i.value,'$.actor')||'.','I could converse with '||json_extract(i.value,'$.actor')||'.') "
   " AND json_extract(i.value,'$.event_id')=e.id AND json_extract(i.value,'$.memory_id')=m.id "
   " AND json_extract(i.value,'$.source')=m.source AND json_extract(i.value,'$.tick')=m.created_tick "
   " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply' "
@@ -248,7 +249,7 @@ static int expression_prepare_conversation(sqlite3 *db,const char *policy,const 
   " AND EXISTS(SELECT 1 FROM json_each(i.value,'$.question_spans') j WHERE (json_extract(j.value,'$.flags') & 1)!=0) "
   " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
   ") "
-  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',(SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible)) "
+  "UPDATE main.meta SET value=json_set(value,'$.reply_candidate',json((SELECT json_object('event_id',event_id,'memory_id',memory_id,'actor',actor,'content_sha256',digest) FROM eligible))) "
   " WHERE key='expression:tower-intent:'||?1 AND json_extract(value,'$.status')='prepared' AND (SELECT count(*) FROM eligible)=1 "
  ,-1,&q,NULL)!=SQLITE_OK||!TEXT(1,policy)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  /* PHASE141_REPLY_CANDIDATE_END */
@@ -595,11 +596,11 @@ static int co_situated_dream_owned(sqlite3 *db,const char *epoch,sqlite3_int64 w
  * the current observation names that actor. This is private context, not
  * a claim that the actor is present or that any prior statement was true.
  * Keep the actual utterance out of the cue. */
-static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,char **cue,char **mid){
+static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *observation,sqlite3_int64 wake,const char *offer,char **cue,char **mid){
  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "WITH encounters AS (SELECT m.id,m.source,m.created_tick,json_extract(e.payload_json,'$.actor') actor"
+ "WITH encounters AS (SELECT m.id,m.source,m.created_tick,e.id event_id,json_extract(e.payload_json,'$.actor') actor"
  " FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
  " WHERE m.kind='social' AND e.kind=m.kind AND m.active=1 AND m.external=0 AND e.external=0"
  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
@@ -615,7 +616,12 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  " SELECT 1 FROM positions WHERE pos>0"
  " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
  " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
- " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation))goto done;
+ " AND (?4 IS NULL OR (?4 IN ('I could speak with '||actor||'.','I could converse with '||actor||'.')"
+ " AND (instr('. '||trim(?3)||' ','. I see '||actor||'. ')>0 OR instr('. '||trim(?3)||' ','. I see '||actor||' here with me. ')>0)"
+ " AND EXISTS(SELECT 1 FROM main.meta i WHERE i.key='expression:event-intent:'||named.event_id"
+ " AND json_extract(i.value,'$.memory_id')=named.id AND json_extract(i.value,'$.actor')=named.actor"
+ " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply')))"
+ " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_text(q,4,offer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   const char *id=col_text(q,0),*source=col_text(q,1),*actor=col_text(q,2);
@@ -655,7 +661,7 @@ static int co_offer_dream_attention(sqlite3 *db,const char *offer,double *pressu
 static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,const char *type,const char *event,const Bytes *raw,const char *token_path,int tower){
  sqlite3_stmt *q=NULL;sqlite3_str *builder=NULL;Boundary mid={0},after={0};Bytes token={0};
  CoOffer offers[32]={{0}};TxAppraisal experiences[TX_OFFERS]={{0}};const char *experience_keys[TX_OFFERS];HearingTime stamp;void *fp=NULL;
- char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL,*dream_recall_id=NULL,*social_context=NULL,*social_recall_id=NULL,*dream_attention_id=NULL;
+ char *source=NULL,*secret=NULL,*mem=NULL,*observation=NULL,*message=NULL,*query=NULL,*abstract=NULL,*appraisal=NULL,*direct=NULL,*candidate=NULL,*selected=NULL,*audit_json=NULL,*bases=NULL,*finals=NULL,*intention=NULL,*content=NULL,*result=NULL,*history_key=NULL,*development_ids=NULL,*procedure_ids=NULL,*supply_audit=NULL,*prospective_audit=NULL,*fancy_context=NULL,*conclave_context=NULL,*dream_recall_id=NULL,*social_context=NULL,*social_recall_id=NULL,*reply_context=NULL,*reply_recall_id=NULL,*dream_attention_id=NULL;
  double prospective_scores[32]={0};int prospective_added=0,ep_changed=0;
  char source_request[71],request[81],pid[40],tid[41],hash[65],digest[65],check[65],expected[65],abstract_hash[65];
  const char *v;sqlite3_int64 wake,rev,midrev,end;double base,specific,score,dream_attention=0.,best=0.;int n=0,i,winner=-1,ok=0;
@@ -692,7 +698,7 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  if(tower&&!mn_ep_admit_outcome(db,id,wake,&stamp,&ep_changed))goto done;
  sqlite3_str_appendall(builder,observation);
  if(tower){
-  if(!co_situated_social_recall(db,id,observation,wake,&social_context,&social_recall_id))goto done;
+  if(!co_situated_social_recall(db,id,observation,wake,NULL,&social_context,&social_recall_id))goto done;
   if(social_context)sqlite3_str_appendall(builder,social_context);
  }
  for(i=0;i<n;i++){sqlite3_str_appendchar(builder,1,' ');sqlite3_str_appendall(builder,offers[i].text);}
@@ -775,6 +781,22 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
   if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.social_context',json_object('memory_id',?2,'role','attributed_encounter_context','statement_truth_verified',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,audit_json)||!TEXT(2,social_recall_id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(updated=sqlite3_mprintf("%s",v)))goto done;
   sqlite3_finalize(q);q=NULL;sqlite3_free(audit_json);audit_json=updated;
  }
+ /* Generic social recall informs appraisal; it does not identify the
+  * addressee of the actual winning offer. Reuse the authenticated encounter
+  * selector with a strict selected-offer and current-presence constraint. */
+ if(tower&&!strcmp(offers[winner].key,"converse")){
+  int binding=1;
+#ifdef RT_FAULT_TEST
+  const char *lesion=getenv("MINIMUS_TEST_REPLY_BINDING_LESION");
+  binding=!(lesion&&!strcmp(lesion,"1"));
+#endif
+  if(binding&&!co_situated_social_recall(db,id,observation,wake,offers[winner].text,&reply_context,&reply_recall_id))goto done;
+  if(reply_recall_id){
+   char *updated=NULL;
+   if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.reply_context',json_object('memory_id',?2,'role','selected_offer_addressee','statement_truth_verified',json('false')))",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,audit_json)||!TEXT(2,reply_recall_id)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(updated=sqlite3_mprintf("%s",v)))goto done;
+   sqlite3_finalize(q);q=NULL;sqlite3_free(audit_json);audit_json=updated;
+  }
+ }
  if(prospective_audit){
   char *updated=NULL;
   if(sqlite3_prepare_v2(db,"SELECT json_set(?1,'$.prospective_goals',json(?2),'$.tower_appraisals','native_regulation_supply_route_cadence_attested_consequence_procedure_prospective')",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,audit_json)||!TEXT(2,prospective_audit)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(updated=sqlite3_mprintf("%s",v)))goto done;
@@ -802,6 +824,6 @@ static int co_situated(sqlite3 *db,Current *c,const Boundary *b,const char *id,c
  puts(result);ok=1;
  done:sqlite3_finalize(q);co_free_offers(offers);minimus_fp_free(fp);release_boundary(&mid);release_boundary(&after);release_bytes(&token);
  if(builder)sqlite3_free(sqlite3_str_finish(builder));
- sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);sqlite3_free(conclave_context);sqlite3_free(dream_recall_id);sqlite3_free(social_context);sqlite3_free(social_recall_id);sqlite3_free(dream_attention_id);return ok;
+ sqlite3_free(source);sqlite3_free(secret);sqlite3_free(mem);sqlite3_free(observation);sqlite3_free(message);sqlite3_free(query);sqlite3_free(abstract);sqlite3_free(appraisal);sqlite3_free(direct);sqlite3_free(candidate);sqlite3_free(selected);sqlite3_free(audit_json);sqlite3_free(bases);sqlite3_free(finals);sqlite3_free(intention);sqlite3_free(content);sqlite3_free(result);sqlite3_free(history_key);sqlite3_free(development_ids);sqlite3_free(procedure_ids);sqlite3_free(supply_audit);sqlite3_free(prospective_audit);sqlite3_free(fancy_context);sqlite3_free(conclave_context);sqlite3_free(dream_recall_id);sqlite3_free(social_context);sqlite3_free(social_recall_id);sqlite3_free(reply_context);sqlite3_free(reply_recall_id);sqlite3_free(dream_attention_id);return ok;
 }
 #endif

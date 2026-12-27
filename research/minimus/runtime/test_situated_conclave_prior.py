@@ -230,6 +230,7 @@ with sqlite3.connect(":memory:") as db:
         CREATE TABLE memories(id TEXT,source TEXT,created_tick INTEGER,source_event_id TEXT,
             kind TEXT,active INTEGER,external INTEGER,evidence_class TEXT,text TEXT,tags_json TEXT);
         CREATE TEMP TABLE rt10_memory_owned(id TEXT PRIMARY KEY);
+        CREATE TABLE meta(key TEXT PRIMARY KEY,value TEXT);
     """)
     def encounter(mid, actor, tick, scope=social_prefix, tags=()):
         src = scope + mid
@@ -240,7 +241,7 @@ with sqlite3.connect(":memory:") as db:
                    (mid,src,tick,mid,line,json.dumps(tags)))
         db.execute("INSERT INTO rt10_memory_owned VALUES(?)",(mid,))
     def recalls(observation, wake=100):
-        return [row[0] for row in db.execute(social_sql,(social_prefix,wake,observation))]
+        return [row[0] for row in db.execute(social_sql,(social_prefix,wake,observation,None))]
     encounter("ann","Ann",1)
     encounter("anna","Anna",2)
     encounter("annlee","Ann Lee",3)

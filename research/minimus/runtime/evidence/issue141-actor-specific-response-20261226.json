@@ -1,0 +1,727 @@
+{
+  "issue": 141,
+  "date": "2026-12-26",
+  "scope": "controlled signed two-speaker native runtime qualification; not authentic provider speech or general conversation",
+  "baseline_commit": "5f709316be28abb90084cf243558b301dccd6d3d",
+  "tested_parent": "779e0bc46189b763e21364ce325be30f3d03553e",
+  "tested_source_tree": "5394edcf67c2b2a17f0fcdbcd0f517ca9c8483ee",
+  "local_test_commit": "12e1999e89c08dd87fb0652f056f6b9f9f78c6f2",
+  "reference": "5c1e8154e1bdc1fd06fbfefbfa197258c22d69e0",
+  "tower_source": "2e2ffb0658dea77da4b6cece1b783ad236bf30ff",
+  "toolchain": {
+    "gcc": "14.2.0",
+    "sqlite": "3.46.1",
+    "pcre2": "10.46 system comparison",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "node": "24.24.0",
+    "clang_local": false,
+    "embedded_pcre2_local": false,
+    "sqlite_header_source": "f3d536d37825302e31ed0eddd811c689f38f85a3"
+  },
+  "runtime": {
+    "minimus-lifecycle": {
+      "sha256": "4ee30c46051df1c4519342be4f839e63b40401506675f480c252ab060cc134f4",
+      "bytes": 601224
+    },
+    "minimus-lifecycle-fault": {
+      "sha256": "9342d24a9482b94c2b6800847e9e2fc7e8ef1d93cec80b6a6231ccf1a710a518",
+      "bytes": 601256
+    }
+  },
+  "changed_tested_blobs": {
+    ".github/workflows/minimus-native-tower-acquisition.yml": "9f671115281e6d8f7c0a721f32949fd933d094e0",
+    "research/minimus/runtime/certified_reply.h": "ba92eb92cd0866dc0b24f65742498b8b696b3c2e",
+    "research/minimus/runtime/certified_situated.h": "6c2c437f40f24d886492827e82e14fd95c7fff44",
+    "research/minimus/runtime/test_autonomous_tower_life.py": "47c2143951f06fd8304125d6a95d339e397d7e93",
+    "research/minimus/runtime/test_native_tower_acquisition.py": "31dc707b358dd037bffb727a2e937bd1a2d06247",
+    "research/minimus/runtime/test_reply_candidate.py": "f2e09781287fa4e2942d5e4daca7168b851a6e09",
+    "research/minimus/runtime/test_reply_custody.py": "81ef39af488be99c01d8ff68f4ddde74c9152bb2",
+    "research/minimus/runtime/test_situated_conclave_prior.py": "10943875266a7233347bb01ba3ac42bb263dcabf",
+    "research/minimus/runtime/test_situated_social_recall.py": "c291474fe75c138675e4a118250ac84c15146b62",
+    "research/minimus/runtime/test_tower_two_speaker.py": "6bd362b971cb55fe8e059db51f942f301d431164"
+  },
+  "baseline_result": {
+    "expected": "Yes, I am tired.",
+    "actual": "Good day. I am rather tired at present.",
+    "generic_recalled_actor": "Henry Frankenstein",
+    "grounded_reply": false,
+    "fixture_exit": 1,
+    "source_cue_control": "60/61"
+  },
+  "candidate_result": {
+    "scoped_case_count": "14/14",
+    "custody_case_count": "61/61",
+    "social_recall_and_conclave_predicates": "pass",
+    "acquisition_exit": 0,
+    "acquisition_wall_seconds": 32.314,
+    "assembly_exit": 0,
+    "assembly_wall_seconds": 20.623,
+    "log": [
+      {
+        "arm": "intact",
+        "prechoice_sha256": "16dc9a74297de2ebad49de8a1c57708acf38895dcb626bf0e10454bf4c77349e",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0512540041599376
+        },
+        "actual_delivered": "Yes, I am tired.",
+        "reply_binding": true,
+        "rosa_status": "responded",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "sham",
+        "prechoice_sha256": "16dc9a74297de2ebad49de8a1c57708acf38895dcb626bf0e10454bf4c77349e",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0512540041599376
+        },
+        "actual_delivered": "Yes, I am tired.",
+        "reply_binding": true,
+        "rosa_status": "responded",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "lesion",
+        "prechoice_sha256": "16dc9a74297de2ebad49de8a1c57708acf38895dcb626bf0e10454bf4c77349e",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0512540041599376
+        },
+        "actual_delivered": "Good day. I am rather tired at present.",
+        "reply_binding": false,
+        "rosa_status": "unresolved",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "restored",
+        "prechoice_sha256": "16dc9a74297de2ebad49de8a1c57708acf38895dcb626bf0e10454bf4c77349e",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0512540041599376
+        },
+        "actual_delivered": "Yes, I am tired.",
+        "reply_binding": true,
+        "rosa_status": "responded",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "deferred",
+        "prechoice_sha256": "ee3e1eacf475ef6557561d0cf6fef14e38aff03679634eb3664df45391adde32",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0501158095804306
+        },
+        "actual_delivered": "Good day. I am rather tired at present.",
+        "reply_binding": false,
+        "rosa_status": "unresolved",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "unknown",
+        "prechoice_sha256": "7b3c20cd07bd2f2ac41451727b6bf2d5db2fadbfff84dae6b834ba5bcec7677e",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0511112752686527
+        },
+        "actual_delivered": "I heard your question, but I cannot give you a reliable answer.",
+        "reply_binding": true,
+        "rosa_status": "responded",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "arm": "absent-target",
+        "prechoice_sha256": "91d1e8656a1c19a7fd9958971d8c2da10251d68ed5a65c4a8996796859a65d99",
+        "selected": "converse",
+        "scores": {
+          "converse": 0.0511525908047481
+        },
+        "actual_delivered": "Good day. I am rather tired at present.",
+        "reply_binding": false,
+        "rosa_status": "unresolved",
+        "henry_preserved": true,
+        "recurrent_steps": 1,
+        "self_hearing_count": 1,
+        "rollback": true,
+        "cold_ack_replay": true,
+        "generic_recalled_actor": "Henry Frankenstein"
+      },
+      {
+        "experiment": "controlled_signed_two_speaker_native",
+        "grounded_reply_qualified": true,
+        "arms": 7,
+        "sham_restoration_equal": true,
+        "lesion_preserves_selection": true,
+        "authentic_provider_speech": false,
+        "natural_selection": false
+      },
+      {
+        "native_selected_activity": "move_kitchen",
+        "native_intentions_reserved": 1,
+        "verified_native_intentions_closed": 1,
+        "outcome_crash_controls": 3,
+        "host_refusals": 2,
+        "native_motor_scheduler": false
+      },
+      {
+        "native_tower_choices": 1,
+        "feasible_offers": 5,
+        "selected": "move_kitchen",
+        "regulation_comparisons": 5,
+        "choice_crash_controls": 3,
+        "motor_authority": false
+      },
+      {
+        "authentic_tower_acquisitions": 3,
+        "neural_max_abs_error": 1.1920928955078125e-07,
+        "weather_ticks": 3,
+        "crash_controls": 3,
+        "host_refusals": 4,
+        "motor_authority": false
+      }
+    ],
+    "assembly_log": [
+      {
+        "assembly_conclave_read_completions": 0,
+        "assembly_expression_prepared": 0,
+        "assembly_expression_acknowledged": 0
+      },
+      {
+        "assembly_conclave_read_completions": 0,
+        "assembly_expression_prepared": 0,
+        "assembly_expression_acknowledged": 0
+      },
+      {
+        "assembly_conclave_read_completions": 1,
+        "assembly_expression_prepared": 0,
+        "assembly_expression_acknowledged": 0
+      },
+      {
+        "assembly_conclave_read_completions": 1,
+        "assembly_expression_prepared": 0,
+        "assembly_expression_acknowledged": 0
+      },
+      {
+        "assembly_fixture": "staged_physical_visitor_after_native_sleep_and_read",
+        "prior_choices": [
+          "sleep",
+          "move_library",
+          "read"
+        ],
+        "canonical_state_unchanged": true,
+        "physical_history_unchanged": true
+      },
+      {
+        "assembly_conclave_read_completions": 1,
+        "assembly_expression_prepared": 1,
+        "assembly_expression_acknowledged": 1
+      },
+      {
+        "expression_actual_delivery": true,
+        "forged_ack_refused": true,
+        "cold_ack_replay_immutable": true,
+        "owned_self_perception": true
+      },
+      {
+        "assembly_conclave_read_completions": 1,
+        "assembly_expression_prepared": 1,
+        "assembly_expression_acknowledged": 1
+      },
+      {
+        "assembly_conclave_read_completions": 1,
+        "assembly_expression_prepared": 1,
+        "assembly_expression_acknowledged": 1
+      },
+      {
+        "actual_native_policy_appraisal_comparisons": 17,
+        "actual_native_policies": 4,
+        "genuine_terminal_outcomes": 4,
+        "nonzero_developmental_contributions": 1,
+        "nonzero_procedural_contributions": 0,
+        "applied_supply_contributions": 0,
+        "motor_authority": false
+      },
+      {
+        "ten_organ_assembly_exercised": true,
+        "one_cartridge": true,
+        "choices": [
+          "sleep",
+          "move_library",
+          "read",
+          "converse"
+        ],
+        "conclave_reads": 1,
+        "expression_deliveries": 1,
+        "owned_dream_recalls": 1,
+        "history_entries": 67,
+        "neural_steps": 11,
+        "verified_sleep": 1,
+        "native_dreams": 1,
+        "dream_recollections": 1,
+        "hypothetical_events": 1,
+        "native_composition": true,
+        "compact_candidate_only": true,
+        "verified_terminal_outcomes": 4,
+        "no_conversational_prompt": true,
+        "private_situated_thoughts": 4,
+        "private_thoughts_with_source_records": 4,
+        "spontaneous_no_cue_thoughts_measured": false
+      }
+    ],
+    "arm_receipts": {
+      "absent-target": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_2547a628a835786cb5719cf0f4207e32",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_3807ac84c8e68e64730d6c040b42e944",
+            "policy_id": "policy_3807ac84c8e68e64730d6c040b42e944",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_11978bc7dd922ab5709625a40d21efb7",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_2dd1665111f3be9791a7d1efe0172402",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_76498fbc5f27c70e92af02b6bee4411c",
+            "policy_id": "policy_76498fbc5f27c70e92af02b6bee4411c",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_bf4166272d046eb3f7523e0e7e6eda5b",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_e8bc1d10f17bae807c024b8ce1abba34",
+          "content": "Good day. I am rather tired at present.",
+          "content_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_3b184055149592eced124b0480c320c4",
+          "event_id": "evt_191f6a271967f3263cfdd0d2ac5a73e2",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "586ecd2a86e0ff920b630c07cae6aa82c4618317c6706e5dea42fa63b7b882f4",
+        "transcript_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6"
+      },
+      "deferred": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_04a9c581ea30c4d7c261faaecd140319",
+            "actor": "Henry Frankenstein",
+            "tick": 2,
+            "thought_id": "thought_173592956643fda35548312a2dee9b50",
+            "policy_id": "policy_173592956643fda35548312a2dee9b50",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_4ff9747cb032e302a0b2c29d5d04cd18",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_5096afddd00376bc960ece3374d6795e",
+            "actor": "Rosa Brandl",
+            "tick": 1,
+            "thought_id": "thought_d4bf3587368a730215dd534203833c3c",
+            "policy_id": "policy_d4bf3587368a730215dd534203833c3c",
+            "intent": "defer",
+            "status": "unresolved",
+            "memory_id": "mem_a327036c89e49c1418c9cc3c2e531cd1",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ]
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_a9ea329f1e3de7d8cbd97dd44f59d749",
+          "content": "Good day. I am rather tired at present.",
+          "content_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_2b617c2a5fc03ca2eca44457bef346e0",
+          "event_id": "evt_9e9cdbfc4b97e6f26b69d34b7f12e390",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "99a7e667c8a82c630e93b0925606cbbac353b7f9b2c963e9d0808b2dbc137306",
+        "transcript_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6"
+      },
+      "intact": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_276e67dbc23cc8be5334ab1ba5a90963",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "policy_id": "policy_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_7c833ea87f6b8d4150df7782fcd21e3b",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_cbdcff795d81b1659361bfd7501e2aaf",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_6940dfaee860787a0b3344cdf48b9401",
+            "policy_id": "policy_6940dfaee860787a0b3344cdf48b9401",
+            "intent": "consider_reply",
+            "status": "responded",
+            "memory_id": "mem_b2fbd112a917a91df7052dc9269c0095",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ],
+            "reply_delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+            "resolved_tick": 5,
+            "reply_memory_id": "mem_ce2710293e65e9d2a6dd590582b985e3",
+            "reply_event_id": "evt_3e5495dacae4b8c29042d99777da456d"
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+          "content": "Yes, I am tired.",
+          "content_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_ce2710293e65e9d2a6dd590582b985e3",
+          "event_id": "evt_3e5495dacae4b8c29042d99777da456d",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "2dd71e4940b453ce3755b97e739f547f2850b9cf1cdec0b7d8e34b2b4cba6f36",
+        "transcript_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50"
+      },
+      "lesion": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_276e67dbc23cc8be5334ab1ba5a90963",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "policy_id": "policy_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_7c833ea87f6b8d4150df7782fcd21e3b",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_cbdcff795d81b1659361bfd7501e2aaf",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_6940dfaee860787a0b3344cdf48b9401",
+            "policy_id": "policy_6940dfaee860787a0b3344cdf48b9401",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_b2fbd112a917a91df7052dc9269c0095",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ]
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+          "content": "Good day. I am rather tired at present.",
+          "content_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_0db851154f413bfa464923f2f1daa671",
+          "event_id": "evt_45a150dc15d4216b64d092f396caaf74",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "c3103cb39f0779797df1184d7346c82607d3ce62f6b7bb623ae0ab5f520fe4ea",
+        "transcript_sha256": "b14a74a60e586020e8da9313868239e8ffd6ae2dad9b803fe5dce6d4eb773cd6"
+      },
+      "restored": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_276e67dbc23cc8be5334ab1ba5a90963",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "policy_id": "policy_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_7c833ea87f6b8d4150df7782fcd21e3b",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_cbdcff795d81b1659361bfd7501e2aaf",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_6940dfaee860787a0b3344cdf48b9401",
+            "policy_id": "policy_6940dfaee860787a0b3344cdf48b9401",
+            "intent": "consider_reply",
+            "status": "responded",
+            "memory_id": "mem_b2fbd112a917a91df7052dc9269c0095",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ],
+            "reply_delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+            "resolved_tick": 5,
+            "reply_memory_id": "mem_4ed3d788baa74bdee3f6d0f51e5d1ab3",
+            "reply_event_id": "evt_5b27e1355c16f31a6fd176c3538ed45c"
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+          "content": "Yes, I am tired.",
+          "content_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_4ed3d788baa74bdee3f6d0f51e5d1ab3",
+          "event_id": "evt_5b27e1355c16f31a6fd176c3538ed45c",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "7a2ce1bf6f83cd9d5ef4e09af3fc7aacb81dc535c250b21a622dedfa208b4f7c",
+        "transcript_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50"
+      },
+      "sham": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_276e67dbc23cc8be5334ab1ba5a90963",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "policy_id": "policy_6c6f1cc3703dc00cdd9c55e6865e0fb3",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_7c833ea87f6b8d4150df7782fcd21e3b",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_cbdcff795d81b1659361bfd7501e2aaf",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_6940dfaee860787a0b3344cdf48b9401",
+            "policy_id": "policy_6940dfaee860787a0b3344cdf48b9401",
+            "intent": "consider_reply",
+            "status": "responded",
+            "memory_id": "mem_b2fbd112a917a91df7052dc9269c0095",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ],
+            "reply_delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+            "resolved_tick": 5,
+            "reply_memory_id": "mem_84b7247e2553dfd5bd6ee97b9b22e237",
+            "reply_event_id": "evt_4079a81195267481c1a45358315bdb17"
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_ede9059360b29ec06facbcd122d92703",
+          "content": "Yes, I am tired.",
+          "content_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_84b7247e2553dfd5bd6ee97b9b22e237",
+          "event_id": "evt_4079a81195267481c1a45358315bdb17",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "66084cc113a1f282e5f3351ea529ed3d1314413ccde1188dbdbc60a3a3d0ae8d",
+        "transcript_sha256": "2594e009c90f86eaabe7afe02402af18c4d8ca35615d27deb5da25be4babce50"
+      },
+      "unknown": {
+        "incoming_intents": [
+          {
+            "event_id": "evt_b5f4dbf18a0b49b029fec57235661225",
+            "actor": "Henry Frankenstein",
+            "tick": 1,
+            "thought_id": "thought_5b8edd622ef28f7eb3f56951597543cd",
+            "policy_id": "policy_5b8edd622ef28f7eb3f56951597543cd",
+            "intent": "consider_reply",
+            "status": "unresolved",
+            "memory_id": "mem_06cbb5f62e4f8382ba37efba24be86a7",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L1-10fe93bc78c8d7b2458ec2b78f747d9c",
+            "content_sha256": "f1d45c1649dfa04bf7b2d209a35bbb75f48eb0494bfd76b7f09d9e593a691a11",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 51,
+                "flags": 1
+              }
+            ]
+          },
+          {
+            "event_id": "evt_bbde9069422e6b076adbe6b199996e2e",
+            "actor": "Rosa Brandl",
+            "tick": 2,
+            "thought_id": "thought_11e7286fde41c94b04bb94dda18ce626",
+            "policy_id": "policy_11e7286fde41c94b04bb94dda18ce626",
+            "intent": "consider_reply",
+            "status": "responded",
+            "memory_id": "mem_b70ddae6591dbe385ed1d181966d5cfe",
+            "source": "virtual-world:small-tower:minimus-tower-native:observation:L2-4f96af8f1a030916e2152368644c573b",
+            "content_sha256": "6f1c79a24b0471cc197154ec421bc98a7aa16305a9cf82f7e889ca0b02f554b2",
+            "question_spans": [
+              {
+                "offset": 0,
+                "length": 38,
+                "flags": 1
+              }
+            ],
+            "reply_delivery_key": "tower-conversation:policy_9df37362ef90c6093584467d116dca5c",
+            "resolved_tick": 5,
+            "reply_memory_id": "mem_6860ed6ad057e54e38024da3521f0627",
+            "reply_event_id": "evt_5b0ce4924c82e12cc3133ad7cf7a7a72"
+          }
+        ],
+        "emission": {
+          "delivery_key": "tower-conversation:policy_9df37362ef90c6093584467d116dca5c",
+          "content": "I heard your question, but I cannot give you a reliable answer.",
+          "content_sha256": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2",
+          "state": "acknowledged",
+          "sink_id": "local-written-transcript"
+        },
+        "self_hearing": {
+          "memory_id": "mem_6860ed6ad057e54e38024da3521f0627",
+          "event_id": "evt_5b0ce4924c82e12cc3133ad7cf7a7a72",
+          "kind": "confirmed_written_utterance",
+          "external": 0
+        },
+        "final_db_sha256": "50a4bc10e45775d2989a3abe7a6a8327f6c541d35987f329873a3db1d01dcf44",
+        "transcript_sha256": "39715967f2f568cc5811301251c4d4c8a37dad19fdd0581d67d23786865cddc2"
+      }
+    }
+  },
+  "limitations": [
+    "Controlled signed actor speech and scene; sole offered conversation; no claim of original-provider speech or natural action selection.",
+    "Local C99 GCC system-PCRE2 comparison only; embedded matcher and Clang matrix wired in CI, not run locally.",
+    "Sham/restoration equality is on exact matched prechoice hash, selected scores, recorded behavioral results and custody counts; generated IDs and timestamps need not be identical.",
+    "One response seam and staged ten-organ participation; no complete BQ-03, blinded human assessment, original release qualification or ANIMUS-BR parity."
+  ]
+}

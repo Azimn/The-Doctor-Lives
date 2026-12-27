@@ -30,9 +30,11 @@ def run(a):
     pack=a.out/'start.minp';pack.write_bytes(envelope(ref.neural,ref.neural_path.read_bytes(),ACTIONS))
     native=a.out/'native.sqlite3'
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-    def call(*args,exe=None,code=0,fault=None,binary=False):
+    def call(*args,exe=None,code=0,fault=None,binary=False,reply_lesion=False):
         env=dict(os.environ,PATH='/nonexistent')
         env.pop('MINIMUS_TEST_WEATHER_PAIR',None)
+        env.pop('MINIMUS_TEST_REPLY_BINDING_LESION',None)
+        if reply_lesion:env['MINIMUS_TEST_REPLY_BINDING_LESION']='1'
         if fault:env['MINIMUS_RT_FAULT']=fault
         p=subprocess.run([str(exe or a.exe),*map(str,args)],env=env,capture_output=True,timeout=60)
         assert p.returncode==code,(args,p.returncode,p.stderr.decode(errors='replace'))
@@ -41,7 +43,7 @@ def run(a):
     call('init-certified-quiet',native,source,pack,sha(pack),call('certified-quiet-source-digest',source)['custody_sha256'])
     initial=a.out/'initial.sqlite3';shutil.copyfile(native,initial)
     from test_tower_two_speaker import exercise as exercise_two_speaker
-    exercise_two_speaker(initial,a.out/'two-speaker',epoch,call,table,KEY)
+    exercise_two_speaker(initial,a.out/'two-speaker',epoch,call,table,KEY,a.fault)
     donor=load_reviewed_weather(a.root/'doctor_lives/data/affectus_donor')
     weather=donor.Affectus(donor.AffectusConfig(seed=1842))
     node_script="""const {TowerReadProvider}=require(process.argv[1]+'/tower_read_provider.js');

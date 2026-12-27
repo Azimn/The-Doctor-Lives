@@ -92,6 +92,7 @@ int main(int argc,char **argv){
 #ifdef CANDIDATE
  grounded_case("known current fatigue",NULL,1);
  grounded_case("fatigue boundary 1","UPDATE memories SET text='I am in my laboratory. I feel worn out. I see Rosa.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out. I see Rosa.') WHERE id='eo'",1);
+ grounded_case("pinned provider severe fatigue","UPDATE memories SET text='I am in my laboratory. I feel worn out and find it hard to concentrate.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out and find it hard to concentrate.') WHERE id='eo'",1);
  grounded_case("fatigue boundary 2","UPDATE memories SET text='Rosa said: I feel worn out.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I feel worn out.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 3","UPDATE memories SET text='I feel worn out only in my dreams.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out only in my dreams.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 4","UPDATE memories SET text='I recall the phrase I am getting tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I recall the phrase I am getting tired.') WHERE id='eo'",0);
