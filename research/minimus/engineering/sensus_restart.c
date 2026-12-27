@@ -195,7 +195,8 @@ int main(int argc,char **argv){
     int rebuild=!strcmp(argv[1],"sensus_receipt_rebuild");
     int batch=!strcmp(argv[1],"sensus_recovery_batch");
     int cursor=!strcmp(argv[1],"sensus_recovery_cursor");
-    if(cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
+    int cp=!strncmp(argv[1],"cp_",3);
+    if(cp || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -206,6 +207,55 @@ int main(int argc,char **argv){
             "SELECT id,pos,f FROM main.interned WHERE t=?1 ORDER BY id,pos",
             "SELECT id,a,v,seen,c,pos FROM main.acquired WHERE t=?1 ORDER BY id,pos",
             rows,3,names,sizeof names,features,9,observations,4};
+        if(cp && strcmp(argv[1],"cp_seed")){
+            const sqlite3_int64 ticks[]={10,20};
+            const char *sql="SELECT t FROM main.headers WHERE t<=?1 ORDER BY t";
+            MnSensusCheckpointFrame frames[2];
+            MnSensusReceipts readers[2];
+            MnSensusInput saved[2][3];
+            char ids[2][6];
+            uint32_t keys[2][9];
+            M3Observation obs[2][4];
+            for(int k=0;k<2;k++){
+                readers[k]=(MnSensusReceipts){
+                    "SELECT t,n,active FROM main.cp_headers WHERE requested=?1",
+                    "SELECT id,nf,no,eligible FROM main.cp_manifest WHERE t=?1 ORDER BY id",
+                    "SELECT id,pos,f FROM main.cp_interned WHERE t=?1 ORDER BY id,pos",
+                    "SELECT id,a,v,seen,c,pos FROM main.cp_acquired WHERE t=?1 ORDER BY id,pos",
+                    saved[k],3,ids[k],6,keys[k],9,obs[k],4};
+            }
+            expect(db,10,cue,0,0);
+            if(!strcmp(argv[1],"cp_controls")){
+                const char *faults[]={
+                    "DELETE FROM cp_headers WHERE requested=20",
+                    "UPDATE cp_headers SET t=10 WHERE requested=20",
+                    "UPDATE cp_acquired SET v=12 WHERE t=20 AND id='a'",
+                    "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=20 "
+                    "BEGIN DELETE FROM cp_headers WHERE requested=10; END"};
+                for(int k=0;k<4;k++){
+                    CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));
+                    CHECK(mn_ss_sql(db,faults[k]));
+                    int before=sqlite3_total_changes(db);
+                    CHECK(!mn_sensus_recover_persisted(db,sql,ticks,2,&src,readers,frames,2));
+                    CHECK(k==3 ? sqlite3_total_changes(db)>before : sqlite3_total_changes(db)==before);
+                    expect(db,20,cue,-3,99);
+                    CHECK(mn_ss_sql(db,"ROLLBACK"));
+                }
+                puts("{\"preflight_refusals\":3,\"late_revocation_rollback\":true}");
+            }else{
+                int verify=!strcmp(argv[1],"cp_verify");
+                CHECK(verify || !strcmp(argv[1],"cp_restore"));
+                if(!verify)expect(db,20,cue,-3,99);
+                int before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_persisted(db,sql,ticks,2,&src,readers,frames,2));
+                int writes=sqlite3_total_changes(db)-before;
+                CHECK(verify ? writes==0 : writes>0);
+                expect(db,20,cue,-4,2);
+                printf("{\"%s\":%d}\n",verify?"replay_writes":"restore_writes",writes);
+            }
+            CHECK(!sqlite3_close(db));
+            return 0;
+        }
         CHECK(mn_ss_sql(db,"CREATE TABLE headers(requested,t,n,active);"
             "INSERT INTO headers VALUES(10,10,1,1),(20,20,3,1);"
             "CREATE TABLE manifest(t,id,nf,no,eligible);"
@@ -218,6 +268,14 @@ int main(int argc,char **argv){
             "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
             "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
         CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
+        if(cp){
+            CHECK(mn_ss_sql(db,"BEGIN; CREATE TABLE cp_headers AS SELECT * FROM headers;"
+                "CREATE TABLE cp_manifest AS SELECT * FROM manifest;"
+                "CREATE TABLE cp_interned AS SELECT * FROM interned;"
+                "CREATE TABLE cp_acquired AS SELECT * FROM acquired; COMMIT"));
+            CHECK(!sqlite3_close(db));
+            return 0;
+        }
         if(cursor){
             sqlite3_int64 buf[3];
             const char *sql="SELECT t FROM main.authorized WHERE t<=?1 ORDER BY t";

@@ -22,7 +22,7 @@ Work in passes A then B then C, numerical order within each pass. Attempt the ea
 
 ## 03 Sensus
 
-- [ ] 03A Reload independently persisted host checkpoints in a fresh process. Reject missing, stale and altered records.
+- [x] 03A Reload independently persisted host checkpoints in a fresh process. Reject missing, stale and altered records.
 - [ ] 03B Connect authenticated observation binding, conflict and uncertainty to actual recall.
 - [ ] 03C Exercise Unicode, capacity, interrupted rebuild and zero-write replay against uninterrupted control.
 
@@ -81,3 +81,7 @@ Work in passes A then B then C, numerical order within each pass. Attempt the ea
 Append concise records by task ID with relative links. No completion credited at queue creation.
 
 01A | [GCC results and source hashes](results/fancy_replay.json). Base 3ee9e786a0149cab85461b7256513f582931afc6. Existing PH-N02 generator and RNG header matched [the pinned donor](https://github.com/Azimn/The-Doctor-Lives/tree/ffe438efff8ef37a358216aa54611c67d5e327b7/research/minimus/phantasmagorium) byte for byte. Added its optional selector and control unchanged, merging only fancy_replay dispatch into the main runner. Both trees exited 0 with identical JSON from `CC=gcc python3 research/minimus/engineering/run.py fancy_replay`. Across 256 synthetic seeds the first four slots had 231 baseline and 579 tagged hits. Zero tags preserved order. Pool membership, correspondence positions and RNG continuation passed. Additional strict GCC C99 builds with -pedantic-errors compared binary traces of each 257-ID pool followed by the post-draw PhRng per mode per seed. Both SHA256 values were 1bd945eb8c7a1e00b89903745d2b39bb5aad7901136843cbd2e4f71586f44493 on this host. Clang unavailable locally, remains required at G1. Recorded waking data and retention remain open under 01B/C. Next 02A.
+
+02A remains open. The m2/test_ipn01_guards.py host test needs the original doctor_lives package and frozen state/brain.sqlite3. Locate and verify the source kit and founder before tracing authorization. The native append participant alone cannot prove admission.
+
+03A | [Checkpoint restart results](results/sensus_checkpoint_restart.json). Base 5151e8d202458c83e971a00cfc0354851f6c309e. Run `CC=gcc python3 research/minimus/engineering/run.py sensus_checkpoint_restart`. GCC 14.2 C99, four separate processes for seed, controls, restore and replay. The new loader uses the identity and content checks from pinned donor ffe438efff8ef37a358216aa54611c67d5e327b7 in one savepoint and revalidates persisted records before release. Missing header, stale tick and changed value each refused before writes. Trigger revocation of an earlier checkpoint rolled back recovery. Restoring tick 20 made 17 row changes, replay made zero and retained conflict status 2. All 20 prior restart cases passed. Isolated SQLite fixture uses separate checkpoint tables copied at seed time in one store. Authentic host provenance and Clang remain unverified. Next feasible 04A while 02A prerequisites are unresolved.

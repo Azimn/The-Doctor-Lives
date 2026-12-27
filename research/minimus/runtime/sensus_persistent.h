@@ -424,11 +424,12 @@ static inline int mn_sensus_recover_batch(sqlite3 *db,const sqlite3_int64 *ticks
 /* Trusted host SELECT returns authorized ticks through ?1 in chronological
  * order. Count and endpoints come independently from the host checkpoint.
  * Scratch is private to this call and must not alias receipt buffers. */
-static inline int mn_sensus_recover_cursor(sqlite3 *db,const char *sql,
+static inline int mn_ss_cursor_impl(sqlite3 *db,const char *sql,
     sqlite3_int64 first,sqlite3_int64 last,size_t expected,
-    sqlite3_int64 *ticks,size_t capacity,MnSensusReceipts *src){
-    if(!db || !sql || !src || !ticks || !expected || expected>capacity ||
+    sqlite3_int64 *ticks,size_t capacity,const sqlite3_int64 *checkpoint,MnSensusReceipts *src){
+    if(!db || !sql || !src || (!ticks && !checkpoint) || !expected || expected>capacity ||
        first<1 || last<first || !mn_ss_isolated(db))return 0;
+    const sqlite3_int64 *sequence=checkpoint ? checkpoint : ticks;
     int standalone=sqlite3_get_autocommit(db);
     if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
     int ok=1;
@@ -441,12 +442,93 @@ static inline int mn_sensus_recover_cursor(sqlite3 *db,const char *sql,
             ok=sqlite3_step(q)==SQLITE_ROW && sqlite3_column_type(q,0)==SQLITE_INTEGER;
             if(!ok)break;
             sqlite3_int64 t=sqlite3_column_int64(q,0);
-            ok=(i ? t>ticks[i-1] : t==first) && (!pass || ticks[i]==t);
-            if(!pass)ticks[i]=t;
+            ok=(i ? t>sequence[i-1] : t==first) && ((!checkpoint && !pass) || sequence[i]==t);
+            if(!checkpoint && !pass)ticks[i]=t;
         }
-        ok=ok && ticks[expected-1]==last && sqlite3_step(q)==SQLITE_DONE;
+        ok=ok && sequence[expected-1]==last && sqlite3_step(q)==SQLITE_DONE;
         if(sqlite3_finalize(q))ok=0;
-        if(ok && !pass)ok=mn_sensus_recover_batch(db,ticks,expected,src);
+        if(ok && !pass)ok=mn_sensus_recover_batch(db,sequence,expected,src);
+    }
+    return mn_ss_end(db,standalone,ok);
+}
+
+static inline int mn_sensus_recover_cursor(sqlite3 *db,const char *sql,
+    sqlite3_int64 first,sqlite3_int64 last,size_t expected,
+    sqlite3_int64 *ticks,size_t capacity,MnSensusReceipts *src){
+    return mn_ss_cursor_impl(db,sql,first,last,expected,ticks,capacity,NULL,src);
+}
+
+/* Host owns an independent immutable checkpoint for both passes.
+ * Compare every row before recovery and again before releasing the savepoint. */
+static inline int mn_sensus_recover_identity(sqlite3 *db,const char *sql,
+    const sqlite3_int64 *checkpoint,size_t count,MnSensusReceipts *src){
+    if(!checkpoint || !count)return 0;
+    return mn_ss_cursor_impl(db,sql,checkpoint[0],checkpoint[count-1],count,
+                             NULL,count,checkpoint,src);
+}
+
+/* Independent host frames must remain immutable and separate from receipt
+ * scratch until release. The host authenticates their provenance. */
+typedef struct {
+    sqlite3_int64 tick;
+    const MnSensusInput *rows;
+    size_t count;
+} MnSensusCheckpointFrame;
+
+static inline int mn_sensus_recover_content(sqlite3 *db,const char *sql,
+    const sqlite3_int64 *ticks,size_t count,MnSensusReceipts *src,
+    const MnSensusCheckpointFrame *frames){
+    if(!db || !sql || !ticks || !count || !src || !frames || !mn_ss_isolated(db))return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=1;
+    for(size_t k=0;ok && k<count;k++){
+        const MnSensusInput *in=NULL;
+        size_t n=0;
+        ok=frames[k].tick==ticks[k] && frames[k].rows &&
+           mn_sensus_frame_receipts(db,ticks[k],src,&in,&n) && n==frames[k].count;
+        for(size_t i=0;ok && i<n;i++){
+            const MnSensusInput *ref=frames[k].rows+i;
+            M3FeatureSet f=in[i].row.features;
+            ok=ref->row.object_id && !strcmp(ref->row.object_id,in[i].row.object_id) &&
+               ref->row.eligible==in[i].row.eligible && ref->row.features.ids &&
+               ref->row.features.count==f.count &&
+               !memcmp(f.ids,ref->row.features.ids,f.count*sizeof *f.ids) &&
+               ref->items && ref->count==in[i].count;
+            for(size_t j=0;ok && j<ref->count;j++){
+                const M3Observation *a=ref->items+j,*b=in[i].items+j;
+                ok=a->attribute==b->attribute && a->value==b->value &&
+                   a->observed==b->observed && a->confidence==b->confidence;
+            }
+        }
+    }
+    if(ok)ok=mn_sensus_recover_identity(db,sql,ticks,count,src);
+    /* A trigger may change a later receipt before it is materialized. */
+    for(size_t k=0;ok && k<count;k++)
+        ok=mn_ss_matches(db,ticks[k],frames[k].rows,frames[k].count);
+    return mn_ss_end(db,standalone,ok);
+}
+
+/* Load independent host projections in the same snapshot as recovery.
+ * Each checkpoint reader needs separate scratch, disjoint from src. */
+static inline int mn_sensus_recover_persisted(sqlite3 *db,const char *sql,
+    const sqlite3_int64 *ticks,size_t count,MnSensusReceipts *src,
+    MnSensusReceipts *readers,MnSensusCheckpointFrame *frames,size_t capacity){
+    if(!db || !sql || !ticks || !count || count>capacity || !src ||
+       !readers || !frames || !mn_ss_isolated(db))return 0;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return 0;
+    int ok=1;
+    for(size_t i=0;ok && i<count;i++){
+        frames[i].tick=ticks[i];
+        ok=mn_sensus_frame_receipts(db,ticks[i],readers+i,&frames[i].rows,&frames[i].count);
+    }
+    if(ok)ok=mn_sensus_recover_content(db,sql,ticks,count,src,frames);
+    for(size_t i=0;ok && i<count;i++){
+        const MnSensusInput *in=NULL;
+        size_t n=0;
+        ok=mn_sensus_frame_receipts(db,ticks[i],readers+i,&in,&n) &&
+           mn_ss_matches(db,ticks[i],in,n);
     }
     return mn_ss_end(db,standalone,ok);
 }

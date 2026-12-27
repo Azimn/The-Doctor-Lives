@@ -1,0 +1,19 @@
+{
+  "case": "sensus_checkpoint_restart",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "late_revocation_rollback": true,
+    "preflight_refusals": 3,
+    "replay_writes": 0,
+    "restore_writes": 17
+  },
+  "scope": "isolated native controls only",
+  "sources": {
+    "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+    "engineering/sensus_restart.c": "aad682f80000fa747612e7f1a92fd33d4f4ef28859b4790bc0a64fbd45f8c55a",
+    "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+    "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+    "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+    "runtime/sensus_persistent.h": "a3603b3969217ecf4b56bb82e57399d513e2e4ce0b78b83909b1973ee7af226a"
+  }
+}
