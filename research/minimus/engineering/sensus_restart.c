@@ -192,7 +192,8 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
-    if(!strcmp(argv[1],"sensus_frame_receipts")){
+    int rebuild=!strcmp(argv[1],"sensus_receipt_rebuild");
+    if(rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -215,6 +216,37 @@ int main(int argc,char **argv){
             "(10,'b',1,7,1,1,0),(20,'a',1,7,1,1,0),(20,'b',1,7,1,1,0),"
             "(20,'b',1,8,1,0.9,1),(20,'c',1,9,1,1,0)"));
         CHECK(mn_sensus_publish_bound(db,10,mn_sensus_frame_receipts,&src));
+        if(rebuild){
+            CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+            const char *faults[]={
+                "UPDATE headers SET active=0 WHERE requested=20",
+                "UPDATE headers SET t=10 WHERE requested=20",
+                "INSERT INTO mn_ss_features VALUES(20,'a',0,1)"
+            };
+            for(size_t i=0;i<3;i++){
+                CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[i]));
+                int before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_receipts(db,20,&src)==MN_SS_REFUSED);
+                CHECK(sqlite3_total_changes(db)==before);
+                CHECK(mn_ss_sql(db,"ROLLBACK"));
+            }
+            CHECK(mn_sensus_recover_receipts(db,20,&src)==MN_SS_REBUILT);
+            CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+            int before=sqlite3_total_changes(db);
+            CHECK(mn_sensus_recover_receipts(db,20,&src)==MN_SS_VERIFIED);
+            CHECK(sqlite3_total_changes(db)==before);
+            CHECK(mn_ss_sql(db,"BEGIN; UPDATE mn_ss_obs SET v=7 WHERE t=20 AND pos=1"));
+            CHECK(sqlite3_changes(db)==1);
+            before=sqlite3_total_changes(db);
+            CHECK(mn_sensus_recover_receipts(db,20,&src)==MN_SS_REFUSED);
+            CHECK(sqlite3_total_changes(db)==before && mn_ss_sql(db,"ROLLBACK"));
+            int conflict=99;
+            CHECK(mn_sensus_recall_bound(db,20,cue,.75,.1,.75,&conflict,mn_sensus_frame_receipts,&src)==-4 && conflict==2);
+            expect(db,10,cue,0,0);
+            CHECK(!sqlite3_close(db));
+            puts("{\"rebuilt\":1,\"verified_without_writes\":1,\"refused_without_writes\":4,\"earlier_match\":0,\"reopened_conflict\":2}");
+            return 0;
+        }
         src.row_capacity=2;
         CHECK(!mn_sensus_publish_bound(db,20,mn_sensus_frame_receipts,&src));
         src.row_capacity=3;

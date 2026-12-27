@@ -369,6 +369,37 @@ static inline int mn_sensus_publish_bound(sqlite3 *db,sqlite3_int64 tick,
     return mn_ss_end(db,standalone,ok);
 }
 
+enum { MN_SS_REFUSED=0, MN_SS_REBUILT=1, MN_SS_VERIFIED=2 };
+
+/* Explicit restart recovery. Only append missing ticks in clock order.
+ * Any surviving row requires a complete match. Never patch a partial frame. */
+static inline int mn_sensus_recover_receipts(sqlite3 *db,sqlite3_int64 tick,
+                                            MnSensusReceipts *src){
+    if(!db || tick<1 || !src || !mn_ss_isolated(db))return MN_SS_REFUSED;
+    int standalone=sqlite3_get_autocommit(db);
+    if(!mn_ss_sql(db,"SAVEPOINT mn_sensus_frame"))return MN_SS_REFUSED;
+    sqlite3_stmt *q=NULL;
+    int result=MN_SS_REFUSED;
+    int rc=sqlite3_prepare_v2(db,
+        "SELECT 1 FROM main.mn_ss_frames WHERE t=?1 UNION ALL "
+        "SELECT 1 FROM main.mn_ss_objects WHERE t=?1 UNION ALL "
+        "SELECT 1 FROM main.mn_ss_features WHERE t=?1 UNION ALL "
+        "SELECT 1 FROM main.mn_ss_obs WHERE t=?1 LIMIT 1",-1,&q,NULL);
+    if(rc==SQLITE_OK && !sqlite3_bind_int64(q,1,tick))rc=sqlite3_step(q);
+    if(sqlite3_finalize(q)==SQLITE_OK){
+        if(rc==SQLITE_DONE){
+            if(mn_sensus_publish_bound(db,tick,mn_sensus_frame_receipts,src))
+                result=MN_SS_REBUILT;
+        }else if(rc==SQLITE_ROW){
+            const MnSensusInput *in=NULL;
+            size_t n=0;
+            if(mn_sensus_frame_receipts(db,tick,src,&in,&n) && mn_ss_matches(db,tick,in,n))
+                result=MN_SS_VERIFIED;
+        }
+    }
+    return mn_ss_end(db,standalone,result!=MN_SS_REFUSED)?result:MN_SS_REFUSED;
+}
+
 static inline int mn_sensus_recall_bound(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet cue,
     double threshold,double margin,double confidence,int *conflict,
     MnSensusSource source,void *context){
