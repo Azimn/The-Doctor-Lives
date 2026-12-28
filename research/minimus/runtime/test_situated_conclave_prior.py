@@ -111,6 +111,21 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == [("possible old", "question old", 1)]
     db.execute("INSERT INTO conclave_support VALUES('old','oppose','against','world_verified','','')")
     assert choose() == [("possible old", "question old", 3)]
+    # SQLite TEXT affinity can make a numeric payload equal a quoted observation.
+    intact = choose()
+    for mid, mask in (("now", None), ("old", None), ("support", 2), ("oppose", 1)):
+        db.execute("SAVEPOINT typed_event")
+        db.execute("UPDATE memories SET text='123' WHERE id=?", (mid,))
+        db.execute("UPDATE events SET payload_json=? WHERE id=?", (json.dumps({"text": "123"}), mid))
+        assert choose() == intact
+        db.execute("UPDATE events SET payload_json=? WHERE id=?", (json.dumps({"text": 123}), mid))
+        expected = [] if mask is None else [("possible old", "question old", mask)]
+        actual = choose()
+        assert actual == expected, (mid, actual, expected)
+        db.execute("ROLLBACK TO typed_event")
+        db.execute("RELEASE typed_event")
+        assert choose() == intact
+    print("Conclave typed events: current, prior, support and opposition controls passed")
     db.execute("DELETE FROM rt10_memory_owned WHERE id='support'")
     assert choose() == [("possible old", "question old", 2)]
     db.execute("UPDATE conclave_support SET source_kind='dreamed' WHERE evidence_ref='oppose'")

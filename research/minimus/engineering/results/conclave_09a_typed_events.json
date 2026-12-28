@@ -1,0 +1,17 @@
+{
+  "base": "d61fc61b927d53d5f5fe45e2c9b726b8f1d612e0",
+  "command": "cd research/minimus/runtime && python3 test_situated_conclave_prior.py",
+  "scope": "Native selection SQL extracted from C with synthetic SQLite rows. Separate GCC lifecycle smoke test using cached supporting checkout.",
+  "before": {
+    "exit": 1,
+    "failure": "AssertionError: ('now', [('possible old', 'question old', 3)], [])"
+  },
+  "after": [
+    "Substituted events and stale wake rejected, original restored",
+    "Conclave typed events: current, prior, support and opposition controls passed",
+    "Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed",
+    "Situated actor recall: later exact mention, boundaries, chronology, provenance and receipt-candidate coverage passed"
+  ],
+  "gcc": "171 native checks passed",
+  "exit": 0
+}
