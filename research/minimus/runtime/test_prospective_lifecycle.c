@@ -306,7 +306,26 @@ int main(int argc,char **argv){
  assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);
  sql(db,"BEGIN IMMEDIATE");
  {
+  const char *changes[]={
+   "DELETE FROM events WHERE id='finish'",
+   "UPDATE events SET source='foreign' WHERE id='finish'",
+   "UPDATE events SET external=1 WHERE id='finish'",
+   "UPDATE events SET tick=101 WHERE id='finish'",
+   "UPDATE events SET kind='reported' WHERE id='finish'",
+   "UPDATE events SET evidence_class='reported' WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text','other') WHERE id='finish'"};
+  size_t i;
   int skew;
+  for(i=0;i<sizeof changes/sizeof changes[0];i++){
+   int writes;
+   sql(db,"SAVEPOINT replay_event");
+   sql(db,changes[i]);
+   assert(sqlite3_changes(db)==1);
+   writes=sqlite3_total_changes(db);
+   check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==-1,changes[i]);
+   check(sqlite3_total_changes(db)==writes,"invalid cold replay performs no writes");
+   sql(db,"ROLLBACK TO replay_event; RELEASE replay_event");
+  }
   for(skew=-1;skew<=1;skew+=2){
    sql(db,"SAVEPOINT replay_clock");
    sql(db,skew<0?"UPDATE commitments SET updated_tick=99 WHERE id='telos_tower_task'":
