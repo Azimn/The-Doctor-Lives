@@ -76,7 +76,22 @@ class TraceTest(unittest.TestCase):
                         second.write_bytes(right)
                     self.assertEqual(audit(root), report)
             flag = "$.mnemosyne_p4.episode_time.allow_generalization"
+            # An unrelated policy row may legitimately have no thought.
+            db = sqlite3.connect(path)
+            db.execute("INSERT INTO policy_decisions VALUES(10,10,'[]','{}')")
+            db.commit()
+            db.close()
+            control = audit(root)
+            for arm in report:
+                self.assertEqual(control[arm]["roots"], report[arm]["roots"])
+            report = control
             for mutation, reason in [
+                ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
+                    '"mnemosyne_p6":', '"mnemosyne_p6":null,"mnemosyne_p6":') WHERE id=5""",
+                 "duplicate field mnemosyne_p6"),
+                ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
+                    '"mnemosyne_p6":', '"mnemosyne_p6":0,"mnemosyne_p6":') WHERE id=2""",
+                 "duplicate field mnemosyne_p6"),
                 ("DELETE FROM thoughts WHERE generated_by='neural_policy:5'", "missing decision thought"),
                 ("INSERT INTO memories SELECT * FROM memories WHERE id='a'", "duplicate acquisition"),
                 ("INSERT INTO meta VALUES('ipseity:tower-history:acquisition:a')", "duplicate acquisition"),

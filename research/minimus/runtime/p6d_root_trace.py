@@ -24,7 +24,6 @@ def trace(path, arm=None):
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
              FROM policy_decisions p LEFT JOIN thoughts w ON w.generated_by='neural_policy:'||p.id
-             WHERE json_type(p.state_pressure_json,'$.mnemosyne_p6')='object'
              ORDER BY p.tick,p.id""").fetchall()
         roots = {}
         for key, created, source in db.execute("""SELECT m.id,m.created_tick,m.source
@@ -36,12 +35,15 @@ def trace(path, arm=None):
             if type(created) is not int or created < 0:
                 raise ValueError("invalid acquisition tick")
             roots[key] = (created, source)
-    if not records:
-        raise ValueError("no P6 records")
     result = {}
     pending = {}
     decisions = set()
     for decision, tick, ids, raw, thought in records:
+        # SQLite json_type sees only the first duplicate. Validate before
+        # filtering so a leading null cannot hide an omission or inclusion.
+        pressure = json.loads(raw, object_pairs_hook=unique_fields)
+        if not isinstance(pressure, dict) or not isinstance(pressure.get("mnemosyne_p6"), dict):
+            continue
         if thought is None:
             raise ValueError("missing decision thought")
         if decision in decisions:
@@ -50,7 +52,7 @@ def trace(path, arm=None):
         if type(tick) is not int or tick < 0:
             raise ValueError("invalid decision tick")
         selected = json.loads(ids)
-        p = json.loads(raw, object_pairs_hook=unique_fields)["mnemosyne_p4"]
+        p = pressure["mnemosyne_p4"]
         mid = p["memory_id"]
         index = p["selected_slot"]
         if (not isinstance(selected, list) or type(index) is not int
@@ -106,6 +108,8 @@ def trace(path, arm=None):
                 if prior["tick"] < tick:
                     prior["later_inclusion"] = tick
                     waiting.remove(prior)
+    if not decisions:
+        raise ValueError("no P6 records")
     # Count actual opportunities after omission through the first same-slot
     # inclusion, or through the end of observation if still unresolved.
     # Decisions at the omission tick cannot establish later inclusion.
