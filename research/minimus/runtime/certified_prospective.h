@@ -228,6 +228,12 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
  rc=sqlite3_step(q);if(rc==SQLITE_DONE){ok=1;goto done;}
  if(rc!=SQLITE_ROW||!(v=col_text(q,0))||!(raw=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(prior=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
+ /* The decision, PF-T01 thought and protected append must share one wake. */
+ if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.meta m ON m.key='tick' "
+    "WHERE p.id=?1 AND p.tick=?2 AND typeof(p.tick)='integer' "
+    "AND typeof(m.value) IN ('integer','text') AND CAST(m.value AS BLOB)=CAST(CAST(?2 AS TEXT) AS BLOB)",
+    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,wake)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ sqlite3_finalize(q);q=NULL;
  if(pf_reserve(db,pid,choice,raw,tid,prior)!=1)goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Telos','source_refs',json_array(?1,?2,t.id,json_extract(?3,'$.prior_memory_id')),'text',t.text)) FROM main.thoughts t WHERE t.id=?4",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!TEXT(2,pid)||!TEXT(3,raw)||!TEXT(4,tid)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;
  sqlite3_finalize(q);q=NULL;

@@ -114,6 +114,23 @@ int main(int argc,char **argv){
  sql(db,"UPDATE memories SET active=1 WHERE id='m3'");
  audit=assess(db,"I am in my laboratory.","move_library",1,&score);
  sql(db,"BEGIN IMMEDIATE");policy(db,"journey","move_library",audit);
+ {
+  const char *changes[]={"UPDATE policy_decisions SET tick=99 WHERE id='journey'",
+                         "UPDATE meta SET value='101' WHERE key='tick'",
+                         "UPDATE meta SET value='100suffix' WHERE key='tick'",
+                         "SELECT 1"};
+  const char *cases[]={"stale policy","advanced store","malformed store clock","wrong wake"};
+  int i;
+  for(i=0;i<4;i++){
+   sql(db,"SAVEPOINT skew");sql(db,changes[i]);
+   check(!cp_reserve(db,"journey","move_library",audit,i==3?99:100,&added)&&!added,cases[i]);
+   check(truth(db,"SELECT NOT EXISTS(SELECT 1 FROM commitments WHERE id='telos_prospective_journey') "
+                  "AND NOT EXISTS(SELECT 1 FROM thoughts WHERE id='thought_prospective_journey') "
+                  "AND json_extract(value,'$.sequence')=0 FROM meta WHERE key='" HEAD "'"),
+         "clock refusal leaves commitment, thought and history untouched");
+   sql(db,"ROLLBACK TO skew; RELEASE skew");
+  }
+ }
  check(cp_reserve(db,"journey","move_library",audit,100,&added)&&added==1,
        "selected journey creates actual PF-T01 goal and protected Telos history");
  check(truth(db,"SELECT count(*)=1 FROM commitments WHERE id='telos_prospective_journey' AND status='open'")&&

@@ -119,3 +119,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 09A partial | [Current reading binding](results/conclave_09a_binding.json). Same-context foreign and reported rows each displaced one pair and added a cue. Both selectors now require the owned event and world_verified source. Five pairs and six distinct cues preserved in controls. Next 09A trace rival readings through actual host selection and verify Clang.
 
 09A partial | [Prior interpretation event binding](results/conclave_09a_prior_event.json). A substituted event reopened prior readings. Require exact current event and wake tick. Same-event rival and support controls passed. Next 09A trace actual host decision and verify Clang.
+
+08A partial | [Reservation clock regression](results/telos_08a_reservation_clock.json). A stale decision could create a new intention. Now require exact policy, store and wake agreement before PF-T01 writes. GCC passed 102 checks including four clock controls and their no-write checks. Authenticated host and Clang pending. Next independent task 09A.
