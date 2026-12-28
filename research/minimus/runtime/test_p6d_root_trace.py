@@ -77,6 +77,10 @@ class TraceTest(unittest.TestCase):
                     self.assertEqual(audit(root), report)
             flag = "$.mnemosyne_p4.episode_time.allow_generalization"
             for mutation, reason in [
+                ("DELETE FROM thoughts WHERE generated_by='neural_policy:5'", "missing decision thought"),
+                ("INSERT INTO memories SELECT * FROM memories WHERE id='a'", "duplicate acquisition"),
+                ("INSERT INTO meta VALUES('ipseity:tower-history:acquisition:a')", "duplicate acquisition"),
+                ("UPDATE memories SET created_tick=-1 WHERE id='a'", "invalid acquisition tick"),
                 (f"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'{flag}',0) WHERE id=5", "arm mismatch"),
                 (f"UPDATE policy_decisions SET state_pressure_json=json_remove(state_pressure_json,'{flag}') WHERE id=5", "invalid arm flag"),
                 (f"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'{flag}','1') WHERE id=5", "invalid arm flag"),

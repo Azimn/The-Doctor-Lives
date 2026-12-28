@@ -22,20 +22,28 @@ def unique_fields(pairs):
 def trace(path, arm=None):
     # Same acquisition and policy filters as the frozen audit_arm.
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
-        records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json
-             FROM policy_decisions p JOIN thoughts w ON w.generated_by='neural_policy:'||p.id
+        records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
+             FROM policy_decisions p LEFT JOIN thoughts w ON w.generated_by='neural_policy:'||p.id
              WHERE json_type(p.state_pressure_json,'$.mnemosyne_p6')='object'
              ORDER BY p.tick,p.id""").fetchall()
-        roots = {r[0]: r[1:] for r in db.execute("""SELECT m.id,m.created_tick,m.source
+        roots = {}
+        for key, created, source in db.execute("""SELECT m.id,m.created_tick,m.source
              FROM memories m JOIN meta h ON h.key='ipseity:tower-history:acquisition:'||m.id
              WHERE m.external=0 AND m.active=1 AND m.evidence_class='lived_runtime_memory'
-             AND m.kind='virtual_world_observation'""")}
+             AND m.kind='virtual_world_observation'"""):
+            if key in roots:
+                raise ValueError("duplicate acquisition")
+            if type(created) is not int or created < 0:
+                raise ValueError("invalid acquisition tick")
+            roots[key] = (created, source)
     if not records:
         raise ValueError("no P6 records")
     result = {}
     pending = {}
     decisions = set()
-    for decision, tick, ids, raw in records:
+    for decision, tick, ids, raw, thought in records:
+        if thought is None:
+            raise ValueError("missing decision thought")
         if decision in decisions:
             raise ValueError("duplicate decision")
         decisions.add(decision)
