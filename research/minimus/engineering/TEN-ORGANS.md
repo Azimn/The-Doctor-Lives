@@ -163,3 +163,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 07A partial | [Receipt integrity](results/noesis_07a_receipt.json). Both altered receipts previously passed restore. Duplicate keys and RNG flag type changes now fail before output. Valid reformatted receipt preserved the founder snapshot byte for byte. Historical NPZ and dual compiler validation remain open. Next independent ID 08A.
 
 08A partial | [Reservation chronology](results/telos_08a_fractional_be82f719.json). Tick 100.5 previously reserved at 100. Require integer decision and commitment clocks and reject future reservation replay. Valid tick 100 reserved once and replayed without duplication. 213 strict GCC checks passed. Authenticated Tower and Clang remain open. Next independent ID 09A.
+
+08A partial | [Intention clock](results/telos_08a_thought_b6eb8419.json). A tick 99 thought previously reserved a tick 100 decision. Five invalid thought clocks now fail without writes. Stale replay fails and restored replay remains idempotent. Strict GCC and UBSan passed 225 checks each. Authenticated Tower and Clang remain open. Next independent ID 09A.

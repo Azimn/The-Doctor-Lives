@@ -259,8 +259,25 @@ int main(int argc,char **argv){
         "INSERT INTO meta VALUES('ipseity:tower-history:decision:clocktest',json_object('phase','decision','content',json_array(json_object('text','I intend to read.'))));");
  check(tt_reserve(db,"clocktest","read",100)==-1,"reject fractional future decision before reservation");
  sql(db,"UPDATE policy_decisions SET tick=100 WHERE id='clocktest'");
+ {
+  const char *bad_ticks[]={"99","101","100.5","NULL","'invalid'"};
+  size_t k;
+  for(k=0;k<sizeof bad_ticks/sizeof bad_ticks[0];k++){
+   char *update=sqlite3_mprintf("UPDATE thoughts SET tick=%s WHERE id='intent'",bad_ticks[k]);
+   int writes;
+   sql(db,update);sqlite3_free(update);
+   writes=sqlite3_total_changes(db);
+   check(tt_reserve(db,"clocktest","read",100)==-1,"reject thought outside decision tick");
+   check(sqlite3_total_changes(db)==writes,"invalid thought clock writes nothing");
+  }
+  sql(db,"UPDATE thoughts SET tick=100 WHERE id='intent'");
+ }
  check(tt_reserve(db,"clocktest","read",100)==1,"valid decision reserves once");
  check(tt_reserve(db,"clocktest","read",100)==0,"valid reservation replay is idempotent");
+ sql(db,"UPDATE thoughts SET tick=99 WHERE id='intent'");
+ check(tt_reserve(db,"clocktest","read",100)==-1,"reject stale thought on reservation replay");
+ sql(db,"UPDATE thoughts SET tick=100 WHERE id='intent'");
+ check(tt_reserve(db,"clocktest","read",100)==0,"restored thought preserves reservation");
  sql(db,"UPDATE commitments SET updated_tick=101 WHERE id='telos_tower_clocktest'");
  check(tt_reserve(db,"clocktest","read",100)==-1,"reject future reservation replay");
  sql(db,"ROLLBACK TO reserve_clock; RELEASE reserve_clock");
