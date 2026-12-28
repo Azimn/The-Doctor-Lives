@@ -1,0 +1,8 @@
+{
+  "base": "b62685f33b1528f4c0e046b425ac2d7e7eba2799",
+  "command": "python3 research/minimus/runtime/test_situated_conclave_prior.py",
+  "scope": "Actual SQL with synthetic rows. Rival drafts now share the same current event. GCC strict C99 supporting checkout lifecycle smoke test with patched header passed 76 checks. No host qualification.",
+  "before": "AssertionError: wrong_event",
+  "after": "Substituted events and stale wake rejected, original restored\nConclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed\nSituated actor recall: later exact mention, boundaries, chronology, provenance and receipt-candidate coverage passed\n",
+  "exit": 0
+}

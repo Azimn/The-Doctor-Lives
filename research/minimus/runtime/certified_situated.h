@@ -369,7 +369,7 @@ static int co_expression_ack(sqlite3 *db,Current *c,const Boundary *b,const char
  * observation. This is hypothesis continuity, not corroboration or belief.
  * The current observation generates the matching key; no free-standing
  * past reading, imagined memory, or foreign epoch can supply this cue. */
-static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
+static int co_situated_conclave_prior(sqlite3 *db,const char *event,const char *context,const char *epoch,sqlite3_int64 wake,sqlite3_str *builder){
  sqlite3_stmt *q=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:",epoch);int rc,ok=0;size_t remaining=1200;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
@@ -401,14 +401,14 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " AND m.kind='virtual_world_observation' AND e.kind=m.kind"
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
  " AND substr(m.source,1,length(?3)+12)=?3||'observation:' AND json_extract(e.payload_json,'$.text')=m.text"
- " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1"
+ " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1 AND fresh.source_event_id=?4"
  " AND fresh.state='generated' AND fresh.source_kind='world_verified'"
  " AND EXISTS(SELECT 1 FROM main.events fe JOIN main.memories fm ON fm.source_event_id=fe.id"
  " JOIN temp.rt10_memory_owned fo ON fo.id=fm.id"
  " WHERE fe.id=fresh.source_event_id AND fm.active=1 AND fm.external=0 AND fe.external=0"
  " AND fm.evidence_class='lived_runtime_memory' AND fe.evidence_class=fm.evidence_class"
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
- " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick<=?2 AND m.created_tick<fm.created_tick"
+ " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick=?2 AND m.created_tick<fm.created_tick"
  " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_extract(fe.payload_json,'$.text')=fm.text"
  /* An explicitly linked present observation can reopen its prior reading
   * even if the new symbolic draft has a different key or tradition.
@@ -425,7 +425,7 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *context,const char
  " SELECT r.proposition,r.question,(SELECT max(e.support & 1)+max(e.support & 2)"
  " FROM eligible e WHERE e.tradition_id=r.tradition_id AND e.proposition_key=r.proposition_key"
  " AND e.proposition=r.proposition AND e.question=r.question)"
- " FROM ranked r WHERE r.rn=1 ORDER BY (r.support & 4) DESC,r.created_tick DESC,r.id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix))goto done;
+ " FROM ranked r WHERE r.rn=1 ORDER BY (r.support & 4) DESC,r.created_tick DESC,r.id LIMIT 3",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!INT(2,wake)||!TEXT(3,prefix)||!TEXT(4,event))goto done;
  /* Newly acquired evidence precedes ordinary recurring interpretations
   * within the existing bounded three-reading budget. */
  while((rc=sqlite3_step(q))==SQLITE_ROW){
@@ -456,7 +456,7 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
  hex_digest((const unsigned char*)event,strlen(event),digest);
  snprintf(context,sizeof context,"tower:%.32s",digest);
  if(strlen(observation)>2000||!co_conclave_readings(db,event,context,observation,stamp,&count,1))goto done;
- if(!co_situated_conclave_prior(db,context,epoch,wake,builder))goto done;
+ if(!co_situated_conclave_prior(db,event,context,epoch,wake,builder))goto done;
  /* Admit bounded possible interpretations and questions, not just keywords.
   * Match the existing owned reflection phrasing; never promote a reading to
   * factual evidence or let it supply an offer. Keep complete pairs only. */

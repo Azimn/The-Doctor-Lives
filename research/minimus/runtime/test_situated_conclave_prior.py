@@ -39,7 +39,7 @@ with sqlite3.connect(":memory:") as db:
         if own:
             db.execute("INSERT INTO rt10_memory_owned VALUES(?)", (mid,))
     def choose():
-        return db.execute(sql, ("tower:now", 20, prefix)).fetchall()
+        return db.execute(sql, ("tower:now", 20, prefix, "now")).fetchall()
     reading("now", 20)
     assert choose() == []
     reading("old", 5)
@@ -57,6 +57,21 @@ with sqlite3.connect(":memory:") as db:
     assert choose() == []
     db.execute("UPDATE events SET payload_json=? WHERE id='now'", (json.dumps({"text": "now"}),))
     assert choose() == [("possible old", "question old", 0)]
+    for substitute, tick in (("wrong_event", 20), ("stale_event", 19)):
+        db.execute("SAVEPOINT substitute")
+        reading(substitute, tick, key="unrelated")
+        db.execute("UPDATE conclave_readings SET source_event_id=? WHERE id='now'", (substitute,))
+        assert choose() == [], substitute
+        db.execute("ROLLBACK TO substitute")
+        db.execute("RELEASE substitute")
+    db.execute("SAVEPOINT stale")
+    db.execute("UPDATE events SET tick=19 WHERE id='now'")
+    db.execute("UPDATE memories SET created_tick=19 WHERE id='now'")
+    assert choose() == []
+    db.execute("ROLLBACK TO stale")
+    db.execute("RELEASE stale")
+    assert choose() == [("possible old", "question old", 0)]
+    print("Substituted events and stale wake rejected, original restored")
     reading("other_key", 15, key="different")
     reading("other_tradition", 15, tradition="different")
     reading("foreign", 15, scope="virtual-world:small-tower:foreign:")
@@ -108,18 +123,18 @@ with sqlite3.connect(":memory:") as db:
     reading("rival_old", 8, key="rival", tradition="second")
     reading("rival_new", 14, key="rival", tradition="second")
     reading("rival_now", 20, key="rival", tradition="second")
-    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='rival_now'")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now',source_event_id='now' WHERE id='rival_now'")
     assert choose() == [("possible rival_new", "question rival_new", 0), ("possible old", "question old", 0)]
     db.execute("UPDATE memories SET active=0 WHERE id='rival_new'")
     assert choose() == [("possible rival_old", "question rival_old", 0), ("possible old", "question old", 0)]
-    db.execute("UPDATE memories SET active=0 WHERE id='rival_now'")
+    db.execute("UPDATE conclave_readings SET state='withdrawn' WHERE id='rival_now'")
     db.execute("UPDATE memories SET active=0 WHERE id='old'")
     assert choose() == []
 
     # A newly generated duplicate must not erase earlier authenticated
     # support. Retain both directions across identical prior readings.
     reading("retained-now", 20, key="retained")
-    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='retained-now'")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now',source_event_id='now' WHERE id='retained-now'")
     reading("retained-old", 2, key="retained")
     reading("retained-new", 12, key="retained")
     db.execute("UPDATE conclave_readings SET proposition='possible retained-old',question='question retained-old' WHERE id='retained-new'")
@@ -188,7 +203,7 @@ with sqlite3.connect(":memory:") as db:
     reading("newer", 15, key="shared", tradition="first")
     reading("other-old", 12, key="other", tradition="second")
     reading("other-now", 20, key="other", tradition="second")
-    db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id='other-now'")
+    db.execute("UPDATE conclave_readings SET context_key='tower:now',source_event_id='now' WHERE id='other-now'")
     assert choose() == [("possible newer", "question newer", 0), ("possible other-old", "question other-old", 0)]
     db.execute("INSERT INTO conclave_support VALUES('old','now','against','world_verified','','')")
     intact = [("possible old", "question old", 2), ("possible other-old", "question other-old", 0)]
@@ -212,7 +227,7 @@ with sqlite3.connect(":memory:") as db:
     for i in range(3):
         reading("distractor-old"+str(i), 16+i, key="d"+str(i), tradition="d"+str(i))
         reading("distractor-now"+str(i), 20, key="d"+str(i), tradition="d"+str(i))
-        db.execute("UPDATE conclave_readings SET context_key='tower:now' WHERE id=?", ("distractor-now"+str(i),))
+        db.execute("UPDATE conclave_readings SET context_key='tower:now',source_event_id='now' WHERE id=?", ("distractor-now"+str(i),))
     assert choose() == [("possible old", "question old", 3), ("possible distractor-old2", "question distractor-old2", 0), ("possible distractor-old1", "question distractor-old1", 0)]
 print("Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed")
 
