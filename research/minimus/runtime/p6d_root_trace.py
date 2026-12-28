@@ -1,4 +1,5 @@
 """06A diagnostic only. Run on already verified frozen P6D output."""
+from bisect import bisect_right
 import hashlib
 import json
 from pathlib import Path
@@ -52,11 +53,16 @@ def trace(path):
             raise ValueError("duplicate candidate")
         if selected[index] != mid:
             raise ValueError("selection mismatch")
+        ep = p.get("episode_time")
         for key in selected[:4]:
             if key in roots and roots[key][0] < tick and ":action:" in roots[key][1]:
-                result.setdefault(key, dict(opportunities=[], selections=[], details=[]))
-                result[key]["opportunities"].append(tick)
-        ep = p.get("episode_time")
+                item = result.setdefault(key, dict(opportunities=[], selections=[], details=[],
+                                                   not_selected=[], selected_without_time=[]))
+                item["opportunities"].append(tick)
+                if key != mid:
+                    item["not_selected"].append(tick)
+                elif ep is None:
+                    item["selected_without_time"].append(tick)
         if ep is None:
             continue
         if not isinstance(ep, dict) or "slot" not in ep:
@@ -84,6 +90,16 @@ def trace(path):
                 if prior["tick"] < tick:
                     prior["later_inclusion"] = tick
                     waiting.remove(prior)
+    # Count actual opportunities after omission through the first same-slot
+    # inclusion, or through the end of observation if still unresolved.
+    # Decisions at the omission tick cannot establish later inclusion.
+    for item in result.values():
+        ticks = item["opportunities"]
+        for detail in item["details"]:
+            if detail["omission_cause"]:
+                end = detail["later_inclusion"]
+                stop = len(ticks) if end is None else bisect_right(ticks, end)
+                detail["subsequent_opportunities"] = stop - bisect_right(ticks, detail["tick"])
     return result
 
 

@@ -1,0 +1,92 @@
+{
+  "base": "eebfb2e3953cad31af4c60eef3afb7bdab40b6f8",
+  "command": "python3 research/minimus/runtime/test_p6d_root_trace.py",
+  "scope": "Synthetic four-arm SQLite controls only. Existing selections remain temporal selections. Subsequent opportunities count decisions strictly after omission through the inclusion tick or end of trace. Frozen qualification unchanged.",
+  "baseline_new_test": "KeyError: 'not_selected'",
+  "after": [
+    ".",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.063s",
+    "",
+    "OK"
+  ],
+  "intact": {
+    "a": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "selections": [
+        2,
+        4,
+        5
+      ],
+      "details": [
+        {
+          "tick": 2,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": 5,
+          "subsequent_opportunities": 3
+        },
+        {
+          "tick": 4,
+          "slot": 1,
+          "omission_cause": 0
+        },
+        {
+          "tick": 5,
+          "slot": 0,
+          "omission_cause": 0
+        }
+      ],
+      "not_selected": [
+        3,
+        6,
+        9
+      ],
+      "selected_without_time": []
+    },
+    "b": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "selections": [
+        3,
+        6
+      ],
+      "details": [
+        {
+          "tick": 3,
+          "slot": 0,
+          "omission_cause": 0
+        },
+        {
+          "tick": 6,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": null,
+          "subsequent_opportunities": 1
+        }
+      ],
+      "not_selected": [
+        2,
+        4,
+        5
+      ],
+      "selected_without_time": [
+        9
+      ]
+    }
+  },
+  "exit": 0
+}

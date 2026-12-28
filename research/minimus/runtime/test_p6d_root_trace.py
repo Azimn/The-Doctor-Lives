@@ -33,16 +33,30 @@ class TraceTest(unittest.TestCase):
                     db.execute("INSERT INTO thoughts VALUES(?)", ("neural_policy:" + str(tick),))
                     db.execute("INSERT INTO policy_decisions VALUES(?,?,?,?)",
                                (tick, tick, '["a","b"]', json.dumps(dict(mnemosyne_p4=p, mnemosyne_p6={}))))
+                # A selected memory without episode_time is not a lost competition.
+                db.execute("INSERT INTO thoughts VALUES('neural_policy:9')")
+                db.execute("INSERT INTO policy_decisions VALUES(9,9,?,?)",
+                           ('["a","b"]', json.dumps(dict(mnemosyne_p4=dict(
+                               memory_id="b", selected_slot=1), mnemosyne_p6={}))))
                 db.commit()
                 db.close()
             report = audit(root)
             self.assertEqual(len(report), 4)
             for arm in report.values():
                 a, b = arm["roots"]["a"], arm["roots"]["b"]
-                self.assertEqual(a["opportunities"], [2,3,4,5,6])
+                self.assertEqual(a["opportunities"], [2,3,4,5,6,9])
                 self.assertEqual(a["selections"], [2,4,5])
                 self.assertEqual(a["details"][0]["later_inclusion"], 5)
                 self.assertIsNone(b["details"][-1]["later_inclusion"])
+                self.assertEqual(a["not_selected"], [3,6,9])
+                self.assertEqual(b["not_selected"], [2,4,5])
+                self.assertEqual(b["selected_without_time"], [9])
+                self.assertEqual(b["selections"], [3,6])
+                for item in (a, b):
+                    self.assertEqual(sorted(item["not_selected"] + item["selected_without_time"]
+                                            + item["selections"]), item["opportunities"])
+                self.assertEqual(a["details"][0]["subsequent_opportunities"], 3)
+                self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
             print(json.dumps(report["intact"]["roots"]))
             for mutation, reason in [
                 ("UPDATE policy_decisions SET tick=4.5 WHERE id=5", "invalid decision tick"),
