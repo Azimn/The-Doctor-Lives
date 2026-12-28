@@ -25,6 +25,11 @@ static int tt_id(const char *s,size_t limit){
  for(i=0;i<n;i++)if(!((s[i]>='a'&&s[i]<='z')||(s[i]>='A'&&s[i]<='Z')||(s[i]>='0'&&s[i]<='9')||s[i]=='_'||s[i]=='-'))return 0;
  return 1;
 }
+/* SQLite path lookup alone accepts the first of conflicting bindings. */
+#define TT_BINDING " (SELECT count(*) FROM json_each(b.value) WHERE key='epoch')=1 " \
+ "AND (SELECT count(*) FROM json_each(b.value) WHERE key='source')=1 " \
+ "AND json_type(b.value,'$.epoch')='text' AND length(json_extract(b.value,'$.epoch'))>0 " \
+ "AND json_extract(b.value,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff' "
 #define PREP(sql) (sqlite3_prepare_v2(db,(sql),-1,&q,NULL)==SQLITE_OK)
 #define B(i,v) (sqlite3_bind_text(q,(i),(v),-1,SQLITE_TRANSIENT)==SQLITE_OK)
 #define N(i,v) (sqlite3_bind_int64(q,(i),(v))==SQLITE_OK)
@@ -35,7 +40,7 @@ int tt_reserve(sqlite3 *db,const char *pid,const char *choice,sqlite3_int64 tick
  sqlite3_stmt *q=NULL;char *rid=NULL,*source=NULL,*description=NULL;const char *v;size_t n;sqlite3_int64 created;int rc=-1,changed;
  if(!tt_id(pid,100)||!tt_id(choice,64)||tick<0||!tt_start(db))return -1;
  rid=sqlite3_mprintf(T_RID "%s",pid);source=sqlite3_mprintf(T_PREFIX "%s",pid);
- if(!rid||!source||!PREP("SELECT p.tick,t.text,t.tick FROM policy_decisions p JOIN thoughts t ON t.generated_by=p.trigger||':'||p.id AND t.trigger=p.trigger JOIN meta h ON h.key='ipseity:tower-history:decision:'||p.id WHERE p.id=?1 AND p.selected_action=?2 AND ((p.trigger='noesis_world_affordance' AND json_type(p.state_pressure_json,'$.ipseity.required')='true') OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64 AND json_extract(h.value,'$.content[0].organ')='Noesis' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=p.id AND json_extract(h.value,'$.content[0].source_refs[1]')=t.id AND json_type(h.value,'$.content[0].external')='false')) AND json_extract(h.value,'$.phase')='decision' AND json_extract(h.value,'$.content[0].text')=t.text AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1') AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?3 AS TEXT))")||!B(1,pid)||!B(2,choice)||!N(3,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(!rid||!source||!PREP("SELECT p.tick,t.text,t.tick FROM policy_decisions p JOIN thoughts t ON t.generated_by=p.trigger||':'||p.id AND t.trigger=p.trigger JOIN meta h ON h.key='ipseity:tower-history:decision:'||p.id WHERE p.id=?1 AND p.selected_action=?2 AND ((p.trigger='noesis_world_affordance' AND json_type(p.state_pressure_json,'$.ipseity.required')='true') OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64 AND json_extract(h.value,'$.content[0].organ')='Noesis' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=p.id AND json_extract(h.value,'$.content[0].source_refs[1]')=t.id AND json_type(h.value,'$.content[0].external')='false')) AND json_extract(h.value,'$.phase')='decision' AND json_extract(h.value,'$.content[0].text')=t.text AND EXISTS(SELECT 1 FROM meta b WHERE b.key='small-tower:world-binding-v1' AND " TT_BINDING ") AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?3 AS TEXT))")||!B(1,pid)||!B(2,choice)||!N(3,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  /* SQLite integer access truncates fractional clocks and coerces text. */
  /* The intention must originate in this decision, including on replay. */
  if(sqlite3_column_type(q,0)!=SQLITE_INTEGER||sqlite3_column_type(q,2)!=SQLITE_INTEGER||
@@ -74,7 +79,7 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  if(step!=SQLITE_ROW||!tt_eq(q,0,source)||!(v=tt_text(q,1))||!(action=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;
  if(strcmp(op,!strncmp(action,"move_",5)?"doctor_move":action))goto done;
- if(!PREP("SELECT m.source_event_id FROM memories m JOIN meta b ON b.key='small-tower:world-binding-v1' WHERE m.id=?1 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.source=?2 AND m.text=?3 AND json_extract(b.value,'$.epoch')=?4 AND json_extract(b.value,'$.source')='2e2ffb0658dea77da4b6cece1b783ad236bf30ff' AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?5 AS TEXT))")||!B(1,memory_id)||!B(2,expected)||!B(3,text)||!B(4,epoch)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!*v||!(mem_event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ if(!PREP("SELECT m.source_event_id FROM memories m JOIN meta b ON b.key='small-tower:world-binding-v1' WHERE m.id=?1 AND m.active=1 AND m.external=0 AND m.evidence_class='lived_runtime_memory' AND m.source=?2 AND m.text=?3 AND json_extract(b.value,'$.epoch')=?4 AND " TT_BINDING " AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?5 AS TEXT))")||!B(1,memory_id)||!B(2,expected)||!B(3,text)||!B(4,epoch)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!*v||!(mem_event=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;
  if(!PREP("SELECT json_object('commitment_id',?1,'origin_policy_id',?2,'status',?3,'source_memory_id',?4,'source_event_id',?5)")||!B(1,rid)||!B(2,pid)||!B(3,status)||!B(4,memory_id)||!B(5,mem_event)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!(result=sqlite3_mprintf("%s",v)))goto done;
  CLEAR;

@@ -260,6 +260,12 @@ int main(int argc,char **argv){
  check(tt_reserve(db,"clocktest","read",100)==-1,"reject fractional future decision before reservation");
  sql(db,"UPDATE policy_decisions SET tick=100 WHERE id='clocktest'");
  {
+  int before;
+  sql(db,"SAVEPOINT ambiguous_binding;UPDATE meta SET value=substr(value,1,length(value)-1)||',\"epoch\":\"foreign\"}' WHERE key='small-tower:world-binding-v1'");
+  before=sqlite3_total_changes(db);
+  check(tt_reserve(db,"clocktest","read",100)==-1,"ambiguous epoch cannot reserve");
+  check(sqlite3_total_changes(db)==before,"ambiguous reservation writes nothing");
+  sql(db,"ROLLBACK TO ambiguous_binding; RELEASE ambiguous_binding");
   const char *bad_ticks[]={"99","101","100.5","NULL","'invalid'"};
   size_t k;
   for(k=0;k<sizeof bad_ticks/sizeof bad_ticks[0];k++){
@@ -388,6 +394,8 @@ int main(int argc,char **argv){
  sql(db,"BEGIN IMMEDIATE");
  {
   const char *changes[]={
+   "UPDATE meta SET value=substr(value,1,length(value)-1)||',\"epoch\":\"foreign\"}' WHERE key='small-tower:world-binding-v1'",
+   "UPDATE meta SET value=substr(value,1,length(value)-1)||',\"source\":\"foreign\"}' WHERE key='small-tower:world-binding-v1'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task'",
    "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
