@@ -229,9 +229,15 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
  if(rc!=SQLITE_ROW||!(v=col_text(q,0))||!(raw=sqlite3_mprintf("%s",v))||!(v=col_text(q,1))||!(prior=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  /* The decision, PF-T01 thought and protected append must share one wake. */
- if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.policy_decisions p JOIN main.meta m ON m.key='tick' "
+ if(sqlite3_prepare_v2(db,"SELECT origin.text,json_extract(?3,'$.room') FROM main.policy_decisions p JOIN main.meta m ON m.key='tick' "
     /* Recheck the appraised outcome before writing the protected intention. */
     "JOIN temp.cp_verified v ON v.pid=json_extract(?3,'$.prior_policy_id') AND v.status='kept' "
+    "JOIN main.policy_decisions prior ON prior.id=v.pid AND prior.trigger='native_situated_source_choice' "
+    "AND prior.selected_action=json_extract(?3,'$.target') AND prior.tick<=v.tick "
+    "JOIN main.memories origin ON origin.id=json_extract(prior.state_pressure_json,'$.observation_memory_id') "
+    "AND origin.created_tick=prior.tick AND origin.active=1 AND origin.external=0 "
+    "AND origin.evidence_class='lived_runtime_memory' AND origin.kind='virtual_world_observation' "
+    "JOIN temp.rt10_memory_owned owner ON owner.id=origin.id "
     "JOIN main.memories x ON x.id=v.memory_id AND x.id=json_extract(?3,'$.prior_memory_id') "
     "JOIN temp.rt10_memory_owned o ON o.id=x.id "
     "JOIN main.events e ON e.id=x.source_event_id AND e.source=x.source "
@@ -240,7 +246,10 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
     "AND x.evidence_class='lived_runtime_memory' AND e.evidence_class=x.evidence_class "
     "AND e.tick=x.created_tick AND e.tick=v.tick AND v.tick<?2 AND json_extract(e.payload_json,'$.text')=x.text "
     "AND typeof(m.value) IN ('integer','text') AND CAST(m.value AS BLOB)=CAST(CAST(?2 AS TEXT) AS BLOB)",
-    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,wake)||!TEXT(3,raw)||sqlite3_step(q)!=SQLITE_ROW||sqlite3_step(q)!=SQLITE_DONE)goto done;
+    -1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,wake)||!TEXT(3,raw)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ /* Reuse the appraisal parser so a changed observation cannot redirect a goal. */
+ if(!(v=col_text(q,0))||(rc=cp_room(v))<0||rc!=cp_destination(col_text(q,1))||
+    sqlite3_step(q)!=SQLITE_DONE)goto done;
  sqlite3_finalize(q);q=NULL;
  if(pf_reserve(db,pid,choice,raw,tid,prior)!=1)goto done;
  if(sqlite3_prepare_v2(db,"SELECT json_array(json_object('attribution','self_observed','external',json('false'),'mode','intention','organ','Telos','source_refs',json_array(?1,?2,t.id,json_extract(?3,'$.prior_memory_id')),'text',t.text)) FROM main.thoughts t WHERE t.id=?4",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,rid)||!TEXT(2,pid)||!TEXT(3,raw)||!TEXT(4,tid)||sqlite3_step(q)!=SQLITE_ROW||!(v=col_text(q,0))||!(content=sqlite3_mprintf("%s",v)))goto done;

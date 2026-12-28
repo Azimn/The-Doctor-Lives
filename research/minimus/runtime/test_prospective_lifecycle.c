@@ -133,6 +133,12 @@ int main(int argc,char **argv){
  }
  {
   const char *mutations[]={
+   "UPDATE memories SET text='I am in my kitchen and hearth.' WHERE id='o3'",
+   "UPDATE policy_decisions SET selected_action='eat' WHERE id='p3'",
+   "UPDATE policy_decisions SET trigger='other' WHERE id='p3'",
+   "UPDATE memories SET active=0 WHERE id='o3'",
+   "UPDATE memories SET external=1 WHERE id='o3'",
+   "DELETE FROM rt10_memory_owned WHERE id='o3'",
    "DELETE FROM events WHERE id='e3'",
    "UPDATE events SET external=1 WHERE id='e3'",
    "UPDATE events SET payload_json=json_object('text','different') WHERE id='e3'",
