@@ -85,6 +85,26 @@ static void policy(sqlite3 *db,const char *id,const char *action,const char *aud
  char *statement=sqlite3_mprintf("INSERT INTO policy_decisions VALUES(%Q,%Q,json_object('prospective_goals',json(%Q),'tower_revision','" TEST_DIGEST "'),100,'native_situated_source_choice')",id,action,audit);
  assert(statement);sql(db,statement);sqlite3_free(statement);
 }
+static void check_failure_reuse(sqlite3 *db){
+ int writes;
+ sql(db,"SAVEPOINT reuse;"
+        "INSERT INTO policy_decisions SELECT 'retry',selected_action,state_pressure_json,tick,trigger FROM policy_decisions WHERE id='task_fail';"
+        "INSERT INTO commitments VALUES('telos_tower_retry',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:retry',NULL)");
+ writes=sqlite3_total_changes(db);
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==-1,
+       "one failed action cannot close a second policy");
+ check(sqlite3_total_changes(db)==writes,"receipt reuse writes nothing");
+ sql(db,"INSERT INTO memories SELECT 'alias',text,active,external,evidence_class,source,created_tick,source_event_id,kind FROM memories WHERE id='failed'");
+ writes=sqlite3_total_changes(db);
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"alias",TEST_FAILED,100)==-1,
+       "a second memory cannot spend the same event twice");
+ check(sqlite3_total_changes(db)==writes,"aliased receipt leaves retry open");
+ sql(db,"INSERT INTO memories VALUES('retry_mem','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L7-" TEST_SUFFIX "',100,'retry_event','virtual_world_observation');"
+        "INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='retry_mem'");
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L7-" TEST_SUFFIX,"retry_mem",TEST_FAILED,100)==1,
+       "distinct event with identical wording closes retry");
+ sql(db,"ROLLBACK TO reuse; RELEASE reuse");
+}
 int main(int argc,char **argv){
  sqlite3 *db=NULL;char *audit=NULL;double score;int added;
  assert(argc==2);
@@ -272,6 +292,7 @@ int main(int argc,char **argv){
  sql(db,"ROLLBACK TO delayed; RELEASE delayed");
  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==1,
        "physical failure closes immediate attempt but not prospective intention");
+ check_failure_reuse(db);
  check(truth(db,"SELECT count(*)=2 FROM commitments WHERE status='open' AND source LIKE 'telos:native:tower-prospective:%'"),"both prospective goals survive failed physical attempt");
  check(tt_reconcile(db,"task","completed","rest","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==-1,
        "wrong operation cannot complete owned task");
@@ -352,6 +373,7 @@ int main(int argc,char **argv){
   int skew;
   check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==0,
         "verified failure replay remains idempotent after restart");
+  check_failure_reuse(db);
   for(i=0;i<sizeof changes/sizeof changes[0];i++){
    int writes;
    sql(db,"SAVEPOINT replay_event");

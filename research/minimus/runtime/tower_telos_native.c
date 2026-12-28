@@ -89,6 +89,12 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  }
  if(!tt_eq(q,0,"open")||sqlite3_column_type(q,1)!=SQLITE_NULL)goto done;
  CLEAR;
+ /* Exact replay returned above. Only a fresh event can close a different
+  * immediate policy. Reuse the durable outcome ledger under the writer lock. */
+ if(!PREP("SELECT 1 FROM main.meta WHERE key GLOB '" T_OUT "*' AND "
+          "(json_extract(value,'$.source_event_id')=?1 OR json_extract(value,'$.source_memory_id')=?2) LIMIT 1")||
+    !B(1,mem_event)||!B(2,memory_id)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ CLEAR;
  if(!PREP("UPDATE commitments SET status=?1,outcome=?2,updated_tick=?3 WHERE id=?4 AND status='open' AND outcome IS NULL")||!B(1,status)||!B(2,text)||!N(3,tick)||!B(4,rid)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  CLEAR;
  if(!PREP("INSERT INTO meta(key,value) VALUES(?1,?2)")||!B(1,key)||!B(2,result)||sqlite3_step(q)!=SQLITE_DONE)goto done;
