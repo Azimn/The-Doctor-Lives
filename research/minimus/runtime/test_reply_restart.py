@@ -1,5 +1,6 @@
 """Run after compiling test_reply_restart.c as reply_test."""
 import ast
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -9,7 +10,6 @@ import test_reply_binding as fixture
 
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder) / "reply.db"
-    db = fixture.db
     db = fixture.db
     # Start before candidate binding. Both incoming questions are eligible.
     db.executescript("""
@@ -64,15 +64,45 @@ with tempfile.TemporaryDirectory() as folder:
     db.execute("CREATE TABLE emissions(delivery_key,state,content,content_sha256)")
     db.execute("INSERT INTO emissions VALUES('k','prepared',NULL,NULL)")
     db.commit()
-    disk = sqlite3.connect(path)
-    db.backup(disk)
-    disk.close()
-    subprocess.run([Path(__file__).resolve().with_name("reply_test"), path], check=True)
-    disk = sqlite3.connect(path)
-    rows = dict(disk.execute("SELECT key,value FROM meta"))
-    if rows["expression:event-intent:other"] != json.dumps(henry):
-        raise RuntimeError("Henry changed")
-    if json.loads(rows["expression:event-intent:ask"])["status"] != "responded":
-        raise RuntimeError("Rosa unresolved")
-    disk.close()
-    print("Rosa responded, Henry byte-identical after reopen")
+    # Run independent cold-copy arms with an identical selected Rosa encounter.
+    cases = (
+        ("fatigue", "Are you tired?", "I feel worn out.", "Yes, I am tired."),
+        ("not tired", "Are you tired?", "I am not tired.", "No, I am not tired."),
+        ("hunger", "Are you hungry?", "I am painfully hungry.", "Yes, I am hungry."),
+        ("not hungry", "Are you hungry?", "I am not hungry.", "No, I am not hungry."),
+        ("food denial", "Do you need food?", "I am not hungry.", "No, I am not hungry."),
+        ("conflict", "Are you hungry?", "I am painfully hungry. I am not hungry.",
+         "I heard your question, but I cannot give you a reliable answer."),
+        ("quoted denial", "Are you hungry?", 'Henry said "I am not hungry."',
+         "I heard your question, but I cannot give you a reliable answer."),
+        ("unknown", "Are you hungry?", "I feel well.",
+         "I heard your question, but I cannot give you a reliable answer."),
+    )
+    for label, question, observation, expected in cases:
+        disk = sqlite3.connect(path)
+        db.backup(disk)
+        spoken = "I hear Rosa say: " + question
+        disk.execute("UPDATE memories SET text=? WHERE id='heard'", (spoken,))
+        disk.execute("UPDATE events SET payload_json=json_set(payload_json,'$.text',?) WHERE id='ask'", (spoken,))
+        disk.execute("UPDATE memories SET text=? WHERE id='body'", (observation,))
+        disk.execute("UPDATE events SET payload_json=json_object('text',?) WHERE id='obs'", (observation,))
+        digest = hashlib.sha256(spoken.encode()).hexdigest()
+        disk.execute("UPDATE meta SET value=json_set(value,'$.content_sha256',?) WHERE key IN ('expression:event-intent:ask','expression:heard-moves:heard')", (digest,))
+        disk.execute("CREATE TEMP TABLE rt10_memory_owned AS SELECT id FROM memories")
+        disk.execute("UPDATE meta SET value=json_remove(value,'$.reply_candidate') WHERE key='expression:tower-intent:p'")
+        disk.execute(query, ("p", 9))
+        chosen = json.loads(disk.execute("SELECT value FROM meta WHERE key='expression:tower-intent:p'").fetchone()[0])["reply_candidate"]
+        assert chosen == dict(event_id="ask", memory_id="heard", actor="Rosa", content_sha256=digest)
+        disk.commit()
+        disk.close()
+        print(label + ": " + expected, flush=True)
+        subprocess.run([Path(__file__).resolve().with_name("reply_test"), path, expected], check=True)
+        disk = sqlite3.connect(path)
+        rows = dict(disk.execute("SELECT key,value FROM meta"))
+        if rows["expression:event-intent:other"] != json.dumps(henry):
+            raise RuntimeError("Henry changed")
+        if json.loads(rows["expression:event-intent:ask"])["status"] != "responded":
+            raise RuntimeError("Rosa unresolved")
+        disk.close()
+        path.unlink()
+    print("All eight arms: Rosa responded, Henry byte-identical after reopen")

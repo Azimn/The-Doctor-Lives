@@ -45,6 +45,14 @@ for label, question, observation in [
     ("direct", "Are you hungry?", "I'm in the kitchen. I am painfully hungry."),
     ("negative", "Are you tired?", "I am not tired."),
     ("conflict", "Are you tired?", "I am not tired. I feel worn out."),
+    ("not_hungry", "Are you hungry?", "I am not hungry."),
+    ("no_food_needed", "Do you need food?", "I am not hungry."),
+    ("hunger_conflict", "Are you hungry?", "I am not hungry. I am painfully hungry."),
+    ("hunger_conflict_mild", "Do you need food?", "I could do with something to eat. I am not hungry."),
+    ("hunger_unknown", "Are you hungry?", "I feel well."),
+    ("hunger_other", "Is Henry hungry?", "I am not hungry."),
+    ("hunger_quoted_denial", "Are you hungry?", 'Henry said "I am not hungry."'),
+    ("hunger_third_person_denial", "Are you hungry?", "Henry is not hungry."),
 ]:
     db.execute("UPDATE memories SET text=? WHERE id='heard'", ("I hear Rosa say: " + question,))
     db.execute("UPDATE memories SET text=? WHERE id='body'", (observation,))
@@ -53,5 +61,5 @@ for label, question, observation in [
 db.execute("ROLLBACK TO subjects")
 db.execute("RELEASE subjects")
 print(json.dumps(subjects))
-if list(subjects.values()) != [0, 0, 0, 0, 2, 3, 0]:
+if list(subjects.values()) != [0, 0, 0, 0, 2, 3, 0, 4, 4, 0, 0, 0, 0, 0, 0]:
     raise SystemExit(1)
