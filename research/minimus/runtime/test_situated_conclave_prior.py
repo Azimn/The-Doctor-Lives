@@ -125,6 +125,24 @@ with sqlite3.connect(":memory:") as db:
         db.execute("ROLLBACK TO typed_event")
         db.execute("RELEASE typed_event")
         assert choose() == intact
+    # Invalid records must not erase an independent direction of evidence.
+    failures = []
+    for mid, mask in (("now", None), ("old", None), ("support", 2), ("oppose", 1)):
+        expected = [] if mask is None else [("possible old", "question old", mask)]
+        for label, payload in (("malformed", "{"), ("duplicate", '{"text":"' + mid + '","text":"other"}')):
+            db.execute("SAVEPOINT damaged")
+            db.execute("UPDATE events SET payload_json=? WHERE id=?", (payload, mid))
+            try:
+                actual = choose()
+            except sqlite3.DatabaseError as error:
+                actual = str(error)
+            if actual != expected:
+                failures.append((mid, label, actual))
+            db.execute("ROLLBACK TO damaged")
+            db.execute("RELEASE damaged")
+            assert choose() == intact
+    assert not failures, failures
+    print("Eight damaged Conclave events isolated and all eight restorations exact")
     print("Conclave typed events: current, prior, support and opposition controls passed")
     db.execute("DELETE FROM rt10_memory_owned WHERE id='support'")
     assert choose() == [("possible old", "question old", 2)]

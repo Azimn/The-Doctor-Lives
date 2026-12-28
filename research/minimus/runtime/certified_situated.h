@@ -388,7 +388,8 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *event,const char *
  " AND sm.evidence_class='lived_runtime_memory' AND se.evidence_class=sm.evidence_class"
  " AND sm.kind='virtual_world_observation' AND se.kind=sm.kind AND se.source=sm.source"
  " AND se.tick=sm.created_tick AND sm.created_tick>m.created_tick AND sm.created_tick<=?2"
- " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND json_type(se.payload_json,'$.text')='text' AND json_extract(se.payload_json,'$.text')=sm.text),0) support,"
+ " AND substr(sm.source,1,length(?3)+12)=?3||'observation:' AND CASE WHEN json_valid(se.payload_json) THEN "
+ " (SELECT count(*)=1 AND max(type='text' AND value=sm.text) FROM json_each(se.payload_json) WHERE key='text') ELSE 0 END),0) support,"
  " m.created_tick,old.id"
  " FROM main.conclave_readings old"
  " JOIN main.events e ON e.id=old.source_event_id"
@@ -400,7 +401,8 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *event,const char *
  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
  " AND m.kind='virtual_world_observation' AND e.kind=m.kind"
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
- " AND substr(m.source,1,length(?3)+12)=?3||'observation:' AND json_type(e.payload_json,'$.text')='text' AND json_extract(e.payload_json,'$.text')=m.text"
+ " AND substr(m.source,1,length(?3)+12)=?3||'observation:' AND CASE WHEN json_valid(e.payload_json) THEN "
+ " (SELECT count(*)=1 AND max(type='text' AND value=m.text) FROM json_each(e.payload_json) WHERE key='text') ELSE 0 END"
  " AND EXISTS(SELECT 1 FROM main.conclave_readings fresh WHERE fresh.context_key=?1 AND fresh.source_event_id=?4"
  " AND fresh.state='generated' AND fresh.source_kind='world_verified'"
  " AND EXISTS(SELECT 1 FROM main.events fe JOIN main.memories fm ON fm.source_event_id=fe.id"
@@ -409,7 +411,8 @@ static int co_situated_conclave_prior(sqlite3 *db,const char *event,const char *
  " AND fm.evidence_class='lived_runtime_memory' AND fe.evidence_class=fm.evidence_class"
  " AND fm.kind='virtual_world_observation' AND fe.kind=fm.kind"
  " AND fe.source=fm.source AND fe.tick=fm.created_tick AND fm.created_tick=?2 AND m.created_tick<fm.created_tick"
- " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND json_type(fe.payload_json,'$.text')='text' AND json_extract(fe.payload_json,'$.text')=fm.text"
+ " AND substr(fm.source,1,length(?3)+12)=?3||'observation:' AND CASE WHEN json_valid(fe.payload_json) THEN "
+ " (SELECT count(*)=1 AND max(type='text' AND value=fm.text) FROM json_each(fe.payload_json) WHERE key='text') ELSE 0 END"
  /* An explicitly linked present observation can reopen its prior reading
   * even if the new symbolic draft has a different key or tradition.
   * The same authenticated observation guards apply to either route. */

@@ -1,0 +1,21 @@
+{
+  "base": "5825d090eede1ed5a1becee5702f6834953e609f",
+  "commands": [
+    "python3 test_situated_conclave_prior.py",
+    "python3 test_situated_social_recall.py",
+    "make -B PCRE2_MODE=system CC=gcc CPPFLAGS=-I../../headers SQLITE_LIBS=-l:libsqlite3.so.0 CFLAGS='-O0 -Wall -Wextra -Werror -pedantic' prospective-controls"
+  ],
+  "scope": "Extracted native SQL with synthetic SQLite records. Separate GCC lifecycle run with cached supporting checkout. No full host or Clang qualification.",
+  "before": "AssertionError: [('now', 'malformed', 'malformed JSON'), ('now', 'duplicate', [('possible old', 'question old', 3)]), ('old', 'malformed', 'malformed JSON'), ('old', 'duplicate', [('possible old', 'question old', 3)]), ('support', 'malformed', 'malformed JSON'), ('support', 'duplicate', [('possible old', 'question old', 3)]), ('oppose', 'malformed', 'malformed JSON'), ('oppose', 'duplicate', [('possible old', 'question old', 3)])]",
+  "after": [
+    "Substituted events and stale wake rejected, original restored",
+    "Eight damaged Conclave events isolated and all eight restorations exact",
+    "Conclave typed events: current, prior, support and opposition controls passed",
+    "Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed",
+    "Situated actor recall: later exact mention, boundaries, chronology, provenance and receipt-candidate coverage passed",
+    "Unicode boundaries, privacy, testimony, intent and malformed-row isolation passed",
+    "Situated social recall: actor matching, source ownership, chronology, privacy and source linkage passed"
+  ],
+  "gcc": "199 native checks passed",
+  "exit": 0
+}
