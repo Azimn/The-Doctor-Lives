@@ -24,9 +24,13 @@ static int cp_offer(const CoOffer *offers,int n,const char *key){
  * This is connection-local evidence, not a new commitment or source ledger. */
 static int cp_verified_outcomes(sqlite3 *db,const char *prefix,sqlite3_int64 wake,const char *observation){
  sqlite3_stmt *q=NULL,*ins=NULL;TxEpisode episode;const char *pid;int rc,ok=0;
- if(!EXEC("CREATE TEMP TABLE cp_verified(pid TEXT PRIMARY KEY,memory_id TEXT NOT NULL UNIQUE,status TEXT NOT NULL,tick INTEGER NOT NULL)")||
+ if(!EXEC("CREATE TEMP TABLE cp_verified(pid TEXT PRIMARY KEY,memory_id TEXT NOT NULL UNIQUE,status TEXT NOT NULL,tick INTEGER NOT NULL,proof_snapshot BLOB NOT NULL,outcome_snapshot BLOB NOT NULL)")||
     !co_tx_query(db,&q,prefix,wake)||
-    sqlite3_prepare_v2(db,"INSERT INTO cp_verified VALUES(?1,?2,?3,?4)",-1,&ins,NULL)!=SQLITE_OK)goto done;
+    /* Keep the exact receipts verified in this transaction, including fields
+     * that are not projected into the candidate. Never persist a second copy. */
+    sqlite3_prepare_v2(db,"INSERT INTO cp_verified VALUES(?1,?2,?3,?4,"
+     "(SELECT CAST(value AS BLOB) FROM main.meta WHERE key='small-tower:native-verified-outcome:'||?1),"
+     "(SELECT CAST(value AS BLOB) FROM main.meta WHERE key='telos:tower-outcome:'||?1))",-1,&ins,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   if(!co_tx_episode(q,observation,&episode))goto done;
   if(!episode.valid)continue;
@@ -249,6 +253,7 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
     "JOIN main.meta outcome ON outcome.key='telos:tower-outcome:'||v.pid "
     "AND json_extract(outcome.value,'$.origin_policy_id')=v.pid AND json_extract(outcome.value,'$.status')=v.status "
     "AND json_extract(outcome.value,'$.source_memory_id')=x.id AND json_extract(outcome.value,'$.source_event_id')=e.id "
+    "AND CAST(proof.value AS BLOB)=v.proof_snapshot AND CAST(outcome.value AS BLOB)=v.outcome_snapshot "
     "WHERE p.id=?1 AND p.tick=?2 AND typeof(p.tick)='integer' "
     "AND x.active=1 AND x.external=0 AND e.external=0 AND x.kind='virtual_world_observation' AND e.kind=x.kind "
     "AND x.evidence_class='lived_runtime_memory' AND e.evidence_class=x.evidence_class "
