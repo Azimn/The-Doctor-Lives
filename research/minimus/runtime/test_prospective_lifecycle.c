@@ -305,6 +305,8 @@ int main(int argc,char **argv){
    "UPDATE commitments SET updated_tick=99 WHERE id='telos_tower_task_fail'",
    "UPDATE commitments SET updated_tick=101 WHERE id='telos_tower_task_fail'",
    "UPDATE commitments SET created_tick=99.5 WHERE id='telos_tower_task_fail';UPDATE policy_decisions SET tick=99.5 WHERE id='task_fail'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text','conflict') WHERE id='failed_event'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text',NULL) WHERE id='failed_event'",
    "UPDATE events SET external=1 WHERE id='failed_event'",
    "UPDATE events SET source='other' WHERE id='failed_event'",
    "UPDATE events SET payload_json='{}' WHERE id='failed_event'",
@@ -338,6 +340,8 @@ int main(int argc,char **argv){
    "UPDATE events SET tick=99 WHERE id='finish'",
    "UPDATE memories SET created_tick=99 WHERE id='actual';UPDATE events SET tick=99 WHERE id='finish'",
    "UPDATE events SET payload_json=json_object('text','I did something different.') WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text','conflict') WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text',NULL) WHERE id='finish'",
    "UPDATE events SET external=1 WHERE id='finish'",
    "UPDATE commitments SET importance=.1 WHERE id='telos_prospective_journey'",
    "UPDATE meta SET value=json_set(value,'$.epoch','foreign') WHERE key='telos:tower-prospective:telos_prospective_journey'",
@@ -356,7 +360,7 @@ int main(int argc,char **argv){
    "UPDATE policy_decisions SET trigger='unknown_origin' WHERE id='task'",
    "DELETE FROM events WHERE id='finish'"
   };
-  const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","external event refuses",
+  const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","conflicting outcome refuses closure","duplicate null outcome refuses closure","external event refuses",
        "changed goal importance refuses closure","foreign goal epoch refuses closure","changed sealed prior outcome refuses closure","missing sealed prior outcome refuses closure","foreign thought reference refuses closure","future intention refuses closure","pre-origin intention refuses closure","relabelled intention refuses closure","foreign thought producer refuses closure","missing thought source refuses closure","altered thought refuses closure","lost owning intention reference refuses closure",
        "mixed invalid link rolls entire closure back","decision predating commitment refuses closure","unknown decision origin refuses closure","missing source event refuses closure"};
   assert(sizeof labels/sizeof labels[0]==sizeof mutations/sizeof mutations[0]);
@@ -400,6 +404,8 @@ int main(int argc,char **argv){
    "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
    "UPDATE events SET source='foreign' WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text','conflict') WHERE id='finish'",
+   "UPDATE events SET payload_json=json_object('text',json_extract(payload_json,'$.text'),'text',NULL) WHERE id='finish'",
    "UPDATE events SET external=1 WHERE id='finish'",
    "UPDATE events SET tick=101 WHERE id='finish'",
    "UPDATE events SET kind='reported' WHERE id='finish'",

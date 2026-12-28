@@ -89,6 +89,8 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
     "WHERE m.id=?4 AND m.created_tick=CASE WHEN h.value IS NULL THEN ?5 ELSE c.updated_tick END AND e.tick=m.created_tick "
     "AND e.source=m.source AND e.external=0 AND e.evidence_class=m.evidence_class "
     "AND e.kind=m.kind AND m.kind='virtual_world_observation' "
+    /* A matching first field cannot authenticate a conflicting outcome. */
+    "AND (SELECT count(*) FROM json_each(e.payload_json) WHERE key='text')=1 "
     "AND json_type(e.payload_json,'$.text')='text' AND json_extract(e.payload_json,'$.text')=m.text) "
     "FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||!B(4,memory_id)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(sqlite3_column_int(q,4)!=1)goto done;
