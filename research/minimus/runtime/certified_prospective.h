@@ -231,6 +231,8 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
  /* The decision, PF-T01 thought and protected append must share one wake. */
  if(sqlite3_prepare_v2(db,"SELECT origin.text,json_extract(?3,'$.room') FROM main.policy_decisions p JOIN main.meta m ON m.key='tick' "
     /* Recheck the appraised outcome before writing the protected intention. */
+    "JOIN main.meta binding ON binding.key='small-tower:world-binding-v1' "
+    "AND json_type(binding.value,'$.epoch')='text' AND json_extract(binding.value,'$.epoch')=json_extract(?3,'$.epoch') "
     "JOIN temp.cp_verified v ON v.pid=json_extract(?3,'$.prior_policy_id') AND v.status='kept' "
     "JOIN main.policy_decisions prior ON prior.id=v.pid AND prior.trigger='native_situated_source_choice' "
     "AND prior.selected_action=json_extract(?3,'$.target') AND prior.tick<=v.tick "
@@ -244,6 +246,8 @@ static int cp_reserve(sqlite3 *db,const char *pid,const char *choice,const char 
     "WHERE p.id=?1 AND p.tick=?2 AND typeof(p.tick)='integer' "
     "AND x.active=1 AND x.external=0 AND e.external=0 AND x.kind='virtual_world_observation' AND e.kind=x.kind "
     "AND x.evidence_class='lived_runtime_memory' AND e.evidence_class=x.evidence_class "
+    "AND instr(origin.source,'virtual-world:small-tower:'||json_extract(?3,'$.epoch')||':observation:')=1 "
+    "AND instr(x.source,'virtual-world:small-tower:'||json_extract(?3,'$.epoch')||':action:')=1 "
     "AND e.tick=x.created_tick AND e.tick=v.tick AND v.tick<?2 AND json_extract(e.payload_json,'$.text')=x.text "
     "AND typeof(m.value) IN ('integer','text') AND CAST(m.value AS BLOB)=CAST(CAST(?2 AS TEXT) AS BLOB)",
     -1,&q,NULL)!=SQLITE_OK||!TEXT(1,pid)||!INT(2,wake)||!TEXT(3,raw)||sqlite3_step(q)!=SQLITE_ROW)goto done;

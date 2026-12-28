@@ -139,6 +139,14 @@ int main(int argc,char **argv){
    "UPDATE memories SET active=0 WHERE id='o3'",
    "UPDATE memories SET external=1 WHERE id='o3'",
    "DELETE FROM rt10_memory_owned WHERE id='o3'",
+   "UPDATE meta SET value=json_set(value,'$.epoch','rotated') WHERE key='small-tower:world-binding-v1'",
+   "DELETE FROM meta WHERE key='small-tower:world-binding-v1'",
+   "UPDATE memories SET source=replace(source,':epoch:',':epoch2:') WHERE id='o3'",
+   "UPDATE memories SET source=replace(source,':observation:',':action:') WHERE id='o3'",
+   "UPDATE memories SET source=replace(source,':epoch:',':foreign:') WHERE id='m3';"
+   "UPDATE events SET source=replace(source,':epoch:',':foreign:') WHERE id='e3'",
+   "UPDATE memories SET source=replace(source,':action:',':observation:') WHERE id='m3';"
+   "UPDATE events SET source=replace(source,':action:',':observation:') WHERE id='e3'",
    "DELETE FROM events WHERE id='e3'",
    "UPDATE events SET external=1 WHERE id='e3'",
    "UPDATE events SET payload_json=json_object('text','different') WHERE id='e3'",
