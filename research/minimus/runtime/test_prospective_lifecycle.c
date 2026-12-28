@@ -133,6 +133,11 @@ int main(int argc,char **argv){
  }
  {
   const char *mutations[]={
+   "DELETE FROM meta WHERE key='small-tower:native-verified-outcome:p3'",
+   "UPDATE meta SET value=json_set(value,'$.status','broken') WHERE key='small-tower:native-verified-outcome:p3'",
+   "UPDATE meta SET value=json_set(value,'$.memory_id','m2') WHERE key='small-tower:native-verified-outcome:p3'",
+   "DELETE FROM meta WHERE key='telos:tower-outcome:p3'",
+   "UPDATE meta SET value=json_set(value,'$.source_event_id','e2') WHERE key='telos:tower-outcome:p3'",
    "UPDATE memories SET text='I am in my kitchen and hearth.' WHERE id='o3'",
    "UPDATE policy_decisions SET selected_action='eat' WHERE id='p3'",
    "UPDATE policy_decisions SET trigger='other' WHERE id='p3'",
