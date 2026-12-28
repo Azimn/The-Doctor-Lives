@@ -253,6 +253,17 @@ int main(int argc,char **argv){
  check(fabs(score-.065*.85)<1e-12,"unowned failed outcome cannot raise retry pressure");sqlite3_free(audit);
  sql(db,"ROLLBACK");
  audit=assess(db,TEST_OBS,"read",1,&score);
+ sql(db,"SAVEPOINT reserve_clock;"
+        "INSERT INTO policy_decisions VALUES('clocktest','read',json_object('ipseity',json_object('required',json('true'))),100.5,'noesis_world_affordance');"
+        "INSERT INTO thoughts VALUES('intent',100,'I intend to read.','noesis_world_affordance','noesis_world_affordance:clocktest','[]','[]');"
+        "INSERT INTO meta VALUES('ipseity:tower-history:decision:clocktest',json_object('phase','decision','content',json_array(json_object('text','I intend to read.'))));");
+ check(tt_reserve(db,"clocktest","read",100)==-1,"reject fractional future decision before reservation");
+ sql(db,"UPDATE policy_decisions SET tick=100 WHERE id='clocktest'");
+ check(tt_reserve(db,"clocktest","read",100)==1,"valid decision reserves once");
+ check(tt_reserve(db,"clocktest","read",100)==0,"valid reservation replay is idempotent");
+ sql(db,"UPDATE commitments SET updated_tick=101 WHERE id='telos_tower_clocktest'");
+ check(tt_reserve(db,"clocktest","read",100)==-1,"reject future reservation replay");
+ sql(db,"ROLLBACK TO reserve_clock; RELEASE reserve_clock");
  sql(db,"BEGIN IMMEDIATE");policy(db,"task_fail","read",audit);policy(db,"task","read",audit);sqlite3_free(audit);
  sql(db,"INSERT INTO commitments VALUES('telos_tower_task_fail',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task_fail',NULL),('telos_tower_task',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task',NULL);"
         "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"

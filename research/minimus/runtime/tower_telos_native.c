@@ -36,6 +36,8 @@ int tt_reserve(sqlite3 *db,const char *pid,const char *choice,sqlite3_int64 tick
  if(!tt_id(pid,100)||!tt_id(choice,64)||tick<0||!tt_start(db))return -1;
  rid=sqlite3_mprintf(T_RID "%s",pid);source=sqlite3_mprintf(T_PREFIX "%s",pid);
  if(!rid||!source||!PREP("SELECT p.tick,t.text FROM policy_decisions p JOIN thoughts t ON t.generated_by=p.trigger||':'||p.id AND t.trigger=p.trigger JOIN meta h ON h.key='ipseity:tower-history:decision:'||p.id WHERE p.id=?1 AND p.selected_action=?2 AND ((p.trigger='noesis_world_affordance' AND json_type(p.state_pressure_json,'$.ipseity.required')='true') OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64 AND json_extract(h.value,'$.content[0].organ')='Noesis' AND json_extract(h.value,'$.content[0].mode')='intention' AND json_extract(h.value,'$.content[0].source_refs[0]')=p.id AND json_extract(h.value,'$.content[0].source_refs[1]')=t.id AND json_type(h.value,'$.content[0].external')='false')) AND json_extract(h.value,'$.phase')='decision' AND json_extract(h.value,'$.content[0].text')=t.text AND EXISTS(SELECT 1 FROM meta WHERE key='small-tower:world-binding-v1') AND EXISTS(SELECT 1 FROM meta WHERE key='tick' AND value=CAST(?3 AS TEXT))")||!B(1,pid)||!B(2,choice)||!N(3,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ /* SQLite integer access truncates fractional clocks and coerces text. */
+ if(sqlite3_column_type(q,0)!=SQLITE_INTEGER)goto done;
  created=sqlite3_column_int64(q,0);v=tt_text(q,1);
  if(created<0||created>tick||!v||strncmp(v,"I intend to ",12))goto done;
  description=sqlite3_mprintf("%s",v+12);if(!description)goto done;
@@ -44,7 +46,7 @@ int tt_reserve(sqlite3 *db,const char *pid,const char *choice,sqlite3_int64 tick
  CLEAR;
  if(!PREP("INSERT OR IGNORE INTO commitments(id,created_tick,updated_tick,description,status,due_tick,importance,actor,source,outcome) VALUES(?1,?2,?3,?4,'open',NULL,.6,NULL,?5,NULL)")||!B(1,rid)||!N(2,created)||!N(3,tick)||!B(4,description)||!B(5,source)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  changed=sqlite3_changes(db);CLEAR;
- if(!PREP("SELECT source,description,status,outcome,created_tick FROM commitments WHERE id=?1")||!B(1,rid)||sqlite3_step(q)!=SQLITE_ROW||!tt_eq(q,0,source)||!tt_eq(q,1,description)||!tt_eq(q,2,"open")||sqlite3_column_type(q,3)!=SQLITE_NULL||sqlite3_column_int64(q,4)!=created||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ if(!PREP("SELECT source,description,status,outcome,created_tick FROM commitments WHERE id=?1 AND typeof(created_tick)='integer' AND typeof(updated_tick)='integer' AND updated_tick BETWEEN created_tick AND ?2")||!B(1,rid)||!N(2,tick)||sqlite3_step(q)!=SQLITE_ROW||!tt_eq(q,0,source)||!tt_eq(q,1,description)||!tt_eq(q,2,"open")||sqlite3_column_type(q,3)!=SQLITE_NULL||sqlite3_column_int64(q,4)!=created||sqlite3_step(q)!=SQLITE_DONE)goto done;
  rc=changed?1:0;
  done:CLEAR;sqlite3_free(rid);sqlite3_free(source);sqlite3_free(description);return tt_end(db,rc);
 }

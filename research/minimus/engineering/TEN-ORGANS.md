@@ -161,3 +161,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 06A partial | [Policy filtering](results/p6d_06a_prefilter.json). Validate JSON before filtering for P6. Leading scalar and null duplicates previously concealed the tick 2 omission and tick 5 inclusion respectively. Both rejected, unrelated policy control unchanged across four arms. Frozen stores still required. Next independent ID 07A.
 
 07A partial | [Receipt integrity](results/noesis_07a_receipt.json). Both altered receipts previously passed restore. Duplicate keys and RNG flag type changes now fail before output. Valid reformatted receipt preserved the founder snapshot byte for byte. Historical NPZ and dual compiler validation remain open. Next independent ID 08A.
+
+08A partial | [Reservation chronology](results/telos_08a_fractional_be82f719.json). Tick 100.5 previously reserved at 100. Require integer decision and commitment clocks and reject future reservation replay. Valid tick 100 reserved once and replayed without duplication. 213 strict GCC checks passed. Authenticated Tower and Clang remain open. Next independent ID 09A.
