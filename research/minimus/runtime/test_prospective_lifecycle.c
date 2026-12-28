@@ -131,6 +131,21 @@ int main(int argc,char **argv){
    sql(db,"ROLLBACK TO skew; RELEASE skew");
   }
  }
+ {
+  const char *mutations[]={
+   "DELETE FROM events WHERE id='e3'",
+   "UPDATE events SET external=1 WHERE id='e3'",
+   "UPDATE events SET payload_json=json_object('text','different') WHERE id='e3'",
+   "UPDATE events SET tick=99 WHERE id='e3'",
+   "DELETE FROM rt10_memory_owned WHERE id='m3'"};
+  size_t k;
+  for(k=0;k<sizeof mutations/sizeof mutations[0];k++){
+   sql(db,"SAVEPOINT evidence");sql(db,mutations[k]);
+   check(!cp_reserve(db,"journey","move_library",audit,100,&added)&&!added,mutations[k]);
+   check(truth(db,"SELECT json_extract(value,'$.sequence')=0 AND NOT EXISTS(SELECT 1 FROM commitments WHERE id='telos_prospective_journey') AND NOT EXISTS(SELECT 1 FROM thoughts WHERE id='thought_prospective_journey') FROM meta WHERE key='" HEAD "'"),"invalidated evidence leaves no reservation or history");
+   sql(db,"ROLLBACK TO evidence; RELEASE evidence");
+  }
+ }
  check(cp_reserve(db,"journey","move_library",audit,100,&added)&&added==1,
        "selected journey creates actual PF-T01 goal and protected Telos history");
  check(truth(db,"SELECT count(*)=1 FROM commitments WHERE id='telos_prospective_journey' AND status='open'")&&
