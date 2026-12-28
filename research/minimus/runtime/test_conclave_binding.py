@@ -49,3 +49,27 @@ for name, args in (("0foreign", ("other",)), ("0reported", ("owned", "reported")
 if failures:
     raise SystemExit(str(failures))
 print("5 pairs, 6 distinct cues, all controls restored")
+
+# A broken association must not suppress other traditions or invent a cue.
+for name, _ in baseline[0]:
+    db.execute("SAVEPOINT empty_control")
+    db.execute("UPDATE conclave_readings SET memory_cues_json='[]' WHERE id=?", (name,))
+    expected = select()[1]
+    db.execute("ROLLBACK TO empty_control")
+    db.execute("RELEASE empty_control")
+    if set(expected) != set(baseline[1]) - {(name,)}:
+        raise RuntimeError("empty cue control failed")
+    for payload in ('{"key":"foreign"}', '"foreign"', '{', '["foreign",42]'):
+        db.execute("SAVEPOINT damaged")
+        db.execute("UPDATE conclave_readings SET memory_cues_json=? WHERE id=?",
+                   (payload, name))
+        try:
+            pairs, cues = select()
+            if pairs != baseline[0] or cues != expected:
+                raise RuntimeError((name, payload, cues))
+        finally:
+            db.execute("ROLLBACK TO damaged")
+            db.execute("RELEASE damaged")
+        if select() != baseline:
+            raise RuntimeError("cue restoration failed")
+print("20 damaged cue containers isolated and 20 exact restorations")

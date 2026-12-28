@@ -1,0 +1,17 @@
+{
+  "base": "306f798d874461f40db1cbb9977995f983038b8d",
+  "command": "python3 research/minimus/runtime/test_conclave_binding.py",
+  "scope": "SQLite selectors from main header. GCC C99 syntax only with cached lifecycle dependencies. Host choice and Clang pending.",
+  "syntax": "gcc -I\"$SQLITE_HEADERS\" -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only lifecycle.c",
+  "gcc_exit": 0,
+  "baseline": "RuntimeError: ('agrippan-wheel', '{\"key\":\"foreign\"}', [('foreign',), ('brunian-memory',), ('shared',), ('ficinian-temperament',), ('geomantic-shield',), ('llullian-ars',)])",
+  "after": [
+    "0foreign foreign pairs 0 foreign cues 0",
+    "0reported foreign pairs 0 foreign cues 0",
+    "0withdrawn foreign pairs 0 foreign cues 0",
+    "5 pairs, 6 distinct cues, all controls restored",
+    "20 damaged cue containers isolated and 20 exact restorations",
+    ""
+  ],
+  "exit": 0
+}

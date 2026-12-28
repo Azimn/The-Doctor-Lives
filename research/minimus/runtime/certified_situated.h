@@ -479,7 +479,7 @@ static int co_situated_conclave(sqlite3 *db,const char *memory,const char *obser
  sqlite3_finalize(q);q=NULL;
  /* Python donor Conclave.cues: order by reading id, then array index,
   * stable deduplication, first 12, excluding withdrawn and ignored. */
- if(sqlite3_prepare_v2(db,"WITH ordered AS (SELECT j.value cue,row_number() OVER(ORDER BY r.id,CAST(j.key AS INTEGER)) ord FROM main.conclave_readings r,json_each(r.memory_cues_json) j WHERE r.context_key=?1 AND r.source_event_id=?2 AND r.source_kind='world_verified' AND r.state NOT IN ('withdrawn','ignored') AND j.type='text') SELECT cue FROM ordered GROUP BY cue ORDER BY min(ord) LIMIT 12",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!TEXT(2,event))goto done;
+ if(sqlite3_prepare_v2(db,"WITH ordered AS (SELECT j.value cue,row_number() OVER(ORDER BY r.id,CAST(j.key AS INTEGER)) ord FROM main.conclave_readings r,json_each(CASE WHEN json_valid(r.memory_cues_json) THEN CASE WHEN json_type(r.memory_cues_json)='array' AND NOT EXISTS(SELECT 1 FROM json_each(r.memory_cues_json) a WHERE a.type<>'text') THEN r.memory_cues_json END END) j WHERE r.context_key=?1 AND r.source_event_id=?2 AND r.source_kind='world_verified' AND r.state NOT IN ('withdrawn','ignored') AND j.type='text') SELECT cue FROM ordered GROUP BY cue ORDER BY min(ord) LIMIT 12",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,context)||!TEXT(2,event))goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
   v=col_text(q,0);if(!v||!(n=strlen(v))||n>2200)goto done;
   while(n&&v[n-1]=='.')n--;
