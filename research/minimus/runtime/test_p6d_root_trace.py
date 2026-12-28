@@ -29,7 +29,8 @@ class TraceTest(unittest.TestCase):
                     db.execute("INSERT INTO meta VALUES(?)", ("ipseity:tower-history:acquisition:" + key,))
                 for tick, index, slot, cause in [(2,0,0,1), (3,1,0,0), (4,0,1,0), (5,0,0,0), (6,1,0,1)]:
                     p = dict(memory_id="ab"[index], selected_slot=index,
-                             episode_time=dict(slot=slot), detail_metrics=[dict(omission_cause=cause)] * 2)
+                             episode_time=dict(slot=slot, allow_generalization=int(arm != "lesion")),
+                             detail_metrics=[dict(omission_cause=cause)] * 2)
                     db.execute("INSERT INTO thoughts VALUES(?)", ("neural_policy:" + str(tick),))
                     db.execute("INSERT INTO policy_decisions VALUES(?,?,?,?)",
                                (tick, tick, '["a","b"]', json.dumps(dict(mnemosyne_p4=p, mnemosyne_p6={}))))
@@ -58,7 +59,28 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(a["details"][0]["subsequent_opportunities"], 3)
                 self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
             print(json.dumps(report["intact"]["roots"]))
+            # A swap preserves four distinct files and defeats digest-only checks.
+            lesion = root / "lesion" / "native.sqlite3"
+            intact = root / "intact" / "native.sqlite3"
+            for first, second in ((intact, lesion), (lesion, path),
+                                  (lesion, root / "sham" / "native.sqlite3")):
+                with self.subTest(swapped=(first.parent.name, second.parent.name)):
+                    left, right = first.read_bytes(), second.read_bytes()
+                    try:
+                        first.write_bytes(right)
+                        second.write_bytes(left)
+                        with self.assertRaisesRegex(ValueError, "arm mismatch"):
+                            audit(root)
+                    finally:
+                        first.write_bytes(left)
+                        second.write_bytes(right)
+                    self.assertEqual(audit(root), report)
+            flag = "$.mnemosyne_p4.episode_time.allow_generalization"
             for mutation, reason in [
+                (f"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'{flag}',0) WHERE id=5", "arm mismatch"),
+                (f"UPDATE policy_decisions SET state_pressure_json=json_remove(state_pressure_json,'{flag}') WHERE id=5", "invalid arm flag"),
+                (f"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'{flag}','1') WHERE id=5", "invalid arm flag"),
+                (f"UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'{flag}',2) WHERE id=5", "invalid arm flag"),
                 ("UPDATE policy_decisions SET tick=4.5 WHERE id=5", "invalid decision tick"),
                 ("UPDATE policy_decisions SET tick='5' WHERE id=5", "invalid decision tick"),
                 ("UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json, '$.mnemosyne_p4.episode_time', json('{}')) WHERE id=5", "invalid episode"),

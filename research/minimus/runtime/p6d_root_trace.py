@@ -19,7 +19,7 @@ def unique_fields(pairs):
     return fields
 
 
-def trace(path):
+def trace(path, arm=None):
     # Same acquisition and policy filters as the frozen audit_arm.
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json
@@ -67,6 +67,14 @@ def trace(path):
             continue
         if not isinstance(ep, dict) or "slot" not in ep:
             raise ValueError("invalid episode")
+        # The native writer emits an integer switch on every timed episode.
+        # Only lesion differs. This cannot distinguish intact, sham and restored.
+        if arm is not None:
+            flag = ep.get("allow_generalization")
+            if type(flag) is not int or flag not in (0, 1):
+                raise ValueError(f"invalid arm flag in {arm} at tick {tick}")
+            if flag != int(arm != "lesion"):
+                raise ValueError(f"arm mismatch in {arm} at tick {tick}")
         if mid not in selected[:4] or mid not in result:
             raise ValueError("unowned episode")
         item = result[mid]
@@ -120,7 +128,7 @@ def audit(directory):
         if signature in seen:
             raise ValueError("duplicate store " + arm)
         seen.add(signature)
-        report[arm] = dict(sha256=signature, roots=trace(path))
+        report[arm] = dict(sha256=signature, roots=trace(path, arm))
     return report
 
 

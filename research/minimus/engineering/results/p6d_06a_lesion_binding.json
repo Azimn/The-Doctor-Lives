@@ -1,0 +1,17 @@
+{
+  "base": "301233d9cdd91afdf9eda08b95c2d02da711dc5a",
+  "command": "python3 research/minimus/runtime/test_p6d_root_trace.py",
+  "scope": "Synthetic SQLite controls. The native timed episode switch distinguishes lesion from nonlesion only. No inference for untimed records. Frozen qualification unchanged.",
+  "baseline": [
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (swapped=('intact', 'lesion'))",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (swapped=('lesion', 'restored'))",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (swapped=('lesion', 'sham'))",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='arm mismatch')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid arm flag')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid arm flag')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid arm flag')",
+    "FAILED (failures=7)"
+  ],
+  "after": ".{\"a\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [2, 4, 5], \"details\": [{\"tick\": 2, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": 5, \"subsequent_opportunities\": 3}, {\"tick\": 4, \"slot\": 1, \"omission_cause\": 0}, {\"tick\": 5, \"slot\": 0, \"omission_cause\": 0}], \"not_selected\": [3, 6, 9], \"selected_without_time\": []}, \"b\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [3, 6], \"details\": [{\"tick\": 3, \"slot\": 0, \"omission_cause\": 0}, {\"tick\": 6, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": null, \"subsequent_opportunities\": 1}], \"not_selected\": [2, 4, 5], \"selected_without_time\": [9]}}\n\n----------------------------------------------------------------------\nRan 1 test in 0.113s\n\nOK\n",
+  "exit": 0
+}
