@@ -60,7 +60,12 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  if(!tt_start(db))return -1;
  rid=sqlite3_mprintf(T_RID "%s",pid);source=sqlite3_mprintf(T_PREFIX "%s",pid);key=sqlite3_mprintf(T_OUT "%s",pid);
  expected=sqlite3_mprintf("virtual-world:small-tower:%s:%s:%s",epoch,!strcmp(status,"kept")?"action":"observation",event_id);
- if(!rid||!source||!key||!expected||!PREP("SELECT c.source,p.selected_action FROM commitments c LEFT JOIN policy_decisions p ON p.id=?2 AND (p.trigger='noesis_world_affordance' OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64)) WHERE c.id=?1")||!B(1,rid)||!B(2,pid))goto done;
+ if(!rid||!source||!key||!expected||!PREP("SELECT c.source,p.selected_action FROM commitments c LEFT JOIN policy_decisions p ON p.id=?2 "
+    /* Keep clock checks in the join. A mismatched decision must fail,
+     * while an unknown commitment remains a no-op. */
+    "AND typeof(p.tick)='integer' AND typeof(c.created_tick)='integer' AND typeof(c.updated_tick)='integer' "
+    "AND p.tick=c.created_tick AND p.tick>=0 AND c.updated_tick BETWEEN c.created_tick AND ?3 "
+    "AND (p.trigger='noesis_world_affordance' OR (p.trigger='native_situated_source_choice' AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64)) WHERE c.id=?1")||!B(1,rid)||!B(2,pid)||!N(3,tick))goto done;
  step=sqlite3_step(q);if(step==SQLITE_DONE){rc=0;goto done;}
  if(step!=SQLITE_ROW||!tt_eq(q,0,source)||!(v=tt_text(q,1))||!(action=sqlite3_mprintf("%s",v))||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;

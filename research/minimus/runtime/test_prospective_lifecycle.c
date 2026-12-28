@@ -238,12 +238,19 @@ int main(int argc,char **argv){
         "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"
         "('actual','" TEST_DONE "',1,0,'lived_runtime_memory','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'finish','virtual_world_observation');"
         "INSERT INTO events VALUES('finish','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'virtual_world_observation',0,'lived_runtime_memory',json_object('text','" TEST_DONE "'));");
+ check(tt_reconcile(db,"absent","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==0,
+       "unknown commitment remains a no-op inside the owning transaction");
  /* Failure must have the same lived provenance as a successful action. */
  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==-1,
        "orphan failure memory cannot consume the immediate attempt");
  sql(db,"INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='failed'");
  {
   const char *changes[]={
+   "UPDATE policy_decisions SET tick=101 WHERE id='task_fail'",
+   "UPDATE commitments SET created_tick=99 WHERE id='telos_tower_task_fail'",
+   "UPDATE commitments SET updated_tick=99 WHERE id='telos_tower_task_fail'",
+   "UPDATE commitments SET updated_tick=101 WHERE id='telos_tower_task_fail'",
+   "UPDATE commitments SET created_tick=99.5 WHERE id='telos_tower_task_fail';UPDATE policy_decisions SET tick=99.5 WHERE id='task_fail'",
    "UPDATE events SET external=1 WHERE id='failed_event'",
    "UPDATE events SET source='other' WHERE id='failed_event'",
    "UPDATE events SET payload_json='{}' WHERE id='failed_event'",
@@ -258,6 +265,11 @@ int main(int argc,char **argv){
    sql(db,"ROLLBACK TO failure; RELEASE failure");
   }
  }
+ sql(db,"SAVEPOINT delayed;UPDATE policy_decisions SET tick=97 WHERE id='task_fail';"
+        "UPDATE commitments SET created_tick=97,updated_tick=98 WHERE id='telos_tower_task_fail'");
+ check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==1,
+       "valid delayed reservation can close on a later wake");
+ sql(db,"ROLLBACK TO delayed; RELEASE delayed");
  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==1,
        "physical failure closes immediate attempt but not prospective intention");
  check(truth(db,"SELECT count(*)=2 FROM commitments WHERE status='open' AND source LIKE 'telos:native:tower-prospective:%'"),"both prospective goals survive failed physical attempt");
@@ -327,6 +339,8 @@ int main(int argc,char **argv){
  sql(db,"BEGIN IMMEDIATE");
  {
   const char *changes[]={
+   "UPDATE policy_decisions SET tick=99 WHERE id='task'",
+   "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
    "UPDATE events SET source='foreign' WHERE id='finish'",
    "UPDATE events SET external=1 WHERE id='finish'",
