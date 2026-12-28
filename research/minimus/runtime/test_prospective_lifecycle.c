@@ -238,6 +238,26 @@ int main(int argc,char **argv){
         "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"
         "('actual','" TEST_DONE "',1,0,'lived_runtime_memory','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'finish','virtual_world_observation');"
         "INSERT INTO events VALUES('finish','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'virtual_world_observation',0,'lived_runtime_memory',json_object('text','" TEST_DONE "'));");
+ /* Failure must have the same lived provenance as a successful action. */
+ check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==-1,
+       "orphan failure memory cannot consume the immediate attempt");
+ sql(db,"INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='failed'");
+ {
+  const char *changes[]={
+   "UPDATE events SET external=1 WHERE id='failed_event'",
+   "UPDATE events SET source='other' WHERE id='failed_event'",
+   "UPDATE events SET payload_json='{}' WHERE id='failed_event'",
+   "UPDATE events SET tick=99 WHERE id='failed_event';UPDATE memories SET created_tick=99 WHERE id='failed'",
+   "UPDATE events SET kind='reported' WHERE id='failed_event'"};
+  size_t i;
+  for(i=0;i<sizeof changes/sizeof changes[0];i++){
+   int writes;
+   sql(db,"SAVEPOINT failure");sql(db,changes[i]);writes=sqlite3_total_changes(db);
+   check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==-1,changes[i]);
+   check(sqlite3_total_changes(db)==writes,"invalid failure writes nothing");
+   sql(db,"ROLLBACK TO failure; RELEASE failure");
+  }
+ }
  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==1,
        "physical failure closes immediate attempt but not prospective intention");
  check(truth(db,"SELECT count(*)=2 FROM commitments WHERE status='open' AND source LIKE 'telos:native:tower-prospective:%'"),"both prospective goals survive failed physical attempt");
@@ -316,6 +336,8 @@ int main(int argc,char **argv){
    "UPDATE events SET payload_json=json_object('text','other') WHERE id='finish'"};
   size_t i;
   int skew;
+  check(tt_reconcile(db,"task_fail","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==0,
+        "verified failure replay remains idempotent after restart");
   for(i=0;i<sizeof changes/sizeof changes[0];i++){
    int writes;
    sql(db,"SAVEPOINT replay_event");

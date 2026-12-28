@@ -76,7 +76,9 @@ def run(root,tower,lib):
         for path in paths:
             with contextlib.closing(connect(path)) as db:
                 db.execute("UPDATE meta SET value='101' WHERE key='tick'")
-                db.execute("INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json,source_event_id) VALUES(?,101,101,'experience',?,?,'lived_runtime_memory',0,1,1,.8,'[]','event_fixture')",(mid,receipt.first_person,expected));db.commit()
+                db.execute("INSERT INTO events(id,tick,created_at,kind,source,payload_json,evidence_class,external,confidence,parent_id) VALUES('event_fixture',101,?,'virtual_world_observation',?,?,'lived_runtime_memory',0,1,NULL)",
+                           ("2026-01-01T00:00:00Z",expected,dump({"text":receipt.first_person})))
+                db.execute("INSERT INTO memories(id,created_tick,updated_tick,kind,text,source,evidence_class,external,confidence,authored,base_salience,tags_json,source_event_id) VALUES(?,101,101,'virtual_world_observation',?,?,'lived_runtime_memory',0,1,1,.8,'[]','event_fixture')",(mid,receipt.first_person,expected));db.commit()
         compare();args=(pid,row['kind'],row['operation'],epoch,receipt.event_id,mid,receipt.first_person,101)
         old=snapshot(b)
         for index,value in [(1,'action_failed'),(2,'read'),(3,'foreign'),(4,'L999-fake'),(5,'missing'),(6,'I invented an outcome.'),(7,102)]:

@@ -70,16 +70,16 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  if(!PREP("SELECT json_object('commitment_id',?1,'origin_policy_id',?2,'status',?3,'source_memory_id',?4,'source_event_id',?5)")||!B(1,rid)||!B(2,pid)||!B(3,status)||!B(4,memory_id)||!B(5,mem_event)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!(result=sqlite3_mprintf("%s",v)))goto done;
  CLEAR;
  if(!PREP("SELECT c.status,c.outcome,h.value,CASE WHEN h.value IS NULL THEN 0 ELSE (SELECT count(*) FROM json_each(h.value))=5 AND NOT EXISTS(SELECT key,type,value FROM json_each(h.value) EXCEPT SELECT key,type,value FROM json_each(?2)) AND NOT EXISTS(SELECT key,type,value FROM json_each(?2) EXCEPT SELECT key,type,value FROM json_each(h.value)) END,"
-    /* A duplicate acknowledgment must still have its original lived event. */
+    /* First closure requires this wake. Replay uses the stored closure tick. */
     "EXISTS(SELECT 1 FROM memories m JOIN events e ON e.id=m.source_event_id "
-    "WHERE m.id=?4 AND c.updated_tick=m.created_tick AND e.tick=m.created_tick "
+    "WHERE m.id=?4 AND m.created_tick=CASE WHEN h.value IS NULL THEN ?5 ELSE c.updated_tick END AND e.tick=m.created_tick "
     "AND e.source=m.source AND e.external=0 AND e.evidence_class=m.evidence_class "
     "AND e.kind=m.kind AND m.kind='virtual_world_observation' "
     "AND json_type(e.payload_json,'$.text')='text' AND json_extract(e.payload_json,'$.text')=m.text) "
-    "FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||!B(4,memory_id)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+    "FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||!B(4,memory_id)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_column_int(q,4)!=1)goto done;
  if(sqlite3_column_type(q,2)!=SQLITE_NULL){
-  if(tt_eq(q,0,status)&&tt_eq(q,1,text)&&sqlite3_column_int(q,3)==1&&
-    sqlite3_column_int(q,4)==1)rc=0;
+  if(tt_eq(q,0,status)&&tt_eq(q,1,text)&&sqlite3_column_int(q,3)==1)rc=0;
   goto done;
  }
  if(!tt_eq(q,0,"open")||sqlite3_column_type(q,1)!=SQLITE_NULL)goto done;
