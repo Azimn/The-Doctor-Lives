@@ -118,15 +118,25 @@ def export_bundle(source_path, bundle):
     return receipt
 
 
+def receipt_fields(pairs):
+    fields = dict(pairs)
+    check(len(fields) == len(pairs), 'duplicate migration lineage field')
+    return fields
+
+
 def restore(source_path,bundle,native_path,output):
     source_check(); raw=source_path.read_bytes()
     # Fail closed before publishing. Output can never replace any existing file.
     check(not output.exists() and not output.is_symlink(), 'output already exists')
-    receipt=json.loads((bundle/'receipt.json').read_text()); initial=(bundle/'initial.bin').read_bytes()
+    receipt=json.loads((bundle/'receipt.json').read_text(), object_pairs_hook=receipt_fields)
+    initial=(bundle/'initial.bin').read_bytes()
     final=native_path.read_bytes()
     with tempfile.TemporaryDirectory(prefix='minimus-migration-') as temp:
         work=Path(temp); net,_,expected,meta=source(raw,work)
-        check(receipt==envelope(raw,expected,meta), 'migration lineage mismatch')
+        # Python equality conflates booleans with integer RNG flags.
+        check(json.dumps(receipt, sort_keys=True) ==
+              json.dumps(envelope(raw, expected, meta), sort_keys=True),
+              'migration lineage mismatch')
         check(initial==expected, 'initial snapshot mismatch')
         a,b=snapshot(initial),snapshot(final)
         check(b['tick']>=a['tick'], 'native tick rollback')

@@ -1,0 +1,12 @@
+{
+  "base": "000a1c06a50397d7edd8cf31f8096de3ce9739e7",
+  "command": "python3 research/minimus/min001/test_receipt.py",
+  "scope": "Certified founder, 4096 neurons. Boolean RNG flag and duplicate format rejected before publication. Reformatted valid receipt restored and re-exported byte-identical native snapshot.",
+  "baseline": [
+    "FAIL: test_lineage (__main__.ReceiptTest.test_lineage) (name='boolean')",
+    "FAIL: test_lineage (__main__.ReceiptTest.test_lineage) (name='duplicate')",
+    "FAILED (failures=2)"
+  ],
+  "after": ".\n----------------------------------------------------------------------\nRan 1 test in 0.858s\n\nOK\n",
+  "exit": 0
+}
