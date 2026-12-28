@@ -45,6 +45,15 @@ class TraceTest(unittest.TestCase):
                 self.assertIsNone(b["details"][-1]["later_inclusion"])
             print(json.dumps(report["intact"]["roots"]))
             for mutation, reason in [
+                ("UPDATE policy_decisions SET tick=4.5 WHERE id=5", "invalid decision tick"),
+                ("UPDATE policy_decisions SET tick='5' WHERE id=5", "invalid decision tick"),
+                ("UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json, '$.mnemosyne_p4.episode_time', json('{}')) WHERE id=5", "invalid episode"),
+                ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
+                     '"omission_cause": 0', '"omission_cause": 1, "omission_cause": 0') WHERE id=5""", "duplicate field omission_cause"),
+                ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
+                     '"slot": 0', '"slot": 1, "slot": 0') WHERE id=5""", "duplicate field slot"),
+                ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
+                     '"mnemosyne_p4":', '"mnemosyne_p4": {}, "mnemosyne_p4":') WHERE id=5""", "duplicate field mnemosyne_p4"),
                 ("INSERT INTO thoughts VALUES('neural_policy:2')", "duplicate decision"),
                 ("UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json, '$.mnemosyne_p4.selected_slot', -1) WHERE tick=3", "invalid selection"),
                 ("UPDATE policy_decisions SET selected_record_ids_json='[\"a\",\"a\"]' WHERE tick=2", "duplicate candidate"),
@@ -61,6 +70,7 @@ class TraceTest(unittest.TestCase):
                             audit(root)
                     finally:
                         path.write_bytes(original)
+                    self.assertEqual(audit(root), report)
             path.unlink()
             with self.assertRaisesRegex(ValueError, "missing arm"):
                 audit(root)

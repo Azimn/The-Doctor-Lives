@@ -1,0 +1,83 @@
+{
+  "base": "a51e0c51030bfb083ff1fce019c7447524ff1c78",
+  "command": "python3 research/minimus/runtime/test_p6d_root_trace.py",
+  "scope": "Synthetic four-arm SQLite diagnostic controls only. Frozen qualification unchanged.",
+  "before": [
+    "ERROR: test_arms (__main__.TraceTest.test_arms) (reason='invalid decision tick')",
+    "TypeError: '<' not supported between instances of 'int' and 'str'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid decision tick')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='invalid episode')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='duplicate field omission_cause')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='duplicate field slot')",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (reason='duplicate field mnemosyne_p4')",
+    "FAILED (failures=5, errors=1)"
+  ],
+  "after": [
+    ".",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.113s",
+    "",
+    "OK"
+  ],
+  "intact": {
+    "a": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selections": [
+        2,
+        4,
+        5
+      ],
+      "details": [
+        {
+          "tick": 2,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": 5
+        },
+        {
+          "tick": 4,
+          "slot": 1,
+          "omission_cause": 0
+        },
+        {
+          "tick": 5,
+          "slot": 0,
+          "omission_cause": 0
+        }
+      ]
+    },
+    "b": {
+      "opportunities": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selections": [
+        3,
+        6
+      ],
+      "details": [
+        {
+          "tick": 3,
+          "slot": 0,
+          "omission_cause": 0
+        },
+        {
+          "tick": 6,
+          "slot": 0,
+          "omission_cause": 1,
+          "later_inclusion": null
+        }
+      ]
+    }
+  },
+  "exit": 0
+}

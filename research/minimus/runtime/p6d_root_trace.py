@@ -8,6 +8,16 @@ import sys
 from test_p6d_autonomous_qualification import ARMS
 
 
+def unique_fields(pairs):
+    """Prevent last-key-wins decoding from changing the inclusion timeline."""
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("duplicate field " + key)
+        fields[key] = value
+    return fields
+
+
 def trace(path):
     # Same acquisition and policy filters as the frozen audit_arm.
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
@@ -28,8 +38,10 @@ def trace(path):
         if decision in decisions:
             raise ValueError("duplicate decision")
         decisions.add(decision)
+        if type(tick) is not int or tick < 0:
+            raise ValueError("invalid decision tick")
         selected = json.loads(ids)
-        p = json.loads(raw)["mnemosyne_p4"]
+        p = json.loads(raw, object_pairs_hook=unique_fields)["mnemosyne_p4"]
         mid = p["memory_id"]
         index = p["selected_slot"]
         if (not isinstance(selected, list) or type(index) is not int
@@ -45,8 +57,10 @@ def trace(path):
                 result.setdefault(key, dict(opportunities=[], selections=[], details=[]))
                 result[key]["opportunities"].append(tick)
         ep = p.get("episode_time")
-        if not ep:
+        if ep is None:
             continue
+        if not isinstance(ep, dict) or "slot" not in ep:
+            raise ValueError("invalid episode")
         if mid not in selected[:4] or mid not in result:
             raise ValueError("unowned episode")
         item = result[mid]
