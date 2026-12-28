@@ -1,0 +1,20 @@
+{
+  "base": "f927c4a27548a35a3eeddfbe23e61ddc0e0caf71",
+  "commands": [
+    "python3 test_situated_social_recall.py",
+    "python3 test_situated_conclave_prior.py",
+    "make -B PCRE2_MODE=system CC=gcc CPPFLAGS=-I../../headers SQLITE_LIBS=-l:libsqlite3.so.0 CFLAGS='-O0 -Wall -Wextra -Werror -pedantic' prospective-controls"
+  ],
+  "scope": "Runtime directory. Extracted actual selector SQL with synthetic rows. Separate GCC lifecycle regression using cached support checkout. No authenticated speech, delivery or Clang qualification.",
+  "before": "AssertionError: [('partial Unicode name', 'ÉClara Mercer'), ('partial Unicode name', 'Clara Merceré'), ('partial Unicode name', 'Clara Merceŕ'), ('privacy [\" PRIVATE_ONLY \"]', ['clara']), ('privacy [[\"protected\"]]', ['clara']), ('privacy {\"private_only\":true}', ['clara']), ('privacy null', ['clara']), ('privacy {', 'malformed JSON'), ('duplicate actor', ['clara']), ('duplicate text', ['clara']), ('malformed events', 'malformed JSON'), ('duplicate actor', ['clara']), ('duplicate memory_id', ['clara']), ('duplicate status', ['clara']), ('duplicate intent', ['clara']), ('malformed meta', 'malformed JSON'), ('nontext testimony', ['clara'])]",
+  "after": [
+    "Unicode boundaries, privacy, testimony, intent and malformed-row isolation passed",
+    "Situated social recall: actor matching, source ownership, chronology, privacy and source linkage passed",
+    "Substituted events and stale wake rejected, original restored",
+    "Conclave typed events: current, prior, support and opposition controls passed",
+    "Conclave prior interpretation SQL: related, earlier, owned, same epoch, unresolved, source linked; controls passed",
+    "Situated actor recall: later exact mention, boundaries, chronology, provenance and receipt-candidate coverage passed"
+  ],
+  "gcc": "171 native checks passed",
+  "exit": 0
+}

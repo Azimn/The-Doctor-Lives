@@ -49,6 +49,45 @@ with sqlite3.connect(":memory:") as db:
     assert ids(scene,offer="I could converse.")==[]
     assert ids("I remember Clara Mercer.",offer="I could speak with Clara Mercer.")==[]
     assert ids("I see Clara Mercerfield.",offer="I could speak with Clara Mercer.")==[]
+    # Keep the other visitor available even when Clara's evidence is invalid.
+    def selected():
+        return ids(scene, offer="I could speak with Clara Mercer.")
+    failures = []
+    def probe(label, statement, args=()):
+        db.execute("SAVEPOINT probe")
+        try:
+            if label == "nontext testimony":
+                db.execute("UPDATE memories SET text='123' WHERE id='clara'")
+            db.execute(statement, args)
+            assert db.execute("SELECT changes()").fetchone()[0] == 1
+            result = selected()
+            if result or ids(scene, offer="I could converse with Edith Vale.") != ["edith"]:
+                failures.append((label, result))
+        except sqlite3.DatabaseError as exc:
+            failures.append((label, str(exc)))
+        finally:
+            db.execute("ROLLBACK TO probe")
+            db.execute("RELEASE probe")
+        assert selected() == ["clara"]
+    for fragment in ("ÉClara Mercer", "Clara Merceré", "Clara Mercer\u0301"):
+        if ids(fragment):
+            failures.append(("partial Unicode name", fragment))
+    assert ids("“Clara Mercer”") == ["clara"]
+    assert ids("ÉClara Mercer, then Clara Mercer.") == ["clara"]
+    for tags in ('[" PRIVATE_ONLY "]', '[["protected"]]', '{"private_only":true}', 'null', '{'):
+        probe("privacy " + tags, "UPDATE memories SET tags_json=? WHERE id='clara'", (tags,))
+    for table, field, where, keys in (
+        ("events", "payload_json", "id='clara'", ("actor", "text")),
+        ("meta", "value", "key='expression:event-intent:clara'", ("actor", "memory_id", "status", "intent")),
+    ):
+        update = f"UPDATE {table} SET {field}=? WHERE {where}"
+        original = db.execute(f"SELECT {field} FROM {table} WHERE {where}").fetchone()[0]
+        for key in keys:
+            probe("duplicate " + key, update, (original[:-1] + ', "' + key + '":"other"}',))
+        probe("malformed " + table, update, ("{",))
+    probe("nontext testimony", "UPDATE events SET payload_json=json_set(payload_json,'$.text',123) WHERE id='clara'", ())
+    assert not failures, failures
+    print("Unicode boundaries, privacy, testimony, intent and malformed-row isolation passed")
     db.execute("UPDATE meta SET value=json_set(value,'$.intent','defer') WHERE key='expression:event-intent:clara'")
     assert ids(scene,offer="I could speak with Clara Mercer.")==[]
     db.execute("UPDATE meta SET value=json_set(value,'$.intent','consider_reply','$.status','superseded') WHERE key='expression:event-intent:clara'")

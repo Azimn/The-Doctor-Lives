@@ -600,27 +600,37 @@ static int co_situated_social_recall(sqlite3 *db,const char *epoch,const char *o
  sqlite3_stmt *q=NULL,*r=NULL;char *prefix=sqlite3_mprintf("virtual-world:small-tower:%s:observation:",epoch),request[71];int rc,ok=0;
  if(!prefix)goto done;
  if(sqlite3_prepare_v2(db,
- "WITH encounters AS (SELECT m.id,m.source,m.created_tick,e.id event_id,json_extract(e.payload_json,'$.actor') actor"
+ "WITH encounters AS (SELECT m.id,m.source,m.created_tick,e.id event_id,CASE WHEN json_valid(e.payload_json) THEN json_extract(e.payload_json,'$.actor') END actor"
  " FROM main.memories m JOIN temp.rt10_memory_owned o ON o.id=m.id JOIN main.events e ON e.id=m.source_event_id"
  " WHERE m.kind='social' AND e.kind=m.kind AND m.active=1 AND m.external=0 AND e.external=0"
  " AND m.evidence_class='lived_runtime_memory' AND e.evidence_class=m.evidence_class"
  " AND e.source=m.source AND e.tick=m.created_tick AND m.created_tick<?2"
- " AND substr(m.source,1,length(?1))=?1 AND json_extract(e.payload_json,'$.text')=m.text"
- " AND json_type(e.payload_json,'$.actor')='text'"
- " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld'))),"
- " named AS (SELECT * FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
+ " AND substr(m.source,1,length(?1))=?1 "
+ /* A malformed encounter must not abort recall for another visitor. */
+ " AND CASE WHEN json_valid(e.payload_json) THEN json_type(e.payload_json,'$.text')='text'"
+ " AND json_extract(e.payload_json,'$.text')=m.text"
+ " AND (SELECT count(*) FROM json_each(e.payload_json) WHERE key IN ('actor','text'))=2"
+ " AND json_type(e.payload_json,'$.actor')='text' ELSE 0 END"
+ " AND CASE WHEN json_valid(m.tags_json) THEN json_type(m.tags_json)='array'"
+ " AND NOT EXISTS(SELECT 1 FROM json_each(m.tags_json) WHERE type<>'text' OR lower(trim(value,char(9,10,13,32))) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) ELSE 0 END),"
+ /* Accept known separators only. Unknown Unicode letters and combining
+  * marks must not turn a longer name into a different visitor. */
+ " named AS (SELECT *,char(9,10,13,32,34,39,92,160)||'!#$%&()*+,./:;<=>?@[]^`{|}~“”‘’…、。' boundaries"
+ " FROM encounters WHERE length(actor) BETWEEN 1 AND 80)"
  " SELECT id,source,actor,created_tick FROM named WHERE EXISTS("
  " WITH RECURSIVE positions(pos) AS (SELECT instr(lower(?3),lower(actor))"
  " UNION ALL SELECT CASE WHEN instr(substr(lower(?3),pos+1),lower(actor))>0"
  " THEN pos+instr(substr(lower(?3),pos+1),lower(actor)) ELSE 0 END FROM positions WHERE pos>0)"
  " SELECT 1 FROM positions WHERE pos>0"
- " AND (pos=1 OR substr(?3,pos-1,1) NOT GLOB '[A-Za-z0-9_-]')"
- " AND substr(?3,pos+length(actor),1) NOT GLOB '[A-Za-z0-9_-]')"
+ " AND (pos=1 OR instr(boundaries,substr(?3,pos-1,1))>0)"
+ " AND (pos+length(actor)>length(?3) OR instr(boundaries,substr(?3,pos+length(actor),1))>0))"
  " AND (?4 IS NULL OR (?4 IN ('I could speak with '||actor||'.','I could converse with '||actor||'.')"
  " AND (instr('. '||trim(?3)||' ','. I see '||actor||'. ')>0 OR instr('. '||trim(?3)||' ','. I see '||actor||' here with me. ')>0)"
  " AND EXISTS(SELECT 1 FROM main.meta i WHERE i.key='expression:event-intent:'||named.event_id"
+ " AND CASE WHEN json_valid(i.value) THEN"
+ " (SELECT count(*) FROM json_each(i.value) WHERE key IN ('actor','memory_id','status','intent'))=4"
  " AND json_extract(i.value,'$.memory_id')=named.id AND json_extract(i.value,'$.actor')=named.actor"
- " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply')))"
+ " AND json_extract(i.value,'$.status')='unresolved' AND json_extract(i.value,'$.intent')='consider_reply' ELSE 0 END)))"
  " ORDER BY created_tick DESC,id DESC",-1,&q,NULL)!=SQLITE_OK||!TEXT(1,prefix)||!INT(2,wake)||!TEXT(3,observation)||sqlite3_bind_text(q,4,offer,-1,SQLITE_TRANSIENT)!=SQLITE_OK)goto done;
  if(sqlite3_prepare_v2(db,"SELECT 1 FROM main.minimus_native_requests WHERE id=?1 AND final_tick=prior_tick+1",-1,&r,NULL)!=SQLITE_OK)goto done;
  while((rc=sqlite3_step(q))==SQLITE_ROW){
