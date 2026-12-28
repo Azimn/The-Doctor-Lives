@@ -271,7 +271,8 @@ int main(int argc,char **argv){
   };
   const char *labels[]={"event clock mismatch refuses","stale lived outcome refuses","event wording mismatch refuses","external event refuses",
        "changed goal importance refuses closure","foreign goal epoch refuses closure","changed sealed prior outcome refuses closure","missing sealed prior outcome refuses closure","foreign thought reference refuses closure","future intention refuses closure","pre-origin intention refuses closure","relabelled intention refuses closure","foreign thought producer refuses closure","missing thought source refuses closure","altered thought refuses closure","lost owning intention reference refuses closure",
-       "mixed invalid link rolls entire closure back","decision predating commitment refuses closure","missing source event refuses closure"};
+       "mixed invalid link rolls entire closure back","decision predating commitment refuses closure","unknown decision origin refuses closure","missing source event refuses closure"};
+  assert(sizeof labels/sizeof labels[0]==sizeof mutations/sizeof mutations[0]);
   size_t i;
   for(i=0;i<sizeof mutations/sizeof mutations[0];i++){
    sql(db,"SAVEPOINT corruption");sql(db,mutations[i]);
@@ -302,6 +303,23 @@ int main(int argc,char **argv){
  assert(sqlite3_open(argv[1],&db)==SQLITE_OK);
  check(truth(db,"SELECT count(*)=1 FROM meta WHERE key='telos:tower-prospective-completion:telos_prospective_journey'"),"cold reopen retains only one completion receipt");
  check(truth(db,"SELECT status='open' FROM commitments WHERE id='telos_prospective_other'"),"competing deferred goal survives failure, rollback, successful closure and restart");
+ assert(sqlite3_extension_init(db,NULL,NULL)==SQLITE_OK);
+ sql(db,"BEGIN IMMEDIATE");
+ {
+  int skew;
+  for(skew=-1;skew<=1;skew+=2){
+   sql(db,"SAVEPOINT replay_clock");
+   sql(db,skew<0?"UPDATE commitments SET updated_tick=99 WHERE id='telos_tower_task'":
+                 "UPDATE commitments SET updated_tick=101 WHERE id='telos_tower_task'");
+   check(sqlite3_changes(db)==1,"changed exactly one closed task clock");
+   check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==-1,
+         skew<0?"cold replay rejects stale closure":"cold replay rejects future closure");
+   sql(db,"ROLLBACK TO replay_clock; RELEASE replay_clock");
+  }
+  check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==0,
+        "cold replay accepts restored closure exactly once without new writes");
+ }
+ sql(db,"COMMIT");
  /* A blocked kitchen goal must wait for actual owned replenishment.
   * Cadence alone is insufficient, and removing the receipt restores deferral. */
  {

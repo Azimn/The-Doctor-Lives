@@ -69,8 +69,12 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  CLEAR;
  if(!PREP("SELECT json_object('commitment_id',?1,'origin_policy_id',?2,'status',?3,'source_memory_id',?4,'source_event_id',?5)")||!B(1,rid)||!B(2,pid)||!B(3,status)||!B(4,memory_id)||!B(5,mem_event)||sqlite3_step(q)!=SQLITE_ROW||!(v=tt_text(q,0))||!(result=sqlite3_mprintf("%s",v)))goto done;
  CLEAR;
- if(!PREP("SELECT c.status,c.outcome,h.value,CASE WHEN h.value IS NULL THEN 0 ELSE (SELECT count(*) FROM json_each(h.value))=5 AND NOT EXISTS(SELECT key,type,value FROM json_each(h.value) EXCEPT SELECT key,type,value FROM json_each(?2)) AND NOT EXISTS(SELECT key,type,value FROM json_each(?2) EXCEPT SELECT key,type,value FROM json_each(h.value)) END FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||sqlite3_step(q)!=SQLITE_ROW)goto done;
- if(sqlite3_column_type(q,2)!=SQLITE_NULL){if(tt_eq(q,0,status)&&tt_eq(q,1,text)&&sqlite3_column_int(q,3)==1)rc=0;goto done;}
+ if(!PREP("SELECT c.status,c.outcome,h.value,CASE WHEN h.value IS NULL THEN 0 ELSE (SELECT count(*) FROM json_each(h.value))=5 AND NOT EXISTS(SELECT key,type,value FROM json_each(h.value) EXCEPT SELECT key,type,value FROM json_each(?2)) AND NOT EXISTS(SELECT key,type,value FROM json_each(?2) EXCEPT SELECT key,type,value FROM json_each(h.value)) END,c.updated_tick=(SELECT created_tick FROM memories WHERE id=?4) FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||!B(4,memory_id)||sqlite3_step(q)!=SQLITE_ROW)goto done;
+ if(sqlite3_column_type(q,2)!=SQLITE_NULL){
+  if(tt_eq(q,0,status)&&tt_eq(q,1,text)&&sqlite3_column_int(q,3)==1&&
+    sqlite3_column_int(q,4)==1)rc=0;
+  goto done;
+ }
  if(!tt_eq(q,0,"open")||sqlite3_column_type(q,1)!=SQLITE_NULL)goto done;
  CLEAR;
  if(!PREP("UPDATE commitments SET status=?1,outcome=?2,updated_tick=?3 WHERE id=?4 AND status='open' AND outcome IS NULL")||!B(1,status)||!B(2,text)||!N(3,tick)||!B(4,rid)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
