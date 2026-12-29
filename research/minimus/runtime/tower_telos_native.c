@@ -105,10 +105,15 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  if(!PREP("SELECT 1 FROM main.meta h "
           "LEFT JOIN main.events e ON e.id=json_extract(h.value,'$.source_event_id') "
           "LEFT JOIN main.memories m ON m.id=json_extract(h.value,'$.source_memory_id') "
+          /* If both links were pruned, compare the retained closure.
+           * Refuse indistinguishable retries until provenance is restored. */
+          "LEFT JOIN main.commitments prior ON prior.id=json_extract(h.value,'$.commitment_id') "
           "WHERE h.key GLOB '" T_OUT "*' AND "
           "(json_extract(h.value,'$.source_event_id')=?1 OR json_extract(h.value,'$.source_memory_id')=?2 "
-          "OR e.source=?3 OR m.source=?3) LIMIT 1")||
-    !B(1,mem_event)||!B(2,memory_id)||!B(3,expected)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+          "OR e.source=?3 OR m.source=?3 "
+          "OR (e.source IS NULL AND m.source IS NULL AND "
+          "(prior.outcome IS NULL OR (prior.status=?4 AND prior.outcome=?5)))) LIMIT 1")||
+    !B(1,mem_event)||!B(2,memory_id)||!B(3,expected)||!B(4,status)||!B(5,text)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;
  if(!PREP("UPDATE commitments SET status=?1,outcome=?2,updated_tick=?3 WHERE id=?4 AND status='open' AND outcome IS NULL")||!B(1,status)||!B(2,text)||!N(3,tick)||!B(4,rid)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  CLEAR;

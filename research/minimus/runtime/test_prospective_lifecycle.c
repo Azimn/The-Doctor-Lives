@@ -106,6 +106,14 @@ static void check_failure_reuse(sqlite3 *db){
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"reimport_mem",TEST_FAILED,100)==-1,
        "new local identifiers cannot spend the same provider observation twice");
  check(sqlite3_total_changes(db)==writes,"reimport leaves retry untouched");
+ /* With neither original row, the old receipt cannot exclude reuse. */
+ sql(db,"SAVEPOINT missing_origin;DELETE FROM memories WHERE id='failed';"
+        "DELETE FROM events WHERE id='failed_event'");
+ writes=sqlite3_total_changes(db);
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"reimport_mem",TEST_FAILED,100)==-1,
+       "missing origin cannot authorize a reimport");
+ check(sqlite3_total_changes(db)==writes,"missing origin writes nothing");
+ sql(db,"ROLLBACK TO missing_origin; RELEASE missing_origin");
  sql(db,"INSERT INTO memories VALUES('retry_mem','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L7-" TEST_SUFFIX "',100,'retry_event','virtual_world_observation');"
         "INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='retry_mem'");
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L7-" TEST_SUFFIX,"retry_mem",TEST_FAILED,100)==1,
