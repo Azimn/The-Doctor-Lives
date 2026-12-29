@@ -113,11 +113,25 @@ static void check_failure_reuse(sqlite3 *db){
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"reimport_mem",TEST_FAILED,100)==-1,
        "missing origin cannot authorize a reimport");
  check(sqlite3_total_changes(db)==writes,"missing origin writes nothing");
- sql(db,"ROLLBACK TO missing_origin; RELEASE missing_origin");
+ sql(db,"UPDATE memories SET text='changed' WHERE id='reimport_mem';"
+        "UPDATE events SET payload_json=json_object('text','changed') WHERE id='reimport_event'");
+ writes=sqlite3_total_changes(db);
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"reimport_mem","changed",100)==-1,
+       "altered wording cannot recycle a pruned provider event");
+ check(sqlite3_total_changes(db)==writes,"changed reimport writes nothing");
  sql(db,"INSERT INTO memories VALUES('retry_mem','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L7-" TEST_SUFFIX "',100,'retry_event','virtual_world_observation');"
         "INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='retry_mem'");
+ sql(db,"SAVEPOINT legacy;DELETE FROM telos_provider_receipts WHERE ledger_key='telos:tower-outcome:task_fail'");
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L7-" TEST_SUFFIX,"retry_mem",TEST_FAILED,100)==-1,
+       "legacy receipt retains conservative wording guard");
+ sql(db,"ROLLBACK TO legacy; RELEASE legacy");
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L7-" TEST_SUFFIX,"retry_mem",TEST_FAILED,100)==1,
-       "distinct event with identical wording closes retry");
+       "distinct event with identical wording closes retry after pruning");
+ sql(db,"ROLLBACK TO missing_origin; RELEASE missing_origin");
+ check(truth(db,"SELECT count(*)=0 FROM telos_provider_receipts WHERE ledger_key='telos:tower-outcome:retry'"),
+       "rollback removes provider reservation");
+ check(truth(db,"SELECT count(*)=1 FROM telos_provider_receipts WHERE ledger_key='telos:tower-outcome:task_fail'"),
+       "prior provider identity survives rollback");
  sql(db,"ROLLBACK TO reuse; RELEASE reuse");
 }
 int main(int argc,char **argv){

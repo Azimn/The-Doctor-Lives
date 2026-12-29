@@ -102,7 +102,15 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
  CLEAR;
  /* Exact replay returned above. Only a fresh event can close a different
   * immediate policy. Reuse the durable outcome ledger under the writer lock. */
+ /* Keep the provider key in the same transaction and store as the receipt.
+  * Existing receipts without a matching index entry retain the legacy guard. */
+ if(!tt_exec(db,"CREATE TABLE IF NOT EXISTS main.telos_provider_receipts("
+                "ledger_key TEXT PRIMARY KEY NOT NULL,source TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL)"))goto done;
+ if(!PREP("SELECT 1 FROM main.telos_provider_receipts WHERE source=?1")||
+    !B(1,expected)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ CLEAR;
  if(!PREP("SELECT 1 FROM main.meta h "
+          "LEFT JOIN main.telos_provider_receipts idx ON idx.ledger_key=h.key AND idx.receipt=h.value "
           "LEFT JOIN main.events e ON e.id=json_extract(h.value,'$.source_event_id') "
           "LEFT JOIN main.memories m ON m.id=json_extract(h.value,'$.source_memory_id') "
           /* If both links were pruned, compare the retained closure.
@@ -111,13 +119,16 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
           "WHERE h.key GLOB '" T_OUT "*' AND "
           "(json_extract(h.value,'$.source_event_id')=?1 OR json_extract(h.value,'$.source_memory_id')=?2 "
           "OR e.source=?3 OR m.source=?3 "
-          "OR (e.source IS NULL AND m.source IS NULL AND "
+          "OR (idx.source IS NULL AND e.source IS NULL AND m.source IS NULL AND "
           "(prior.outcome IS NULL OR (prior.status=?4 AND prior.outcome=?5)))) LIMIT 1")||
     !B(1,mem_event)||!B(2,memory_id)||!B(3,expected)||!B(4,status)||!B(5,text)||sqlite3_step(q)!=SQLITE_DONE)goto done;
  CLEAR;
  if(!PREP("UPDATE commitments SET status=?1,outcome=?2,updated_tick=?3 WHERE id=?4 AND status='open' AND outcome IS NULL")||!B(1,status)||!B(2,text)||!N(3,tick)||!B(4,rid)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  CLEAR;
  if(!PREP("INSERT INTO meta(key,value) VALUES(?1,?2)")||!B(1,key)||!B(2,result)||sqlite3_step(q)!=SQLITE_DONE)goto done;
+ CLEAR;
+ if(!PREP("INSERT INTO main.telos_provider_receipts(ledger_key,source,receipt) VALUES(?1,?2,?3)")||
+    !B(1,key)||!B(2,expected)||!B(3,result)||sqlite3_step(q)!=SQLITE_DONE||sqlite3_changes(db)!=1)goto done;
  CLEAR;
  if(pf_complete(db,pid,result)<0)goto done;
  rc=1;
