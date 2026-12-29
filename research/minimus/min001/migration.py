@@ -89,7 +89,9 @@ def source(raw, work):
           arrays['state_gain'][0]==1 and arrays['homeostasis_events'][0]==0 and
           np.isnan(arrays['last_recurrent_gain'][0]), 'unsupported inactive latent state')
     net=PretoriusRecurrentSubstrate.load(p)
-    check(net.rng.bit_generator.state==rng, 'RNG restoration mismatch')
+    # Require the same JSON types as the restored generator, even for 0 and 1.
+    check(json.dumps(net.rng.bit_generator.state, sort_keys=True) ==
+          json.dumps(rng, sort_keys=True), 'RNG restoration mismatch')
     initial=work/'initial.bin'; export(net,initial)
     snap=snapshot(initial.read_bytes())
     check(snap['tick']==int(arrays['tick'][0]), 'tick restoration mismatch')

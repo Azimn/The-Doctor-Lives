@@ -4,6 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import numpy as np
+
 from migration import PretoriusRecurrentSubstrate, export_bundle, restore
 
 
@@ -14,6 +16,22 @@ class ReceiptTest(unittest.TestCase):
             source, bundle = root / 'source.npz', root / 'bundle'
             PretoriusRecurrentSubstrate().save(source)
             export_bundle(source, bundle)
+            # Python equality lets a boolean or float impersonate an integer flag.
+            with np.load(source, allow_pickle=False) as archive:
+                fields = dict(archive)
+            rng = json.loads(fields['rng_state_json'].item())
+            flag = rng['has_uint32']
+            for kind in (bool, float):
+                with self.subTest(flag_type=kind.__name__):
+                    rng['has_uint32'] = kind(flag)
+                    fields['rng_state_json'] = np.array(json.dumps(rng, sort_keys=True))
+                    changed = root / (kind.__name__ + '.npz')
+                    np.savez(changed, **fields)
+                    target = root / kind.__name__
+                    with self.assertRaisesRegex(ValueError, 'RNG'):
+                        export_bundle(changed, target)
+                    self.assertFalse((target / 'receipt.json').exists())
+                    self.assertFalse((target / 'initial.bin').exists())
             receipt = bundle / 'receipt.json'
             original = receipt.read_text()
             native = bundle / 'initial.bin'

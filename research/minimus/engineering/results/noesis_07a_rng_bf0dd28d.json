@@ -1,0 +1,14 @@
+{
+  "base": "bf0dd28df2902d72794027990f167cbea5d20429",
+  "command": "python3 research/minimus/min001/test_receipt.py",
+  "scope": "Generated founder NPZ. Mutate has_uint32 to bool or float. Neither may publish receipt or snapshot. Valid native round trip byte identical. Historical NPZ and compiler parity pending.",
+  "before": [
+    "FAIL: test_lineage (__main__.ReceiptTest.test_lineage) (flag_type='bool')",
+    "AssertionError: ValueError not raised",
+    "FAIL: test_lineage (__main__.ReceiptTest.test_lineage) (flag_type='float')",
+    "AssertionError: ValueError not raised",
+    "FAILED (failures=2)"
+  ],
+  "after": ".\n----------------------------------------------------------------------\nRan 1 test in 0.718s\n\nOK\n",
+  "after_exit": 0
+}

@@ -191,3 +191,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 09A partial | [Rival crowding](results/conclave_09a_crowding_659cdf0c.json). Rank eligible readings by round within tradition before applying the five-slot limit. Restrict cues to the same five rows. Five crowding controls retained 25/25 original pairs versus 15/25, with zero extra cues versus 30. Strict GCC syntax passed. Keep 09A open for a real host decision trace and Clang. Next independent ID 10A.
 
 06A partial | [Duplicate arm counters](results/p6d_06a_copy_c677051b.json). A copied arm with only SQLite transaction counters changed previously passed. Diagnostic now rejects it and preserves all four exact file hashes. Restored controls pass. Frozen arm stores still required. Next independent ID 07A.
+
+07A partial | [Source RNG types](results/noesis_07a_rng_bf0dd28d.json). Both Boolean and floating-point has_uint32 values previously passed NPZ export. Both now fail before snapshot or receipt publication. Valid founder round trip preserved native bytes. Historical NPZ and dual compiler validation remain open. Next independent ID 08A.
