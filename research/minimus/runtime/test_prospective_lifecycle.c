@@ -317,8 +317,21 @@ int main(int argc,char **argv){
  check(tt_reserve(db,"clocktest","read",100)==-1,"reject future reservation replay");
  sql(db,"ROLLBACK TO reserve_clock; RELEASE reserve_clock");
  sql(db,"BEGIN IMMEDIATE");policy(db,"task_fail","read",audit);policy(db,"task","read",audit);sqlite3_free(audit);
- sql(db,"INSERT INTO commitments VALUES('telos_tower_task_fail',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task_fail',NULL),('telos_tower_task',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:task',NULL);"
-        "INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"
+ /* Exercise native reservation rather than seeding the resulting commitments. */
+ sql(db,"INSERT INTO thoughts SELECT 'intent_'||id,tick,'I intend to read.',trigger,trigger||':'||id,'[]','{}' "
+        "FROM policy_decisions WHERE id IN ('task','task_fail');"
+        "INSERT INTO meta SELECT 'ipseity:tower-history:decision:'||id,"
+        "json_object('phase','decision','content',json_array(json_object('organ','Noesis','mode','intention',"
+        "'text','I intend to read.','external',json('false'),'source_refs',json_array(id,'intent_'||id)))) "
+        "FROM policy_decisions WHERE id IN ('task','task_fail')");
+ check(tt_reserve(db,"task_fail","read",100)==1,"reserve situated attempt before failure");
+ sql(db,"SAVEPOINT revision;UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,"
+        "'$.tower_revision',replace('" TEST_DIGEST "','a','z')) WHERE id='task'");
+ check(tt_reserve(db,"task","read",100)==-1,"nonhex revision cannot reserve situated action");
+ sql(db,"ROLLBACK TO revision; RELEASE revision");
+ check(tt_reserve(db,"task","read",100)==1,"reserve restored situated action before completion");
+ check(tt_reserve(db,"task","read",100)==0,"situated reservation replay is idempotent");
+ sql(db,"INSERT INTO memories VALUES('failed','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L5-" TEST_SUFFIX "',100,'failed_event','virtual_world_observation'),"
         "('actual','" TEST_DONE "',1,0,'lived_runtime_memory','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'finish','virtual_world_observation');"
         "INSERT INTO events VALUES('finish','" TEST_EPOCH "action:L6-" TEST_SUFFIX "',100,'virtual_world_observation',0,'lived_runtime_memory',json_object('text','" TEST_DONE "'));");
  check(tt_reconcile(db,"absent","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==0,
@@ -432,6 +445,7 @@ int main(int argc,char **argv){
    "UPDATE telos_provider_receipts SET source='foreign' WHERE ledger_key='telos:tower-outcome:task'",
    "UPDATE telos_provider_receipts SET receipt='{}' WHERE ledger_key='telos:tower-outcome:task'",
    "UPDATE telos_provider_receipts SET ledger_key='foreign' WHERE ledger_key='telos:tower-outcome:task'",
+   "UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.tower_revision',replace('" TEST_DIGEST "','a','z')) WHERE id='task'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task'",
    "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
