@@ -95,6 +95,11 @@ int main(int argc,char **argv){
  grounded_case("pinned provider severe fatigue","UPDATE memories SET text='I am in my laboratory. I feel worn out and find it hard to concentrate.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am in my laboratory. I feel worn out and find it hard to concentrate.') WHERE id='eo'",1);
  grounded_case("fatigue boundary 2","UPDATE memories SET text='Rosa said: I feel worn out.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','Rosa said: I feel worn out.') WHERE id='eo'",0);
  grounded_case("fatigue boundary 3","UPDATE memories SET text='I feel worn out only in my dreams.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I feel worn out only in my dreams.') WHERE id='eo'",0);
+ grounded_case("restricted question protected","UPDATE memories SET tags_json=json_array('protected') WHERE id='mr'",0);
+ grounded_case("restricted question Private_Only","UPDATE memories SET tags_json=json_array('Private_Only') WHERE id='mr'",0);
+ grounded_case("restricted question do_not_disclose","UPDATE memories SET tags_json=json_array('do_not_disclose') WHERE id='mr'",0);
+ grounded_case("restricted question confidential","UPDATE memories SET tags_json=json_array('confidential') WHERE id='mr'",0);
+ grounded_case("restricted question content_withheld","UPDATE memories SET tags_json=json_array('content_withheld') WHERE id='mr'",0);
  grounded_case("fatigue boundary 4","UPDATE memories SET text='I recall the phrase I am getting tired.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I recall the phrase I am getting tired.') WHERE id='eo'",0);
  grounded_case("hunger","UPDATE memories SET text='I hear Rosa say: Are you hungry?' WHERE id='mr';UPDATE memories SET text='I am painfully hungry.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I am painfully hungry.') WHERE id='eo'",2);
  grounded_case("appetite paraphrase","UPDATE memories SET text='I hear Rosa say: Do you need food?' WHERE id='mr';UPDATE memories SET text='I could do with something to eat.' WHERE id='obs';UPDATE events SET payload_json=json_object('text','I could do with something to eat.') WHERE id='eo'",2);

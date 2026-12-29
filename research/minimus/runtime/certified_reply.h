@@ -25,6 +25,7 @@ static int co_reply_condition(sqlite3 *db,const char *policy,int *grounded){
   "AND json_extract(i.value,'$.memory_id')=heard.id AND heard.active=1 "
   "AND json_extract(i.value,'$.content_sha256')=json_extract(p.value,'$.reply_candidate.content_sha256') "
   "AND json_extract(i.value,'$.intent')='consider_reply' AND json_extract(i.value,'$.status')='unresolved' "
+  "AND NOT EXISTS(SELECT 1 FROM json_each(heard.tags_json) WHERE lower(value) IN ('protected','private_only','do_not_disclose','confidential','content_withheld')) "
   "AND instr(m.text,char(34))=0 AND instr(m.text,char(8220))=0 AND instr(m.text,char(8221))=0 "
   "AND instr(m.text,char(8216))=0 AND instr(' '||m.text,' '||char(39))=0 AND instr(m.text,':'||char(39))=0 "
   "AND m.active=1 AND m.external=0 AND e.external=0 AND m.kind='virtual_world_observation' AND e.kind=m.kind "
