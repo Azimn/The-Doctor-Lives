@@ -1,0 +1,9 @@
+{
+  "base": "659cdf0c2021f94629331152921d171502ec358e",
+  "command": "python3 research/minimus/runtime/test_conclave_binding.py",
+  "scope": "SQLite runtime queries on controlled readings. Six extra readings per arm. GCC strict C99 syntax only with cached lifecycle dependencies.",
+  "before": "['agrippan-wheel', 'brunian-memory', 'ficinian-temperament', 'geomantic-shield', 'llullian-ars']\n0foreign foreign pairs 0 foreign cues 0\n0reported foreign pairs 0 foreign cues 0\n0withdrawn foreign pairs 0 foreign cues 0\n5 pairs, 6 distinct cues, all controls restored\n20 damaged cue containers isolated and 20 exact restorations\n50 damaged pairs isolated and restored, 10 valid boundary cases retained\nagrippan-wheel retained 1 extra cues 6\nbrunian-memory retained 2 extra cues 6\nficinian-temperament retained 3 extra cues 6\ngeomantic-shield retained 4 extra cues 6\nllullian-ars retained 5 extra cues 6\n",
+  "before_exit": 1,
+  "after": "0foreign foreign pairs 0 foreign cues 0\n0reported foreign pairs 0 foreign cues 0\n0withdrawn foreign pairs 0 foreign cues 0\n5 pairs, 6 distinct cues, all controls restored\n20 damaged cue containers isolated and 20 exact restorations\n50 damaged pairs isolated and restored, 10 valid boundary cases retained\nagrippan-wheel retained 5 extra cues 0\nbrunian-memory retained 5 extra cues 0\nficinian-temperament retained 5 extra cues 0\ngeomantic-shield retained 5 extra cues 0\nllullian-ars retained 5 extra cues 0\n",
+  "after_exit": 0
+}

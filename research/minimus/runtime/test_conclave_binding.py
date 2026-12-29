@@ -96,3 +96,22 @@ for name, _ in baseline[0]:
         db.execute("ROLLBACK TO boundary")
         db.execute("RELEASE boundary")
 print("50 damaged pairs isolated and restored, 10 valid boundary cases retained")
+
+# Extra readings from one tradition must not displace another first reading.
+for tradition, _ in baseline[0]:
+    db.execute("SAVEPOINT crowded")
+    for n in range(6):
+        name = f"zz-extra-{n}"
+        add(name)
+        db.execute("UPDATE conclave_readings SET tradition_id=? WHERE id=?", (tradition, name))
+    pairs, cues = select()
+    print(tradition, "retained", len(set(pairs) & set(baseline[0])),
+          "extra cues", len(set(cues) - set(baseline[1])))
+    if [pairs, cues] != baseline:
+        failures.append(tradition)
+    db.execute("ROLLBACK TO crowded")
+    db.execute("RELEASE crowded")
+    if select() != baseline:
+        raise RuntimeError("crowding restoration failed")
+if failures:
+    raise SystemExit(str(failures))
