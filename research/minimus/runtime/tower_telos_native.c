@@ -26,7 +26,8 @@ static int tt_id(const char *s,size_t limit){
  return 1;
 }
 /* SQLite path lookup alone accepts the first of conflicting bindings. */
-#define TT_REVISION "json_type(p.state_pressure_json,'$.tower_revision')='text' " \
+#define TT_REVISION "(SELECT count(*) FROM json_each(p.state_pressure_json) WHERE key='tower_revision')=1 " \
+ "AND json_type(p.state_pressure_json,'$.tower_revision')='text' " \
  "AND length(json_extract(p.state_pressure_json,'$.tower_revision'))=64 " \
  "AND json_extract(p.state_pressure_json,'$.tower_revision') NOT GLOB '*[^0-9a-f]*'"
 #define TT_BINDING " (SELECT count(*) FROM json_each(b.value) WHERE key='epoch')=1 " \

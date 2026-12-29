@@ -89,7 +89,21 @@ static void check_failure_reuse(sqlite3 *db){
  int writes;
  sql(db,"SAVEPOINT reuse;"
         "INSERT INTO policy_decisions SELECT 'retry',selected_action,state_pressure_json,tick,trigger FROM policy_decisions WHERE id='task_fail';"
-        "INSERT INTO commitments VALUES('telos_tower_retry',100,100,'read','open',NULL,.6,NULL,'telos:native:tower:retry',NULL)");
+        "INSERT INTO thoughts SELECT 'intent_retry',tick,text,trigger,trigger||':retry',source_record_ids_json,action_tendencies_json "
+        "FROM thoughts WHERE id='intent_task_fail';"
+        "INSERT INTO meta SELECT 'ipseity:tower-history:decision:retry',value FROM meta "
+        "WHERE key='ipseity:tower-history:decision:task_fail'");
+ check(tt_reserve(db,"retry","read",100)==-1,"retry cannot borrow failed attempt intention references");
+ sql(db,"UPDATE meta SET value=json_set(value,'$.content[0].source_refs',json_array('retry','intent_retry')) "
+        "WHERE key='ipseity:tower-history:decision:retry'");
+ sql(db,"SAVEPOINT ambiguous_revision;UPDATE policy_decisions SET state_pressure_json="
+        "substr(state_pressure_json,1,length(state_pressure_json)-1)||',\"tower_revision\":null}' WHERE id='retry'");
+ writes=sqlite3_total_changes(db);
+ check(tt_reserve(db,"retry","read",100)==-1,"ambiguous revision cannot reserve a retry");
+ check(sqlite3_total_changes(db)==writes,"ambiguous retry writes nothing");
+ sql(db,"ROLLBACK TO ambiguous_revision; RELEASE ambiguous_revision");
+ check(tt_reserve(db,"retry","read",100)==1,"retry reserves through its own situated intention");
+ check(tt_reserve(db,"retry","read",100)==0,"retry reservation remains unique");
  writes=sqlite3_total_changes(db);
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"failed",TEST_FAILED,100)==-1,
        "one failed action cannot close a second policy");
@@ -446,6 +460,7 @@ int main(int argc,char **argv){
    "UPDATE telos_provider_receipts SET receipt='{}' WHERE ledger_key='telos:tower-outcome:task'",
    "UPDATE telos_provider_receipts SET ledger_key='foreign' WHERE ledger_key='telos:tower-outcome:task'",
    "UPDATE policy_decisions SET state_pressure_json=json_set(state_pressure_json,'$.tower_revision',replace('" TEST_DIGEST "','a','z')) WHERE id='task'",
+   "UPDATE policy_decisions SET state_pressure_json=substr(state_pressure_json,1,length(state_pressure_json)-1)||',\"tower_revision\":null}' WHERE id='task'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task'",
    "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
