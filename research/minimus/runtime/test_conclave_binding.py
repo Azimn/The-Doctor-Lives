@@ -73,3 +73,26 @@ for name, _ in baseline[0]:
         if select() != baseline:
             raise RuntimeError("cue restoration failed")
 print("20 damaged cue containers isolated and 20 exact restorations")
+
+# A corrupt pair must neither abort healthy rivals nor contribute cues.
+for name, _ in baseline[0]:
+    for field in ("proposition", "question"):
+        for value in (None, "", b"opaque", "hidden\0suffix", "é"*1120):
+            db.execute("SAVEPOINT invalid_pair")
+            db.execute(f"UPDATE conclave_readings SET {field}=? WHERE id=?", (value, name))
+            pairs, cues = select()
+            if (pairs != [row for row in baseline[0] if row[0] != name]
+                    or set(cues) != set(baseline[1]) - {(name,)}):
+                raise RuntimeError((name, field, type(value).__name__))
+            db.execute("ROLLBACK TO invalid_pair")
+            db.execute("RELEASE invalid_pair")
+            if select() != baseline:
+                raise RuntimeError("pair restoration failed")
+        db.execute("SAVEPOINT boundary")
+        db.execute(f"UPDATE conclave_readings SET {field}=? WHERE id=?", ("é"*1119+"x", name))
+        pairs, cues = select()
+        if len(pairs) != 5 or cues != baseline[1]:
+            raise RuntimeError("valid 2239-byte pair lost")
+        db.execute("ROLLBACK TO boundary")
+        db.execute("RELEASE boundary")
+print("50 damaged pairs isolated and restored, 10 valid boundary cases retained")

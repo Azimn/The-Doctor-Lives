@@ -1,0 +1,9 @@
+{
+  "base": "20411088381c7dfedf09a5b0094cd9529cbd27a3",
+  "command": "python3 research/minimus/runtime/test_conclave_binding.py",
+  "scope": "SQLite selectors from main header. GCC C99 syntax only with cached lifecycle dependencies. Host choice and Clang pending.",
+  "baseline_exit": 1,
+  "baseline": "RuntimeError: ('agrippan-wheel', 'proposition', 'NoneType')",
+  "after": "0foreign foreign pairs 0 foreign cues 0\n0reported foreign pairs 0 foreign cues 0\n0withdrawn foreign pairs 0 foreign cues 0\n5 pairs, 6 distinct cues, all controls restored\n20 damaged cue containers isolated and 20 exact restorations\n50 damaged pairs isolated and restored, 10 valid boundary cases retained\n",
+  "exit": 0
+}
