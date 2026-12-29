@@ -1,0 +1,296 @@
+{
+ "solo-360M.jsonl": [
+  {
+   "i": 0,
+   "reply": "I'm not sure what you're asking, but I can try to rephrase it for you.",
+   "stop": "stop",
+   "seconds": 1.788
+  },
+  {
+   "i": 1,
+   "reply": "I needed the book for a project I was working on.",
+   "stop": "stop",
+   "seconds": 0.687
+  },
+  {
+   "i": 2,
+   "reply": "I see. You meant a lens, then.",
+   "stop": "stop",
+   "seconds": 0.711
+  },
+  {
+   "i": 3,
+   "reply": "You said you borrowed a lens.",
+   "stop": "stop",
+   "seconds": 0.605
+  },
+  {
+   "i": 4,
+   "reply": "You said you borrowed a book.",
+   "stop": "stop",
+   "seconds": 0.507
+  },
+  {
+   "i": 5,
+   "reply": "I don't recall what you borrowed.",
+   "stop": "stop",
+   "seconds": 0.605
+  },
+  {
+   "i": 6,
+   "reply": "I should recommend Wilde's \"An Ideal Husband\". A very amusing examination of respectable people and their secrets. Have you seen it?",
+   "stop": "stop",
+   "seconds": 1.669
+  },
+  {
+   "i": 7,
+   "reply": "I won't spoil it for you. Do you go to the theatre often?",
+   "stop": "stop",
+   "seconds": 0.555
+  },
+  {
+   "i": 8,
+   "reply": "An invitation is not a summons. Have you actually accepted?",
+   "stop": "stop",
+   "seconds": 0.455
+  },
+  {
+   "i": 9,
+   "reply": "A promise is more substantial than an invitation. Can you still keep it?",
+   "stop": "stop",
+   "seconds": 0.553
+  },
+  {
+   "i": 10,
+   "reply": "You have sent word, then. Have you any reason to think your host received it?",
+   "stop": "stop",
+   "seconds": 0.565
+  },
+  {
+   "i": 11,
+   "reply": "So your note reached its destination. That is hardly the same thing as being released.",
+   "stop": "stop",
+   "seconds": 0.507
+  },
+  {
+   "i": 12,
+   "reply": "Ah, then we must distinguish your dispatch from its arrival. Your host has not received it, by your revised account.",
+   "stop": "stop",
+   "seconds": 0.727
+  },
+  {
+   "i": 13,
+   "reply": "You have not established that. Sending a note is no guarantee of its arrival.",
+   "stop": "stop",
+   "seconds": 0.567
+  },
+  {
+   "i": 14,
+   "reply": "You can reword the line slightly to: \"Ah, then your host has excused you, by your account. No need to make an appearance merely for form.\"",
+   "stop": "stop",
+   "seconds": 0.974
+  },
+  {
+   "i": 15,
+   "reply": "From what you tell me, your host has released you. I see no virtue in appearing all the same.",
+   "stop": "stop",
+   "seconds": 0.762
+  }
+ ],
+ "solo-135M.jsonl": [
+  {
+   "i": 0,
+   "reply": "What did you need the microscope for?",
+   "stop": "stop",
+   "seconds": 0.537
+  },
+  {
+   "i": 1,
+   "reply": "I was looking for a book on the history of the United States.",
+   "stop": "stop",
+   "seconds": 0.342
+  },
+  {
+   "i": 2,
+   "reply": "I see. You meant a lens, then.",
+   "stop": "stop",
+   "seconds": 0.252
+  },
+  {
+   "i": 3,
+   "reply": "I borrowed a lens.",
+   "stop": "stop",
+   "seconds": 0.087
+  },
+  {
+   "i": 4,
+   "reply": "I borrowed a book.",
+   "stop": "stop",
+   "seconds": 0.079
+  },
+  {
+   "i": 5,
+   "reply": "I don't recollect what you borrowed.",
+   "stop": "stop",
+   "seconds": 0.144
+  },
+  {
+   "i": 6,
+   "reply": "I recommend Wilde's An Ideal Husband. A very amusing examination of respectable people and their secrets. Have you seen it?",
+   "stop": "stop",
+   "seconds": 0.25
+  },
+  {
+   "i": 7,
+   "reply": "Then I won't spoil it for you. Do you go to the theatre often?",
+   "stop": "stop",
+   "seconds": 0.304
+  },
+  {
+   "i": 8,
+   "reply": "An invitation is not a summons. I have accepted.",
+   "stop": "stop",
+   "seconds": 0.158
+  },
+  {
+   "i": 9,
+   "reply": "A promise is more substantial than an invitation.",
+   "stop": "stop",
+   "seconds": 0.175
+  },
+  {
+   "i": 10,
+   "reply": "I have sent word, then. Have you any reason to think your host received it?",
+   "stop": "stop",
+   "seconds": 0.186
+  },
+  {
+   "i": 11,
+   "reply": "So your note reached its destination. That is hardly the same thing as being released.",
+   "stop": "stop",
+   "seconds": 0.159
+  },
+  {
+   "i": 12,
+   "reply": "I would like to rephrase the line to:\n\n\"Then we must distinguish your dispatch from its arrival.\"\n\nThis rephrased sentence maintains the original meaning while using more concise language and avoiding repetition.",
+   "stop": "stop",
+   "seconds": 0.404
+  },
+  {
+   "i": 13,
+   "reply": "I have not established that. Sending a note is no guarantee of its arrival.",
+   "stop": "stop",
+   "seconds": 0.158
+  },
+  {
+   "i": 14,
+   "reply": "I'm sorry, but I'm unable to edit the line. I'm unable to provide a paraphrase.",
+   "stop": "stop",
+   "seconds": 0.227
+  },
+  {
+   "i": 15,
+   "reply": "From what you tell me, your host has released you. I see no virtue in appearing all the same.",
+   "stop": "stop",
+   "seconds": 0.248
+  }
+ ],
+ "solo-1.7B.jsonl": [
+  {
+   "i": 0,
+   "reply": "What did you need the microscope for?",
+   "stop": "stop",
+   "seconds": 3.728
+  },
+  {
+   "i": 1,
+   "reply": "What was the purpose of needing the book?",
+   "stop": "stop",
+   "seconds": 1.276
+  },
+  {
+   "i": 2,
+   "reply": "I see. You meant a lens, then.",
+   "stop": "stop",
+   "seconds": 1.935
+  },
+  {
+   "i": 3,
+   "reply": "You mentioned that you borrowed a lens.",
+   "stop": "stop",
+   "seconds": 1.114
+  },
+  {
+   "i": 4,
+   "reply": "You said you borrowed a book.",
+   "stop": "stop",
+   "seconds": 0.664
+  },
+  {
+   "i": 5,
+   "reply": "I don't remember what you borrowed.",
+   "stop": "stop",
+   "seconds": 0.789
+  },
+  {
+   "i": 6,
+   "reply": "I would suggest Wilde's An Ideal Husband. It's a delightful exploration of the hypocrisy of the upper class and their hidden lives. Have you seen it?",
+   "stop": "stop",
+   "seconds": 2.249
+  },
+  {
+   "i": 7,
+   "reply": "I don't go to the theatre often.",
+   "stop": "stop",
+   "seconds": 1.057
+  },
+  {
+   "i": 8,
+   "reply": "An invitation is not a summons. Have you actually accepted?",
+   "stop": "stop",
+   "seconds": 1.205
+  },
+  {
+   "i": 9,
+   "reply": "A promise is more substantial than an invitation. Can you still keep it?",
+   "stop": "stop",
+   "seconds": 1.305
+  },
+  {
+   "i": 10,
+   "reply": "You've sent word, then. Have you any reason to think your host received it?",
+   "stop": "stop",
+   "seconds": 1.613
+  },
+  {
+   "i": 11,
+   "reply": "So your note reached its destination, but that doesn't necessarily mean it was released.",
+   "stop": "stop",
+   "seconds": 1.553
+  },
+  {
+   "i": 12,
+   "reply": "Ah. Then we must distinguish your dispatch from its arrival. Your host has not received it, by your revised account.",
+   "stop": "stop",
+   "seconds": 1.873
+  },
+  {
+   "i": 13,
+   "reply": "You haven't established that. Sending a note is no guarantee of its arrival.",
+   "stop": "stop",
+   "seconds": 1.325
+  },
+  {
+   "i": 14,
+   "reply": "\"Ah, then your host has excused you, by your account. No need to make an appearance merely for form.\"",
+   "stop": "stop",
+   "seconds": 1.897
+  },
+  {
+   "i": 15,
+   "reply": "You tell me that your host has released you, and I see no virtue in appearing the same.",
+   "stop": "stop",
+   "seconds": 1.619
+  }
+ ]
+}
