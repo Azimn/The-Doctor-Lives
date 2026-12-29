@@ -60,6 +60,38 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(a["details"][0]["subsequent_opportunities"], 3)
                 self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
             print(json.dumps(report["intact"]["roots"]))
+            # Vary only the final decision after b's tick 6 omission.
+            probe_path = root / "intact" / "native.sqlite3"
+            original = probe_path.read_bytes()
+            for expected, mutation in [
+                ("no_opportunity", "DELETE FROM policy_decisions WHERE tick=9"),
+                ("not_selected", """UPDATE policy_decisions SET state_pressure_json=
+                    json_set(state_pressure_json,'$.mnemosyne_p4.memory_id','a',
+                    '$.mnemosyne_p4.selected_slot',0) WHERE tick=9"""),
+                ("untimed_only", "SELECT 1"),
+                ("other_slot", """UPDATE policy_decisions SET state_pressure_json=
+                    (SELECT json_set(state_pressure_json,'$.mnemosyne_p4.episode_time.slot',1)
+                     FROM policy_decisions WHERE tick=3) WHERE tick=9"""),
+                ("omitted_again", """UPDATE policy_decisions SET state_pressure_json=
+                    (SELECT state_pressure_json FROM policy_decisions WHERE tick=6) WHERE tick=9"""),
+                ("included", """UPDATE policy_decisions SET state_pressure_json=
+                    (SELECT state_pressure_json FROM policy_decisions WHERE tick=3) WHERE tick=9"""),
+            ]:
+                with self.subTest(outcome=expected):
+                    db = sqlite3.connect(probe_path)
+                    db.execute(mutation)
+                    db.commit()
+                    db.close()
+                    try:
+                        roots = audit(root)["intact"]["roots"]
+                        event = roots["b"]["details"][1]
+                        self.assertEqual(event.get("follow_up"), expected)
+                        self.assertEqual(event["later_inclusion"], 9 if expected == "included" else None)
+                        self.assertEqual(roots["a"]["details"][0]["follow_up"], "included")
+                        print("tick 6 follow-up", event["follow_up"])
+                    finally:
+                        probe_path.write_bytes(original)
+            self.assertEqual(audit(root), report)
             # A swap preserves four distinct files and defeats digest-only checks.
             lesion = root / "lesion" / "native.sqlite3"
             intact = root / "intact" / "native.sqlite3"

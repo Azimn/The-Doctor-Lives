@@ -1,0 +1,23 @@
+{
+  "base": "fa5c1b170d91c885af8d4781e5c7282f85b76299",
+  "command": "cd research/minimus && python3 runtime/test_p6d_root_trace.py",
+  "scope": "Four controlled SQLite arms. Vary final intact decision after tick 6. Report furthest observed stage, not cause. Frozen qualification unchanged.",
+  "before": [
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='no_opportunity')",
+    "AssertionError: None != 'no_opportunity'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='not_selected')",
+    "AssertionError: None != 'not_selected'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='untimed_only')",
+    "AssertionError: None != 'untimed_only'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='other_slot')",
+    "AssertionError: None != 'other_slot'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='omitted_again')",
+    "AssertionError: None != 'omitted_again'",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (outcome='included')",
+    "AssertionError: None != 'included'",
+    "FAILED (failures=6)"
+  ],
+  "before_exit": 1,
+  "after": ".\n----------------------------------------------------------------------\nRan 1 test in 0.192s\n\nOK\n{\"a\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [2, 4, 5], \"details\": [{\"tick\": 2, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": 5, \"subsequent_opportunities\": 3, \"follow_up\": \"included\"}, {\"tick\": 4, \"slot\": 1, \"omission_cause\": 0}, {\"tick\": 5, \"slot\": 0, \"omission_cause\": 0}], \"not_selected\": [3, 6, 9], \"selected_without_time\": []}, \"b\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [3, 6], \"details\": [{\"tick\": 3, \"slot\": 0, \"omission_cause\": 0}, {\"tick\": 6, \"slot\": 0, \"omission_cause\": 1, \"later_inclusion\": null, \"subsequent_opportunities\": 1, \"follow_up\": \"untimed_only\"}], \"not_selected\": [2, 4, 5], \"selected_without_time\": [9]}}\ntick 6 follow-up no_opportunity\ntick 6 follow-up not_selected\ntick 6 follow-up untimed_only\ntick 6 follow-up other_slot\ntick 6 follow-up omitted_again\ntick 6 follow-up included\n",
+  "after_exit": 0
+}

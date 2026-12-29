@@ -195,3 +195,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 07A partial | [Source RNG types](results/noesis_07a_rng_bf0dd28d.json). Both Boolean and floating-point has_uint32 values previously passed NPZ export. Both now fail before snapshot or receipt publication. Valid founder round trip preserved native bytes. Historical NPZ and dual compiler validation remain open. Next independent ID 08A.
 
 06A partial | [Selection attribution](results/p6d_06a_slot_808f2acc.json). Duplicate fifth-slot selections previously passed at omission, later inclusion and untimed recall. All three rejected now. Distinct fifth record preserved all four root reports. Frozen arm stores still required. Next independent ID 07A.
+
+06A partial | [Omission follow-up](results/p6d_06a_followup_fa5c1b17.json). Six controlled final decisions now distinguish no opportunity, nonselection, untimed recall, other slot, repeated omission and later inclusion. Only same-slot inclusion closed the tick 6 omission. Frozen arm stores still required. Next independent ID 07A.

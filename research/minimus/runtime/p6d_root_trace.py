@@ -119,11 +119,28 @@ def trace(path, arm=None):
     # Decisions at the omission tick cannot establish later inclusion.
     for item in result.values():
         ticks = item["opportunities"]
+        # Classify the furthest observed stage, without inferring causality.
+        # Strictly later ticks only. An inclusion supersedes prior retries.
+        last_slot = {d["slot"]: d["tick"] for d in item["details"]}
         for detail in item["details"]:
             if detail["omission_cause"]:
                 end = detail["later_inclusion"]
                 stop = len(ticks) if end is None else bisect_right(ticks, end)
                 detail["subsequent_opportunities"] = stop - bisect_right(ticks, detail["tick"])
+                tick = detail["tick"]
+                if end is not None:
+                    outcome = "included"
+                elif last_slot[detail["slot"]] > tick:
+                    outcome = "omitted_again"
+                elif item["selections"][-1] > tick:
+                    outcome = "other_slot"
+                elif item["selected_without_time"] and item["selected_without_time"][-1] > tick:
+                    outcome = "untimed_only"
+                elif detail["subsequent_opportunities"]:
+                    outcome = "not_selected"
+                else:
+                    outcome = "no_opportunity"
+                detail["follow_up"] = outcome
     return result
 
 
