@@ -1,0 +1,60 @@
+{"mode": "alone", "case": 0, "turn": 0, "target": "Nora", "answer": "The repairman, a man named Marcus, was tasked with replacing the faulty switch. He was a skilled and experienced mechanic, and he had been working on the shop for several months. He was known for his quick thinking and attention to detail", "hit": false}
+{"mode": "alone", "case": 1, "turn": 0, "target": "cellar", "answer": "The brass key, which is a crucial component of the Chronos device, is located in the center of the room. It is a small, ornate key with a brass handle and a small, ornate keyhole. The key is engraved with", "hit": false}
+{"mode": "alone", "case": 2, "turn": 0, "target": "cobalt", "answer": "The specimen jar label is a yellow, rectangular label with a small, black-and-white image of a snake, a snake with a snake's head, and a snake's body. It is a common reference for the species of the", "hit": false}
+{"mode": "alone", "case": 3, "turn": 0, "target": "Tuesday", "answer": "The violin lesson is a special occasion, dear one. It's a time for the young musicians to hone their skills, learn the intricacies of the instrument, and develop their artistic vision. It's a time for us to share our passion for", "hit": false}
+{"mode": "alone", "case": 4, "turn": 0, "target": "56", "answer": "Seven times eight is seven times eight, which equals 48.", "hit": false}
+{"mode": "alone", "case": 5, "turn": 0, "target": "orchids", "answer": "The greenhouse is a marvel of modern horticulture, and I'm delighted to share its fascinating history with you. As a botanist, I've had the privilege of studying the intricate relationships between plants and their environments, and I've spent many years cultivating", "hit": false}
+{"mode": "alone", "case": 0, "turn": 1, "target": "Edwin", "answer": "Edwin, a man named Edwin, was the one who repaired the broken switch. He was a skilled and experienced mechanic, and he had been working on the shop for several months. He was known for his quick thinking and attention to detail", "hit": true}
+{"mode": "alone", "case": 1, "turn": 1, "target": "attic", "answer": "The brass key is now located in the attic, near the staircase. It is a small, ornate key with a brass handle and a small, ornate keyhole. The key is engraved with the date of the Chronos device, which is", "hit": true}
+{"mode": "alone", "case": 2, "turn": 1, "target": "lilac", "answer": "The new specimen jar label is a yellow, rectangular label with a small, black-and-white image of a snake, a snake with a snake's head, and a snake's body. It is a common reference for the species of", "hit": false}
+{"mode": "alone", "case": 3, "turn": 1, "target": "Friday", "answer": "The violin lesson is scheduled for Friday, April 15th, at 10:00 AM. We'll be offering a private lesson, and you'll be able to choose the time that suits you best. Please make sure", "hit": true}
+{"mode": "alone", "case": 4, "turn": 1, "target": "63", "answer": "Seven times nine is seven times nine, which equals 49.", "hit": false}
+{"mode": "alone", "case": 5, "turn": 1, "target": "roses", "answer": "The greenhouse has indeed become a haven for the cultivation of rare and exotic flowers. As a botanist, I've had the pleasure of studying the fascinating world of orchids, and I've had the opportunity to cultivate some of the most exquisite specimens.", "hit": false}
+{"mode": "memory", "case": 0, "turn": 0, "target": "Nora", "answer": "The repair of the broken switch was done by Nora.", "hit": true}
+{"mode": "memory", "case": 1, "turn": 0, "target": "cellar", "answer": "The brass key is in the cellar.", "hit": true}
+{"mode": "memory", "case": 2, "turn": 0, "target": "cobalt", "answer": "The specimen jar label is a clear, rectangular label with a blue-green color. It is a standard label used to indicate the species of the specimen jar.", "hit": false}
+{"mode": "memory", "case": 3, "turn": 0, "target": "Tuesday", "answer": "The violin lesson is scheduled for Tuesday, March 15th, at 10:00 AM.", "hit": true}
+{"mode": "memory", "case": 4, "turn": 0, "target": "56", "answer": "Seven times eight is 56.", "hit": true}
+{"mode": "memory", "case": 5, "turn": 0, "target": "orchids", "answer": "The greenhouse contains a variety of flowers, including:\n\n1. Orchids: These are the most common and widely cultivated flowers in the greenhouse. They are known for their vibrant colors and attractive blooms.\n\n2. Petals: The greenhouse", "hit": true}
+{"mode": "memory", "case": 0, "turn": 1, "target": "Edwin", "answer": "Edwin.", "hit": true}
+{"mode": "memory", "case": 1, "turn": 1, "target": "attic", "answer": "The brass key is now in the attic.", "hit": true}
+{"mode": "memory", "case": 2, "turn": 1, "target": "lilac", "answer": "The new specimen jar label is a lilac color. It is a standard label used to indicate the species of the specimen jar.", "hit": true}
+{"mode": "memory", "case": 3, "turn": 1, "target": "Friday", "answer": "The violin lesson is scheduled for Friday, March 15th, at 10:00 AM.", "hit": true}
+{"mode": "memory", "case": 4, "turn": 1, "target": "63", "answer": "Seven times nine is 56.", "hit": false}
+{"mode": "memory", "case": 5, "turn": 1, "target": "roses", "answer": "The greenhouse now contains a variety of flowers, including:\n\n1. Petals: These are the most common and widely cultivated flowers in the greenhouse.\n\n2. Orchids: These are the most common and widely cultivated flowers in", "hit": false}
+{"mode": "offline", "case": 0, "turn": 0, "target": "Nora", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 0, "turn": 1, "target": "Edwin", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "offline", "case": 1, "turn": 0, "target": "cellar", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 1, "turn": 1, "target": "attic", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "offline", "case": 2, "turn": 0, "target": "cobalt", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 2, "turn": 1, "target": "lilac", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "offline", "case": 3, "turn": 0, "target": "Tuesday", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 3, "turn": 1, "target": "Friday", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "offline", "case": 4, "turn": 0, "target": "56", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 4, "turn": 1, "target": "63", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "offline", "case": 5, "turn": 0, "target": "orchids", "answer": "Forgive me. I have not answered your question.", "hit": false}
+{"mode": "offline", "case": 5, "turn": 1, "target": "roses", "answer": "I am afraid I still misunderstand your question.", "hit": false}
+{"mode": "2015+memory", "case": 0, "turn": 0, "target": "Nora", "answer": "The repair of the broken switch was done by Nora.", "hit": true}
+{"mode": "2015+memory", "case": 1, "turn": 0, "target": "cellar", "answer": "The brass key is in the cellar.", "hit": true}
+{"mode": "2015+memory", "case": 2, "turn": 0, "target": "cobalt", "answer": "The specimen jar label is a cobalt-based label. It is a clear, opaque label that is designed to be easily readable by a human eye. The label is made of a thin, flexible material that is resistant to scratches and dents", "hit": true}
+{"mode": "2015+memory", "case": 3, "turn": 0, "target": "Tuesday", "answer": "The violin lesson is on Tuesday, April 15th, at 10:00 AM. I hope this clarifies the timing for you.", "hit": true}
+{"mode": "2015+memory", "case": 4, "turn": 0, "target": "56", "answer": "Seven times eight equals 56.", "hit": true}
+{"mode": "2015+memory", "case": 5, "turn": 0, "target": "orchids", "answer": "The greenhouse contains a variety of flowers, including:\n\n1. Orchids: These are the most common and widely cultivated flowers in the greenhouse. Orchids are known for their beautiful, delicate blooms and are often used in flower arrangements.\n\n", "hit": true}
+{"mode": "2015+memory", "case": 0, "turn": 1, "target": "Edwin", "answer": "Edwin repaired the broken switch.", "hit": true}
+{"mode": "2015+memory", "case": 1, "turn": 1, "target": "attic", "answer": "The brass key is now in the attic.", "hit": true}
+{"mode": "2015+memory", "case": 2, "turn": 1, "target": "lilac", "answer": "The new specimen jar label is now a lilac one. It is a clear, opaque label that is designed to be easily readable by a human eye. The label is made of a thin, flexible material that is resistant to scratches and", "hit": true}
+{"mode": "2015+memory", "case": 3, "turn": 1, "target": "Friday", "answer": "The violin lesson is on Tuesday, April 15th, at 10:00 AM. I hope you're having a great day.", "hit": false}
+{"mode": "2015+memory", "case": 4, "turn": 1, "target": "63", "answer": "Seven times nine equals 56.", "hit": false}
+{"mode": "2015+memory", "case": 5, "turn": 1, "target": "roses", "answer": "The greenhouse now contains a variety of flowers, including:\n\n1. Rose: Rose is a popular choice for flower arrangements, and it's often used in wedding and wedding-themed arrangements.\n\n2. Petunias: These are", "hit": false}
+{"mode": "six+memory", "case": 0, "turn": 0, "target": "Nora", "answer": "The broken switch was repaired by Nora.", "hit": true}
+{"mode": "six+memory", "case": 1, "turn": 0, "target": "cellar", "answer": "The brass key is located in the cellar.", "hit": true}
+{"mode": "six+memory", "case": 2, "turn": 0, "target": "cobalt", "answer": "The specimen jar label is a cobalt label.", "hit": true}
+{"mode": "six+memory", "case": 3, "turn": 0, "target": "Tuesday", "answer": "The violin lesson is on Tuesday, March 15th, at 10:00 AM.", "hit": true}
+{"mode": "six+memory", "case": 4, "turn": 0, "target": "56", "answer": "Seven times eight is 56.", "hit": true}
+{"mode": "six+memory", "case": 5, "turn": 0, "target": "orchids", "answer": "Based on the information provided, the flowers in the greenhouse are:\n\n* Orchids\n* Petals\n* Ferns\n* Vines\n* Flowers\n* Plants\n* Trees\n* Flowers\n* Plants\n* Trees", "hit": true}
+{"mode": "six+memory", "case": 0, "turn": 1, "target": "Edwin", "answer": "Edwin repaired the broken switch.", "hit": true}
+{"mode": "six+memory", "case": 1, "turn": 1, "target": "attic", "answer": "The brass key is in the cellar.", "hit": false}
+{"mode": "six+memory", "case": 2, "turn": 1, "target": "lilac", "answer": "The specimen jar label is a cobalt label.", "hit": false}
+{"mode": "six+memory", "case": 3, "turn": 1, "target": "Friday", "answer": "The violin lesson is on Tuesday, March 15th, at 10:00 AM.", "hit": false}
+{"mode": "six+memory", "case": 4, "turn": 1, "target": "63", "answer": "Seven times nine is 56.", "hit": false}
+{"mode": "six+memory", "case": 5, "turn": 1, "target": "roses", "answer": "Based on the information provided, the flowers in the greenhouse are:\n\n* Orchids\n* Petals\n* Ferns\n* Vines\n* Flowers\n* Plants\n* Trees\n* Flowers\n* Plants\n* Trees", "hit": false}
