@@ -145,6 +145,22 @@ static int read_text(FILE *fp) {
        minimus_encode(raw,n,scalars,-1,x)==0;
     free(raw);return ok;
 }
+#ifndef _WIN32
+/* Raw replay may reuse ordinary outputs, but must preserve both inputs. */
+static int raw_paths_safe(char **argv) {
+    int i, last = strcmp(argv[4], "none") ? 4 : 3;
+    struct stat st;
+    for (i = 3; i <= last; ++i) {
+        if (alias(argv[i], argv[1]) || alias(argv[i], argv[2])) return 0;
+        /* A dangling symlink can name the other, as yet absent output. */
+        if (lstat(argv[i], &st) == 0) {
+            if (!S_ISREG(st.st_mode)) return 0;
+        } else if (errno != ENOENT) return 0;
+    }
+    return last == 3 || !alias(argv[3], argv[4]);
+}
+#endif
+
 int main(int argc,char **argv) {
     FILE *ops,*out=NULL; uint32_t count,i,endian=1; float reward,strength;
     int32_t learn,action; clock_t start; double elapsed=0;
@@ -154,6 +170,12 @@ int main(int argc,char **argv) {
         fprintf(stderr,"usage: minimus input.bin ops.bin output.bin trace.bin|none [--text]\n"); return 2;
     }
     if(!load(argv[1])) { fprintf(stderr,"invalid checkpoint\n"); return 2; }
+#ifndef _WIN32
+    if (!durable && !raw_paths_safe(argv)) {
+        fprintf(stderr, "unsafe raw replay paths\n");
+        return 2;
+    }
+#endif
     if(durable&&!paths_safe(argv)) { fprintf(stderr,"unsafe checkpoint/operation/trace paths\n"); return 2; }
     /* Raw replay must remain restorable by the signed NPZ clock too. */
     if(s.tick>(uint64_t)INT64_MAX) return 2;
