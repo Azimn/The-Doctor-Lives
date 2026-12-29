@@ -155,8 +155,13 @@ int main(int argc,char **argv) {
     }
     if(!load(argv[1])) { fprintf(stderr,"invalid checkpoint\n"); return 2; }
     if(durable&&!paths_safe(argv)) { fprintf(stderr,"unsafe checkpoint/operation/trace paths\n"); return 2; }
+    /* Raw replay must remain restorable by the signed NPZ clock too. */
+    if(s.tick>(uint64_t)INT64_MAX) return 2;
     ops=fopen(argv[2],"rb");
-    if(!ops || (text_mode && (!readn(ops,tm,8)||memcmp(tm,"MINT0001",8))) || !readn(ops,&count,4) || count>10000000u || UINT64_MAX-s.tick<count || (durable && (uint64_t)INT64_MAX-s.tick<count)) return 2;
+    if(!ops || (text_mode && (!readn(ops,tm,8)||memcmp(tm,"MINT0001",8))) || !readn(ops,&count,4) || count>10000000u || (uint64_t)INT64_MAX-s.tick<count) {
+        if(ops) fclose(ops);
+        return 2;
+    }
     if(strcmp(argv[4],"none")) { out=fopen(argv[4],"wb"); if(!out) return 2; }
     for(i=0;i<count;i++) {
         if(!(text_mode?read_text(ops):readn(ops,x,sizeof x))||!readn(ops,&reward,4)||!readn(ops,&learn,4)||
