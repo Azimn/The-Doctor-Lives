@@ -60,6 +60,33 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(a["details"][0]["subsequent_opportunities"], 3)
                 self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
             print(json.dumps(report["intact"]["roots"]))
+            # The frozen audit carries confidence by root across detail slots.
+            probe = root / "intact" / "native.sqlite3"
+            saved = probe.read_bytes()
+            for confidence, broad, cause, ready in [
+                (.35, 0, 0, True), (.350001, 0, 0, False),
+                (.35, 1, 0, False), (.35, 0, 1, False),
+            ]:
+                with self.subTest(confidence=confidence, broad=broad, cause=cause):
+                    try:
+                        db = sqlite3.connect(probe)
+                        state = dict(details=[[0, 0, 0, .9], [0, 0, 0, confidence]],
+                                     episode_generalized=broad)
+                        db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                            json_set(state_pressure_json,'$.mnemosyne_p6.detail_state',json(?))
+                            WHERE tick=4""", (json.dumps(state),))
+                        db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                            json_set(state_pressure_json,'$.mnemosyne_p4.detail_metrics[0].omission_cause',?)
+                            WHERE tick=5""", (cause,))
+                        db.commit()
+                        db.close()
+                        events = audit(root)["intact"]["roots"]["a"]["details"]
+                        self.assertIs(events[2].get("ready_before_lesion"), ready)
+                        self.assertIsNone(events[1]["ready_before_lesion"])
+                        self.assertEqual(events[2]["prior_confidence"], confidence)
+                        print("readiness", confidence, broad, cause, ready)
+                    finally:
+                        probe.write_bytes(saved)
             # Vary only the final decision after b's tick 6 omission.
             probe_path = root / "intact" / "native.sqlite3"
             original = probe_path.read_bytes()

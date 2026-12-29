@@ -197,3 +197,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 06A partial | [Selection attribution](results/p6d_06a_slot_808f2acc.json). Duplicate fifth-slot selections previously passed at omission, later inclusion and untimed recall. All three rejected now. Distinct fifth record preserved all four root reports. Frozen arm stores still required. Next independent ID 07A.
 
 06A partial | [Omission follow-up](results/p6d_06a_followup_fa5c1b17.json). Six controlled final decisions now distinguish no opportunity, nonselection, untimed recall, other slot, repeated omission and later inclusion. Only same-slot inclusion closed the tick 6 omission. Frozen arm stores still required. Next independent ID 07A.
+
+06A partial | [Readiness trace](results/p6d_06a_readiness_f64c8250.json). Report prior root confidence and pre-lesion readiness separately from same-slot inclusion. Four controlled cases passed. Confidence 0.35 qualified with inclusion and no prior generalization. 0.350001, prior generalization and omission each blocked readiness. Missing prior state remains unknown. Frozen stores still required. Next independent ID 07A.

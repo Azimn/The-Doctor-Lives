@@ -37,6 +37,7 @@ def trace(path, arm=None):
             roots[key] = (created, source)
     result = {}
     pending = {}
+    histories = {}
     decisions = set()
     for decision, tick, ids, raw, thought in records:
         # SQLite json_type sees only the first duplicate. Validate before
@@ -102,6 +103,24 @@ def trace(path, arm=None):
         if type(cause) is not int or cause < 0:
             raise ValueError("invalid omission cause")
         event = dict(tick=tick, slot=slot, omission_cause=cause)
+        # Mirror audit_arm's root history, independent of same-slot follow-up.
+        # Missing diagnostic state breaks the chain rather than reusing old data.
+        prior = histories.get(mid, (1.0, False))
+        event["prior_confidence"] = prior[0] if prior else None
+        event["ready_before_lesion"] = (
+            prior[0] <= .35 and cause == 0 and not prior[1] if prior else None)
+        state = pressure["mnemosyne_p6"].get("detail_state")
+        histories[mid] = None
+        if state is not None:
+            try:
+                confidence = state["details"][slot][3]
+                broad = state["episode_generalized"]
+            except (KeyError, IndexError, TypeError) as exc:
+                raise ValueError("invalid P6 detail state") from exc
+            if (type(confidence) not in (int, float) or not 0 <= confidence <= 1
+                    or type(broad) not in (int, bool) or broad not in (0, 1)):
+                raise ValueError("invalid P6 confidence or generalization flag")
+            histories[mid] = (confidence, bool(broad))
         item["details"].append(event)
         waiting = pending.setdefault((mid, slot), [])
         if cause:
