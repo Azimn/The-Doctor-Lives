@@ -110,6 +110,7 @@ def trace(path, arm=None):
         event["ready_before_lesion"] = (
             prior[0] <= .35 and cause == 0 and not prior[1] if prior else None)
         state = pressure["mnemosyne_p6"].get("detail_state")
+        event["transition_state"] = None
         histories[mid] = None
         if state is not None:
             try:
@@ -120,6 +121,24 @@ def trace(path, arm=None):
             if (type(confidence) not in (int, float) or not 0 <= confidence <= 1
                     or type(broad) not in (int, bool) or broad not in (0, 1)):
                 raise ValueError("invalid P6 confidence or generalization flag")
+            # The transition recall itself remains exact. Subsequent recalls
+            # must preserve generalization without exposing the exact time.
+            if prior is not None and arm is not None:
+                ready = event["ready_before_lesion"]
+                expected = prior[1] or (ready and arm != "lesion")
+                if broad != expected:
+                    raise ValueError(f"inconsistent transition in {arm} at tick {tick}")
+                if prior[1]:
+                    representation = ep.get("representation")
+                    if (ep.get("form") != "generalized" or not isinstance(representation, str)
+                            or "@" in representation):
+                        raise ValueError(f"invalid retained transition in {arm} at tick {tick}")
+                    event["transition_state"] = "retained"
+                else:
+                    if ep.get("form") != "exact":
+                        raise ValueError(f"invalid transition form in {arm} at tick {tick}")
+                    event["transition_state"] = ("transition" if broad else
+                                                 "lesion_blocked" if ready else "exact")
             histories[mid] = (confidence, bool(broad))
         item["details"].append(event)
         waiting = pending.setdefault((mid, slot), [])

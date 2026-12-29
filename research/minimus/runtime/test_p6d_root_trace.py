@@ -87,6 +87,47 @@ class TraceTest(unittest.TestCase):
                         print("readiness", confidence, broad, cause, ready)
                     finally:
                         probe.write_bytes(saved)
+            # Same evidence in all arms. Only the lesion blocks transition.
+            for name in ARMS:
+                store = root / name / "native.sqlite3"
+                saved = store.read_bytes()
+                enabled = int(name != "lesion")
+                for fault in ("none", "inverted", "lost", "exact_time"):
+                    if not enabled and fault in ("lost", "exact_time"):
+                        continue
+                    with self.subTest(arm=name, fault=fault):
+                        try:
+                            db = sqlite3.connect(store)
+                            for tick in (2, 4, 5):
+                                broad = enabled if tick > 2 else 0
+                                if tick == 4 and fault == "inverted":
+                                    broad = 1 - enabled
+                                if tick == 5 and fault == "lost":
+                                    broad = 0
+                                later = tick == 5 and enabled
+                                state = dict(details=[[0, 0, 0, .35]] * 2,
+                                             episode_generalized=broad)
+                                db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                                    json_set(state_pressure_json, '$.mnemosyne_p6.detail_state',json(?),
+                                    '$.mnemosyne_p4.episode_time.form',?,
+                                    '$.mnemosyne_p4.episode_time.representation',?) WHERE tick=?""",
+                                    (json.dumps(state), "generalized" if later else "exact",
+                                     "past" if later and fault != "exact_time" else "past@2", tick))
+                            db.commit()
+                            db.close()
+                            if fault == "none":
+                                details = audit(root)[name]["roots"]["a"]["details"]
+                                expected = (["exact", "transition", "retained"] if enabled
+                                            else ["exact", "lesion_blocked", "lesion_blocked"])
+                                self.assertEqual([d.get("transition_state") for d in details], expected)
+                                print(name, expected)
+                            else:
+                                with self.assertRaisesRegex(ValueError, "transition"):
+                                    audit(root)
+                                print(name, "rejected", fault)
+                        finally:
+                            store.write_bytes(saved)
+            self.assertEqual(audit(root), report)
             # Vary only the final decision after b's tick 6 omission.
             probe_path = root / "intact" / "native.sqlite3"
             original = probe_path.read_bytes()
