@@ -429,6 +429,9 @@ int main(int argc,char **argv){
   const char *changes[]={
    "UPDATE meta SET value=substr(value,1,length(value)-1)||',\"epoch\":\"foreign\"}' WHERE key='small-tower:world-binding-v1'",
    "UPDATE meta SET value=substr(value,1,length(value)-1)||',\"source\":\"foreign\"}' WHERE key='small-tower:world-binding-v1'",
+   "UPDATE telos_provider_receipts SET source='foreign' WHERE ledger_key='telos:tower-outcome:task'",
+   "UPDATE telos_provider_receipts SET receipt='{}' WHERE ledger_key='telos:tower-outcome:task'",
+   "UPDATE telos_provider_receipts SET ledger_key='foreign' WHERE ledger_key='telos:tower-outcome:task'",
    "UPDATE policy_decisions SET tick=99 WHERE id='task'",
    "UPDATE commitments SET created_tick=101 WHERE id='telos_tower_task'",
    "DELETE FROM events WHERE id='finish'",
@@ -455,6 +458,12 @@ int main(int argc,char **argv){
    check(sqlite3_total_changes(db)==writes,"invalid cold replay performs no writes");
    sql(db,"ROLLBACK TO replay_event; RELEASE replay_event");
   }
+  sql(db,"SAVEPOINT legacy_store;DROP TABLE main.telos_provider_receipts");
+  check(tt_reconcile(db,"task","completed","read","epoch","L6-" TEST_SUFFIX,"actual",TEST_DONE,100)==0,
+        "legacy replay remains idempotent without provider table");
+  check(truth(db,"SELECT count(*)=0 FROM main.sqlite_master WHERE name='telos_provider_receipts'"),
+        "legacy replay does not migrate schema");
+  sql(db,"ROLLBACK TO legacy_store; RELEASE legacy_store");
   for(skew=-1;skew<=1;skew+=2){
    sql(db,"SAVEPOINT replay_clock");
    sql(db,skew<0?"UPDATE commitments SET updated_tick=99 WHERE id='telos_tower_task'":

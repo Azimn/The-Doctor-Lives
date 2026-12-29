@@ -95,7 +95,21 @@ int tt_reconcile(sqlite3 *db,const char *pid,const char *kind,const char *op,con
     "FROM commitments c LEFT JOIN meta h ON h.key=?3 WHERE c.id=?1")||!B(1,rid)||!B(2,result)||!B(3,key)||!B(4,memory_id)||!N(5,tick)||sqlite3_step(q)!=SQLITE_ROW)goto done;
  if(sqlite3_column_int(q,4)!=1)goto done;
  if(sqlite3_column_type(q,2)!=SQLITE_NULL){
-  if(tt_eq(q,0,status)&&tt_eq(q,1,text)&&sqlite3_column_int(q,3)==1)rc=0;
+  if(!tt_eq(q,0,status)||!tt_eq(q,1,text)||sqlite3_column_int(q,3)!=1)goto done;
+  CLEAR;
+  /* Legacy stores may predate the index. Never create it during replay.
+   * If either identity is indexed, both must own this exact receipt. */
+  if(!PREP("SELECT 1 FROM main.sqlite_master WHERE name='telos_provider_receipts' COLLATE NOCASE"))goto done;
+  step=sqlite3_step(q);
+  if(step==SQLITE_DONE){rc=0;goto done;}
+  if(step!=SQLITE_ROW)goto done;
+  CLEAR;
+  if(!PREP("SELECT ledger_key,source,receipt FROM main.telos_provider_receipts "
+           "WHERE ledger_key=?1 OR source=?2")||!B(1,key)||!B(2,expected))goto done;
+  step=sqlite3_step(q);
+  if(step==SQLITE_DONE){rc=0;goto done;}
+  if(step==SQLITE_ROW&&tt_eq(q,0,key)&&tt_eq(q,1,expected)&&tt_eq(q,2,result)&&
+     sqlite3_step(q)==SQLITE_DONE)rc=0;
   goto done;
  }
  if(!tt_eq(q,0,"open")||sqlite3_column_type(q,1)!=SQLITE_NULL)goto done;
