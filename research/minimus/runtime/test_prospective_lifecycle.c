@@ -99,6 +99,13 @@ static void check_failure_reuse(sqlite3 *db){
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"alias",TEST_FAILED,100)==-1,
        "a second memory cannot spend the same event twice");
  check(sqlite3_total_changes(db)==writes,"aliased receipt leaves retry open");
+ /* Reimporting a provider observation can allocate both local IDs anew. */
+ sql(db,"INSERT INTO events SELECT 'reimport_event',source,tick,kind,external,evidence_class,payload_json FROM events WHERE id='failed_event';"
+        "INSERT INTO memories SELECT 'reimport_mem',text,active,external,evidence_class,source,created_tick,'reimport_event',kind FROM memories WHERE id='failed'");
+ writes=sqlite3_total_changes(db);
+ check(tt_reconcile(db,"retry","action_failed","read","epoch","L5-" TEST_SUFFIX,"reimport_mem",TEST_FAILED,100)==-1,
+       "new local identifiers cannot spend the same provider observation twice");
+ check(sqlite3_total_changes(db)==writes,"reimport leaves retry untouched");
  sql(db,"INSERT INTO memories VALUES('retry_mem','" TEST_FAILED "',1,0,'lived_runtime_memory','" TEST_EPOCH "observation:L7-" TEST_SUFFIX "',100,'retry_event','virtual_world_observation');"
         "INSERT INTO events SELECT source_event_id,source,created_tick,kind,external,evidence_class,json_object('text',text) FROM memories WHERE id='retry_mem'");
  check(tt_reconcile(db,"retry","action_failed","read","epoch","L7-" TEST_SUFFIX,"retry_mem",TEST_FAILED,100)==1,
