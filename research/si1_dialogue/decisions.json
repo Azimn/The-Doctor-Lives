@@ -1,0 +1,98 @@
+[
+  {
+    "person": "Henry",
+    "question": "I borrowed a microscope.",
+    "decision": "What did you need the microscope for?",
+    "route": "visitor_narrative"
+  },
+  {
+    "person": "Elizabeth",
+    "question": "I borrowed a book.",
+    "decision": "What did you need the book for?",
+    "route": "visitor_narrative"
+  },
+  {
+    "person": "Henry",
+    "question": "Actually, I borrowed a lens.",
+    "decision": "I see. You meant a lens, then.",
+    "route": "procedural_memory"
+  },
+  {
+    "person": "Henry",
+    "question": "What did I borrow?",
+    "decision": "You told me that you borrowed a lens.",
+    "route": "procedural_memory"
+  },
+  {
+    "person": "Elizabeth",
+    "question": "What did I borrow?",
+    "decision": "You told me that you borrowed a book.",
+    "route": "procedural_memory"
+  },
+  {
+    "person": "Stranger",
+    "question": "What did I borrow?",
+    "decision": "I don't recollect what you borrowed.",
+    "route": "procedural_memory"
+  },
+  {
+    "person": "James",
+    "question": "Could you recommend a play?",
+    "decision": "I should recommend Wilde's An Ideal Husband. A very amusing examination of respectable people and their secrets. Have you seen it?",
+    "route": "conversation_access"
+  },
+  {
+    "person": "James",
+    "question": "I haven't seen it.",
+    "decision": "Then I won't spoil it for you. Do you go to the theatre often?",
+    "route": "conversation_access"
+  },
+  {
+    "person": "Victor",
+    "question": "My colleague asked me to attend a reception, but I feel obliged to go.",
+    "decision": "An invitation is not a summons. Have you actually accepted?",
+    "route": "social_obligation"
+  },
+  {
+    "person": "Victor",
+    "question": "I promised to go.",
+    "decision": "A promise is rather more substantial than an invitation. Can you still keep it?",
+    "route": "social_obligation"
+  },
+  {
+    "person": "Victor",
+    "question": "I sent word that I must cancel.",
+    "decision": "You have sent word, then. Have you any reason to think your host received it?",
+    "route": "notice_phrasing"
+  },
+  {
+    "person": "Victor",
+    "question": "My host received my note.",
+    "decision": "So your note reached its destination. That is hardly the same thing as being released.",
+    "route": "notice_phrasing"
+  },
+  {
+    "person": "Victor",
+    "question": "I was mistaken; my host has not received my note.",
+    "decision": "Ah. Then we must distinguish your dispatch from its arrival. Your host has not received it, by your revised account.",
+    "route": "notice_correction"
+  },
+  {
+    "person": "Victor",
+    "question": "Has my host received it?",
+    "decision": "You have not established that. Sending a note is no guarantee of its arrival.",
+    "route": "notice_phrasing"
+  },
+  {
+    "person": "Victor",
+    "question": "My host says I need not come.",
+    "decision": "Ah, then your host has excused you, by your account. No need to make an appearance merely for form.",
+    "route": "notice_phrasing"
+  },
+  {
+    "person": "Victor",
+    "question": "Am I still expected to attend?",
+    "decision": "From what you tell me, your host has released you. I see no virtue in appearing all the same.",
+    "route": "obligation_withdrawal"
+  }
+]
