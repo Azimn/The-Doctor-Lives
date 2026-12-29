@@ -1,0 +1,43 @@
+base.direct False hits 0 4 capped 8 unique 12
+Edwin 
+Edwin Pretorius
+attic 
+The attic is a modern, modern, and often-used attic in the United States. It's a large, modern, and often-used space for music an
+lilac 
+The label now has a small, hand-drawn container with a lilac-like appearance. It is a small, hand-drawn container that holds a co
+Friday 
+It's been postponed to Friday.
+base.direct True hits 4 3 capped 1 unique 10
+Nora 
+Nora
+cellar 
+The brass key is in the cellar.
+cobalt 
+The specimen jar label is a small, unmarked jar with a cobalt label. It is a symbol of the jar's origin and the jar's history.
+56 
+7 times eight is the same as 7 * 8 = 56.
+lilac 
+The label now has a lilac color.
+Friday 
+It's been postponed to Friday.
+63 
+7 times nine is the same as 7 * 9 = 63.
+epoch1.direct False hits 0 1 capped 0 unique 11
+attic 
+It is now a piece of the brass that is stored in the attic.
+epoch1.direct True hits 2 1 capped 0 unique 12
+Nora 
+The broken switch is one of the most important parts of the house. It was repaired by Nora.
+cellar 
+The brass key is the brass key. It is a device that is used to store the brass in the cellar.
+attic 
+The brass key is now in the attic.
+epoch2.direct False hits 0 0 capped 0 unique 9
+epoch2.direct True hits 0 0 capped 0 unique 11
+training rows 256 by message count Counter({3: 157, 5: 99})
+normalized answer overlap with dev 0
+distinct final replies 256
+test exact prompt overlaps 0
+dev 43 1064 4.657668916802657
+dev 43 1064 3.494676530809331
+dev 43 1064 3.4219831568854198
