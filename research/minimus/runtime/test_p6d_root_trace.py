@@ -86,7 +86,22 @@ class TraceTest(unittest.TestCase):
             for arm in report:
                 self.assertEqual(control[arm]["roots"], report[arm]["roots"])
             report = control
+            # Additional distinct records outside the opportunity window are legal.
+            db = sqlite3.connect(path)
+            db.execute("""UPDATE policy_decisions SET selected_record_ids_json=
+                          '["a","b","c","d","e"]' WHERE tick IN (2,5,9)""")
+            db.commit()
+            db.close()
+            control = audit(root)
+            for arm in report:
+                self.assertEqual(control[arm]["roots"], report[arm]["roots"])
+            report = control
             for mutation, reason in [
+                *[(f"""UPDATE policy_decisions SET selected_record_ids_json=
+                       json_set(selected_record_ids_json, '$[4]', json_extract(state_pressure_json,
+                       '$.mnemosyne_p4.memory_id')), state_pressure_json=json_set(state_pressure_json,
+                       '$.mnemosyne_p4.selected_slot', 4) WHERE tick={tick}""",
+                   "duplicate selected memory") for tick in (2, 5, 9)],
                 ("""UPDATE policy_decisions SET state_pressure_json=replace(state_pressure_json,
                     '"mnemosyne_p6":', '"mnemosyne_p6":null,"mnemosyne_p6":') WHERE id=5""",
                  "duplicate field mnemosyne_p6"),

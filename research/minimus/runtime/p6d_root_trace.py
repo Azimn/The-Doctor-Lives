@@ -63,6 +63,10 @@ def trace(path, arm=None):
             raise ValueError("duplicate candidate")
         if selected[index] != mid:
             raise ValueError("selection mismatch")
+        # A second copy outside the four opportunity slots must not let a
+        # later slot claim a selection for an earlier candidate.
+        if selected.count(mid) != 1:
+            raise ValueError("duplicate selected memory")
         ep = p.get("episode_time")
         for key in selected[:4]:
             if key in roots and roots[key][0] < tick and ":action:" in roots[key][1]:
