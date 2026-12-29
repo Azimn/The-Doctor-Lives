@@ -1,0 +1,113 @@
+{
+ "guarded-135M.jsonl": [
+  {
+   "source": "You told me that you borrowed a brass compass.",
+   "proposal": "I was told that I borrowed a brass compass.",
+   "delivered": "You told me that you borrowed a brass compass."
+  },
+  {
+   "source": "You told me that you borrowed an ivory comb.",
+   "proposal": "I borrowed an ivory comb from you.",
+   "delivered": "You told me that you borrowed an ivory comb."
+  },
+  {
+   "source": "You told me that you borrowed the silver watch.",
+   "proposal": "I was told that you borrowed the silver watch.",
+   "delivered": "You told me that you borrowed the silver watch."
+  },
+  {
+   "source": "You told me that you borrowed a red scarf.",
+   "proposal": "I borrowed a red scarf from you.",
+   "delivered": "You told me that you borrowed a red scarf."
+  },
+  {
+   "source": "You told me that you borrowed an atlas.",
+   "proposal": "I borrowed an atlas.",
+   "delivered": "You told me that you borrowed an atlas."
+  },
+  {
+   "source": "You told me that you borrowed a glass prism.",
+   "proposal": "I was told that I borrowed a glass prism.",
+   "delivered": "You told me that you borrowed a glass prism."
+  },
+  {
+   "source": "I don't recollect what you borrowed.",
+   "proposal": null,
+   "delivered": "I don't recollect what you borrowed."
+  }
+ ],
+ "guarded-360M.jsonl": [
+  {
+   "source": "You told me that you borrowed a brass compass.",
+   "proposal": "You said you borrowed a brass compass.",
+   "delivered": "You said you borrowed a brass compass."
+  },
+  {
+   "source": "You told me that you borrowed an ivory comb.",
+   "proposal": "You said you borrowed an ivory comb.",
+   "delivered": "You said you borrowed an ivory comb."
+  },
+  {
+   "source": "You told me that you borrowed the silver watch.",
+   "proposal": "You said you borrowed the silver watch.",
+   "delivered": "You said you borrowed the silver watch."
+  },
+  {
+   "source": "You told me that you borrowed a red scarf.",
+   "proposal": "You said you borrowed a red scarf.",
+   "delivered": "You said you borrowed a red scarf."
+  },
+  {
+   "source": "You told me that you borrowed an atlas.",
+   "proposal": "You said you borrowed an atlas.",
+   "delivered": "You said you borrowed an atlas."
+  },
+  {
+   "source": "You told me that you borrowed a glass prism.",
+   "proposal": "You said you borrowed a glass prism.",
+   "delivered": "You said you borrowed a glass prism."
+  },
+  {
+   "source": "I don't recollect what you borrowed.",
+   "proposal": null,
+   "delivered": "I don't recollect what you borrowed."
+  }
+ ],
+ "guarded-1.7B.jsonl": [
+  {
+   "source": "You told me that you borrowed a brass compass.",
+   "proposal": "You said you borrowed a brass compass.",
+   "delivered": "You said you borrowed a brass compass."
+  },
+  {
+   "source": "You told me that you borrowed an ivory comb.",
+   "proposal": "You said you borrowed an ivory comb.",
+   "delivered": "You said you borrowed an ivory comb."
+  },
+  {
+   "source": "You told me that you borrowed the silver watch.",
+   "proposal": "You said you borrowed the silver watch.",
+   "delivered": "You said you borrowed the silver watch."
+  },
+  {
+   "source": "You told me that you borrowed a red scarf.",
+   "proposal": "You mentioned that you borrowed a red scarf.",
+   "delivered": "You mentioned that you borrowed a red scarf."
+  },
+  {
+   "source": "You told me that you borrowed an atlas.",
+   "proposal": "You said you borrowed an atlas.",
+   "delivered": "You said you borrowed an atlas."
+  },
+  {
+   "source": "You told me that you borrowed a glass prism.",
+   "proposal": "You mentioned that you borrowed a glass prism.",
+   "delivered": "You mentioned that you borrowed a glass prism."
+  },
+  {
+   "source": "I don't recollect what you borrowed.",
+   "proposal": null,
+   "delivered": "I don't recollect what you borrowed."
+  }
+ ]
+}
