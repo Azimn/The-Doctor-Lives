@@ -1,0 +1,24 @@
+{
+  "base": "4c4a5cbc83c0936529eaa1ba2e03ced476375071",
+  "command": "cd research/minimus && python3 runtime/test_p6d_root_trace.py",
+  "scope": "Controlled SQLite and log fixtures only. Six successors per arm. Inverted, inflated and boolean totals per arm. Retention does not count as a new transition. No qualification claim.",
+  "before": [
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (transition_totals=True)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='intact', wrong=0)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='intact', wrong=2)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='intact', wrong=True)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='lesion', wrong=1)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='lesion', wrong=2)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='lesion', wrong=True)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='sham', wrong=0)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='sham', wrong=2)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='sham', wrong=True)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='restored', wrong=0)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='restored', wrong=2)",
+    "FAIL: test_arms (__main__.TraceTest.test_arms) (arm='restored', wrong=True)",
+    "FAILED (failures=13)"
+  ],
+  "before_exit": 1,
+  "after": ".\n----------------------------------------------------------------------\nRan 1 test in 0.230s\n\nOK\n{\"a\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [2, 4, 5], \"details\": [{\"tick\": 2, \"slot\": 0, \"omission_cause\": 1, \"prior_confidence\": 1.0, \"ready_before_lesion\": false, \"transition_state\": null, \"later_inclusion\": 5, \"subsequent_opportunities\": 3, \"follow_up\": \"included\"}, {\"tick\": 4, \"slot\": 1, \"omission_cause\": 0, \"prior_confidence\": null, \"ready_before_lesion\": null, \"transition_state\": null}, {\"tick\": 5, \"slot\": 0, \"omission_cause\": 0, \"prior_confidence\": null, \"ready_before_lesion\": null, \"transition_state\": null}], \"not_selected\": [3, 6, 9], \"selected_without_time\": []}, \"b\": {\"opportunities\": [2, 3, 4, 5, 6, 9], \"selections\": [3, 6], \"details\": [{\"tick\": 3, \"slot\": 0, \"omission_cause\": 0, \"prior_confidence\": 1.0, \"ready_before_lesion\": false, \"transition_state\": null}, {\"tick\": 6, \"slot\": 0, \"omission_cause\": 1, \"prior_confidence\": null, \"ready_before_lesion\": null, \"transition_state\": null, \"later_inclusion\": null, \"subsequent_opportunities\": 1, \"follow_up\": \"untimed_only\"}], \"not_selected\": [2, 4, 5], \"selected_without_time\": [9]}}\nreadiness 0.35 0 0 True\nreadiness 0.350001 0 0 False\nreadiness 0.35 1 0 False\nreadiness 0.35 0 1 False\nverified transitions {'intact': 1, 'lesion': 0, 'sham': 1, 'restored': 1}\nintact ['exact', 'transition', 'retained']\nintact rejected inverted\nintact rejected lost\nintact rejected exact_time\nlesion ['exact', 'lesion_blocked', 'lesion_blocked']\nlesion rejected inverted\nsham ['exact', 'transition', 'retained']\nsham rejected inverted\nsham rejected lost\nsham rejected exact_time\nrestored ['exact', 'transition', 'retained']\nrestored rejected inverted\nrestored rejected lost\nrestored rejected exact_time\ntick 6 follow-up no_opportunity\ntick 6 follow-up not_selected\ntick 6 follow-up untimed_only\ntick 6 follow-up other_slot\ntick 6 follow-up omitted_again\ntick 6 follow-up included\n",
+  "after_exit": 0
+}

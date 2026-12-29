@@ -203,9 +203,15 @@ def successor_counts(directory):
             count = row.get("native_p6_successors")
             if arm in counts or type(count) is not int or count < 0:
                 raise ValueError("invalid native successor count for " + arm)
-            counts[arm] = count
+            transitions = row.get("native_p6_episode_generalizations")
+            if "native_p6_episode_generalizations" in row and (
+                    type(transitions) is not int or not 0 <= transitions <= count):
+                raise ValueError("invalid native transition count for " + arm)
+            counts[arm] = (count, transitions)
         if arm not in counts:
             raise ValueError("missing native successor count for " + arm)
+    if len({value is None for _, value in counts.values()}) > 1:
+        raise ValueError("incomplete native transition counts")
     return counts
 
 
@@ -233,9 +239,23 @@ def audit(directory):
         if identity.digest() in seen:
             raise ValueError("duplicate store " + arm)
         seen.add(identity.digest())
-        report[arm] = dict(sha256=signature, roots=trace(path, arm, counts.get(arm)))
+        successors, transitions = counts.get(arm, (None, None))
+        roots = trace(path, arm, successors)
+        report[arm] = dict(sha256=signature, roots=roots)
         if counts:
-            report[arm]["verified_successors"] = counts[arm]
+            report[arm]["verified_successors"] = successors
+        if transitions is not None:
+            # A retained generalized recall is not a second transition.
+            observed = 0
+            for item in roots.values():
+                for event in item["details"]:
+                    state = event["transition_state"]
+                    if state is None:
+                        raise ValueError("unverifiable transition count for " + arm)
+                    observed += state == "transition"
+            if observed != transitions:
+                raise ValueError(f"transition count mismatch in {arm}: {observed} vs {transitions}")
+            report[arm]["verified_transitions"] = observed
     return report
 
 

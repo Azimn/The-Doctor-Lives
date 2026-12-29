@@ -115,6 +115,46 @@ class TraceTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "missing native log"):
                         audit(root)
             self.assertEqual(audit(root), report)
+            # A matching successor total can still hide a wrong transition count.
+            snapshots = {}
+            for name in ARMS:
+                store = root / name / "native.sqlite3"
+                snapshots[store] = store.read_bytes()
+                db = sqlite3.connect(store)
+                for tick in (2, 3, 4, 5, 6):
+                    retained = tick == 5 and name != "lesion"
+                    state = dict(details=[[0, 0, 0, .35]] * 2,
+                                 episode_generalized=int(tick in (4, 5) and name != "lesion"))
+                    db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                        json_set(state_pressure_json, '$.mnemosyne_p6.detail_state',json(?),
+                        '$.mnemosyne_p4.episode_time.form',?,
+                        '$.mnemosyne_p4.episode_time.representation',?) WHERE tick=?""",
+                        (json.dumps(state), "generalized" if retained else "exact",
+                         "past" if retained else "past@2", tick))
+                db.commit()
+                db.close()
+                (root / (name + ".log")).write_text(json.dumps(dict(
+                    native_p6_detail_axis_changes=1, native_p6_successors=6,
+                    native_p6_episode_generalizations=int(name != "lesion"))))
+            with self.subTest(transition_totals=True):
+                totals = {k: v.get("verified_transitions") for k, v in audit(root).items()}
+                self.assertEqual(totals, dict(intact=1, lesion=0, sham=1, restored=1))
+                print("verified transitions", totals)
+            for name in ARMS:
+                log = root / (name + ".log")
+                data = json.loads(log.read_text())
+                for wrong in (int(name == "lesion"), 2, True):
+                    with self.subTest(arm=name, wrong=wrong):
+                        try:
+                            log.write_text(json.dumps(dict(data, native_p6_episode_generalizations=wrong)))
+                            with self.assertRaisesRegex(ValueError, "transition count"):
+                                audit(root)
+                        finally:
+                            log.write_text(json.dumps(data))
+            for store, saved in snapshots.items():
+                store.write_bytes(saved)
+                (root / (store.parent.name + ".log")).unlink()
+            self.assertEqual(audit(root), report)
             # Same evidence in all arms. Only the lesion blocks transition.
             for name in ARMS:
                 store = root / name / "native.sqlite3"
