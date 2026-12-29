@@ -19,7 +19,7 @@ def unique_fields(pairs):
     return fields
 
 
-def trace(path, arm=None):
+def trace(path, arm=None, expected_successors=None):
     # Same acquisition and policy filters as the frozen audit_arm.
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
@@ -150,6 +150,8 @@ def trace(path, arm=None):
                 if prior["tick"] < tick:
                     prior["later_inclusion"] = tick
                     waiting.remove(prior)
+    if expected_successors is not None and len(decisions) != expected_successors:
+        raise ValueError(f"successor count mismatch in {arm}: {len(decisions)} vs {expected_successors}")
     if not decisions:
         raise ValueError("no P6 records")
     # Count actual opportunities after omission through the first same-slot
@@ -182,7 +184,33 @@ def trace(path, arm=None):
     return result
 
 
+def successor_counts(directory):
+    """Cross-check native logs when present. Store-only diagnostics remain available."""
+    paths = {arm: directory / (arm + ".log") for arm in ARMS}
+    if not any(path.exists() for path in paths.values()):
+        return {}
+    counts = {}
+    for arm, path in paths.items():
+        if not path.is_file():
+            raise ValueError("missing native log for " + arm)
+        # Same report marker as frozen audit_arm, with duplicate-field rejection.
+        for line in path.read_text().splitlines():
+            if not line.startswith("{"):
+                continue
+            row = json.loads(line, object_pairs_hook=unique_fields)
+            if "native_p6_detail_axis_changes" not in row:
+                continue
+            count = row.get("native_p6_successors")
+            if arm in counts or type(count) is not int or count < 0:
+                raise ValueError("invalid native successor count for " + arm)
+            counts[arm] = count
+        if arm not in counts:
+            raise ValueError("missing native successor count for " + arm)
+    return counts
+
+
 def audit(directory):
+    counts = successor_counts(directory)
     seen = set()
     report = {}
     for arm in ARMS:
@@ -205,7 +233,9 @@ def audit(directory):
         if identity.digest() in seen:
             raise ValueError("duplicate store " + arm)
         seen.add(identity.digest())
-        report[arm] = dict(sha256=signature, roots=trace(path, arm))
+        report[arm] = dict(sha256=signature, roots=trace(path, arm, counts.get(arm)))
+        if counts:
+            report[arm]["verified_successors"] = counts[arm]
     return report
 
 

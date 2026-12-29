@@ -87,6 +87,34 @@ class TraceTest(unittest.TestCase):
                         print("readiness", confidence, broad, cause, ready)
                     finally:
                         probe.write_bytes(saved)
+            # The native successor total includes untimed P6 decisions, but
+            # never unrelated policy rows. A lost row must not look like silence.
+            for name in ARMS:
+                (root / (name + ".log")).write_text(json.dumps(dict(
+                    native_p6_detail_axis_changes=1, native_p6_successors=6)) + "\n")
+            for name in ARMS:
+                store = root / name / "native.sqlite3"
+                saved = store.read_bytes()
+                for tick in (2, 9):
+                    with self.subTest(missing_tick=tick, arm=name):
+                        try:
+                            db = sqlite3.connect(store)
+                            db.execute("DELETE FROM policy_decisions WHERE tick=?", (tick,))
+                            db.commit()
+                            db.close()
+                            with self.assertRaisesRegex(ValueError, "successor count"):
+                                audit(root)
+                        finally:
+                            store.write_bytes(saved)
+            with self.subTest(valid_logs=True):
+                for entry in audit(root).values():
+                    self.assertEqual(entry.get("verified_successors"), 6)
+            for name in ARMS:
+                (root / (name + ".log")).unlink()
+                if name == "intact":
+                    with self.assertRaisesRegex(ValueError, "missing native log"):
+                        audit(root)
+            self.assertEqual(audit(root), report)
             # Same evidence in all arms. Only the lesion blocks transition.
             for name in ARMS:
                 store = root / name / "native.sqlite3"
