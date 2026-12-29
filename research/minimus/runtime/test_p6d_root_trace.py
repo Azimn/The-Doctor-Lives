@@ -1,4 +1,5 @@
 """Controlled SQLite fixtures only, never qualification inputs."""
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -126,6 +127,22 @@ class TraceTest(unittest.TestCase):
                     finally:
                         path.write_bytes(original)
                     self.assertEqual(audit(root), report)
+            for label in ARMS:
+                data = (root / label / "native.sqlite3").read_bytes()
+                self.assertEqual(report[label]["sha256"], hashlib.sha256(data).hexdigest())
+            # An otherwise identical arm can have different transaction counters.
+            original = path.read_bytes()
+            intact = root / "intact" / "native.sqlite3"
+            shutil.copyfile(intact, path)
+            db = sqlite3.connect(path)
+            db.execute("PRAGMA user_version=1")
+            db.execute("PRAGMA user_version=0")
+            db.close()
+            self.assertNotEqual(path.read_bytes(), intact.read_bytes())
+            with self.assertRaisesRegex(ValueError, "duplicate store"):
+                audit(root)
+            path.write_bytes(original)
+            self.assertEqual(audit(root), report)
             path.unlink()
             with self.assertRaisesRegex(ValueError, "missing arm"):
                 audit(root)

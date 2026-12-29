@@ -189,3 +189,5 @@ Earlier 02A dependency note for frozen founder validation. The m2/test_ipn01_gua
 10A partial | [Restricted question controls](results/expression_10a_restricted_0b14ab23.json). Apply observation disclosure tags to heard questions before grounding a bodily answer. All five restricted cases now yield uncertainty. Strict GCC custody improved from 71/76 to 76/76. Keep 10A open for signed two-speaker binding, host delivery, recurrent self-hearing and Clang.
 
 09A partial | [Rival crowding](results/conclave_09a_crowding_659cdf0c.json). Rank eligible readings by round within tradition before applying the five-slot limit. Restrict cues to the same five rows. Five crowding controls retained 25/25 original pairs versus 15/25, with zero extra cues versus 30. Strict GCC syntax passed. Keep 09A open for a real host decision trace and Clang. Next independent ID 10A.
+
+06A partial | [Duplicate arm counters](results/p6d_06a_copy_c677051b.json). A copied arm with only SQLite transaction counters changed previously passed. Diagnostic now rejects it and preserves all four exact file hashes. Restored controls pass. Frozen arm stores still required. Next independent ID 07A.

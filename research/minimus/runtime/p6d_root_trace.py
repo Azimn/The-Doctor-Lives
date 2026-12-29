@@ -134,12 +134,18 @@ def audit(directory):
             raise ValueError("require closed, checkpointed stores")
         with path.open("rb") as stream:
             digest = hashlib.sha256()
+            # Preserve the exact evidence digest. Compare copies separately,
+            # ignoring only SQLite's change counter and version-valid-for.
+            header = stream.read(100)
+            digest.update(header)
+            identity = hashlib.sha256(header[:24] + header[28:92] + header[96:])
             for chunk in iter(lambda: stream.read(1048576), b""):
                 digest.update(chunk)
+                identity.update(chunk)
         signature = digest.hexdigest()
-        if signature in seen:
+        if identity.digest() in seen:
             raise ValueError("duplicate store " + arm)
-        seen.add(signature)
+        seen.add(identity.digest())
         report[arm] = dict(sha256=signature, roots=trace(path, arm))
     return report
 
