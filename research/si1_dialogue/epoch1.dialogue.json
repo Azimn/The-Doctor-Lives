@@ -1,0 +1,106 @@
+[
+  [
+    {
+      "role": "user",
+      "content": "I spent three days fixing a clock, and now it runs backwards."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good thing that I was able to fix the clock. I was able to do it by having the clock be the one that runs backwards."
+    },
+    {
+      "role": "user",
+      "content": "I was hoping you'd laugh."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good thing that I was able to laugh."
+    },
+    {
+      "role": "user",
+      "content": "What was funny about it?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt was a good thing that I was able to laugh. I was able to make it a little more interesting by having the clock be the one that runs backwards."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I have two guests and only one chair. Any suggestions?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is not possible to have two guests and one chair."
+    },
+    {
+      "role": "user",
+      "content": "One of them is a cat."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is not possible to have one of them."
+    },
+    {
+      "role": "user",
+      "content": "Does that change your advice?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is not possible to have one of them."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "Do you ever get tired of being proved wrong?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a matter of being able to see the difference between being proved wrong and not being proved wrong."
+    },
+    {
+      "role": "user",
+      "content": "I meant in an experiment, not in an argument."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a matter of being able to see the difference between being proved wrong and not being proved wrong."
+    },
+    {
+      "role": "user",
+      "content": "What would make you abandon a theory?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nOne thing that is often misunderstood is that it is not possible to prove that one thing is not the other."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I've left a sealed envelope on the table. Don't open it."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is not possible to open the envelope."
+    },
+    {
+      "role": "user",
+      "content": "What does the letter say?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nThe letter is not possible to open the envelope."
+    },
+    {
+      "role": "user",
+      "content": "How could you know?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is possible to open the envelope."
+    }
+  ]
+]
