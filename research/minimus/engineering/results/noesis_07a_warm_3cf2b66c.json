@@ -1,0 +1,55 @@
+{
+  "base": "3cf2b66ce84c314d6fa72c74d8d5d17ed3ad7982",
+  "directory": "research/minimus/min001",
+  "build": "gcc -std=c99 -pedantic -Wall -Wextra -Werror -O2 -fno-fast-math minimus.c encoder.c -lm -o native",
+  "repeat_flags": "-fsanitize=undefined -fno-sanitize-recover=all",
+  "fixture_python": "from replay import PretoriusRecurrentSubstrate, advance\nnet = PretoriusRecurrentSubstrate()\nfor i in range(37):\n    advance(net, i)\nnet.save(\"warm.npz\")",
+  "command": "python3 verify_npz_continuation.py ./native --checkpoint warm.npz",
+  "scope": "Generated nonzero checkpoint. Historical NPZ and Clang pending.",
+  "result": {
+    "source_sha256": "13286e6102ab3f1d40eaa51d83ea5625513b7925887c547e58fa6b2049212389",
+    "initial_tick": 37,
+    "checkpoints": [
+      54,
+      80,
+      101
+    ],
+    "oracle_stages": 128,
+    "maxima": {
+      "v": 4.76837158203125e-7,
+      "rate": 4.470348358154297e-8,
+      "bias": 0,
+      "w": 3.725290298461914e-9,
+      "eligibility": 3.725290298461914e-9,
+      "motor_w": 9.313225746154785e-9,
+      "motor_b": 4.656612873077393e-10,
+      "probabilities": 5.948212543349651e-8
+    },
+    "uninterrupted_equal": true,
+    "final_sha256": "b579014ce1f32c41bd4e926cc1d573852714c472fc1a9dec558dfb80e26caad8"
+  },
+  "founder_control": {
+    "source_sha256": "023ca9b97342de335300ce400cd1047e2fc7221620d5db8b54617210bff97f3e",
+    "initial_tick": 0,
+    "checkpoints": [
+      17,
+      43,
+      64
+    ],
+    "oracle_stages": 128,
+    "maxima": {
+      "v": 4.76837158203125e-7,
+      "rate": 8.940696716308594e-8,
+      "bias": 0,
+      "w": 7.450580596923828e-9,
+      "eligibility": 1.6763806343078613e-8,
+      "motor_w": 7.450580596923828e-9,
+      "motor_b": 1.4551915228366852e-10,
+      "probabilities": 5.228816113422852e-8
+    },
+    "uninterrupted_equal": true,
+    "final_sha256": "60cc0817372e82def5feb2daee0ea0de1fb831fcd433ab65b4cad2810dc4dd1f"
+  },
+  "source_checksum_unchanged": true,
+  "ubsan_identical": true
+}
