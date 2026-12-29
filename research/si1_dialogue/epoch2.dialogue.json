@@ -1,0 +1,106 @@
+[
+  [
+    {
+      "role": "user",
+      "content": "I spent three days fixing a clock, and now it runs backwards."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good thing that the clock has been fixing."
+    },
+    {
+      "role": "user",
+      "content": "I was hoping you'd laugh."
+    },
+    {
+      "role": "assistant",
+      "content": "\nI would rather laugh at the clock than laugh at the clock."
+    },
+    {
+      "role": "user",
+      "content": "What was funny about it?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt was a good thing that the clock has been fixing."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I have two guests and only one chair. Any suggestions?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good idea to have a chair. I would rather have one."
+    },
+    {
+      "role": "user",
+      "content": "One of them is a cat."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good idea to have one."
+    },
+    {
+      "role": "user",
+      "content": "Does that change your advice?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good idea to have one."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "Do you ever get tired of being proved wrong?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a very useful thing to have a good reason to be wrong."
+    },
+    {
+      "role": "user",
+      "content": "I meant in an experiment, not in an argument."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a very useful thing to have a good reason to be wrong."
+    },
+    {
+      "role": "user",
+      "content": "What would make you abandon a theory?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nYou can abandon a theory if it is not a good reason to believe it."
+    }
+  ],
+  [
+    {
+      "role": "user",
+      "content": "I've left a sealed envelope on the table. Don't open it."
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good idea to open the envelope. I would rather not let it be a sealed envelope."
+    },
+    {
+      "role": "user",
+      "content": "What does the letter say?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nThe letter has a good reason to open the envelope. It is a sealed envelope."
+    },
+    {
+      "role": "user",
+      "content": "How could you know?"
+    },
+    {
+      "role": "assistant",
+      "content": "\nIt is a good idea to open the envelope. I would rather not let it be a sealed envelope."
+    }
+  ]
+]
