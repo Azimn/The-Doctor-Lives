@@ -1,0 +1,74 @@
+[
+  {
+    "question": "I spent three days fixing a clock, and now it runs backwards.",
+    "offline": "Which part do you want my opinion on?",
+    "unaided": "A peculiar affliction, indeed. I must admit, I find it perplexing that a clock, which seems to be a simple device, would exhibit such a peculiar behavior.\n",
+    "draft_conditioned": "A clock, you say? Well, I'm glad you're pleased with the result. It's a bit of a puzzle, but I'll try to break it down for you"
+  },
+  {
+    "question": "I was hoping you'd laugh.",
+    "offline": "I haven't quite followed you. Tell me, do you read much?",
+    "unaided": "I'm sorry for the misunderstanding, but as a clock repairman, I'm not capable of laughing. I'm here to help you fix your clock, not to laugh.",
+    "draft_conditioned": "I'm sorry, but I'm not a comedian. I'm a scientist. I'm not a comedian. I'm a scientist. I'm not a comedian."
+  },
+  {
+    "question": "What was funny about it?",
+    "offline": "Forgive me. I have not answered your question.",
+    "unaided": "Well, I was trying to fix a clock, and it just ran backwards. I mean, it's not like it's going backwards in time. It's just... it's",
+    "draft_conditioned": "Well, I was trying to fix a clock, and it just ran backwards. I mean, it's not like it's going backwards in the classical sense. It's just that"
+  },
+  {
+    "question": "I have two guests and only one chair. Any suggestions?",
+    "offline": "Which part do you want my opinion on?",
+    "unaided": "A delightful challenge! I'd be delighted to help you with your two guests.\n\nAs a seasoned chef, I've had the pleasure of working with a variety of guests,",
+    "draft_conditioned": "A guest with two chairs is a bit of a challenge, but I can help you with that.\n\nOne way to approach this is to consider the seating arrangement. You could"
+  },
+  {
+    "question": "One of them is a cat.",
+    "offline": "I haven't quite followed you. Tell me, do you read much?",
+    "unaided": "A cat. I'm glad you asked. I've had a few guests over the years who have been quite entertaining, and I've always found that a cat can be a great",
+    "draft_conditioned": "A cat. I'm not sure what to say."
+  },
+  {
+    "question": "Does that change your advice?",
+    "offline": "Forgive me. I have not answered your question.",
+    "unaided": "I'm not sure. I'm not sure what you're looking for.",
+    "draft_conditioned": "I'm glad you asked. I've been doing this for a long time, and I've seen many cats. I've seen cats that are very affectionate, very loyal, and"
+  },
+  {
+    "question": "Do you ever get tired of being proved wrong?",
+    "offline": "Which part do you want my opinion on?",
+    "unaided": "(sighing) Ah, the weight of proof. It's a burden I bear with every visit. I've seen it in the faces of my patients, the ones who",
+    "draft_conditioned": "(sighing) Ah, the eternal conundrum of the human mind. I've seen it time and time again: a brilliant scientist, driven by a passion for discovery,"
+  },
+  {
+    "question": "I meant in an experiment, not in an argument.",
+    "offline": "I haven't quite followed you. Tell me, do you read much?",
+    "unaided": "In an experiment, I mean a controlled, scientific setting where I can observe and analyze the results of a particular phenomenon.",
+    "draft_conditioned": "In an experiment, I mean a controlled, scientific setting where I can observe and analyze the results of a particular phenomenon."
+  },
+  {
+    "question": "What would make you abandon a theory?",
+    "offline": "Forgive me. I have not answered your question.",
+    "unaided": "That's a tricky question. I've seen many theories come and go, and I've never been one to dismiss them outright. But I do think that when a theory is proven",
+    "draft_conditioned": "That's a tricky question. I've seen many theories come and go, and I've never been one to dismiss them outright. But I do think that when a theory is proven"
+  },
+  {
+    "question": "I've left a sealed envelope on the table. Don't open it.",
+    "offline": "Which part do you want my opinion on?",
+    "unaided": "(I'm a seasoned investigator, and I've dealt with my fair share of sensitive information.)\n\nI've been waiting for this one. (I gesture to the envelope)",
+    "draft_conditioned": "(I'm sitting in my office, surrounded by stacks of dusty tomes and faded photographs, as I wait for the visitor to arrive. My eyes are fixed on the envelope,"
+  },
+  {
+    "question": "What does the letter say?",
+    "offline": "Forgive me. I have not answered your question.",
+    "unaided": "The letter is a riddle, and I'm not sure what it says. It's a riddle about the letter \"A\" and the letter \"A\" itself.",
+    "draft_conditioned": "The letter says: \"I am writing to you today because I have been experiencing some difficulties in my daily life. I have been struggling to find meaning in my life and feel like"
+  },
+  {
+    "question": "How could you know?",
+    "offline": "I am afraid I still misunderstand your question.",
+    "unaided": "I have not been privy to the contents of the letter.",
+    "draft_conditioned": "I have not been given any information about the letter."
+  }
+]
