@@ -38,7 +38,10 @@ def verify(exe, root, checkpoint=None):
             if fp.read(1):
                 raise ValueError("trailing trace")
         returned = root / f"{stop}.npz"
-        receipt = restore(source, bundle, final, returned)
+        receipt = restore(source, bundle, final, returned,
+                          replay_exe=exe, operations=root / "ops")
+        if receipt["replayed_operations_sha256"] != hashlib.sha256((root / "ops").read_bytes()).hexdigest():
+            raise ValueError("operation log mismatch")
         bundle = root / f"bundle-{stop}"
         export_bundle(returned, bundle)
         if receipt["tick"] != offset + stop or (bundle / "initial.bin").read_bytes() != final.read_bytes():

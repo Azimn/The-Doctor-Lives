@@ -1,0 +1,44 @@
+"""07A. Compare two real one-step branches with identical clocks."""
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from migration import export_bundle, restore
+from replay import PretoriusRecurrentSubstrate, fixture, native
+
+
+def verify(exe, root):
+    source = root / "source.npz"
+    net = PretoriusRecurrentSubstrate()
+    net.save(source)
+    bundle = root / "bundle"
+    export_bundle(source, bundle)
+    for i in (0, 1):
+        ops = root / f"ops{i}"
+        fixture(net, i, i + 1, ops)
+        native(exe, bundle / "initial.bin", ops, root / f"state{i}")
+    if (root / "state0").read_bytes() == (root / "state1").read_bytes():
+        raise AssertionError("branches did not diverge")
+    rejected = 0
+    for i in (0, 1):
+        for j in (0, 1):
+            output = root / f"return{i}{j}.npz"
+            try:
+                receipt = restore(source, bundle, root / f"state{i}", output,
+                                  replay_exe=exe, operations=root / f"ops{j}")
+            except ValueError as error:
+                if i == j or str(error) != "operation replay mismatch" or output.exists():
+                    raise
+                rejected += 1
+                print(i, j, "rejected before publication")
+            else:
+                print(i, j, "published", receipt["tick"])
+                if receipt["tick"] != 1 or not output.exists():
+                    raise AssertionError("invalid return")
+    if rejected != 2:
+        raise SystemExit("wrong branch accepted")
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as directory:
+        verify(Path(sys.argv[1]).resolve(), Path(directory))

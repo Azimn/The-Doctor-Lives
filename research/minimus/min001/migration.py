@@ -126,7 +126,10 @@ def receipt_fields(pairs):
     return fields
 
 
-def restore(source_path,bundle,native_path,output):
+def restore(source_path,bundle,native_path,output, *, replay_exe=None, operations=None):
+    """Supply a trusted binary and independent encoded log to verify the branch."""
+    check((replay_exe is None) == (operations is None), 'replay requires binary and operations')
+    evidence = {}
     source_check(); raw=source_path.read_bytes()
     # Fail closed before publishing. Output can never replace any existing file.
     check(not output.exists() and not output.is_symlink(), 'output already exists')
@@ -148,6 +151,16 @@ def restore(source_path,bundle,native_path,output):
             check(final == initial, 'native state changed without tick advance')
         for name in STATIC:
             check(np.array_equal(a[name],b[name]), 'immutable structure mismatch: '+name)
+        if operations is not None:
+            from replay import native
+            # Replay private copies of the exact bytes checked here.
+            origin, log, result = work/'origin.bin', work/'ops.bin', work/'result.bin'
+            origin.write_bytes(initial)
+            encoded = operations.read_bytes()
+            log.write_bytes(encoded)
+            native(replay_exe.resolve(strict=True), origin, log, result)
+            check(result.read_bytes() == final, 'operation replay mismatch')
+            evidence['replayed_operations_sha256'] = digest(encoded)
         # Assign only the dynamic arrays. Reconstructed Win, population map, config,
         # original RNG and disabled legacy fields remain untouched.
         net.tick=b['tick'];net.W.data[:]=b['w'];net.eligibility=b['elig']
@@ -163,7 +176,7 @@ def restore(source_path,bundle,native_path,output):
             check(reexport.read_bytes()==final, 'return snapshot mismatch')
             os.link(tmp,output)
     return {'source_sha256':receipt['source_sha256'],'native_sha256':digest(final),
-            'returned_sha256':digest(output.read_bytes()),'tick':b['tick']}
+            'returned_sha256':digest(output.read_bytes()),'tick':b['tick'], **evidence}
 
 
 if __name__=='__main__':
@@ -171,6 +184,8 @@ if __name__=='__main__':
     e=s.add_parser('export');e.add_argument('source',type=Path);e.add_argument('bundle',type=Path)
     i=s.add_parser('restore');i.add_argument('source',type=Path);i.add_argument('bundle',type=Path)
     i.add_argument('native',type=Path);i.add_argument('output',type=Path)
+    i.add_argument('--replay-exe', type=Path, help='trusted MIN-001 executable')
+    i.add_argument('--operations', type=Path, help='independently retained encoded operation log')
     a=p.parse_args()
-    report=export_bundle(a.source,a.bundle) if a.command=='export' else restore(a.source,a.bundle,a.native,a.output)
+    report=export_bundle(a.source,a.bundle) if a.command=='export' else restore(a.source,a.bundle,a.native,a.output, replay_exe=a.replay_exe, operations=a.operations)
     print(json.dumps(report,indent=2))
