@@ -1,0 +1,48 @@
+{
+  "base": "1d408c78a5658e11f0e23e07edc31cdf3757d3b2",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite and life log fixtures. Swap choices 19 and 20 in one arm. 39 completed and one failed throughout.",
+  "equal_control": true,
+  "missing_logs": null,
+  "rejected_per_arm": [
+    "missing life row",
+    "duplicate life row",
+    "fatigue fixture",
+    "wrong activity total",
+    "short sequence"
+  ],
+  "comparisons": [
+    {
+      "changed": "intact",
+      "matches_intact": {
+        "lesion": false,
+        "sham": false,
+        "restored": false
+      }
+    },
+    {
+      "changed": "lesion",
+      "matches_intact": {
+        "lesion": false,
+        "sham": true,
+        "restored": true
+      }
+    },
+    {
+      "changed": "sham",
+      "matches_intact": {
+        "lesion": true,
+        "sham": false,
+        "restored": true
+      }
+    },
+    {
+      "changed": "restored",
+      "matches_intact": {
+        "lesion": true,
+        "sham": true,
+        "restored": false
+      }
+    }
+  ]
+}

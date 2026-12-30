@@ -9,7 +9,7 @@ import sys
 from contextlib import closing
 from tempfile import TemporaryDirectory
 
-from test_p6d_autonomous_qualification import ARMS
+from test_p6d_autonomous_qualification import ARMS, CYCLES
 
 
 def unique_fields(pairs):
@@ -208,8 +208,10 @@ def trace(path, arm=None, expected_successors=None, sources=None, signature=None
     return result
 
 
-def successor_counts(directory):
+def successor_counts(directory, actions=None):
     """Cross-check native logs when present. Store-only diagnostics remain available."""
+    if actions is None:
+        actions = {}
     paths = {arm: directory / (arm + ".log") for arm in ARMS}
     if not any(path.exists() for path in paths.values()):
         return {}
@@ -222,6 +224,17 @@ def successor_counts(directory):
             if not line.startswith("{"):
                 continue
             row = json.loads(line, object_pairs_hook=unique_fields)
+            if "autonomous_completed_activities" in row:
+                done = row["autonomous_completed_activities"]
+                failed = row.get("autonomous_failed_activities")
+                choices = row.get("choices")
+                if (arm in actions or type(done) is not int or type(failed) is not int
+                        or min(done, failed) < 0 or done + failed != CYCLES
+                        or row.get("initial_fatigue_fixture") is not False
+                        or not isinstance(choices, list) or len(choices) != CYCLES
+                        or not all(isinstance(choice, str) and choice.strip() for choice in choices)):
+                    raise ValueError("invalid or duplicate life report for " + arm)
+                actions[arm] = choices
             if "native_p6_detail_axis_changes" not in row:
                 continue
             count = row.get("native_p6_successors")
@@ -236,6 +249,8 @@ def successor_counts(directory):
             raise ValueError("missing native successor count for " + arm)
     if len({value is None for _, value in counts.values()}) > 1:
         raise ValueError("incomplete native transition counts")
+    if actions and set(actions) != set(ARMS):
+        raise ValueError("incomplete life reports")
     return counts
 
 
@@ -336,7 +351,8 @@ def compare_lesion(intact, lesion, sources):
 
 
 def audit(directory):
-    counts = successor_counts(directory)
+    actions = {}
+    counts = successor_counts(directory, actions)
     seen = set()
     signatures = {name: [] for name in ("intact", "sham", "restored")}
     sources = {"intact": {}, "lesion": {}}
@@ -389,7 +405,10 @@ def audit(directory):
             if observed != transitions:
                 raise ValueError(f"transition count mismatch in {arm}: {observed} vs {transitions}")
             report[arm]["verified_transitions"] = observed
-    # Only publish comparison results. This does not check action sequences.
+    # Publish comparisons only. Memory-only logs cannot establish action parity.
+    report["intact"]["action_sequences"] = (
+        {arm: actions[arm] == actions["intact"] for arm in ARMS if arm != "intact"}
+        if actions else None)
     reference = signatures["intact"]
     controls = {}
     for name in ("sham", "restored"):

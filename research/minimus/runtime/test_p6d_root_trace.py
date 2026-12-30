@@ -184,6 +184,41 @@ class TraceTest(unittest.TestCase):
                         print("readiness", confidence, broad, cause, ready)
                     finally:
                         probe.write_bytes(saved)
+            # Equal totals and action frequencies can hide a changed trajectory.
+            choices = ["private-read", "private-rest"] * 20
+            for name in ARMS:
+                log = root / (name + ".log")
+                life = dict(autonomous_completed_activities=39, autonomous_failed_activities=1,
+                            initial_fatigue_fixture=False, choices=choices)
+                log.write_text(json.dumps(life) + "\n" + json.dumps(dict(
+                    native_p6_detail_axis_changes=1, native_p6_successors=6)))
+            for name in ARMS:
+                log = root / (name + ".log")
+                saved_log = log.read_text()
+                try:
+                    row, memory = saved_log.splitlines()
+                    changed = json.loads(row)
+                    changed["choices"][18:20] = reversed(choices[18:20])
+                    log.write_text(json.dumps(changed) + "\n" + memory)
+                    measured = audit(root)
+                    self.assertNotIn("private-read", json.dumps(measured))
+                    comparison = measured["intact"]["action_sequences"]
+                    print("swap", name, json.dumps(comparison))
+                    for other in ("lesion", "sham", "restored"):
+                        self.assertIs(comparison[other], name not in ("intact", other))
+                    for invalid in (memory, row + "\n" + saved_log,
+                                    saved_log.replace("false", "true"),
+                                    saved_log.replace("39", "38"),
+                                    saved_log.replace('"private-read", ', '', 1)):
+                        log.write_text(invalid)
+                        with self.assertRaisesRegex(ValueError, "life report"):
+                            audit(root)
+                finally:
+                    log.write_text(saved_log)
+            self.assertTrue(all(audit(root)["intact"]["action_sequences"].values()))
+            for name in ARMS:
+                (root / (name + ".log")).unlink()
+            self.assertIsNone(audit(root)["intact"]["action_sequences"])
             # The native successor total includes untimed P6 decisions, but
             # never unrelated policy rows. A lost row must not look like silence.
             for name in ARMS:
