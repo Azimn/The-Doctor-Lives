@@ -1,0 +1,8 @@
+{
+  "base": "1fb99189b97888ea5367196fa9f1c44e6ec3ee5d",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite four-arm fixtures only. Swap intact store after hash, before trace. Original tick 9, replacement tick 10.",
+  "before": "Lists differ: [10] != [9]",
+  "after": "test_arms (test_p6d_root_trace.TraceTest.test_arms) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.293s\n\nOK\n",
+  "assertions": "Original digest accompanies tick 9. Fresh audit sees tick 10."
+}

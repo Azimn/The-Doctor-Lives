@@ -6,6 +6,8 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
+import p6d_root_trace
 
 from p6d_root_trace import ARMS, audit
 
@@ -63,6 +65,29 @@ class TraceTest(unittest.TestCase):
             # The frozen audit carries confidence by root across detail slots.
             probe = root / "intact" / "native.sqlite3"
             saved = probe.read_bytes()
+            # Replace the source after hashing but before the first SQL read.
+            alternate = root / "alternate.sqlite3"
+            alternate.write_bytes(saved)
+            db = sqlite3.connect(alternate)
+            db.execute("UPDATE policy_decisions SET tick=10 WHERE tick=9")
+            db.commit()
+            db.close()
+            original_trace = p6d_root_trace.trace
+
+            def swap(path, arm, expected):
+                if arm == "intact":
+                    alternate.replace(probe)
+                return original_trace(path, arm, expected)
+
+            try:
+                with patch.object(p6d_root_trace, "trace", swap):
+                    captured = audit(root)["intact"]
+                self.assertFalse(alternate.exists())
+                self.assertEqual(captured["sha256"], hashlib.sha256(saved).hexdigest())
+                self.assertEqual(captured["roots"]["b"]["selected_without_time"], [9])
+                self.assertEqual(audit(root)["intact"]["roots"]["b"]["selected_without_time"], [10])
+            finally:
+                probe.write_bytes(saved)
             for confidence, broad, cause, ready in [
                 (.35, 0, 0, True), (.350001, 0, 0, False),
                 (.35, 1, 0, False), (.35, 0, 1, False),

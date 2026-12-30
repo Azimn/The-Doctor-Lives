@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+from contextlib import closing
+from tempfile import TemporaryDirectory
 
 from test_p6d_autonomous_qualification import ARMS
 
@@ -21,7 +23,7 @@ def unique_fields(pairs):
 
 def trace(path, arm=None, expected_successors=None):
     # Same acquisition and policy filters as the frozen audit_arm.
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
              FROM policy_decisions p LEFT JOIN thoughts w ON w.generated_by='neural_policy:'||p.id
              ORDER BY p.tick,p.id""").fetchall()
@@ -225,22 +227,28 @@ def audit(directory):
             raise ValueError("missing arm " + arm)
         if any(Path(str(path) + ext).exists() for ext in ("-wal", "-journal")):
             raise ValueError("require closed, checkpointed stores")
-        with path.open("rb") as stream:
-            digest = hashlib.sha256()
-            # Preserve the exact evidence digest. Compare copies separately,
-            # ignoring only SQLite's change counter and version-valid-for.
-            header = stream.read(100)
-            digest.update(header)
-            identity = hashlib.sha256(header[:24] + header[28:92] + header[96:])
-            for chunk in iter(lambda: stream.read(1048576), b""):
-                digest.update(chunk)
-                identity.update(chunk)
-        signature = digest.hexdigest()
-        if identity.digest() in seen:
-            raise ValueError("duplicate store " + arm)
-        seen.add(identity.digest())
-        successors, transitions = counts.get(arm, (None, None))
-        roots = trace(path, arm, successors)
+        # Query exactly the bytes hashed, even if the source path is replaced.
+        # Keep only one private arm copy at a time.
+        with TemporaryDirectory(prefix="p6d-trace-") as tmp:
+            snapshot = Path(tmp) / "native.sqlite3"
+            with path.open("rb") as stream, snapshot.open("xb") as copy:
+                digest = hashlib.sha256()
+                # Preserve the exact evidence digest. Compare copies separately,
+                # ignoring only SQLite's change counter and version-valid-for.
+                header = stream.read(100)
+                copy.write(header)
+                digest.update(header)
+                identity = hashlib.sha256(header[:24] + header[28:92] + header[96:])
+                for chunk in iter(lambda: stream.read(1048576), b""):
+                    copy.write(chunk)
+                    digest.update(chunk)
+                    identity.update(chunk)
+            signature = digest.hexdigest()
+            if identity.digest() in seen:
+                raise ValueError("duplicate store " + arm)
+            seen.add(identity.digest())
+            successors, transitions = counts.get(arm, (None, None))
+            roots = trace(snapshot, arm, successors)
         report[arm] = dict(sha256=signature, roots=roots)
         if counts:
             report[arm]["verified_successors"] = successors
