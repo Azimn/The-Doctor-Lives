@@ -79,6 +79,36 @@ class TraceTest(unittest.TestCase):
                                             + item["selections"]), item["opportunities"])
                 self.assertEqual(a["details"][0]["subsequent_opportunities"], 3)
                 self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
+            intact_path = root / "intact" / "native.sqlite3"
+            original = intact_path.read_bytes()
+            baseline = report["intact"]["summary"]
+            self.assertEqual(baseline, dict(
+                opportunities=12, not_selected=6, selected_without_time=1,
+                timed_selections=5, omissions=2, omissions_later_included=1,
+                distinct_recovery_ticks_by_root_slot=1, unresolved=1,
+                follow_up={"included": 1, "untimed_only": 1}))
+            print("baseline", json.dumps(baseline))
+            # Repeat the tick 2 omission at tick 4 instead of including slot 1.
+            # Both observations resolve at the single tick 5 inclusion.
+            try:
+                db = sqlite3.connect(intact_path)
+                try:
+                    db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                        (SELECT state_pressure_json FROM policy_decisions WHERE tick=2)
+                        WHERE tick=4""")
+                    db.commit()
+                finally:
+                    db.close()
+                repeated = audit(root)["intact"]
+                self.assertEqual([d["later_inclusion"] for d in
+                                  repeated["roots"]["a"]["details"][:2]], [5, 5])
+                self.assertEqual(repeated["summary"], dict(
+                    baseline, omissions=3, omissions_later_included=2,
+                    follow_up={"included": 2, "untimed_only": 1}))
+                print("repeated", json.dumps(repeated["summary"]))
+            finally:
+                intact_path.write_bytes(original)
+            self.assertEqual(audit(root), report)
             print(json.dumps(report["intact"]["roots"]))
             # The frozen audit carries confidence by root across detail slots.
             probe = root / "intact" / "native.sqlite3"

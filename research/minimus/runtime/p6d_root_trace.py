@@ -241,6 +241,33 @@ def content_identity(snapshot):
     return digest.digest()
 
 
+def summarize(roots):
+    """Count root opportunities, not decisions. One inclusion may resolve many omissions."""
+    totals = dict(opportunities=0, not_selected=0, selected_without_time=0,
+                  timed_selections=0, omissions=0, omissions_later_included=0,
+                  distinct_recovery_ticks_by_root_slot=0, unresolved=0, follow_up={})
+    for item in roots.values():
+        for field in ("opportunities", "not_selected", "selected_without_time"):
+            totals[field] += len(item[field])
+        totals["timed_selections"] += len(item["selections"])
+        recoveries = set()
+        for event in item["details"]:
+            if not event["omission_cause"]:
+                continue
+            totals["omissions"] += 1
+            outcomes = totals["follow_up"]
+            outcome = event["follow_up"]
+            outcomes[outcome] = outcomes.get(outcome, 0) + 1
+            end = event["later_inclusion"]
+            if end is None:
+                totals["unresolved"] += 1
+            else:
+                totals["omissions_later_included"] += 1
+                recoveries.add((event["slot"], end))
+        totals["distinct_recovery_ticks_by_root_slot"] += len(recoveries)
+    return totals
+
+
 def audit(directory):
     counts = successor_counts(directory)
     seen = set()
@@ -278,7 +305,7 @@ def audit(directory):
             contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
             roots = trace(snapshot, arm, successors)
-        report[arm] = dict(sha256=signature, roots=roots)
+        report[arm] = dict(sha256=signature, roots=roots, summary=summarize(roots))
         if counts:
             report[arm]["verified_successors"] = successors
         if transitions is not None:

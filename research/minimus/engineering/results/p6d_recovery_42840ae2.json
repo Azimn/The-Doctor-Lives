@@ -1,0 +1,34 @@
+{
+  "base": "42840ae277ba96dde80c6aca1727ea5b83bf1983",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite fixtures only. Repeat tick 2 omission at tick 4. Both resolve at tick 5.",
+  "tests_passed": 2,
+  "baseline": {
+    "opportunities": 12,
+    "not_selected": 6,
+    "selected_without_time": 1,
+    "timed_selections": 5,
+    "omissions": 2,
+    "omissions_later_included": 1,
+    "distinct_recovery_ticks_by_root_slot": 1,
+    "unresolved": 1,
+    "follow_up": {
+      "included": 1,
+      "untimed_only": 1
+    }
+  },
+  "repeated": {
+    "opportunities": 12,
+    "not_selected": 6,
+    "selected_without_time": 1,
+    "timed_selections": 5,
+    "omissions": 3,
+    "omissions_later_included": 2,
+    "distinct_recovery_ticks_by_root_slot": 1,
+    "unresolved": 1,
+    "follow_up": {
+      "included": 2,
+      "untimed_only": 1
+    }
+  }
+}
