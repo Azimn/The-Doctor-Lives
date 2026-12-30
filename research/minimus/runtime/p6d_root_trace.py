@@ -43,6 +43,7 @@ def trace(path, arm=None, expected_successors=None, sources=None):
     result = {}
     pending = {}
     histories = {}
+    generalized = set()
     decisions = set()
     for decision, tick, ids, raw, thought in records:
         # SQLite json_type sees only the first duplicate. Validate before
@@ -126,6 +127,17 @@ def trace(path, arm=None, expected_successors=None, sources=None):
             if (type(confidence) not in (int, float) or not 0 <= confidence <= 1
                     or type(broad) not in (int, bool) or broad not in (0, 1)):
                 raise ValueError("invalid P6 confidence or generalization flag")
+            # Confidence depends on the immediately preceding observation.
+            # These invariants survive gaps without inferring a transition.
+            if arm == "lesion" and broad:
+                raise ValueError(f"forbidden lesion transition at tick {tick}")
+            if mid in generalized:
+                representation = ep.get("representation")
+                if (not broad or ep.get("form") != "generalized"
+                        or not isinstance(representation, str) or "@" in representation):
+                    raise ValueError(f"invalid retained transition in {arm} at tick {tick}")
+            if arm is not None and broad:
+                generalized.add(mid)
             # The transition recall itself remains exact. Subsequent recalls
             # must preserve generalization without exposing the exact time.
             if prior is not None and arm is not None:
@@ -134,10 +146,6 @@ def trace(path, arm=None, expected_successors=None, sources=None):
                 if broad != expected:
                     raise ValueError(f"inconsistent transition in {arm} at tick {tick}")
                 if prior[1]:
-                    representation = ep.get("representation")
-                    if (ep.get("form") != "generalized" or not isinstance(representation, str)
-                            or "@" in representation):
-                        raise ValueError(f"invalid retained transition in {arm} at tick {tick}")
                     event["transition_state"] = "retained"
                 else:
                     if ep.get("form") != "exact":

@@ -280,6 +280,45 @@ class TraceTest(unittest.TestCase):
                 store.write_bytes(saved)
                 (root / (store.parent.name + ".log")).unlink()
             self.assertEqual(audit(root), report)
+            # A missing prior confidence cannot enable generalization in a
+            # lesion, or erase a previously observed generalized state.
+            for name, initial, final, form, reject in [
+                    ("lesion", 0, 1, "exact", True),
+                    ("lesion", 0, 0, "exact", False),
+                    ("intact", 1, 0, "exact", True),
+                    ("intact", 1, 1, "exact", True),
+                    ("intact", 1, 1, "generalized", False)]:
+                with self.subTest(gap=name, final=final, form=form):
+                    store = root / name / "native.sqlite3"
+                    saved = store.read_bytes()
+                    try:
+                        db = sqlite3.connect(store)
+                        try:
+                            # Tick 2 lacks state. Tick 4 establishes the first
+                            # known state, tick 5 is missing, tick 8 resumes.
+                            db.execute("INSERT INTO thoughts VALUES('neural_policy:8')")
+                            db.execute("""INSERT INTO policy_decisions SELECT 8,8,
+                                selected_record_ids_json,state_pressure_json
+                                FROM policy_decisions WHERE id=5""")
+                            for tick, flag, kind in [(4, initial, "exact"), (8, final, form)]:
+                                state = dict(details=[[0, 0, 0, .4]] * 2, episode_generalized=flag)
+                                db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                                    json_set(state_pressure_json,'$.mnemosyne_p6.detail_state',json(?),
+                                    '$.mnemosyne_p4.episode_time.form',?,
+                                    '$.mnemosyne_p4.episode_time.representation','past')
+                                    WHERE tick=?""", (json.dumps(state), kind, tick))
+                            db.commit()
+                        finally:
+                            db.close()
+                        if reject:
+                            with self.assertRaisesRegex(ValueError, "transition"):
+                                audit(root)
+                        else:
+                            event = audit(root)[name]["roots"]["a"]["details"][-1]
+                            self.assertIsNone(event["prior_confidence"])
+                            self.assertIsNone(event["transition_state"])
+                    finally:
+                        store.write_bytes(saved)
             # Same evidence in all arms. Only the lesion blocks transition.
             for name in ARMS:
                 store = root / name / "native.sqlite3"

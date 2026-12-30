@@ -1,0 +1,26 @@
+{
+  "base": "c2f382943590db3471fe1fdcd60cc3469ead362f",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite fixtures. Missing detail state at tick 5. Resume at 8. Both valid controls retain unknown confidence and transition classification.",
+  "invalid": [
+    "lesion generalization",
+    "lost generalization",
+    "exact form after generalization"
+  ],
+  "controls": [
+    "lesion exact",
+    "intact generalized"
+  ],
+  "before": {
+    "exit": 1,
+    "failures": [
+      "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (gap='lesion', final=1, form='exact') ... FAIL",
+      "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (gap='intact', final=0, form='exact') ... FAIL",
+      "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (gap='intact', final=1, form='exact') ... FAIL"
+    ]
+  },
+  "after": {
+    "exit": 0,
+    "failures": []
+  }
+}
