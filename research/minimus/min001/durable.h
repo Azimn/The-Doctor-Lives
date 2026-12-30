@@ -103,10 +103,14 @@ static int durable_save(const char *path) {
     dfd=open(dir,O_RDONLY);if(dfd<0)goto done;
     snprintf(tmp,n+32,"%s.minimus.XXXXXX",path);fd=mkstemp(tmp);if(fd<0)goto done;created=1;
     fp=fdopen(fd,"w+b");if(!fp)goto done;fd=-1;
-    if(!writen(fp,pmagic,8)||!writen(fp,&ml,4)||!writen(fp,&rl,4)||!writen(fp,metadata,ml)||fflush(fp)!=0)goto done;
-    fault("partial");
-    if(!raw_write(fp)||fflush(fp)!=0||!crc_file(fp,16u+ml+rl,&crc)||
-       fseek(fp,0,SEEK_END)!=0||!writen(fp,&crc,4)||fflush(fp)!=0||fsync(fileno(fp))!=0)goto done;
+    if(durable) {
+        if(!writen(fp,pmagic,8)||!writen(fp,&ml,4)||!writen(fp,&rl,4)||!writen(fp,metadata,ml)||fflush(fp)!=0)goto done;
+        fault("partial");
+    }
+    if(!raw_write(fp)||fflush(fp)!=0)goto done;
+    if(durable && (!crc_file(fp,16u+ml+rl,&crc)||
+       fseek(fp,0,SEEK_END)!=0||!writen(fp,&crc,4)||fflush(fp)!=0))goto done;
+    if(fsync(fileno(fp))!=0)goto done;
     fault("synced");
     if(fclose(fp)!=0){fp=NULL;goto done;}fp=NULL;
     if(rename(tmp,path)!=0)goto done;
@@ -125,9 +129,14 @@ static int paths_safe(char **argv){(void)argv;return 0;}
 static int durable_save(const char *path){(void)path;return 0;}
 #endif
 static int save(const char *path) {
+#ifndef _WIN32
+    /* Both formats publish atomically. Only MINP carries metadata and CRC. */
+    return durable_save(path);
+#else
     FILE *fp;int ok;
     if(durable)return durable_save(path);
     fp=fopen(path,"wb");if(!fp)return 0;
     ok=raw_write(fp);if(fclose(fp)!=0)ok=0;return ok;
+#endif
 }
 #endif

@@ -1,0 +1,10 @@
+{
+  "base": "4aaff6d61c6ecbb6f7d178eaf5681486b4573732",
+  "directory": "research/minimus/min001",
+  "build": "gcc -std=c99 -Wall -Wextra -Werror -pedantic -O2 -fno-fast-math minimus.c encoder.c -lm -o native",
+  "repeat_flags": "-fsanitize=undefined -fno-sanitize-recover=all",
+  "command": "python3 test_raw_short_write.py ./native",
+  "columns": "existing native_exit destination_bytes preserved temporary_files_clean",
+  "before": "False 2 4096 False True\nTrue 2 4096 False True\nboth retries byte identical\ndurable envelope byte identical\nexit=2\nFalse 2 4096 False True\nTrue 2 4096 False True\nboth retries byte identical\ndurable envelope byte identical\nexit=2\n",
+  "after": "False 2 None True True\nTrue 2 249948 True True\nboth retries byte identical\ndurable envelope byte identical\nexit=0\nFalse 2 None True True\nTrue 2 249948 True True\nboth retries byte identical\ndurable envelope byte identical\nexit=0\n"
+}
