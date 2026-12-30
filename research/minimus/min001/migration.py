@@ -174,9 +174,12 @@ def restore(source_path,bundle,native_path,output, *, replay_exe=None, operation
             check(restored.rng.bit_generator.state==receipt['rng'], 'returned RNG mismatch')
             reexport=work/'returned.bin';export(restored,reexport)
             check(reexport.read_bytes()==final, 'return snapshot mismatch')
+            # Bind the receipt before publication. A consumer can move
+            # the destination as soon as the exclusive link succeeds.
+            returned_digest = digest(tmp.read_bytes())
             os.link(tmp,output)
     return {'source_sha256':receipt['source_sha256'],'native_sha256':digest(final),
-            'returned_sha256':digest(output.read_bytes()),'tick':b['tick'], **evidence}
+            'returned_sha256':returned_digest,'tick':b['tick'], **evidence}
 
 
 if __name__=='__main__':

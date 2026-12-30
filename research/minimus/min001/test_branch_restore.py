@@ -1,5 +1,8 @@
 """07A. Compare two real one-step branches with identical clocks."""
 import sys
+import os
+import hashlib
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -19,6 +22,20 @@ def verify(exe, root):
         native(exe, bundle / "initial.bin", ops, root / f"state{i}")
     if (root / "state0").read_bytes() == (root / "state1").read_bytes():
         raise AssertionError("branches did not diverge")
+    # A consumer may take the published checkpoint immediately.
+    link = os.link
+    collected = root / "collected.npz"
+    def consume(src, dst):
+        link(src, dst)
+        dst.rename(collected)
+
+    with patch("migration.os.link", side_effect=consume):
+        receipt = restore(source, bundle, root / "state0", root / "handoff.npz",
+                          replay_exe=exe, operations=root / "ops0")
+    if receipt["returned_sha256"] != hashlib.sha256(collected.read_bytes()).hexdigest():
+        raise AssertionError("receipt does not identify collected bytes")
+    print("immediate pickup verified", receipt["tick"])
+
     rejected = 0
     for i in (0, 1):
         for j in (0, 1):
