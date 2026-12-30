@@ -1,0 +1,20 @@
+{
+  "case": "fancy_replay_night",
+  "base": "f1d7072639001c334de0cb64d76469b90f041f90",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_night",
+  "ci_invocation": "python3 research/minimus/engineering/run.py fancy_replay_night",
+  "execution": "PENDING: command execution service unavailable in this run",
+  "scope": "01C runnable native regression. Thirty-two synthetic waking epochs carry replay tags across a continuous RNG stream and compare tagged versus untagged retention. It does not qualify a full host or biological sleep process.",
+  "compiler": "GCC strict C99 when execution is available",
+  "expected_controls": [
+    "128 waking records",
+    "zero RNG mismatches between tagged and untagged streams",
+    "tagged retention must meet or exceed baseline",
+    "queue remains open until full-night host restart and resource measurements are available"
+  ],
+  "limitations": [
+    "synthetic waking epochs",
+    "no host sleep, restart persistence or resource-cost measurement",
+    "Clang pending"
+  ]
+}
