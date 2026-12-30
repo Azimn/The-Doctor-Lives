@@ -217,9 +217,34 @@ def successor_counts(directory):
     return counts
 
 
+def content_identity(snapshot):
+    """Compare stored rows independently of page layout and scan order.
+
+    Keep multiplicities and SQLite value types. Ignore implicit rowids, which
+    VACUUM may renumber. This is a duplicate check, not proof of provenance.
+    """
+    digest = hashlib.sha256()
+    with closing(sqlite3.connect(snapshot.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        tables = db.execute("""SELECT name FROM sqlite_master
+            WHERE type='table' AND substr(name,1,7) != 'sqlite_'
+            ORDER BY name""").fetchall()
+        for (name,) in tables:
+            quoted = '"' + name.replace('"', '""') + '"'
+            rows = db.execute("SELECT * FROM " + quoted)
+            columns = tuple(field[0] for field in rows.description)
+            # repr distinguishes bytes, strings, integers, floats and None.
+            # Only fixed-size row digests for one table need to be sorted.
+            hashes = sorted(hashlib.sha256(repr(row).encode()).digest() for row in rows)
+            digest.update(hashlib.sha256(repr((name, columns, len(hashes))).encode()).digest())
+            for value in hashes:
+                digest.update(value)
+    return digest.digest()
+
+
 def audit(directory):
     counts = successor_counts(directory)
     seen = set()
+    contents = set()
     report = {}
     for arm in ARMS:
         path = directory / arm / "native.sqlite3"
@@ -247,6 +272,10 @@ def audit(directory):
             if identity.digest() in seen:
                 raise ValueError("duplicate store " + arm)
             seen.add(identity.digest())
+            logical = content_identity(snapshot)
+            if logical in contents:
+                raise ValueError("duplicate store contents " + arm)
+            contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
             roots = trace(snapshot, arm, successors)
         report[arm] = dict(sha256=signature, roots=roots)

@@ -13,6 +13,24 @@ from p6d_root_trace import ARMS, audit
 
 
 class TraceTest(unittest.TestCase):
+    def test_row_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.sqlite3"
+            db = sqlite3.connect(path)
+            try:
+                db.execute("CREATE TABLE sample(value)")
+                def identity(values):
+                    db.execute("DELETE FROM sample")
+                    db.executemany("INSERT INTO sample VALUES(?)", [(v,) for v in values])
+                    db.commit()
+                    return p6d_root_trace.content_identity(path)
+                original = identity([1, "1", None, b"1", 1])
+                self.assertEqual(original, identity([None, 1, 1, b"1", "1"]))
+                self.assertNotEqual(original, identity([1, "1", None, b"1"]))
+                self.assertNotEqual(original, identity([1, "1", None, b"1", 1.0]))
+            finally:
+                db.close()
+
     def test_arms(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -338,6 +356,25 @@ class TraceTest(unittest.TestCase):
             for label in ARMS:
                 data = (root / label / "native.sqlite3").read_bytes()
                 self.assertEqual(report[label]["sha256"], hashlib.sha256(data).hexdigest())
+            # Physical repacking cannot turn an intact copy into a new arm.
+            other = root / "restored" / "native.sqlite3"
+            intact = root / "intact" / "native.sqlite3"
+            saved_other = other.read_bytes()
+            try:
+                shutil.copyfile(intact, other)
+                db = sqlite3.connect(other)
+                try:
+                    size = db.execute("PRAGMA page_size").fetchone()[0]
+                    db.execute("PRAGMA page_size=" + str(8192 if size != 8192 else 4096))
+                    db.execute("VACUUM")
+                finally:
+                    db.close()
+                self.assertNotEqual(other.read_bytes(), intact.read_bytes())
+                with self.assertRaisesRegex(ValueError, "duplicate store"):
+                    audit(root)
+            finally:
+                other.write_bytes(saved_other)
+            self.assertEqual(audit(root), report)
             # An otherwise identical arm can have different transaction counters.
             original = path.read_bytes()
             intact = root / "intact" / "native.sqlite3"

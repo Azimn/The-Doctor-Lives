@@ -1,0 +1,8 @@
+{
+  "base": "2ba25ca95c20dcb66a4c888e4356c74f1dff6b33",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite fixtures. Replace restored with intact, change page size and VACUUM. Distinct four-arm control restored unchanged.",
+  "before": "test_arms: ValueError not raised",
+  "after": "test_arms (test_p6d_root_trace.TraceTest.test_arms) ... ok\ntest_row_identity (test_p6d_root_trace.TraceTest.test_row_identity) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.410s\n\nOK\n",
+  "controls": "Reordered rows match. Changed multiplicity and integer to real substitution differ."
+}
