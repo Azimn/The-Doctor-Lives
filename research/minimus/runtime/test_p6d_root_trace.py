@@ -185,6 +185,21 @@ class TraceTest(unittest.TestCase):
                     finally:
                         probe.write_bytes(saved)
             # Equal totals and action frequencies can hide a changed trajectory.
+            originals = {}
+            for name in ARMS:
+                store = root / name / "native.sqlite3"
+                originals[store] = store.read_bytes()
+                db = sqlite3.connect(store)
+                try:
+                    db.execute("ALTER TABLE policy_decisions ADD COLUMN trigger TEXT")
+                    db.execute("ALTER TABLE policy_decisions ADD COLUMN selected_action TEXT")
+                    db.executemany("""INSERT INTO policy_decisions VALUES
+                        (?, ?, '[]', '{}', 'native_situated_source_choice', ?)""",
+                        [(100+i, 100+i, "private-rest" if i % 2 else "private-read")
+                         for i in reversed(range(40))])
+                    db.commit()
+                finally:
+                    db.close()
             choices = ["private-read", "private-rest"] * 20
             for name in ARMS:
                 log = root / (name + ".log")
@@ -194,12 +209,24 @@ class TraceTest(unittest.TestCase):
                     native_p6_detail_axis_changes=1, native_p6_successors=6)))
             for name in ARMS:
                 log = root / (name + ".log")
+                store = root / name / "native.sqlite3"
+                saved_store = store.read_bytes()
                 saved_log = log.read_text()
                 try:
                     row, memory = saved_log.splitlines()
                     changed = json.loads(row)
                     changed["choices"][18:20] = reversed(choices[18:20])
                     log.write_text(json.dumps(changed) + "\n" + memory)
+                    with self.subTest(log_only=name):
+                        with self.assertRaisesRegex(ValueError, "action sequence mismatch"):
+                            audit(root)
+                    db = sqlite3.connect(store)
+                    try:
+                        db.executemany("UPDATE policy_decisions SET selected_action=? WHERE id=?",
+                                       [(changed["choices"][i], 100+i) for i in (18, 19)])
+                        db.commit()
+                    finally:
+                        db.close()
                     measured = audit(root)
                     self.assertNotIn("private-read", json.dumps(measured))
                     comparison = measured["intact"]["action_sequences"]
@@ -215,9 +242,12 @@ class TraceTest(unittest.TestCase):
                             audit(root)
                 finally:
                     log.write_text(saved_log)
+                    store.write_bytes(saved_store)
             self.assertTrue(all(audit(root)["intact"]["action_sequences"].values()))
             for name in ARMS:
                 (root / (name + ".log")).unlink()
+            for store, data in originals.items():
+                store.write_bytes(data)
             self.assertIsNone(audit(root)["intact"]["action_sequences"])
             # The native successor total includes untimed P6 decisions, but
             # never unrelated policy rows. A lost row must not look like silence.

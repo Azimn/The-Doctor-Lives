@@ -1,0 +1,18 @@
+{
+  "base": "7386c34255b4805fa2de4120a3c90c2becc2a1ef",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled 40-choice SQLite fixtures, reverse insertion order. Swap actions 19 and 20 in each log alone, then align its database.",
+  "before_failed_rejections": [
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (log_only='intact') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (log_only='lesion') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (log_only='sham') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (log_only='restored') ... FAIL"
+  ],
+  "after_log_only_rejections": 4,
+  "aligned_controls": [
+    "swap intact {\"lesion\": false, \"sham\": false, \"restored\": false}",
+    "swap lesion {\"lesion\": false, \"sham\": true, \"restored\": true}",
+    "swap sham {\"lesion\": true, \"sham\": false, \"restored\": true}",
+    "swap restored {\"lesion\": true, \"sham\": true, \"restored\": false}"
+  ]
+}

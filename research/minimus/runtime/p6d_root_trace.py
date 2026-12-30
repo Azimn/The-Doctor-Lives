@@ -350,6 +350,17 @@ def compare_lesion(intact, lesion, sources):
                 unknown_events=unknown, unused_lesion_opportunities=sum(available.values()))
 
 
+def verify_actions(snapshot, arm, choices):
+    """Use the native Tower life policy order on the same hashed snapshot."""
+    with closing(sqlite3.connect(snapshot.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        rows = db.execute("""SELECT selected_action FROM policy_decisions
+            WHERE trigger='native_situated_source_choice' ORDER BY tick,id""")
+        # One extra row suffices to detect an overlong trajectory.
+        observed = [row[0] for row in rows.fetchmany(len(choices) + 1)]
+        if observed != choices:
+            raise ValueError("action sequence mismatch for " + arm)
+
+
 def audit(directory):
     actions = {}
     counts = successor_counts(directory, actions)
@@ -389,6 +400,8 @@ def audit(directory):
                 raise ValueError("duplicate store contents " + arm)
             contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
+            if actions:
+                verify_actions(snapshot, arm, actions[arm])
             roots = trace(snapshot, arm, successors, sources.get(arm), signatures.get(arm))
         report[arm] = dict(sha256=signature, roots=roots, summary=summarize(roots))
         if counts:
