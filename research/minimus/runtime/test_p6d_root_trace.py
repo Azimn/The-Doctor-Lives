@@ -196,6 +196,19 @@ class TraceTest(unittest.TestCase):
                                    [("telos:native:tower:" + str(100+i),
                                      "broken" if i == 39 else "kept") for i in range(40)])
                     db.execute("INSERT INTO commitments VALUES('telos:native:tower-prospective:100','open')")
+                    db.execute("ALTER TABLE meta ADD COLUMN value TEXT")
+                    db.execute("ALTER TABLE memories ADD COLUMN text TEXT")
+                    db.execute("ALTER TABLE commitments ADD COLUMN outcome TEXT")
+                    for pid in range(100, 140):
+                        kind = "action_failed" if pid == 139 else "completed"
+                        source = f"virtual-world:small-tower:fixture:{kind}:{pid}"
+                        message = f"I experienced event {pid}"
+                        db.execute("INSERT INTO memories VALUES(?,?,?,0,1,'lived_runtime_memory','event',?)",
+                                   (pid, pid, source, message))
+                        db.execute("INSERT INTO meta VALUES(?,?)",
+                                   (f"small-tower:native-verified-outcome:{pid}", json.dumps({"memory_id": pid})))
+                        db.execute("UPDATE commitments SET outcome=? WHERE source=?",
+                                   (message, f"telos:native:tower:{pid}"))
                     db.execute("ALTER TABLE policy_decisions ADD COLUMN trigger TEXT")
                     db.execute("ALTER TABLE policy_decisions ADD COLUMN selected_action TEXT")
                     db.executemany("""INSERT INTO policy_decisions VALUES
@@ -219,6 +232,12 @@ class TraceTest(unittest.TestCase):
                 saved_log = log.read_text()
                 try:
                     for fault, sql in [
+                            ("swap", """UPDATE commitments SET status=CASE status WHEN 'kept' THEN 'broken'
+                                ELSE 'kept' END WHERE source IN ('telos:native:tower:100','telos:native:tower:139')"""),
+                            ("missing_proof", "DELETE FROM meta WHERE key='small-tower:native-verified-outcome:101'"),
+                            ("misbound", """UPDATE meta SET value='{"memory_id":102}'
+                                WHERE key='small-tower:native-verified-outcome:101'"""),
+                            ("external", "UPDATE memories SET external=1 WHERE id=103"),
                             ("wrong_total", "UPDATE commitments SET status='kept' WHERE status='broken'"),
                             ("missing", "DELETE FROM commitments WHERE source='telos:native:tower:100'"),
                             ("duplicate", "UPDATE commitments SET source='telos:native:tower:101' WHERE source='telos:native:tower:100'"),

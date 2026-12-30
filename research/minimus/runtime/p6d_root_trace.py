@@ -370,6 +370,29 @@ def verify_actions(snapshot, arm, choices, done, failed):
                 or Counter(status for _, status in outcomes) != +Counter(kept=done, broken=failed)):
             raise ValueError("commitment outcome mismatch for " + arm)
 
+        # Mirror the stored evidence checks in test_tower_life_outcomes.
+        # Only the live provider can authenticate the original receipt.
+        proofs = db.execute("""SELECT c.source,c.status,c.outcome,m.id,m.text,m.source
+            FROM policy_decisions p
+            JOIN commitments c ON c.source='telos:native:tower:'||p.id
+            JOIN meta v ON v.key='small-tower:native-verified-outcome:'||p.id
+            JOIN memories m ON m.id=CASE WHEN json_valid(v.value)
+                THEN json_extract(v.value,'$.memory_id') END
+            WHERE p.trigger='native_situated_source_choice'
+              AND m.external=0 AND m.evidence_class='lived_runtime_memory'
+            """).fetchmany(len(choices) + 1)
+        seen = set()
+        for _, status, outcome, mid, message, source in proofs:
+            kind = "completed" if status == "kept" else "action_failed"
+            if (mid in seen or not isinstance(message, str) or outcome != message
+                    or not isinstance(source, str) or not source.startswith("virtual-world:small-tower:")
+                    or not source.partition(":" + kind + ":")[2]
+                    or (":completed:" in source and ":action_failed:" in source)):
+                raise ValueError("commitment memory mismatch for " + arm)
+            seen.add(mid)
+        if len(proofs) != len(expected) or {row[0] for row in proofs} != expected:
+            raise ValueError("commitment proof coverage mismatch for " + arm)
+
 
 def audit(directory):
     actions = {}

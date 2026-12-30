@@ -1,0 +1,28 @@
+{
+  "base": "88e3b4a1c1fdb1f70ec689c32c1bef1d12d0c707",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "06A offline diagnostic only. Controlled SQLite fixtures, no provider authentication, frozen inputs or native qualification. No C changes or compiler run.",
+  "control": "40 decisions per arm, 39 kept and one broken plus an unrelated open prospective commitment. Valid fixtures passed.",
+  "baseline": "New test against base diagnostic exited 1. Each case below was incorrectly accepted.",
+  "before": [
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='swap') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='missing_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='misbound') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='external') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='swap') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='missing_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='misbound') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='external') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='swap') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='missing_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='misbound') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='external') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='swap') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='missing_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='misbound') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='external') ... FAIL"
+  ],
+  "after_rejected": 16,
+  "exit": 0,
+  "verification": "test_arms (test_p6d_root_trace.TraceTest.test_arms) ... ok\ntest_row_identity (test_p6d_root_trace.TraceTest.test_row_identity) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.621s\n\nOK\n6c9dbd28fabe1f07137ec26141a20c20986c2f8841d1ca3aeafca7779b923fb3  p6d_root_trace.py\n874a1e9d800cc046174c3752f71fba453dc4a9ac5427a8250a48bd858cfa42dc  test_p6d_autonomous_qualification.py\n5e2a4bba5050e3d678cb2fc186e131def19a366b9bcab4d84bcb2ef09ee4def6  test_p6d_root_trace.py\n"
+}
