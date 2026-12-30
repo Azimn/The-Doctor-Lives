@@ -1,0 +1,22 @@
+{
+  "base": "491095957ab694a46d7006e0b8423ed990582d81",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite fixtures only. Root a omitted at tick 2 and included by decision 5 at tick 5. Seven opportunities per variant.",
+  "columns": "window extra_decision_id extra_tick subsequent_opportunities",
+  "before": [
+    "window 50 5 4",
+    "window 1 5 4",
+    "window 50 2 3"
+  ],
+  "after": [
+    "window 50 5 3",
+    "window 1 5 4",
+    "window 50 2 3"
+  ],
+  "expected": [
+    3,
+    4,
+    3
+  ],
+  "tests_passed": 2
+}

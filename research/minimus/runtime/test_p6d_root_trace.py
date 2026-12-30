@@ -81,6 +81,30 @@ class TraceTest(unittest.TestCase):
                 self.assertEqual(b["details"][-1]["subsequent_opportunities"], 1)
             intact_path = root / "intact" / "native.sqlite3"
             original = intact_path.read_bytes()
+            # The inclusion is decision 5. A second opportunity on its tick
+            # counts only if it precedes that decision in the audit order.
+            for decision, tick, expected in [(50, 5, 3), (1, 5, 4), (50, 2, 3)]:
+                with self.subTest(decision=decision, tick=tick):
+                    try:
+                        db = sqlite3.connect(intact_path)
+                        try:
+                            db.execute("INSERT INTO thoughts VALUES(?)",
+                                       ("neural_policy:" + str(decision),))
+                            db.execute("""INSERT INTO policy_decisions
+                                SELECT ?, ?, selected_record_ids_json, state_pressure_json
+                                FROM policy_decisions WHERE id=9""", (decision, tick))
+                            db.commit()
+                        finally:
+                            db.close()
+                        item = audit(root)["intact"]["roots"]["a"]
+                        event = item["details"][0]
+                        self.assertEqual(len(item["opportunities"]), 7)
+                        self.assertEqual(event["later_inclusion"], 5)
+                        print("window", decision, tick, event["subsequent_opportunities"])
+                        self.assertEqual(event["subsequent_opportunities"], expected)
+                    finally:
+                        intact_path.write_bytes(original)
+            self.assertEqual(audit(root), report)
             baseline = report["intact"]["summary"]
             self.assertEqual(baseline, dict(
                 opportunities=12, not_selected=6, selected_without_time=1,

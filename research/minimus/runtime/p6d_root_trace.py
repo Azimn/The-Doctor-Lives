@@ -1,5 +1,6 @@
 """06A diagnostic only. Run on already verified frozen P6D output."""
 from bisect import bisect_right
+from collections import deque
 import hashlib
 import json
 from pathlib import Path
@@ -143,15 +144,17 @@ def trace(path, arm=None, expected_successors=None):
                                                  "lesion_blocked" if ready else "exact")
             histories[mid] = (confidence, bool(broad))
         item["details"].append(event)
-        waiting = pending.setdefault((mid, slot), [])
+        waiting = pending.setdefault((mid, slot), deque())
         if cause:
             event["later_inclusion"] = None
             waiting.append(event)
         else:
-            for prior in waiting[:]:
-                if prior["tick"] < tick:
-                    prior["later_inclusion"] = tick
-                    waiting.remove(prior)
+            # Rows arrive in (tick, decision id) order. Freeze the count
+            # here, before another decision on this tick can extend it.
+            while waiting and waiting[0]["tick"] < tick:
+                prior = waiting.popleft()
+                prior["later_inclusion"] = tick
+                prior["_stop"] = len(item["opportunities"])
     if expected_successors is not None and len(decisions) != expected_successors:
         raise ValueError(f"successor count mismatch in {arm}: {len(decisions)} vs {expected_successors}")
     if not decisions:
@@ -167,7 +170,7 @@ def trace(path, arm=None, expected_successors=None):
         for detail in item["details"]:
             if detail["omission_cause"]:
                 end = detail["later_inclusion"]
-                stop = len(ticks) if end is None else bisect_right(ticks, end)
+                stop = detail.pop("_stop", len(ticks))
                 detail["subsequent_opportunities"] = stop - bisect_right(ticks, detail["tick"])
                 tick = detail["tick"]
                 if end is not None:
