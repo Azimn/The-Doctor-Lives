@@ -237,6 +237,26 @@ class TraceTest(unittest.TestCase):
                 totals = {k: v.get("verified_transitions") for k, v in audit(root).items()}
                 self.assertEqual(totals, dict(intact=1, lesion=0, sham=1, restored=1))
                 print("verified transitions", totals)
+                lesion_store = root / "lesion" / "native.sqlite3"
+                saved_lesion = lesion_store.read_bytes()
+                try:
+                    for tick, expected in [(4, 1), (5, 0)]:
+                        db = sqlite3.connect(lesion_store)
+                        try:
+                            db.execute("UPDATE policy_decisions SET tick=? WHERE id=4", (tick,))
+                            db.commit()
+                        finally:
+                            db.close()
+                        measured = audit(root)
+                        self.assertEqual({k: v["verified_transitions"]
+                                          for k, v in measured.items()}, totals)
+                        comparison = measured["intact"]["lesion_comparison"]
+                        print("lesion", tick, json.dumps(comparison))
+                        self.assertEqual(comparison["matched"], expected)
+                        self.assertEqual(comparison["unmatched"], [] if expected else [[1, 4]])
+                        self.assertEqual(comparison["later_retained"], 1)
+                finally:
+                    lesion_store.write_bytes(saved_lesion)
             for name in ARMS:
                 log = root / (name + ".log")
                 data = json.loads(log.read_text())

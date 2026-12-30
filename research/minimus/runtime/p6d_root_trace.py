@@ -1,6 +1,6 @@
 """06A diagnostic only. Run on already verified frozen P6D output."""
 from bisect import bisect_right
-from collections import deque
+from collections import Counter, deque
 import hashlib
 import json
 from pathlib import Path
@@ -74,7 +74,7 @@ def trace(path, arm=None, expected_successors=None):
         ep = p.get("episode_time")
         for key in selected[:4]:
             if key in roots and roots[key][0] < tick and ":action:" in roots[key][1]:
-                item = result.setdefault(key, dict(opportunities=[], selections=[], details=[],
+                item = result.setdefault(key, dict(root_tick=roots[key][0], opportunities=[], selections=[], details=[],
                                                    not_selected=[], selected_without_time=[]))
                 item["opportunities"].append(tick)
                 if key != mid:
@@ -271,6 +271,41 @@ def summarize(roots):
     return totals
 
 
+def compare_lesion(intact, lesion):
+    """Diagnostic only. Match observed events on the frozen audit's tick pair.
+
+    Count each lesion opportunity at most once. A pair alone cannot verify
+    source identity, signature equality, or qualification.
+    """
+    available = Counter()
+    unknown = 0
+    for item in lesion.values():
+        for event in item["details"]:
+            if event["transition_state"] == "lesion_blocked":
+                available[item["root_tick"], event["tick"]] += 1
+            elif event["transition_state"] is None:
+                unknown += 1
+    matched = retained = 0
+    missing = []
+    for item in intact.values():
+        last = max((e["tick"] for e in item["details"]
+                    if e["transition_state"] == "retained"), default=-1)
+        for event in item["details"]:
+            if event["transition_state"] is None:
+                unknown += 1
+            if event["transition_state"] != "transition":
+                continue
+            pair = item["root_tick"], event["tick"]
+            if available[pair]:
+                available[pair] -= 1
+                matched += 1
+            else:
+                missing.append(list(pair))
+            retained += last > event["tick"]
+    return dict(matched=matched, unmatched=sorted(missing), later_retained=retained,
+                unknown_events=unknown, unused_lesion_opportunities=sum(available.values()))
+
+
 def audit(directory):
     counts = successor_counts(directory)
     seen = set()
@@ -323,6 +358,8 @@ def audit(directory):
             if observed != transitions:
                 raise ValueError(f"transition count mismatch in {arm}: {observed} vs {transitions}")
             report[arm]["verified_transitions"] = observed
+    report["intact"]["lesion_comparison"] = compare_lesion(
+        report["intact"]["roots"], report["lesion"]["roots"])
     return report
 
 
