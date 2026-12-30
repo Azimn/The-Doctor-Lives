@@ -232,6 +232,12 @@ class TraceTest(unittest.TestCase):
                 saved_log = log.read_text()
                 try:
                     for fault, sql in [
+                            ("duplicate_memory_field", """UPDATE meta SET value='{"memory_id":100,"memory_id":139}'
+                                WHERE key='small-tower:native-verified-outcome:100'"""),
+                            ("reused_event", """UPDATE memories SET source=(SELECT source FROM memories WHERE id=100)
+                                WHERE id=101"""),
+                            ("duplicate_proof", """INSERT INTO meta SELECT key,'{}' FROM meta
+                                WHERE key='small-tower:native-verified-outcome:102'"""),
                             ("swap", """UPDATE commitments SET status=CASE status WHEN 'kept' THEN 'broken'
                                 ELSE 'kept' END WHERE source IN ('telos:native:tower:100','telos:native:tower:139')"""),
                             ("missing_proof", "DELETE FROM meta WHERE key='small-tower:native-verified-outcome:101'"),

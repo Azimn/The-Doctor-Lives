@@ -372,17 +372,28 @@ def verify_actions(snapshot, arm, choices, done, failed):
 
         # Mirror the stored evidence checks in test_tower_life_outcomes.
         # Only the live provider can authenticate the original receipt.
-        proofs = db.execute("""SELECT c.source,c.status,c.outcome,m.id,m.text,m.source
+        proofs = db.execute("""SELECT c.source,c.status,c.outcome,m.id,m.text,m.source,v.value
             FROM policy_decisions p
             JOIN commitments c ON c.source='telos:native:tower:'||p.id
             JOIN meta v ON v.key='small-tower:native-verified-outcome:'||p.id
-            JOIN memories m ON m.id=CASE WHEN json_valid(v.value)
+            LEFT JOIN memories m ON m.id=CASE WHEN json_valid(v.value)
                 THEN json_extract(v.value,'$.memory_id') END
-            WHERE p.trigger='native_situated_source_choice'
               AND m.external=0 AND m.evidence_class='lived_runtime_memory'
+            WHERE p.trigger='native_situated_source_choice'
             """).fetchmany(len(choices) + 1)
         seen = set()
-        for _, status, outcome, mid, message, source in proofs:
+        events = set()
+        for _, status, outcome, mid, message, source, raw in proofs:
+            # SQLite takes the first duplicate key, Python normally takes the last.
+            try:
+                proof = json.loads(raw, object_pairs_hook=unique_fields)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("invalid commitment proof for " + arm) from exc
+            if (mid is None or not isinstance(proof, dict)
+                    or type(proof.get("memory_id")) is not type(mid)
+                    or proof["memory_id"] != mid or source in events):
+                raise ValueError("ambiguous commitment evidence for " + arm)
+            events.add(source)
             kind = "completed" if status == "kept" else "action_failed"
             if (mid in seen or not isinstance(message, str) or outcome != message
                     or not isinstance(source, str) or not source.startswith("virtual-world:small-tower:")

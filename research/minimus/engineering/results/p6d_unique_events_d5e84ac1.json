@@ -1,0 +1,25 @@
+{
+  "base": "d5e84ac12601688020ae01bce3c57045781b2eb3",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "06A offline SQLite diagnostic only. No native changes or compiler run. Frozen stores and provider authentication pending.",
+  "control": "40 distinct events per arm, 39 kept and one broken. Existing positive and negative controls passed.",
+  "baseline": "New tests on base diagnostic exited 1. Each case below was incorrectly accepted.",
+  "before": [
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='duplicate_memory_field') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='reused_event') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='duplicate_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='duplicate_memory_field') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='reused_event') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='duplicate_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='duplicate_memory_field') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='reused_event') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='duplicate_proof') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='duplicate_memory_field') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='reused_event') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='duplicate_proof') ... FAIL"
+  ],
+  "after_rejected": 12,
+  "exit": 0,
+  "verification": "test_arms (test_p6d_root_trace.TraceTest.test_arms) ... ok\ntest_row_identity (test_p6d_root_trace.TraceTest.test_row_identity) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.963s\n\nOK\n",
+  "sha256": "7ff4891ef8d5248518d6236ab1561add9dfe22f72b46283d9a39ac9d24249c86  p6d_root_trace.py\n874a1e9d800cc046174c3752f71fba453dc4a9ac5427a8250a48bd858cfa42dc  test_p6d_autonomous_qualification.py\na1c057dd77ddb1710e4fe31bc0d3ca0e7cbc4bf5c4674d3f22a13e31027f3110  test_p6d_root_trace.py\n"
+}
