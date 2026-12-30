@@ -15,6 +15,7 @@ PERCEPTION = ("identity", "conflict", "rollback", "runner_margin", "habituation"
 STORE = ("sensus_store", "sensus_types", "sensus_partial", "sensus_limit", "sensus_schema", "sensus_interrupt", "sensus_batch", "sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail", "sensus_bound_publish", "sensus_revocation_race", "sensus_source_drift", "sensus_receipt_projection", "sensus_feature_receipts", "sensus_object_receipts", "sensus_frame_receipts", "sensus_receipt_rebuild", "sensus_recovery_batch", "sensus_recovery_cursor", "sensus_recovery_identity", "sensus_recovery_content", "sensus_position_restart", "sensus_checkpoint_restart")
 CASES = ("fancy_replay",) + PERCEPTION + STORE + ("policy_inputs", "trace_restart", "weather_restore", "weather_shape", "weather_window", "weather_tail", "weather_counters", "weather_atomic", "weather_write", "weather_domains", "weather_edges", "weather_decimal", "weather_subnormal", "weather_duplicate", "weather_order", "weather_gap", "weather_short", "weather_seam", "weather_audit", "weather_audit_disk", "weather_restart_snapshot", "weather_restart_dirty", "weather_restart_local", "weather_restart_temp", "weather_storage", "weather_meta_shape", "weather_meta_alias", "weather_orphan", "weather_orphan_view", "weather_receipt_view", "weather_meta_view", "weather_meta_generated", "weather_origin", "weather_receipt", "weather_shadow", "weather_disk", "weather_rollback", "detail_replay", "rank_order", "temporal", "causes", "pressure", "boundaries", "reasons", "malformed")
 
+CASES = ("fancy_replay_waking",) + CASES
 
 def run(case):
     if case not in CASES:
@@ -22,6 +23,9 @@ def run(case):
     files = FILES
     if case == "fancy_replay":
         return compile_case(case, ("engineering/fancy_replay.c", "phantasmagorium/ph_replay.h",
+                                   "phantasmagorium/ph_fancy_native.c", "phantasmagorium/ph_rng.h"))
+    if case == "fancy_replay_waking":
+        return compile_case(case, ("engineering/fancy_replay_waking.c", "phantasmagorium/ph_replay.h",
                                    "phantasmagorium/ph_fancy_native.c", "phantasmagorium/ph_rng.h"))
     if case in STORE:
         files = ("engineering/sensus_restart.c" if case in ("sensus_snapshot_restart", "sensus_host_binding", "sensus_dirty_frame", "sensus_skipped_observation", "sensus_after_delete", "sensus_nested_recovery", "sensus_busy_release", "sensus_stale_writer", "sensus_wal_crash", "sensus_wal_tail", "sensus_bound_publish", "sensus_revocation_race", "sensus_source_drift", "sensus_receipt_projection", "sensus_feature_receipts", "sensus_object_receipts", "sensus_frame_receipts", "sensus_receipt_rebuild", "sensus_recovery_batch", "sensus_recovery_cursor", "sensus_recovery_identity", "sensus_recovery_content", "sensus_position_restart", "sensus_checkpoint_restart") else "engineering/sensus_store.c", "engineering/detail_replay.c",
@@ -60,7 +64,7 @@ def check_host():
 
 
 def compile_case(case, files):
-    extra = [str(ROOT / files[2])] if case in ("rank_order", "fancy_replay") else []
+    extra = [str(ROOT / files[2])] if case in ("rank_order", "fancy_replay", "fancy_replay_waking") else []
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")
@@ -246,3 +250,4 @@ if __name__ == "__main__":
     if not case:
         raise SystemExit("Coverage complete. Implement a new control or advance another organ.")
     print(json.dumps(run(case), sort_keys=True, indent=2))
+

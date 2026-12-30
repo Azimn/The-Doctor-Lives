@@ -1,0 +1,29 @@
+{
+  "case": "fancy_replay_waking",
+  "base": "b1e16b337b56e5328f1bb63505979f7a6895827b",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_waking",
+  "scope": "01B partial, isolated native replay control. Four recorded waking reactivations are converted to aligned tags and applied to the optional selector. This does not integrate a full host sleep cycle or establish learned retention.",
+  "result": {
+    "seeds": 256,
+    "waking_records": 1024,
+    "budget": 4,
+    "baseline_retained": 231,
+    "tagged_retained": 622,
+    "fictional_attribution_baseline": 1021,
+    "fictional_attribution_tagged": 1021,
+    "rng_mismatches": 0
+  },
+  "controls": [
+    "zero tags reproduced the plain donor order",
+    "tagged and plain RNG states matched every seed",
+    "all four labels remained fictional recipe metadata, with no observation promotion"
+  ],
+  "compiler": "gcc strict C99 -std=c99 -O2 -Wall -Wextra -Werror -pedantic",
+  "ubsan": "direct GCC UBSan build and execution passed",
+  "clang": "pending, executable unavailable",
+  "limitations": [
+    "waking records are synthetic controlled inputs",
+    "full-night reactivation and retained-theme persistence are not wired to a production host",
+    "01C resource-cost and restart comparison remain open"
+  ]
+}
