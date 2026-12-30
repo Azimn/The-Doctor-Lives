@@ -234,7 +234,7 @@ def successor_counts(directory, actions=None):
                         or not isinstance(choices, list) or len(choices) != CYCLES
                         or not all(isinstance(choice, str) and choice.strip() for choice in choices)):
                     raise ValueError("invalid or duplicate life report for " + arm)
-                actions[arm] = choices
+                actions[arm] = (choices, done, failed)
             if "native_p6_detail_axis_changes" not in row:
                 continue
             count = row.get("native_p6_successors")
@@ -350,15 +350,25 @@ def compare_lesion(intact, lesion, sources):
                 unknown_events=unknown, unused_lesion_opportunities=sum(available.values()))
 
 
-def verify_actions(snapshot, arm, choices):
+def verify_actions(snapshot, arm, choices, done, failed):
     """Use the native Tower life policy order on the same hashed snapshot."""
     with closing(sqlite3.connect(snapshot.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        rows = db.execute("""SELECT selected_action FROM policy_decisions
+        rows = db.execute("""SELECT selected_action,id FROM policy_decisions
             WHERE trigger='native_situated_source_choice' ORDER BY tick,id""")
         # One extra row suffices to detect an overlong trajectory.
-        observed = [row[0] for row in rows.fetchmany(len(choices) + 1)]
+        decisions = rows.fetchmany(len(choices) + 1)
+        observed = [row[0] for row in decisions]
         if observed != choices:
             raise ValueError("action sequence mismatch for " + arm)
+        # Use the source relation from test_tower_life_outcomes. A join
+        # count alone can hide a missing decision behind a duplicate.
+        expected = {"telos:native:tower:" + str(pid) for _, pid in decisions if pid is not None}
+        outcomes = db.execute("""SELECT source,status FROM commitments
+            WHERE source GLOB 'telos:native:tower:*'""").fetchmany(len(choices) + 1)
+        if (len(expected) != len(choices) or len(outcomes) != len(expected)
+                or {source for source, _ in outcomes} != expected
+                or Counter(status for _, status in outcomes) != +Counter(kept=done, broken=failed)):
+            raise ValueError("commitment outcome mismatch for " + arm)
 
 
 def audit(directory):
@@ -401,7 +411,7 @@ def audit(directory):
             contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
             if actions:
-                verify_actions(snapshot, arm, actions[arm])
+                verify_actions(snapshot, arm, *actions[arm])
             roots = trace(snapshot, arm, successors, sources.get(arm), signatures.get(arm))
         report[arm] = dict(sha256=signature, roots=roots, summary=summarize(roots))
         if counts:
@@ -420,7 +430,7 @@ def audit(directory):
             report[arm]["verified_transitions"] = observed
     # Publish comparisons only. Memory-only logs cannot establish action parity.
     report["intact"]["action_sequences"] = (
-        {arm: actions[arm] == actions["intact"] for arm in ARMS if arm != "intact"}
+        {arm: actions[arm][0] == actions["intact"][0] for arm in ARMS if arm != "intact"}
         if actions else None)
     reference = signatures["intact"]
     controls = {}

@@ -1,0 +1,25 @@
+{
+  "base": "62bb62f2395fb1e1cb5b92f3fae076d67eb02089",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Four controlled SQLite arms with 39 kept, one broken and one separate open prospective commitment. Change totals, remove a record, duplicate a source or leave a record open.",
+  "before_failed_rejections": [
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='wrong_total') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='missing') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='duplicate') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='intact', outcome='unfinished') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='wrong_total') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='missing') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='duplicate') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='lesion', outcome='unfinished') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='wrong_total') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='missing') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='duplicate') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='sham', outcome='unfinished') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='wrong_total') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='missing') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='duplicate') ... FAIL",
+    "  test_arms (test_p6d_root_trace.TraceTest.test_arms) (arm='restored', outcome='unfinished') ... FAIL"
+  ],
+  "after": "test_arms (test_p6d_root_trace.TraceTest.test_arms) ... ok\ntest_row_identity (test_p6d_root_trace.TraceTest.test_row_identity) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.645s\n\nOK\n",
+  "after_rejected": 16
+}

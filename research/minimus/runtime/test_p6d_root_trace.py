@@ -191,6 +191,11 @@ class TraceTest(unittest.TestCase):
                 originals[store] = store.read_bytes()
                 db = sqlite3.connect(store)
                 try:
+                    db.execute("CREATE TABLE commitments(source TEXT, status TEXT)")
+                    db.executemany("INSERT INTO commitments VALUES(?,?)",
+                                   [("telos:native:tower:" + str(100+i),
+                                     "broken" if i == 39 else "kept") for i in range(40)])
+                    db.execute("INSERT INTO commitments VALUES('telos:native:tower-prospective:100','open')")
                     db.execute("ALTER TABLE policy_decisions ADD COLUMN trigger TEXT")
                     db.execute("ALTER TABLE policy_decisions ADD COLUMN selected_action TEXT")
                     db.executemany("""INSERT INTO policy_decisions VALUES
@@ -213,6 +218,23 @@ class TraceTest(unittest.TestCase):
                 saved_store = store.read_bytes()
                 saved_log = log.read_text()
                 try:
+                    for fault, sql in [
+                            ("wrong_total", "UPDATE commitments SET status='kept' WHERE status='broken'"),
+                            ("missing", "DELETE FROM commitments WHERE source='telos:native:tower:100'"),
+                            ("duplicate", "UPDATE commitments SET source='telos:native:tower:101' WHERE source='telos:native:tower:100'"),
+                            ("unfinished", "UPDATE commitments SET status='open' WHERE status='broken'")]:
+                        with self.subTest(arm=name, outcome=fault):
+                            db = sqlite3.connect(store)
+                            try:
+                                db.execute(sql)
+                                db.commit()
+                            finally:
+                                db.close()
+                            try:
+                                with self.assertRaisesRegex(ValueError, "commitment"):
+                                    audit(root)
+                            finally:
+                                store.write_bytes(saved_store)
                     row, memory = saved_log.splitlines()
                     changed = json.loads(row)
                     changed["choices"][18:20] = reversed(choices[18:20])
