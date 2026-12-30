@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -10,6 +11,30 @@ from migration import PretoriusRecurrentSubstrate, export_bundle, restore
 
 
 class ReceiptTest(unittest.TestCase):
+    def test_bundle_readback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'founder.npz'
+            PretoriusRecurrentSubstrate().save(source)
+            for name, method in [('initial.bin', 'write_bytes'), ('receipt.json', 'write_text')]:
+                with self.subTest(name=name):
+                    bundle = root / name
+                    original = getattr(Path, method)
+
+                    def truncate(path, data, *args, **kwargs):
+                        count = original(path, data, *args, **kwargs)
+                        if path == bundle / name:
+                            with path.open('r+b') as stream:
+                                stream.truncate(16)
+                        return count
+
+                    with patch.object(Path, method, truncate):
+                        with self.assertRaisesRegex(ValueError, 'bundle readback'):
+                            export_bundle(source, bundle)
+                    self.assertFalse(bundle.exists())
+                    export_bundle(source, bundle)
+                    restore(source, bundle, bundle / 'initial.bin', root / (name + '.npz'))
+
     def test_lineage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

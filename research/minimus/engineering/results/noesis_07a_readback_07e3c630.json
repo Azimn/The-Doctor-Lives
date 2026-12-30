@@ -1,0 +1,11 @@
+{
+  "base": "07e3c630cca27e882ce08d872789cbd057816aa4",
+  "command": "cd research/minimus/min001 && python3 -m unittest -v test_receipt && gcc -std=c99 -Wall -Wextra -Werror -pedantic -O0 minimus.c encoder.c -lm -o native && python3 test_branch_restore.py ./native && python3 verify_npz_continuation.py ./native --checkpoint warm.npz",
+  "scope": "Offline export, generated founder and generated warm.npz tick 37. Inject truncation to 16 bytes after successful write. Readback checks immediate contents only, no power loss or concurrent writer guarantee. Historical checkpoint and Clang pending.",
+  "before": [
+    "  test_bundle_readback (test_receipt.ReceiptTest.test_bundle_readback) (name='initial.bin') ... FAIL",
+    "  test_bundle_readback (test_receipt.ReceiptTest.test_bundle_readback) (name='receipt.json') ... FAIL"
+  ],
+  "exit": 0,
+  "after": "test_bundle_readback (test_receipt.ReceiptTest.test_bundle_readback) ... ok\ntest_lineage (test_receipt.ReceiptTest.test_lineage) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.377s\n\nOK\nimmediate pickup verified 1\n0 0 published 1\n0 1 rejected before publication\n1 0 rejected before publication\n1 1 published 1\n{\n  \"source_sha256\": \"13286e6102ab3f1d40eaa51d83ea5625513b7925887c547e58fa6b2049212389\",\n  \"initial_tick\": 37,\n  \"checkpoints\": [\n    54,\n    80,\n    101\n  ],\n  \"oracle_stages\": 128,\n  \"maxima\": {\n    \"v\": 4.76837158203125e-07,\n    \"rate\": 4.470348358154297e-08,\n    \"bias\": 0,\n    \"w\": 3.725290298461914e-09,\n    \"eligibility\": 3.725290298461914e-09,\n    \"motor_w\": 9.313225746154785e-09,\n    \"motor_b\": 4.656612873077393e-10,\n    \"probabilities\": 5.948212543349651e-08\n  },\n  \"uninterrupted_equal\": true,\n  \"final_sha256\": \"b579014ce1f32c41bd4e926cc1d573852714c472fc1a9dec558dfb80e26caad8\"\n}\n"
+}

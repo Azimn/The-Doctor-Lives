@@ -113,7 +113,11 @@ def export_bundle(source_path, bundle):
     bundle.mkdir() # exclusive: never reuse an existing bundle
     try:
         (bundle/'initial.bin').write_bytes(initial)
-        (bundle/'receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+        manifest = json.dumps(receipt, sort_keys=True, indent=2) + '\n'
+        (bundle/'receipt.json').write_text(manifest, encoding='utf-8', newline='\n')
+        check((bundle/'initial.bin').read_bytes() == initial and
+              (bundle/'receipt.json').read_bytes() == manifest.encode('utf-8'),
+              'bundle readback mismatch')
     except BaseException:
         shutil.rmtree(bundle)
         raise
