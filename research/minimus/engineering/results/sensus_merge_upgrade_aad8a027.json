@@ -1,0 +1,784 @@
+{
+  "base": "aad8a027265a904ab3d9565db4c9156b70914bfa",
+  "donor": "2a42b88183bdf160e1c0f52d80a98cbed50fc3e2",
+  "merge_base": "2400230d50b62db0adbb4b72f6a0f83982da9826",
+  "scope": "Selective integration: restored two donor regression cases into current runner and retained the current persisted checkpoint extension. Native direct recall validates observation position domain. Isolated SQLite controls; no authentic host, full organ qualification, or Clang execution.",
+  "baseline": {
+    "case": "sensus_position_restart",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "result": {
+      "position_faults_accepted": 3,
+      "recall_writes": 0,
+      "reopened_conflict": 2,
+      "rollback_restored": true
+    },
+    "scope": "isolated native controls only",
+    "sources": {
+      "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+      "engineering/sensus_restart.c": "229e51aed8fc6d0919559b104c49d1e2bcb8214ba691458e3cefc2fc5ffc03c9",
+      "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+      "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+      "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+      "runtime/sensus_persistent.h": "a3603b3969217ecf4b56bb82e57399d513e2e4ce0b78b83909b1973ee7af226a"
+    }
+  },
+  "baseline_regression_exit": 1,
+  "baseline_regression_error": [
+    "tick 10 got -4/2",
+    "line 29: got==result && actual==status"
+  ],
+  "commands": {
+    "gcc": "CC=gcc python3 research/minimus/engineering/run.py CASE (all STORE cases and fancy_replay)",
+    "ubsan": "CC=/path/to/gcc-ubsan python3 research/minimus/engineering/run.py CASE, wrapper exec gcc -fsanitize=undefined -fno-sanitize-recover=all \"$@\""
+  },
+  "runner_sha256": "be9a3e1f617abb7e99e5816fa2f6f2ef4c79268b38b6e446747053839afd88e9",
+  "gcc_cases": 31,
+  "gcc_failures": 0,
+  "gcc_results": [
+    {
+      "case": "sensus_after_delete",
+      "result": {
+        "deletion_rejected": 1,
+        "value_edit_rejected": 1,
+        "metadata_edit_rejected": 1,
+        "partial_rows": 0,
+        "same_tick_retries": 3,
+        "reopened_vetoes": 3
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_batch",
+      "result": {
+        "scenarios": 13,
+        "invalid_rejected": 8,
+        "clear": 2,
+        "veto": 1,
+        "ambiguous": 1,
+        "novel": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_bound_publish",
+      "result": {
+        "publication_refusals": 3,
+        "host_rollback": true,
+        "same_tick_retry": true,
+        "reopened_conflict": 2,
+        "revoked_recall_blocked": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_busy_release",
+      "result": {
+        "reader_blocked_inserts_rolled_back": 13,
+        "writer_blocked_inserts": 0,
+        "transactions_left_open": 0,
+        "same_tick_retry": true,
+        "reopened_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_checkpoint_restart",
+      "result": {
+        "preflight_refusals": 3,
+        "late_revocation_rollback": true,
+        "late_content_rollback": true,
+        "restore_writes": 17,
+        "replay_writes": 0
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_dirty_frame",
+      "result": {
+        "dirty_values_visible": 2,
+        "recalls_blocked": 4,
+        "rollback_absent": true,
+        "restored_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_feature_receipts",
+      "result": {
+        "invalid_sets_rejected": 7,
+        "short_buffer_rejected": true,
+        "reopened_conflict": 2,
+        "feature_change_blocked": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_frame_receipts",
+      "result": {
+        "header_faults_rejected": 5,
+        "short_buffer_blocked": true,
+        "single_match": 0,
+        "three_object_conflict": 2,
+        "rollback_restored": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_host_binding",
+      "result": {
+        "unbound_clear_b": 2,
+        "bound_rejected": 7,
+        "restored_veto": 7,
+        "missing_source_rejected": 1,
+        "unbound_position_rejected": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_interrupt",
+      "result": {
+        "late_error_rejected": 1,
+        "veto_preserved": 1,
+        "retry": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_limit",
+      "result": {
+        "at_limit": 256,
+        "overflow_rejected": 1,
+        "prior_veto_preserved": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_nested_recovery",
+      "result": {
+        "host_writes_preserved": 2,
+        "premature_visibility": 0,
+        "same_tick_retries": 2,
+        "rollback_empty": true,
+        "committed_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_object_receipts",
+      "result": {
+        "invalid_manifests": 8,
+        "short_buffer_rejected": true,
+        "reopened_conflict": 2,
+        "count_change_blocked": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_partial",
+      "result": {
+        "partial_rejected": 2,
+        "vetoes_lost": 0,
+        "reset_retries": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_position_restart",
+      "result": {
+        "position_refusals": 3,
+        "recall_writes": 0,
+        "rollback_restored": true,
+        "reopened_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_receipt_projection",
+      "result": {
+        "invalid_receipts_rejected": 7,
+        "short_buffer_rejected": true,
+        "reopened_conflict": 2,
+        "changed_source_blocked": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_receipt_rebuild",
+      "result": {
+        "rebuilt": 1,
+        "verified_without_writes": 1,
+        "refused_without_writes": 4,
+        "earlier_match": 0,
+        "reopened_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_recovery_batch",
+      "result": {
+        "rollback_cases": 2,
+        "ordering_refusals": 2,
+        "host_write_preserved": true,
+        "recovered": 2,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_recovery_content",
+      "result": {
+        "identity_accepted_change": true,
+        "preflight_refusals": 2,
+        "refusal_writes": 0,
+        "late_change_rollback": true,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_recovery_cursor",
+      "result": {
+        "preflight_refusals": 6,
+        "drift_rollback": true,
+        "recovered": 2,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_recovery_identity",
+      "result": {
+        "cursor_accepted_swap": true,
+        "checkpoint_rejected_swap": true,
+        "refusal_writes": 0,
+        "late_swap_rollback": true,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_revocation_race",
+      "result": {
+        "peer_revocation_blocked": true,
+        "inactive_retry_blocked": true,
+        "trigger_revocation_blocked": true,
+        "partial_rows": 0,
+        "reopened_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_schema",
+      "result": {
+        "changed_projection_rejected": 1,
+        "prior_veto_preserved": 1,
+        "rollback_retry": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_skipped_observation",
+      "result": {
+        "skips_rejected": 3,
+        "partial_rows": 0,
+        "same_tick_retries": 3,
+        "reopened_vetoes": 3
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_snapshot_restart",
+      "result": {
+        "pinned_reader": true,
+        "writer_visible_after_commit": true,
+        "corruptions_rejected": 6,
+        "rollback_recoveries": 6,
+        "process_restart": true,
+        "replayed_frames": 2,
+        "rolled_back_absent": true,
+        "unfinished_write_absent": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_source_drift",
+      "result": {
+        "active_drift_rejected": true,
+        "partial_rows": 0,
+        "host_write_preserved": true,
+        "retry_committed": true,
+        "changed_recall_blocked": true,
+        "restored_conflict": 2
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_stale_writer",
+      "result": {
+        "stale_write_changes": 0,
+        "snapshot_preserved": true,
+        "peer_overwrite_rejected": true,
+        "fresh_retry_committed": true,
+        "reopened_frames": 3
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_store",
+      "result": {
+        "clear": 2,
+        "vetoes": 2,
+        "rejected_queries": 2,
+        "prior_veto_preserved": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_types",
+      "result": {
+        "rejected": 6,
+        "prior_veto_preserved": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_store.c": "b2cdcaacc7ce4f3170efc63cc1b605e762ed3ebf2e8e33018f75806f6f0211f9",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_wal_crash",
+      "result": {
+        "committed_recovered": 1,
+        "pending_absent": true,
+        "retry_conflict": 2,
+        "main_only_frames": 0,
+        "wal_pages": 8,
+        "commit_markers": 1
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    },
+    {
+      "case": "sensus_wal_tail",
+      "result": {
+        "commit_markers": 2,
+        "cuts": {
+          "1": {
+            "committed_recovered": 1,
+            "pending_absent": true,
+            "retry_conflict": 2
+          },
+          "2048": {
+            "committed_recovered": 1,
+            "pending_absent": true,
+            "retry_conflict": 2
+          },
+          "4116": {
+            "committed_recovered": 1,
+            "pending_absent": true,
+            "retry_conflict": 2
+          }
+        },
+        "intact_frames": 2,
+        "overwrite_rejected": true
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sources": {
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      },
+      "scope": "isolated native controls only"
+    }
+  ],
+  "fancy_replay": {
+    "case": "fancy_replay",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "result": {
+      "baseline_hits": 231,
+      "baseline_theme_sum": 1378,
+      "budget": 4,
+      "rng_mismatches": 0,
+      "seeds": 256,
+      "tagged_hits": 579,
+      "tagged_theme_sum": 1719
+    },
+    "scope": "isolated native controls only",
+    "sources": {
+      "engineering/fancy_replay.c": "90280c90d40e0d16069ff04f15ffae602846a925d5082aff5045f9944a19d293",
+      "phantasmagorium/ph_fancy_native.c": "3eb2a9bca153902faa709bd559eaaa2e1bf367c713acb14d2613173fe1c1f310",
+      "phantasmagorium/ph_replay.h": "2ffa6879f065af0f38a8f93998cbc8090fe17433a27582ee1abb7f519f0f5759",
+      "phantasmagorium/ph_rng.h": "dd5e5e46a9db4f8ccbed9a671f60d571259954f15d879b8862bb981b64a5f4bd"
+    }
+  },
+  "ubsan": [
+    {
+      "case": "sensus_position_restart",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "result": {
+        "position_refusals": 3,
+        "recall_writes": 0,
+        "reopened_conflict": 2,
+        "rollback_restored": true
+      },
+      "scope": "isolated native controls only",
+      "sources": {
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      }
+    },
+    {
+      "case": "sensus_recovery_identity",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "result": {
+        "checkpoint_rejected_swap": true,
+        "cursor_accepted_swap": true,
+        "late_swap_rollback": true,
+        "refusal_writes": 0,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "scope": "isolated native controls only",
+      "sources": {
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      }
+    },
+    {
+      "case": "sensus_recovery_content",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "result": {
+        "identity_accepted_change": true,
+        "late_change_rollback": true,
+        "preflight_refusals": 2,
+        "refusal_writes": 0,
+        "reopened": 3,
+        "replay_writes": 0
+      },
+      "scope": "isolated native controls only",
+      "sources": {
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      }
+    },
+    {
+      "case": "sensus_checkpoint_restart",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "result": {
+        "late_content_rollback": true,
+        "late_revocation_rollback": true,
+        "preflight_refusals": 3,
+        "replay_writes": 0,
+        "restore_writes": 17
+      },
+      "scope": "isolated native controls only",
+      "sources": {
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      }
+    },
+    {
+      "case": "sensus_host_binding",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "result": {
+        "bound_rejected": 7,
+        "missing_source_rejected": 1,
+        "restored_veto": 7,
+        "unbound_clear_b": 2,
+        "unbound_position_rejected": 1
+      },
+      "scope": "isolated native controls only",
+      "sources": {
+        "engineering/detail_replay.c": "b98b1d595040a83d400bb76ec73ddcf5e15566e892401750ac6ecc201658966f",
+        "engineering/sensus_restart.c": "f23d233815997140fd96a3da71f8c00c4da6659aec06b81042a862effb114606",
+        "m3/weather_sensus.c": "e3c8b557cb7b73f4bf0db8b6d3e4a7d7980296b83d92ceeafd77c43ee08a682a",
+        "m3/weather_sensus.h": "1c7dba1110e48507d4fb22a645812b7c34dfb02779558a90af35829e7c46ad81",
+        "runtime/sensus_observations.h": "410a09179791fbf6d69bdadee2cd340d09f2c2e90734f6ab21aac64c61d2ea53",
+        "runtime/sensus_persistent.h": "411e6830aef7799680b39fddf963b8b63f78831d26012c2fe09bc697350bc22c"
+      }
+    }
+  ],
+  "clang": "pending, executable unavailable",
+  "remaining": "03B authentic host acquisition and actual recall. Continue ordered queue, 06A frozen stores then 07A historical NPZ (both unavailable), otherwise 08A."
+}

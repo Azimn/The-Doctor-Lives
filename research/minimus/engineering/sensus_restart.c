@@ -57,12 +57,13 @@ static int binding_test(sqlite3 *db,const char *path,MnSensusInput *in,M3Feature
     CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,fixture_source,NULL)==-3 && status==99);
     for(size_t i=0;i<sizeof changes/sizeof changes[0];i++){
         CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,changes[i]) && sqlite3_changes(db)==1);
+        status=99;
         int rc=mn_sensus_recall(db,10,cue,.75,.1,.75,&status);
-        const int winners[]={1,1,1,1,0,-4,-4};
-        const int conflicts[]={0,0,1,1,0,2,2};
+        const int winners[]={1,1,1,1,0,-4,-3};
+        const int conflicts[]={0,0,1,1,0,2,99};
         CHECK(rc==winners[i] && status==conflicts[i]);
         if(rc==1 && status==0)cleared++;
-        CHECK(rc!=-3);
+        CHECK((rc==-3)==(i==6));
         status=99;
         CHECK(mn_sensus_recall_bound(db,10,cue,.75,.1,.75,&status,fixture_source,in)==-3 && status==99);
         rejected++;
@@ -71,7 +72,7 @@ static int binding_test(sqlite3 *db,const char *path,MnSensusInput *in,M3Feature
     }
     CHECK(cleared==2 && rejected==7);
     CHECK(!sqlite3_close(db));
-    printf("{\"unbound_clear_b\":%u,\"bound_rejected\":%u,\"restored_veto\":%u,\"missing_source_rejected\":1}\n",
+    printf("{\"unbound_clear_b\":%u,\"bound_rejected\":%u,\"restored_veto\":%u,\"missing_source_rejected\":1,\"unbound_position_rejected\":1}\n",
            cleared,rejected,rejected);
     return 0;
 }
@@ -192,11 +193,35 @@ int main(int argc,char **argv){
     M3Observation items[]={{1,7,1,1},{1,8,1,.9}};
     MnSensusInput in[]={{{"a",{ids,3},1},items,1},{{"b",cue,1},items,2}};
     CHECK(mn_sensus_install(db));
+    if(!strcmp(argv[1],"sensus_position_restart")){
+        CHECK(mn_sensus_publish(db,10,in,2));
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        expect(db,10,cue,-4,2);
+        const char *faults[]={
+            "UPDATE mn_ss_obs SET pos=4 WHERE t=10 AND id='b' AND pos=1",
+            "UPDATE mn_ss_obs SET pos=-1 WHERE t=10 AND id='b' AND pos=0",
+            "UPDATE mn_ss_obs SET pos=0.5 WHERE t=10 AND id='b' AND pos=0"};
+        for(size_t k=0;k<sizeof faults/sizeof *faults;k++){
+            CHECK(mn_ss_sql(db,"BEGIN") && mn_ss_sql(db,faults[k]));
+            int before=sqlite3_total_changes(db);
+            expect(db,10,cue,-3,99);
+            CHECK(before==sqlite3_total_changes(db));
+            CHECK(mn_ss_sql(db,"ROLLBACK"));
+            expect(db,10,cue,-4,2);
+        }
+        CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+        expect(db,10,cue,-4,2);
+        CHECK(!sqlite3_close(db));
+        puts("{\"position_refusals\":3,\"recall_writes\":0,\"rollback_restored\":true,\"reopened_conflict\":2}");
+        return 0;
+    }
     int rebuild=!strcmp(argv[1],"sensus_receipt_rebuild");
     int batch=!strcmp(argv[1],"sensus_recovery_batch");
     int cursor=!strcmp(argv[1],"sensus_recovery_cursor");
+    int identity=!strcmp(argv[1],"sensus_recovery_identity");
+    int content=!strcmp(argv[1],"sensus_recovery_content");
     int cp=!strncmp(argv[1],"cp_",3);
-    if(cp || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
+    if(content || identity || cp || cursor || batch || rebuild || !strcmp(argv[1],"sensus_frame_receipts")){
         MnSensusInput rows[3];
         char names[6];
         uint32_t features[9];
@@ -231,17 +256,19 @@ int main(int argc,char **argv){
                     "UPDATE cp_headers SET t=10 WHERE requested=20",
                     "UPDATE cp_acquired SET v=12 WHERE t=20 AND id='a'",
                     "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=20 "
-                    "BEGIN DELETE FROM cp_headers WHERE requested=10; END"};
-                for(int k=0;k<4;k++){
+                    "BEGIN DELETE FROM cp_headers WHERE requested=10; END",
+                    "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=20 "
+                    "BEGIN UPDATE cp_acquired SET v=12 WHERE t=10; END"};
+                for(size_t k=0;k<sizeof faults/sizeof *faults;k++){
                     CHECK(mn_ss_sql(db,"BEGIN IMMEDIATE"));
                     CHECK(mn_ss_sql(db,faults[k]));
                     int before=sqlite3_total_changes(db);
                     CHECK(!mn_sensus_recover_persisted(db,sql,ticks,2,&src,readers,frames,2));
-                    CHECK(k==3 ? sqlite3_total_changes(db)>before : sqlite3_total_changes(db)==before);
+                    CHECK(k>=3 ? sqlite3_total_changes(db)>before : sqlite3_total_changes(db)==before);
                     expect(db,20,cue,-3,99);
                     CHECK(mn_ss_sql(db,"ROLLBACK"));
                 }
-                puts("{\"preflight_refusals\":3,\"late_revocation_rollback\":true}");
+                puts("{\"preflight_refusals\":3,\"late_revocation_rollback\":true,\"late_content_rollback\":true}");
             }else{
                 int verify=!strcmp(argv[1],"cp_verify");
                 CHECK(verify || !strcmp(argv[1],"cp_restore"));
@@ -276,7 +303,7 @@ int main(int argc,char **argv){
             CHECK(!sqlite3_close(db));
             return 0;
         }
-        if(cursor){
+        if(content || identity || cursor){
             sqlite3_int64 buf[3];
             const char *sql="SELECT t FROM main.authorized WHERE t<=?1 ORDER BY t";
             CHECK(mn_ss_sql(db,"CREATE TABLE authorized(t); INSERT INTO authorized VALUES(10),(20),(30),(40);"
@@ -285,6 +312,87 @@ int main(int argc,char **argv){
                 "INSERT INTO interned SELECT 30,id,pos,f FROM interned WHERE t=10;"
                 "INSERT INTO acquired SELECT 30,id,a,v,seen,c,pos FROM acquired WHERE t=10"));
             int before=sqlite3_total_changes(db);
+            if(content){
+                const sqlite3_int64 ticks[]={10,20,30};
+                MnSensusCheckpointFrame frames[3];
+                MnSensusInput saved[3][3];
+                char ids[3][6];
+                uint32_t keys[3][9];
+                M3Observation obs[3][4];
+                CHECK(mn_ss_sql(db,"BEGIN"));
+                for(int k=0;k<3;k++){
+                    MnSensusReceipts snapshot={
+                        src.header,src.objects,src.features,src.observations,
+                        saved[k],3,ids[k],6,keys[k],9,obs[k],4};
+                    frames[k].tick=ticks[k];
+                    CHECK(mn_sensus_frame_receipts(db,ticks[k],&snapshot,&frames[k].rows,&frames[k].count));
+                }
+                CHECK(mn_ss_sql(db,"COMMIT; UPDATE acquired SET v=11 WHERE t=30; SAVEPOINT baseline"));
+                CHECK(mn_sensus_recover_identity(db,sql,ticks,3,&src));
+                CHECK(mn_ss_sql(db,"ROLLBACK TO baseline; RELEASE baseline"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                CHECK(mn_ss_sql(db,"UPDATE acquired SET v=7,c=0.8 WHERE t=30"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                CHECK(mn_ss_sql(db,"UPDATE acquired SET c=1 WHERE t=30;"
+                    "CREATE TEMP TRIGGER drift AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=20 "
+                    "BEGIN UPDATE acquired SET v=11 WHERE t=30; END"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(sqlite3_total_changes(db)>before);
+                expect(db,20,cue,-3,99);
+                expect(db,30,cue,-3,99);
+                CHECK(mn_ss_sql(db,"DROP TRIGGER temp.drift"));
+                CHECK(mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+                before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_content(db,sql,ticks,3,&src,frames));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,10,cue,0,0);
+                expect(db,20,cue,-4,2);
+                expect(db,30,cue,0,0);
+                CHECK(!sqlite3_close(db));
+                puts("{\"identity_accepted_change\":true,\"preflight_refusals\":2,\"refusal_writes\":0,\"late_change_rollback\":true,\"reopened\":3,\"replay_writes\":0}");
+                return 0;
+            }
+            if(identity){
+                const sqlite3_int64 checkpoint[]={10,20,30};
+                /* Give the substitute a complete valid receipt. */
+                CHECK(mn_ss_sql(db,"INSERT INTO headers VALUES(21,21,1,1);"
+                    "INSERT INTO manifest SELECT 21,id,nf,no,eligible FROM manifest WHERE t=10;"
+                    "INSERT INTO interned SELECT 21,id,pos,f FROM interned WHERE t=10;"
+                    "INSERT INTO acquired SELECT 21,id,a,v,seen,c,pos FROM acquired WHERE t=10;"
+                    "UPDATE authorized SET t=21 WHERE t=20; SAVEPOINT baseline"));
+                CHECK(mn_sensus_recover_cursor(db,sql,10,30,3,buf,3,&src));
+                expect(db,21,cue,0,0);
+                CHECK(mn_ss_sql(db,"ROLLBACK TO baseline; RELEASE baseline"));
+                before=sqlite3_total_changes(db);
+                CHECK(!mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,21,cue,-3,99);
+                CHECK(mn_ss_sql(db,"UPDATE authorized SET t=20 WHERE t=21;"
+                    "CREATE TEMP TRIGGER swap AFTER INSERT ON main.mn_ss_frames WHEN NEW.t=30 "
+                    "BEGIN UPDATE authorized SET t=21 WHERE t=20; END"));
+                CHECK(!mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                expect(db,20,cue,-3,99);
+                expect(db,30,cue,-3,99);
+                CHECK(mn_ss_sql(db,"DROP TRIGGER temp.swap"));
+                CHECK(mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(!sqlite3_close(db) && !sqlite3_open(argv[2],&db));
+                before=sqlite3_total_changes(db);
+                CHECK(mn_sensus_recover_identity(db,sql,checkpoint,3,&src));
+                CHECK(before==sqlite3_total_changes(db));
+                expect(db,10,cue,0,0);
+                expect(db,20,cue,-4,2);
+                expect(db,21,cue,-3,99);
+                expect(db,30,cue,0,0);
+                CHECK(!sqlite3_close(db));
+                puts("{\"cursor_accepted_swap\":true,\"checkpoint_rejected_swap\":true,\"refusal_writes\":0,\"late_swap_rollback\":true,\"reopened\":3,\"replay_writes\":0}");
+                return 0;
+            }
             CHECK(!mn_sensus_recover_cursor(db,sql,10,30,3,buf,2,&src));
             CHECK(!mn_sensus_recover_cursor(db,sql,10,35,3,buf,3,&src));
             CHECK(!mn_sensus_recover_cursor(db,sql,10,30,2,buf,3,&src));

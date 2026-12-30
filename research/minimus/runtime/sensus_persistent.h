@@ -253,6 +253,10 @@ static inline int mn_sensus_recall(sqlite3 *db,sqlite3_int64 tick,M3FeatureSet c
     if(!features || sqlite3_prepare_v2(db,
        "SELECT o.id,o.nf,o.no,h.n FROM main.mn_ss_objects o JOIN main.mn_ss_frames h ON h.t=o.t "
        "WHERE o.t=?1 AND o.no=(SELECT count(*) FROM main.mn_ss_obs b WHERE b.t=o.t AND b.id=o.id) "
+       /* A count alone cannot establish contiguous observation positions.
+        * The primary key ensures uniqueness; constrain the integer domain. */
+       "AND NOT EXISTS (SELECT 1 FROM main.mn_ss_obs b WHERE b.t=o.t AND b.id=o.id "
+       "AND (typeof(b.pos)<>'integer' OR b.pos<0 OR b.pos>=o.no)) "
        "ORDER BY o.id COLLATE BINARY",-1,&q,NULL) || sqlite3_bind_int64(q,1,tick))goto done;
     size_t expected=0;
     while((rc=sqlite3_step(q))==SQLITE_ROW){
