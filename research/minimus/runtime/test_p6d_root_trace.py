@@ -146,10 +146,10 @@ class TraceTest(unittest.TestCase):
             db.close()
             original_trace = p6d_root_trace.trace
 
-            def swap(path, arm, expected):
+            def swap(path, arm, expected, sources):
                 if arm == "intact":
                     alternate.replace(probe)
-                return original_trace(path, arm, expected)
+                return original_trace(path, arm, expected, sources)
 
             try:
                 with patch.object(p6d_root_trace, "trace", swap):
@@ -240,10 +240,16 @@ class TraceTest(unittest.TestCase):
                 lesion_store = root / "lesion" / "native.sqlite3"
                 saved_lesion = lesion_store.read_bytes()
                 try:
-                    for tick, expected in [(4, 1), (5, 0)]:
+                    for tick, slot, source, expected in [
+                            (4, 1, ":action:x", 1), (5, 1, ":action:x", 0),
+                            (4, 0, ":action:x", 0), (4, 1, ":action:other", 0)]:
+                        lesion_store.write_bytes(saved_lesion)
                         db = sqlite3.connect(lesion_store)
                         try:
-                            db.execute("UPDATE policy_decisions SET tick=? WHERE id=4", (tick,))
+                            db.execute("""UPDATE policy_decisions SET tick=?, state_pressure_json=
+                                json_set(state_pressure_json, '$.mnemosyne_p4.episode_time.slot', ?)
+                                WHERE id=4""", (tick, slot))
+                            db.execute("UPDATE memories SET source=? WHERE id='a'", (source,))
                             db.commit()
                         finally:
                             db.close()
@@ -251,10 +257,12 @@ class TraceTest(unittest.TestCase):
                         self.assertEqual({k: v["verified_transitions"]
                                           for k, v in measured.items()}, totals)
                         comparison = measured["intact"]["lesion_comparison"]
-                        print("lesion", tick, json.dumps(comparison))
-                        self.assertEqual(comparison["matched"], expected)
-                        self.assertEqual(comparison["unmatched"], [] if expected else [[1, 4]])
+                        print("binding", tick, slot, source, json.dumps(comparison))
+                        self.assertEqual(comparison["matched"], int(tick == 4))
+                        self.assertEqual(comparison["unmatched"], [] if tick == 4 else [[1, 4]])
                         self.assertEqual(comparison["later_retained"], 1)
+                        self.assertEqual(comparison["same_source_and_slot"], expected)
+                        self.assertNotIn(":action:", json.dumps(measured))
                 finally:
                     lesion_store.write_bytes(saved_lesion)
             for name in ARMS:

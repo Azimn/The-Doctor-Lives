@@ -22,7 +22,7 @@ def unique_fields(pairs):
     return fields
 
 
-def trace(path, arm=None, expected_successors=None):
+def trace(path, arm=None, expected_successors=None, sources=None):
     # Same acquisition and policy filters as the frozen audit_arm.
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
@@ -38,6 +38,8 @@ def trace(path, arm=None, expected_successors=None):
             if type(created) is not int or created < 0:
                 raise ValueError("invalid acquisition tick")
             roots[key] = (created, source)
+    if sources is not None:
+        sources.update((key, value[1]) for key, value in roots.items())
     result = {}
     pending = {}
     histories = {}
@@ -271,23 +273,29 @@ def summarize(roots):
     return totals
 
 
-def compare_lesion(intact, lesion):
+def compare_lesion(intact, lesion, sources):
     """Diagnostic only. Match observed events on the frozen audit's tick pair.
 
     Count each lesion opportunity at most once. A pair alone cannot verify
     source identity, signature equality, or qualification.
     """
+    # Independent diagnostic. Source labels may be arm-specific and do
+    # not establish identity. Never emit the protected strings.
+    bound = Counter()
+    aligned = 0
     available = Counter()
     unknown = 0
-    for item in lesion.values():
+    for key, item in lesion.items():
         for event in item["details"]:
             if event["transition_state"] == "lesion_blocked":
-                available[item["root_tick"], event["tick"]] += 1
+                pair = item["root_tick"], event["tick"]
+                available[pair] += 1
+                bound[pair, event["slot"], sources["lesion"][key]] += 1
             elif event["transition_state"] is None:
                 unknown += 1
     matched = retained = 0
     missing = []
-    for item in intact.values():
+    for key, item in intact.items():
         last = max((e["tick"] for e in item["details"]
                     if e["transition_state"] == "retained"), default=-1)
         for event in item["details"]:
@@ -296,19 +304,24 @@ def compare_lesion(intact, lesion):
             if event["transition_state"] != "transition":
                 continue
             pair = item["root_tick"], event["tick"]
+            binding = pair, event["slot"], sources["intact"][key]
+            if bound[binding]:
+                bound[binding] -= 1
+                aligned += 1
             if available[pair]:
                 available[pair] -= 1
                 matched += 1
             else:
                 missing.append(list(pair))
             retained += last > event["tick"]
-    return dict(matched=matched, unmatched=sorted(missing), later_retained=retained,
+    return dict(same_source_and_slot=aligned, matched=matched, unmatched=sorted(missing), later_retained=retained,
                 unknown_events=unknown, unused_lesion_opportunities=sum(available.values()))
 
 
 def audit(directory):
     counts = successor_counts(directory)
     seen = set()
+    sources = {"intact": {}, "lesion": {}}
     contents = set()
     report = {}
     for arm in ARMS:
@@ -342,7 +355,7 @@ def audit(directory):
                 raise ValueError("duplicate store contents " + arm)
             contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
-            roots = trace(snapshot, arm, successors)
+            roots = trace(snapshot, arm, successors, sources.get(arm))
         report[arm] = dict(sha256=signature, roots=roots, summary=summarize(roots))
         if counts:
             report[arm]["verified_successors"] = successors
@@ -359,7 +372,7 @@ def audit(directory):
                 raise ValueError(f"transition count mismatch in {arm}: {observed} vs {transitions}")
             report[arm]["verified_transitions"] = observed
     report["intact"]["lesion_comparison"] = compare_lesion(
-        report["intact"]["roots"], report["lesion"]["roots"])
+        report["intact"]["roots"], report["lesion"]["roots"], sources)
     return report
 
 
