@@ -142,6 +142,10 @@ def restore(source_path,bundle,native_path,output):
         check(initial==expected, 'initial snapshot mismatch')
         a,b=snapshot(initial),snapshot(final)
         check(b['tick']>=a['tick'], 'native tick rollback')
+        # Every native operation advances the clock. A zero-step replay
+        # must preserve the complete original native snapshot.
+        if b['tick'] == a['tick']:
+            check(final == initial, 'native state changed without tick advance')
         for name in STATIC:
             check(np.array_equal(a[name],b[name]), 'immutable structure mismatch: '+name)
         # Assign only the dynamic arrays. Reconstructed Win, population map, config,

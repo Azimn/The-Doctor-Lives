@@ -1,0 +1,32 @@
+{
+  "base": "f870e0d33e84967c321ba1f375248b60f362ff2e",
+  "directory": "research/minimus/min001",
+  "build": "gcc -std=c99 -Wall -Wextra -Werror -pedantic -O2 -fno-fast-math minimus.c encoder.c -lm -o native",
+  "repeat_flags": "-fsanitize=undefined -fno-sanitize-recover=all",
+  "command": "python3 test_same_tick.py ./native",
+  "before": "valid 0 0\nvalid 1 1\nsame tick change accepted, published=True\n",
+  "after": "valid 0 0\nvalid 1 1\nsame tick change rejected before publication\nvalid 0 0\nvalid 1 1\nsame tick change rejected before publication\n",
+  "generated_fixture": "python3 verify_npz_continuation.py ./native --checkpoint warm.npz",
+  "ubsan": {
+    "source_sha256": "13286e6102ab3f1d40eaa51d83ea5625513b7925887c547e58fa6b2049212389",
+    "initial_tick": 37,
+    "checkpoints": [
+      54,
+      80,
+      101
+    ],
+    "oracle_stages": 128,
+    "maxima": {
+      "v": 4.76837158203125e-7,
+      "rate": 4.470348358154297e-8,
+      "bias": 0,
+      "w": 3.725290298461914e-9,
+      "eligibility": 3.725290298461914e-9,
+      "motor_w": 9.313225746154785e-9,
+      "motor_b": 4.656612873077393e-10,
+      "probabilities": 5.948212543349651e-8
+    },
+    "uninterrupted_equal": true,
+    "final_sha256": "b579014ce1f32c41bd4e926cc1d573852714c472fc1a9dec558dfb80e26caad8"
+  }
+}
