@@ -1,0 +1,30 @@
+{
+  "base": "47e058c1eac1c41c69029f3a36e591711ba79804",
+  "command": "cd research/minimus/runtime && python3 -m unittest -v test_p6d_root_trace",
+  "scope": "Controlled SQLite fixtures only. Sham recall context at tick 4. No action sequence verification.",
+  "transition_counts_all_cases": {
+    "intact": 1,
+    "lesion": 0,
+    "sham": 1,
+    "restored": 1
+  },
+  "cases": [
+    "unchanged",
+    "altered",
+    "null"
+  ],
+  "comparisons": [
+    {
+      "sham": true,
+      "restored": true
+    },
+    {
+      "sham": false,
+      "restored": true
+    },
+    {
+      "sham": null,
+      "restored": true
+    }
+  ]
+}

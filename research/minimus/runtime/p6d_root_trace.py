@@ -22,7 +22,7 @@ def unique_fields(pairs):
     return fields
 
 
-def trace(path, arm=None, expected_successors=None, sources=None):
+def trace(path, arm=None, expected_successors=None, sources=None, signature=None):
     # Same acquisition and policy filters as the frozen audit_arm.
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         records = db.execute("""SELECT p.id,p.tick,p.selected_record_ids_json,p.state_pressure_json,w.generated_by
@@ -153,6 +153,15 @@ def trace(path, arm=None, expected_successors=None, sources=None):
                     event["transition_state"] = ("transition" if broad else
                                                  "lesion_blocked" if ready else "exact")
             histories[mid] = (confidence, bool(broad))
+        if signature is not None:
+            # Mirror the ordered timed recall fields in frozen audit_arm.
+            # A missing field cannot establish control equivalence.
+            version = pressure["mnemosyne_p6"].get("version")
+            if state is None or state.get("context") is None or version is None:
+                signature.append(None)
+            else:
+                signature.append([item["root_tick"], tick, version, cause,
+                                  state["context"], state["details"][slot][2:], broad])
         item["details"].append(event)
         waiting = pending.setdefault((mid, slot), deque())
         if cause:
@@ -329,6 +338,7 @@ def compare_lesion(intact, lesion, sources):
 def audit(directory):
     counts = successor_counts(directory)
     seen = set()
+    signatures = {name: [] for name in ("intact", "sham", "restored")}
     sources = {"intact": {}, "lesion": {}}
     contents = set()
     report = {}
@@ -363,7 +373,7 @@ def audit(directory):
                 raise ValueError("duplicate store contents " + arm)
             contents.add(logical)
             successors, transitions = counts.get(arm, (None, None))
-            roots = trace(snapshot, arm, successors, sources.get(arm))
+            roots = trace(snapshot, arm, successors, sources.get(arm), signatures.get(arm))
         report[arm] = dict(sha256=signature, roots=roots, summary=summarize(roots))
         if counts:
             report[arm]["verified_successors"] = successors
@@ -379,6 +389,14 @@ def audit(directory):
             if observed != transitions:
                 raise ValueError(f"transition count mismatch in {arm}: {observed} vs {transitions}")
             report[arm]["verified_transitions"] = observed
+    # Only publish comparison results. This does not check action sequences.
+    reference = signatures["intact"]
+    controls = {}
+    for name in ("sham", "restored"):
+        candidate = signatures[name]
+        complete = reference and candidate and None not in reference and None not in candidate
+        controls[name] = (reference == candidate) if complete else None
+    report["intact"]["control_signatures"] = controls
     report["intact"]["lesion_comparison"] = compare_lesion(
         report["intact"]["roots"], report["lesion"]["roots"], sources)
     return report

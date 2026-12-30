@@ -146,10 +146,10 @@ class TraceTest(unittest.TestCase):
             db.close()
             original_trace = p6d_root_trace.trace
 
-            def swap(path, arm, expected, sources):
+            def swap(path, arm, expected, sources, signature):
                 if arm == "intact":
                     alternate.replace(probe)
-                return original_trace(path, arm, expected, sources)
+                return original_trace(path, arm, expected, sources, signature)
 
             try:
                 with patch.object(p6d_root_trace, "trace", swap):
@@ -220,11 +220,11 @@ class TraceTest(unittest.TestCase):
                 db = sqlite3.connect(store)
                 for tick in (2, 3, 4, 5, 6):
                     retained = tick == 5 and name != "lesion"
-                    state = dict(details=[[0, 0, 0, .35]] * 2,
+                    state = dict(details=[[0, 0, 0, .35]] * 2, context="private-original",
                                  episode_generalized=int(tick in (4, 5) and name != "lesion"))
                     db.execute("""UPDATE policy_decisions SET state_pressure_json=
                         json_set(state_pressure_json, '$.mnemosyne_p6.detail_state',json(?),
-                        '$.mnemosyne_p4.episode_time.form',?,
+                        '$.mnemosyne_p6.version',1, '$.mnemosyne_p4.episode_time.form',?,
                         '$.mnemosyne_p4.episode_time.representation',?) WHERE tick=?""",
                         (json.dumps(state), "generalized" if retained else "exact",
                          "past" if retained else "past@2", tick))
@@ -237,6 +237,29 @@ class TraceTest(unittest.TestCase):
                 totals = {k: v.get("verified_transitions") for k, v in audit(root).items()}
                 self.assertEqual(totals, dict(intact=1, lesion=0, sham=1, restored=1))
                 print("verified transitions", totals)
+                sham = root / "sham" / "native.sqlite3"
+                original_sham = sham.read_bytes()
+                try:
+                    for context, expected in [("private-original", True),
+                                              ("private-altered", False), (None, None)]:
+                        db = sqlite3.connect(sham)
+                        try:
+                            db.execute("""UPDATE policy_decisions SET state_pressure_json=
+                                json_set(state_pressure_json, '$.mnemosyne_p6.detail_state.context', ?)
+                                WHERE tick=4""", (context,))
+                            db.commit()
+                        finally:
+                            db.close()
+                        checked = audit(root)
+                        self.assertEqual({k: v["verified_transitions"]
+                                          for k, v in checked.items()}, totals)
+                        self.assertNotIn("private-", json.dumps(checked))
+                        status = checked["intact"]["control_signatures"]
+                        print("control", json.dumps(status))
+                        self.assertIs(status["sham"], expected)
+                        self.assertIs(status["restored"], True)
+                finally:
+                    sham.write_bytes(original_sham)
                 lesion_store = root / "lesion" / "native.sqlite3"
                 saved_lesion = lesion_store.read_bytes()
                 try:
