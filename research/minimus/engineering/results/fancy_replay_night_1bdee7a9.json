@@ -1,0 +1,32 @@
+{
+  "case": "fancy_replay_night",
+  "task": "01C",
+  "base": "1bdee7a9c490d6678ff142e08a05f13b797a2cce",
+  "command": "gcc -std=c99 -O2 -Wall -Wextra -Werror -pedantic -fstack-usage research/minimus/engineering/fancy_replay_night.c research/minimus/phantasmagorium/ph_fancy_native.c -lm",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "nights": 32,
+    "waking_records": 128,
+    "baseline_retained": 22,
+    "priority_retained": 74,
+    "tagged_retained": 76,
+    "rng_mismatches": 0,
+    "restart_mismatches": 0,
+    "checkpoint_bytes": 2500,
+    "checkpoint_corruption_detected": true,
+    "max_static_stack_bytes": 26880
+  },
+  "controls": [
+    "uniform, priority-only and diverse modes",
+    "serialized checkpoint and corruption detection",
+    "restored pools equal uninterrupted pools",
+    "strict diagnostics and UBSan previously clean"
+  ],
+  "scope": "isolated native control resource measurement",
+  "limitations": [
+    "stack usage is compiler-reported control footprint, not full workload RAM",
+    "simulated checkpoint, not host database restart",
+    "Clang unavailable",
+    "full host resource accounting remains open"
+  ]
+}
