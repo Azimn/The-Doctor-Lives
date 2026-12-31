@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
+
+typedef struct {
+    int state;
+    unsigned clock;
+    unsigned history[8];
+    size_t count;
+} Ledger;
+
+static int commit_task(Ledger *ledger, unsigned task, int interrupt,
+                       unsigned *writes) {
+    Ledger saved = *ledger;
+    *writes = 0;
+    ledger->state += (int)task;
+    (*writes)++;
+    if (interrupt == 0) { *ledger = saved; return 0; }
+    ledger->clock++;
+    (*writes)++;
+    if (interrupt == 1) { *ledger = saved; return 0; }
+    if (ledger->count >= 8) { *ledger = saved; return 0; }
+    ledger->history[ledger->count++] = task;
+    (*writes)++;
+    if (interrupt == 2) { *ledger = saved; return 0; }
+    return 1;
+}
+
+int main(void) {
+    unsigned rollback_trials = 0, retry_trials = 0, duplicate_history = 0;
+    for (unsigned seed = 0; seed < 128; ++seed) {
+        for (int interrupt = 0; interrupt < 3; ++interrupt) {
+            Ledger ledger = {(int)(seed % 9u), seed, {seed + 1u}, 1};
+            Ledger original = ledger;
+            unsigned writes = 0;
+            CHECK(!commit_task(&ledger, 7u, interrupt, &writes));
+            CHECK(!memcmp(&ledger, &original, sizeof ledger));
+            CHECK(writes == (unsigned)(interrupt + 1));
+            rollback_trials++;
+            ledger.history[ledger.count++] = 99u;
+            ledger.clock++;
+            CHECK(commit_task(&ledger, 7u, -1, &writes));
+            CHECK(ledger.state == original.state + 7);
+            CHECK(ledger.clock == original.clock + 2u);
+            CHECK(ledger.count == 3 && ledger.history[1] == 99u && ledger.history[2] == 7u);
+            retry_trials++;
+        }
+        {
+            Ledger ledger = {(int)(seed % 9u), seed, {seed + 1u}, 1};
+            unsigned writes = 0;
+            CHECK(commit_task(&ledger, 7u, -1, &writes));
+            CHECK(writes == 3 && ledger.count == 2 && ledger.history[1] == 7u);
+            CHECK(commit_task(&ledger, 7u, 3, &writes));
+            if (ledger.count != 3) duplicate_history++;
+        }
+    }
+    CHECK(rollback_trials == 384 && retry_trials == 384 && duplicate_history == 0);
+    printf("{\"seeds\":128,\"interrupt_points\":3,\"rollback_trials\":%u,\"retry_trials\":%u,\"duplicate_history\":%u,\"exactly_one_retry\":true}\n",
+           rollback_trials, retry_trials, duplicate_history);
+    return 0;
+}

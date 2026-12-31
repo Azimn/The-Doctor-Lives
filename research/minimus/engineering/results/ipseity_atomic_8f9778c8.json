@@ -1,0 +1,30 @@
+{
+  "case": "ipseity_atomic",
+  "task": "02B",
+  "base": "8f9778c891025d1947e6687f77a92694cee95fcf",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py ipseity_atomic",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "seeds": 128,
+    "interrupt_points": 3,
+    "rollback_trials": 384,
+    "retry_trials": 384,
+    "duplicate_history": 0,
+    "exactly_one_retry": true
+  },
+  "controls": [
+    "interrupt after state write",
+    "interrupt after clock write",
+    "interrupt after history write",
+    "state, clock and history restored byte-identically",
+    "unrelated activity survives rollback",
+    "no duplicate history"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "synthetic ledger, not authenticated Tower host",
+    "no process restart or persistent store",
+    "Clang unavailable",
+    "full integrated 02B gate remains open"
+  ]
+}
