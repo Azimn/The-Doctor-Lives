@@ -1,0 +1,31 @@
+{
+  "case": "fancy_replay_night",
+  "task": "01C",
+  "base": "23866b434b3c6ed73723378055833f48ddeb6692",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_night",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "nights": 32,
+    "waking_records": 128,
+    "budget": 4,
+    "baseline_retained": 22,
+    "tagged_retained": 76,
+    "rng_mismatches": 0,
+    "restart_mismatches": 0,
+    "checkpoint_bytes": 2500
+  },
+  "controls": [
+    "serialized byte checkpoint",
+    "restored epochs 16 through 31 equal uninterrupted pools",
+    "equal raw recipe counts",
+    "tagged retention >= baseline",
+    "GCC UBSan clean"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "simulated checkpoint, not host database restart",
+    "synthetic waking epochs",
+    "resource figure is native checkpoint footprint only",
+    "Clang unavailable"
+  ]
+}
