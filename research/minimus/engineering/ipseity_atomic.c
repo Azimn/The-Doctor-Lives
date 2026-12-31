@@ -28,7 +28,8 @@ static int commit_task(Ledger *ledger, unsigned task, int interrupt,
 }
 
 int main(void) {
-    unsigned rollback_trials = 0, retry_trials = 0, restart_trials = 0, duplicate_history = 0;
+    unsigned rollback_trials = 0, retry_trials = 0, restart_trials = 0;
+    unsigned capacity_failures = 0, duplicate_history = 0;
     for (unsigned seed = 0; seed < 128; ++seed) {
         for (int interrupt = 0; interrupt < 3; ++interrupt) {
             Ledger ledger = {(int)(seed % 9u), seed, {seed + 1u}, 1};
@@ -63,9 +64,18 @@ int main(void) {
             CHECK(commit_task(&ledger, 7u, 3, &writes));
             if (ledger.count != 3) duplicate_history++;
         }
+        {
+            Ledger ledger = {(int)(seed % 9u), seed, {1,2,3,4,5,6,7,8}, 8};
+            Ledger original = ledger;
+            unsigned writes = 0;
+            CHECK(!commit_task(&ledger, 7u, -1, &writes));
+            CHECK(!memcmp(&ledger, &original, sizeof ledger));
+            CHECK(writes == 2);
+            capacity_failures++;
+        }
     }
-    CHECK(rollback_trials == 384 && retry_trials == 384 && restart_trials == 384 && duplicate_history == 0);
-    printf("{\"seeds\":128,\"interrupt_points\":3,\"rollback_trials\":%u,\"retry_trials\":%u,\"restart_trials\":%u,\"duplicate_history\":%u,\"exactly_one_retry\":true}\n",
-           rollback_trials, retry_trials, restart_trials, duplicate_history);
+    CHECK(rollback_trials == 384 && retry_trials == 384 && restart_trials == 384 && capacity_failures == 128 && duplicate_history == 0);
+    printf("{\"seeds\":128,\"interrupt_points\":3,\"rollback_trials\":%u,\"retry_trials\":%u,\"restart_trials\":%u,\"capacity_failures\":%u,\"duplicate_history\":%u,\"exactly_one_retry\":true}\n",
+           rollback_trials, retry_trials, restart_trials, capacity_failures, duplicate_history);
     return 0;
 }
