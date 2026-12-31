@@ -1,0 +1,24 @@
+location None {('dev', 'hit'): 2, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+location location {('dev', 'hit'): 2, ('fresh', 'hit'): 3, ('fresh', 'abstain'): 1}
+time None {('dev', 'hit'): 2, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+time time {('dev', 'hit'): 2, ('fresh', 'hit'): 3, ('fresh', 'abstain'): 1}
+person None {('dev', 'hit'): 1, ('dev', 'abstain'): 1, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+person person {('dev', 'hit'): 2, ('fresh', 'hit'): 3, ('fresh', 'abstain'): 1}
+polarity None {('dev', 'hit'): 2, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+polarity polarity {('dev', 'hit'): 2, ('fresh', 'hit'): 3, ('fresh', 'abstain'): 1}
+reason None {('dev', 'hit'): 2, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+reason reason {('dev', 'hit'): 2, ('fresh', 'value'): 1, ('fresh', 'hit'): 2, ('fresh', 'abstain'): 1}
+selection None {('dev', 'hit'): 1, ('dev', 'abstain'): 1, ('fresh', 'abstain'): 3, ('fresh', 'hit'): 1}
+selection selection {('dev', 'hit'): 2, ('fresh', 'hit'): 3, ('fresh', 'abstain'): 1}
+mismatch location None ('polarity', 'no')
+mismatch location location None
+mismatch time None ('location', 'train')
+mismatch time time None
+mismatch person None ('reason', 'it broke')
+mismatch person person None
+mismatch polarity None ('selection', '2')
+mismatch polarity polarity None
+mismatch reason None ('time', 'noon')
+mismatch reason reason None
+mismatch selection None ('person', 'ada')
+mismatch selection selection None
