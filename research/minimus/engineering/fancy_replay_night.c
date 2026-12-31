@@ -2,9 +2,17 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
+
+static uint32_t checkpoint_checksum(const unsigned char *bytes, size_t count) {
+    uint32_t value = 2166136261u;
+    for (size_t i = 0; i < count; ++i) value = (value ^ bytes[i]) * 16777619u;
+    return value;
+}
+
 int main(void) {
     const char *labels[] = {"lake","bird","oak","rain","glass","cloud","star","hill"};
     PhRng plain, tagged, checkpoint; unsigned char checkpoint_bytes[sizeof checkpoint];
+    uint32_t checkpoint_hash = 0;
     uint8_t tags[8] = {0}; unsigned records = 0;
     uint32_t expected[16][4], expected_raw[16];
     int retained = 0, baseline = 0; CHECK(!ph_rng_seed(&plain, 1729u)); tagged = plain;
@@ -22,6 +30,10 @@ int main(void) {
         if (night == 15) {
             checkpoint = tagged;
             memcpy(checkpoint_bytes, &checkpoint, sizeof checkpoint_bytes);
+            checkpoint_hash = checkpoint_checksum(checkpoint_bytes, sizeof checkpoint_bytes);
+            checkpoint_bytes[sizeof checkpoint_bytes / 2] ^= 1u;
+            CHECK(checkpoint_checksum(checkpoint_bytes, sizeof checkpoint_bytes) != checkpoint_hash);
+            checkpoint_bytes[sizeof checkpoint_bytes / 2] ^= 1u;
             memset(&checkpoint, 0, sizeof checkpoint);
             memcpy(&checkpoint, checkpoint_bytes, sizeof checkpoint_bytes);
         }
@@ -51,7 +63,7 @@ int main(void) {
                 restart_mismatches++;
         }
         CHECK(restart_mismatches == 0);
-        printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0,\"restart_mismatches\":%d,\"checkpoint_bytes\":%zu}\n", baseline, retained, restart_mismatches, sizeof checkpoint_bytes);
+        printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0,\"restart_mismatches\":%d,\"checkpoint_bytes\":%zu,\"checkpoint_corruption_detected\":true}\n", baseline, retained, restart_mismatches, sizeof checkpoint_bytes);
     }
     return 0;
 }
