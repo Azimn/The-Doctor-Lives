@@ -5,7 +5,11 @@ import sys
 from topic_reachability import TopicEntry, TopicState, select
 
 RULES = (
-    ("ack", "i like ([a-z]+)"),
+    ("ack", "(?:by the way,? )?i (?:also )?(?:like|enjoy) ([a-z]+)(?: too)?"),
+    ("ack", "([a-z]+) is something i (?:like|enjoy)"),
+    ("fix", "actually,? i (?:like|enjoy) ([a-z]+)"),
+    ("unknown", "(?:what do you (?:like|enjoy)|do you (?:like|enjoy) [a-z]+)"),
+    ("idle", "/idle"),
     ("deny", "i (?:don't|do not) like ([a-z]+)"),
     ("fix", "actually i meant ([a-z]+)"),
     ("all", "what do i like"),
@@ -27,7 +31,7 @@ def parse(raw):
 
 
 def fresh():
-    return {"facts": {}, "pending": [], "focus": None, "closed": False}
+    return {"facts": {}, "pending": [], "focus": None, "closed": False, "asked": None}
 
 
 def update(state, frame, arm):
@@ -35,6 +39,11 @@ def update(state, frame, arm):
     facts, pending, focus = state["facts"], state["pending"], state["focus"]
     if state["closed"]:
         return "stop", "-"
+    if act == "idle":
+        if pending or not facts.get(focus) or state["asked"] == focus:
+            return "silent", "-"
+        state["asked"] = focus
+        return "ask", focus
     if act == "close":
         state["closed"] = True
     if x == "it":
@@ -89,6 +98,10 @@ def render(plan):
         verb = "don't like" if act in ("deny", "no") else "like"
         subject = "you" if prefix else "You"
         return f"{prefix}{subject} {verb} {x.replace(',', ' and ')}."
+    if act == "ask":
+        return f"What do you like about {x}?"
+    if act == "silent":
+        return ""
     if act == "seek":
         return f"Where did you last see your {x}?"
     if act == "done":

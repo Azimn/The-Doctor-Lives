@@ -1,14 +1,14 @@
-full dev 12/13 turns 5/6 dialogues unknown
-full challenge 19/22 turns 7/9 dialogues initiative,paraphrase
-one dev 11/13 turns 4/6 dialogues return,unknown
-one challenge 16/22 turns 4/9 dialogues ambiguous,combine,initiative,nested,paraphrase
-no_pending dev 11/13 turns 4/6 dialogues return,unknown
-no_pending challenge 17/22 turns 6/9 dialogues initiative,nested,paraphrase
-unsigned dev 10/13 turns 4/6 dialogues deny,unknown
-unsigned challenge 17/22 turns 6/9 dialogues initiative,paraphrase,retract
+full dev 13/13 turns 6/6 dialogues 
+full challenge 22/22 turns 9/9 dialogues 
+one dev 12/13 turns 5/6 dialogues return
+one challenge 19/22 turns 6/9 dialogues ambiguous,combine,nested
+no_pending dev 12/13 turns 5/6 dialogues return
+no_pending challenge 20/22 turns 8/9 dialogues nested
+unsigned dev 11/13 turns 5/6 dialogues deny
+unsigned challenge 20/22 turns 8/9 dialogues retract
 retrieve dev 11/13 turns 4/6 dialogues correct,positive
 retrieve challenge 4/22 turns 0/9 dialogues ambiguous,combine,initiative,nested,paraphrase,pronoun,retract,scope,why
-replay dev 12/13 turns 5/6 dialogues unknown
-replay challenge 19/22 turns 7/9 dialogues initiative,paraphrase
-restore dev 12/13 turns 5/6 dialogues unknown
-restore challenge 19/22 turns 7/9 dialogues initiative,paraphrase
+replay dev 13/13 turns 6/6 dialogues 
+replay challenge 22/22 turns 9/9 dialogues 
+restore dev 13/13 turns 6/6 dialogues 
+restore challenge 22/22 turns 9/9 dialogues 

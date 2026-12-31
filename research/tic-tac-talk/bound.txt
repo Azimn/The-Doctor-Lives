@@ -1,0 +1,1 @@
+114 distinct future reply vectors, 7 bits minimum for exact reproduction

@@ -1,4 +1,4 @@
-import json, platform, resource, statistics, sys, time, tracemalloc
+import re, json, platform, resource, statistics, sys, time, tracemalloc
 from pathlib import Path
 import pilot
 rows = [line.split("\t")[2].split("|") for line in Path("cases.tsv").read_text().splitlines()]
@@ -33,5 +33,5 @@ print("mapped file sizes once each, including interpreter and libraries",
           Path("/proc/self/maps").read_text().splitlines() if "/" in line}
           if Path(p).is_file()))
 print("parser regex attempts per frozen pass", sum(
-    next((i for i, (a, _) in enumerate(pilot.RULES, 1) if a == pilot.parse(x)[0]),
+    next((i for i, (a, _) in enumerate(pilot.RULES, 1) if re.fullmatch(_, " ".join(x.lower().replace("’", "'").split()).rstrip("?.!"))),
          len(pilot.RULES)) for prompts in rows for x in prompts))
