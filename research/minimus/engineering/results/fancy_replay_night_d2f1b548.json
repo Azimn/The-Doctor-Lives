@@ -1,0 +1,30 @@
+{
+  "case": "fancy_replay_night",
+  "task": "01C",
+  "base": "d2f1b548c561089d4bfa2c106520f6bf09c6d3a1",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_night",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "nights": 32,
+    "waking_records": 128,
+    "budget": 4,
+    "baseline_retained": 22,
+    "tagged_retained": 76,
+    "rng_mismatches": 0,
+    "restart_mismatches": 0
+  },
+  "controls": [
+    "continuous RNG stream",
+    "checkpoint after epoch 16",
+    "resumed epochs match uninterrupted tagged pools",
+    "equal raw recipe counts",
+    "tagged retention >= baseline"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "simulated checkpoint, not host database restart",
+    "synthetic waking epochs",
+    "resource cost not measured",
+    "Clang unavailable"
+  ]
+}

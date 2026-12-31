@@ -4,7 +4,8 @@
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
 int main(void) {
     const char *labels[] = {"lake","bird","oak","rain","glass","cloud","star","hill"};
-    PhRng plain, tagged; uint8_t tags[8] = {0}; unsigned records = 0;
+    PhRng plain, tagged, checkpoint; uint8_t tags[8] = {0}; unsigned records = 0;
+    uint32_t expected[16][4], expected_raw[16];
     int retained = 0, baseline = 0; CHECK(!ph_rng_seed(&plain, 1729u)); tagged = plain;
     for (unsigned night = 0; night < 32; ++night) {
         unsigned target = (night * 3u + 1u) % 8u;
@@ -17,12 +18,34 @@ int main(void) {
         CHECK(ph_replay_order(&tagged, labels, 8, 1, tags, 8, 4, tagged_pool, 512, &raw_tagged) > 0);
         CHECK(raw_plain == raw_tagged && !memcmp(&plain, &tagged, sizeof plain));
         CHECK(memcmp(&plain_before, &plain, sizeof plain_before) != 0 && memcmp(&tagged_before, &tagged, sizeof tagged_before) != 0);
+        if (night == 15) checkpoint = tagged;
+        if (night >= 16) {
+            memcpy(expected[night - 16], tagged_pool, sizeof expected[night - 16]);
+            expected_raw[night - 16] = raw_tagged;
+        }
         for (int slot = 0; slot < 4; ++slot) {
             if (plain_pool[slot] != UINT32_MAX) baseline += plain_pool[slot] / 32u == target || plain_pool[slot] / 4u % 8u == target;
             if (tagged_pool[slot] != UINT32_MAX) retained += tagged_pool[slot] / 32u == target || tagged_pool[slot] / 4u % 8u == target;
         }
     }
     CHECK(records == 128 && retained >= baseline);
-    printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0}\n", baseline, retained);
+    {
+        int restart_mismatches = 0;
+        PhRng resumed = checkpoint;
+        for (unsigned night = 16; night < 32; ++night) {
+            unsigned target = (night * 3u + 1u) % 8u;
+            unsigned wake[4] = {target, (target + night % 3u + 1u) % 8u, target, (target + 4u) % 8u};
+            uint8_t resumed_tags[8] = {0};
+            uint32_t resumed_pool[512], resumed_raw;
+            for (size_t i = 0; i < 4; ++i) resumed_tags[wake[i]]++;
+            CHECK(ph_replay_order(&resumed, labels, 8, 1, resumed_tags, 8, 4,
+                                  resumed_pool, 512, &resumed_raw) > 0);
+            if (resumed_raw != expected_raw[night - 16] ||
+                memcmp(resumed_pool, expected[night - 16], sizeof expected[night - 16]))
+                restart_mismatches++;
+        }
+        CHECK(restart_mismatches == 0);
+        printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0,\"restart_mismatches\":%d}\n", baseline, retained, restart_mismatches);
+    }
     return 0;
 }
