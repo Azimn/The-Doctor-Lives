@@ -14,6 +14,7 @@ static int commit_task(Ledger *ledger, unsigned task, int interrupt,
                        unsigned *writes) {
     Ledger saved = *ledger;
     *writes = 0;
+    if (interrupt < -1 || interrupt > 2) return 0;
     if (ledger->count > 8) return 0;
     for (size_t i = 0; i < ledger->count; ++i) {
         if (ledger->history[i] == task) return 0;
@@ -35,6 +36,7 @@ int main(void) {
     unsigned rollback_trials = 0, retry_trials = 0, restart_trials = 0;
     unsigned capacity_failures = 0, duplicate_rejections = 0;
     unsigned malformed_count_rejections = 0;
+    unsigned invalid_interrupt_rejections = 0;
     for (unsigned seed = 0; seed < 128; ++seed) {
         for (int interrupt = 0; interrupt < 3; ++interrupt) {
             Ledger ledger = {(int)(seed % 9u), seed, {seed + 129u}, 1};
@@ -92,9 +94,18 @@ int main(void) {
             CHECK(writes == 0);
             malformed_count_rejections++;
         }
+        {
+            Ledger ledger = {(int)(seed % 9u), seed, {seed + 129u}, 1};
+            Ledger original = ledger;
+            unsigned writes = 0;
+            CHECK(!commit_task(&ledger, 7u, 99, &writes));
+            CHECK(!memcmp(&ledger, &original, sizeof ledger));
+            CHECK(writes == 0);
+            invalid_interrupt_rejections++;
+        }
     }
-    CHECK(rollback_trials == 384 && retry_trials == 384 && restart_trials == 384 && capacity_failures == 128 && duplicate_rejections == 128 && malformed_count_rejections == 128);
-    printf("{\"seeds\":128,\"interrupt_points\":3,\"rollback_trials\":%u,\"retry_trials\":%u,\"restart_trials\":%u,\"capacity_failures\":%u,\"duplicate_rejections\":%u,\"malformed_count_rejections\":%u,\"exactly_one_retry\":true}\n",
-           rollback_trials, retry_trials, restart_trials, capacity_failures, duplicate_rejections, malformed_count_rejections);
+    CHECK(rollback_trials == 384 && retry_trials == 384 && restart_trials == 384 && capacity_failures == 128 && duplicate_rejections == 128 && malformed_count_rejections == 128 && invalid_interrupt_rejections == 128);
+    printf("{\"seeds\":128,\"interrupt_points\":3,\"rollback_trials\":%u,\"retry_trials\":%u,\"restart_trials\":%u,\"capacity_failures\":%u,\"duplicate_rejections\":%u,\"malformed_count_rejections\":%u,\"invalid_interrupt_rejections\":%u,\"exactly_one_retry\":true}\n",
+           rollback_trials, retry_trials, restart_trials, capacity_failures, duplicate_rejections, malformed_count_rejections, invalid_interrupt_rejections);
     return 0;
 }

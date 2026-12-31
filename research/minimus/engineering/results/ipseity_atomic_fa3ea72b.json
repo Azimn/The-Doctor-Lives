@@ -1,0 +1,36 @@
+{
+  "case": "ipseity_atomic",
+  "task": "02B",
+  "base": "fa3ea72b562bcd13b1ab236385510bada67eff23",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py ipseity_atomic",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "seeds": 128,
+    "interrupt_points": 3,
+    "rollback_trials": 384,
+    "retry_trials": 384,
+    "restart_trials": 384,
+    "capacity_failures": 128,
+    "duplicate_rejections": 128,
+    "malformed_count_rejections": 128,
+    "invalid_interrupt_rejections": 128,
+    "exactly_one_retry": true
+  },
+  "controls": [
+    "interrupt after state, clock and history writes",
+    "byte-identical rollback",
+    "unrelated activity survives rollback",
+    "serialized ledger restored byte-identically",
+    "full history buffer rejects without mutation",
+    "duplicate task admission rejects before mutation",
+    "malformed history count rejects before any read or write",
+    "invalid interruption code rejects before mutation"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "synthetic ledger, not authenticated Tower host",
+    "serialization is an in-memory byte envelope",
+    "Clang unavailable",
+    "full integrated 02B gate remains open"
+  ]
+}
