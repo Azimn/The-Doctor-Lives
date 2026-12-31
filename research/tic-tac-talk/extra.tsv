@@ -1,0 +1,10 @@
+probe	add	I enjoy music.|I also like walks.|What do I like?	ack:music|ack:walks|like:music,walks
+probe	quoted	She said I like snow.|Do I like snow?	repair:-|unknown:-
+probe	owner	I like milk.|Do you like milk?	ack:milk|unknown:-
+probe	repeat	I like art.|/idle|/idle	ack:art|ask:art|silent:-
+probe	two_words	I like green tea.|Do I like green tea?	ack:green tea|yes:green tea
+probe	context	I like tea.|Where is my hat?|Do I like it?	ack:tea|seek:hat|unknown:-
+probe	resolution	I like apples.|Where is my hat?|I found my hat.|Back to my question.	ack:apples|seek:hat|done:hat|repair:-
+probe	elliptical	I like tea.|And coffee too.|What do I like?	ack:tea|ack:coffee|like:tea,coffee
+probe	guard	I like tea.|I like it too.|What do I like?	ack:tea|ack:tea|like:tea
+probe	scope2	I like tea sometimes.|Do I like tea?	repair:-|unknown:-
