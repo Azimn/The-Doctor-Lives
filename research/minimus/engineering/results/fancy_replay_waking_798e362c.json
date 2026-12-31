@@ -1,0 +1,32 @@
+{
+  "case": "fancy_replay_waking",
+  "task": "01B",
+  "base": "798e362cdc25c6a9f6d7a13188ea1aa5767d7b1d",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_waking",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "seeds": 256,
+    "waking_records": 1024,
+    "budget": 4,
+    "baseline_retained": 231,
+    "tagged_retained": 622,
+    "fictional_attribution_baseline": 1021,
+    "fictional_attribution_tagged": 1021,
+    "rng_mismatches": 0,
+    "tag_tamper_rejected": true
+  },
+  "controls": [
+    "tag vector equals four recorded waking events",
+    "one-count tag tamper rejected",
+    "raw recipe count equal",
+    "RNG continuation equal",
+    "fictional attribution equal"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "synthetic waking records",
+    "no full host sleep or restart",
+    "resource cost not measured",
+    "Clang unavailable"
+  ]
+}

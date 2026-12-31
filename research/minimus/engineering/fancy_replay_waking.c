@@ -15,6 +15,17 @@ static void record_waking(unsigned seed, unsigned target, uint8_t tags[8],
     for (size_t i = 0; i < *count; ++i) tags[records[i]]++;
 }
 
+static int tags_match_records(const uint8_t tags[8], const unsigned *records,
+                              size_t count) {
+    uint8_t expected[8] = {0};
+    if (count > 8) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (records[i] >= 8) return 0;
+        expected[records[i]]++;
+    }
+    return !memcmp(tags, expected, sizeof expected);
+}
+
 int main(void) {
     const char *labels[] = {"lake", "bird", "oak", "rain", "glass", "cloud", "star", "hill"};
     int retained[2] = {0, 0};
@@ -27,6 +38,10 @@ int main(void) {
         unsigned target = seed % 8u;
         record_waking(seed, target, tags, records, &record_count);
         CHECK(record_count == 4 && tags[target] == 2);
+        CHECK(tags_match_records(tags, records, record_count));
+        tags[(target + 5u) % 8u]++;
+        CHECK(!tags_match_records(tags, records, record_count));
+        tags[(target + 5u) % 8u]--;
         records_seen += (int)record_count;
         PhRng plain_rng, tagged_rng, zero_rng;
         uint32_t plain[512], tagged[512], zeroed[512], raw, raw_tagged, raw_zeroed;
