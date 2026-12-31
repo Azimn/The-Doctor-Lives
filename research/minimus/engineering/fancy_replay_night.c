@@ -11,22 +11,26 @@ static uint32_t checkpoint_checksum(const unsigned char *bytes, size_t count) {
 
 int main(void) {
     const char *labels[] = {"lake","bird","oak","rain","glass","cloud","star","hill"};
-    PhRng plain, tagged, checkpoint; unsigned char checkpoint_bytes[sizeof checkpoint];
+    PhRng plain, priority, tagged, checkpoint; unsigned char checkpoint_bytes[sizeof checkpoint];
     uint32_t checkpoint_hash = 0;
     uint8_t tags[8] = {0}; unsigned records = 0;
     uint32_t expected[16][4], expected_raw[16];
-    int retained = 0, baseline = 0; CHECK(!ph_rng_seed(&plain, 1729u)); tagged = plain;
+    int retained = 0, priority_retained = 0, baseline = 0;
+    CHECK(!ph_rng_seed(&plain, 1729u)); priority = tagged = plain;
     for (unsigned night = 0; night < 32; ++night) {
         unsigned target = (night * 3u + 1u) % 8u;
         unsigned wake[4] = {target, (target + night % 3u + 1u) % 8u, target, (target + 4u) % 8u};
         memset(tags, 0, sizeof tags);
         for (size_t i = 0; i < 4; ++i) { tags[wake[i]]++; records++; }
-        uint32_t plain_pool[512], tagged_pool[512], raw_plain, raw_tagged; uint8_t zero[8] = {0};
-        PhRng plain_before = plain, tagged_before = tagged;
+        uint32_t plain_pool[512], priority_pool[512], tagged_pool[512], raw_plain, raw_priority, raw_tagged;
+        uint8_t zero[8] = {0}, priority_tags[8] = {0}; priority_tags[target] = 2;
+        PhRng plain_before = plain, priority_before = priority, tagged_before = tagged;
         CHECK(ph_replay_order(&plain, labels, 8, 1, zero, 8, 4, plain_pool, 512, &raw_plain) > 0);
+        CHECK(ph_replay_order(&priority, labels, 8, 1, priority_tags, 8, 4, priority_pool, 512, &raw_priority) > 0);
         CHECK(ph_replay_order(&tagged, labels, 8, 1, tags, 8, 4, tagged_pool, 512, &raw_tagged) > 0);
-        CHECK(raw_plain == raw_tagged && !memcmp(&plain, &tagged, sizeof plain));
-        CHECK(memcmp(&plain_before, &plain, sizeof plain_before) != 0 && memcmp(&tagged_before, &tagged, sizeof tagged_before) != 0);
+        CHECK(raw_plain == raw_priority && raw_plain == raw_tagged);
+        CHECK(!memcmp(&plain, &priority, sizeof plain) && !memcmp(&plain, &tagged, sizeof plain));
+        CHECK(memcmp(&plain_before, &plain, sizeof plain_before) != 0 && memcmp(&priority_before, &priority, sizeof priority_before) != 0 && memcmp(&tagged_before, &tagged, sizeof tagged_before) != 0);
         if (night == 15) {
             checkpoint = tagged;
             memcpy(checkpoint_bytes, &checkpoint, sizeof checkpoint_bytes);
@@ -43,6 +47,7 @@ int main(void) {
         }
         for (int slot = 0; slot < 4; ++slot) {
             if (plain_pool[slot] != UINT32_MAX) baseline += plain_pool[slot] / 32u == target || plain_pool[slot] / 4u % 8u == target;
+            if (priority_pool[slot] != UINT32_MAX) priority_retained += priority_pool[slot] / 32u == target || priority_pool[slot] / 4u % 8u == target;
             if (tagged_pool[slot] != UINT32_MAX) retained += tagged_pool[slot] / 32u == target || tagged_pool[slot] / 4u % 8u == target;
         }
     }
@@ -63,7 +68,7 @@ int main(void) {
                 restart_mismatches++;
         }
         CHECK(restart_mismatches == 0);
-        printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0,\"restart_mismatches\":%d,\"checkpoint_bytes\":%zu,\"checkpoint_corruption_detected\":true}\n", baseline, retained, restart_mismatches, sizeof checkpoint_bytes);
+        printf("{\"nights\":32,\"waking_records\":128,\"budget\":4,\"baseline_retained\":%d,\"priority_retained\":%d,\"tagged_retained\":%d,\"rng_mismatches\":0,\"restart_mismatches\":%d,\"checkpoint_bytes\":%zu,\"checkpoint_corruption_detected\":true}\n", baseline, priority_retained, retained, restart_mismatches, sizeof checkpoint_bytes);
     }
     return 0;
 }

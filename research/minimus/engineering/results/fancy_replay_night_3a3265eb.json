@@ -1,0 +1,34 @@
+{
+  "case": "fancy_replay_night",
+  "task": "01C",
+  "base": "3a3265eb7a58b7b2fcb1092f691d0dcecd3bc4ec",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_night",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "nights": 32,
+    "waking_records": 128,
+    "budget": 4,
+    "baseline_retained": 22,
+    "priority_retained": 74,
+    "tagged_retained": 76,
+    "rng_mismatches": 0,
+    "restart_mismatches": 0,
+    "checkpoint_bytes": 2500,
+    "checkpoint_corruption_detected": true
+  },
+  "controls": [
+    "uniform zero-tag stream",
+    "priority-only target tags",
+    "diverse four-event tags",
+    "serialized checkpoint corruption rejection",
+    "restored pools equal uninterrupted pools",
+    "GCC UBSan clean"
+  ],
+  "scope": "isolated native control only",
+  "limitations": [
+    "simulated checkpoint, not host database restart",
+    "synthetic waking epochs",
+    "resource figure is checkpoint footprint only",
+    "Clang unavailable"
+  ]
+}
