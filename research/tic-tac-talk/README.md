@@ -1,5 +1,27 @@
 # TIC-TAC-TALK | Minimum viable natural conversation
 Jeremiah Ratican, principal investigator · Experimental computational linguistics · 30 December 2026
+## Current result | Pilot 03
+Start with [the protocol](PROTOCOL.md). The research freeze is c77337f51d4b26fea3847f525f37ce34edeac69d. [Pilot 01](RESULTS.md) failed. [Pilot 02](REVISION.md) at a248a2905ce126c15f7f820813fd5a61702bfd25 fixed the initial examples but missed two additional dialogues. Read each historical result with the data at that commit.
+
+This revision introduces a shared noun phrase pattern with ten optional modifiers and allows additive fragments after a positive preference. It passes all 35 original and 27 additional turn labels in 25 visible dialogues after targeted revisions. This is regression coverage. All examples have been seen. No claim of open dialogue or minimum size. Only the original 35 were subjected to the controlled comparisons and boundary restarts. Repeated runs matched the logs. The separate 114-history witness still holds.
+
+From this directory on Python 3.12 run the following. Evaluation regenerates arm JSONL files. No network or third-party packages required.
+
+```sh
+sha256sum -c freeze.sha256
+sha256sum -c extra.sha256
+python evaluate.py
+python probe.py
+python witness.py
+python measure.py
+python pilot.py < transfer.in
+python pilot.py
+```
+
+On the first 35 turns alone the warm median was 7.03 microseconds, 265 parser attempts, 94 bytes maximum compact JSON and 13 MiB whole measurement process peak RSS. See resources.txt and the caveats in RESULTS.md. The reference uses unbounded strings. It has no explicit persistent last-seen location or provider plugin. It can misread a hypothetical, a negated fragment or a change of mind. The additional words cost more matching work. The visible tests cannot justify a new general grammar.
+
+**Stop condition.** Compare transfer.in with transfer.out. The system recovers a red umbrella after a detour into jazz but cannot use the offered location. It immediately repeats the same repair. This is a missing answer path for its own question. Freeze a new independent set of volunteered, uncertain, denied and revised answers before further optimization. Compare storing just a pending object with storing an expected relation and owner. Include a matched question where a location would be irrelevant. Score the next response after the answer, not just the return to the question. Do not continue adding lexical exceptions to improve the visible score. Human sessions, physical reduction, C99 deployment and independent validation remain open.
+
 
 Independent study under research/tic-tac-talk in The-Doctor-Lives. No production imports or changes. Read [the dossier](DOSSIER.md), [design and preregistration](PROTOCOL.md) and the raw recovery files alongside this note. English text only. The question is how many distinctions about the past must survive to choose a good next move. Natural conversation remains unqualified.
 

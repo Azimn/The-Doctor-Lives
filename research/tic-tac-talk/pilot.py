@@ -4,18 +4,21 @@ import re
 import sys
 from topic_reachability import TopicEntry, TopicState, select
 
+# Restrict two-word forms to explicit modifiers to avoid swallowing scope adverbs.
+OBJECT = "((?:(?:green|black|white|red|blue|cold|hot|iced|fresh|dark) )?[a-z]+)"
 RULES = (
-    ("ack", "(?:by the way,? )?i (?:also )?(?:like|enjoy) ([a-z]+)(?: too)?"),
-    ("ack", "([a-z]+) is something i (?:like|enjoy)"),
-    ("fix", "actually,? i (?:like|enjoy) ([a-z]+)"),
+    ("add", "and " + OBJECT + " too"),
+    ("ack", "(?:by the way,? )?i (?:also )?(?:like|enjoy) " + OBJECT + "(?: too)?"),
+    ("ack", OBJECT + " is something i (?:like|enjoy)"),
+    ("fix", "actually,? i (?:like|enjoy) " + OBJECT),
     ("unknown", "(?:what do you (?:like|enjoy)|do you (?:like|enjoy) [a-z]+)"),
     ("idle", "/idle"),
-    ("deny", "i (?:don't|do not) like ([a-z]+)"),
-    ("fix", "actually i meant ([a-z]+)"),
+    ("deny", "i (?:don't|do not) like " + OBJECT),
+    ("fix", "actually i meant " + OBJECT),
     ("all", "what do i like"),
-    ("check", "do i like ([a-z]+)"),
-    ("seek", "where is my ([a-z]+)"),
-    ("done", "i found my ([a-z]+)"),
+    ("check", "do i like " + OBJECT),
+    ("seek", "where is my " + OBJECT),
+    ("done", "i found my " + OBJECT),
     ("resume", "back to my question"),
     ("close", "goodbye"),
 )
@@ -50,6 +53,10 @@ def update(state, frame, arm):
         if not focus:
             return "repair", "-"
         x = focus
+    if act == "add":
+        if not facts.get(focus) or x == focus:
+            return "repair", "-"
+        act = "ack"
     if act == "fix":
         if focus not in facts:
             return "repair", "-"

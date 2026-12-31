@@ -8,8 +8,8 @@ owner | Do you like milk? | unknown:- | unknown:- | I don't know.
 repeat | I like art. | ack:art | ack:art | You like art.
 repeat | /idle | ask:art | ask:art | What do you like about art?
 repeat | /idle | silent:- | silent:- | 
-two_words | I like green tea. | ack:green tea | repair:- | Could you rephrase that?
-two_words | Do I like green tea? | yes:green tea | repair:- | Could you rephrase that?
+two_words | I like green tea. | ack:green tea | ack:green tea | You like green tea.
+two_words | Do I like green tea? | yes:green tea | yes:green tea | Yes, you like green tea.
 context | I like tea. | ack:tea | ack:tea | You like tea.
 context | Where is my hat? | seek:hat | seek:hat | Where did you last see your hat?
 context | Do I like it? | unknown:- | unknown:- | I don't know.
@@ -18,11 +18,11 @@ resolution | Where is my hat? | seek:hat | seek:hat | Where did you last see you
 resolution | I found my hat. | done:hat | done:hat | Glad you found your hat.
 resolution | Back to my question. | repair:- | repair:- | Could you rephrase that?
 elliptical | I like tea. | ack:tea | ack:tea | You like tea.
-elliptical | And coffee too. | ack:coffee | repair:- | Could you rephrase that?
-elliptical | What do I like? | like:tea,coffee | like:tea | You like tea.
+elliptical | And coffee too. | ack:coffee | ack:coffee | You like coffee.
+elliptical | What do I like? | like:tea,coffee | like:tea,coffee | You like tea and coffee.
 guard | I like tea. | ack:tea | ack:tea | You like tea.
 guard | I like it too. | ack:tea | ack:tea | You like tea.
 guard | What do I like? | like:tea | like:tea | You like tea.
 scope2 | I like tea sometimes. | repair:- | repair:- | Could you rephrase that?
 scope2 | Do I like tea? | unknown:- | unknown:- | I don't know.
-23 27 8 10
+27 27 10 10
