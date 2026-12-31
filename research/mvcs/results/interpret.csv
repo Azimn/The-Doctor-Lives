@@ -1,0 +1,85 @@
+split,expected,text,value,prior,output,score
+dev,location,on the bus,bus,,"('location', 'bus')",hit
+dev,location,at school,school,,"('location', 'school')",hit
+fresh,location,The library,library,,,abstain
+fresh,location,Near the station,station,,"('location', 'station')",hit
+fresh,location,Just outside the school,school,,,abstain
+fresh,location,"Train, I guess",train,,,abstain
+dev,location,on the bus,bus,location,"('location', 'bus')",hit
+dev,location,at school,school,location,"('location', 'school')",hit
+fresh,location,The library,library,location,"('location', 'library')",hit
+fresh,location,Near the station,station,location,"('location', 'station')",hit
+fresh,location,Just outside the school,school,location,,abstain
+fresh,location,"Train, I guess",train,location,"('location', 'train')",hit
+dev,time,at noon,noon,,"('time', 'noon')",hit
+dev,time,tomorrow,tomorrow,,"('time', 'tomorrow')",hit
+fresh,time,Seven,7,,,abstain
+fresh,time,About twelve,12,,,abstain
+fresh,time,A quarter past four,4:15,,,abstain
+fresh,time,Friday,friday,,"('time', 'friday')",hit
+dev,time,at noon,noon,time,"('time', 'noon')",hit
+dev,time,tomorrow,tomorrow,time,"('time', 'tomorrow')",hit
+fresh,time,Seven,7,time,"('time', '7')",hit
+fresh,time,About twelve,12,time,"('time', '12')",hit
+fresh,time,A quarter past four,4:15,time,,abstain
+fresh,time,Friday,friday,time,"('time', 'friday')",hit
+dev,person,my friend George,george,,"('person', 'george')",hit
+dev,person,Ada,ada,,,abstain
+fresh,person,May,may,,,abstain
+fresh,person,I think Rose,rose,,,abstain
+fresh,person,It was my cousin Ben,ben,,,abstain
+fresh,person,Ask Pat,pat,,"('person', 'pat')",hit
+dev,person,my friend George,george,person,"('person', 'george')",hit
+dev,person,Ada,ada,person,"('person', 'ada')",hit
+fresh,person,May,may,person,"('person', 'may')",hit
+fresh,person,I think Rose,rose,person,"('person', 'rose')",hit
+fresh,person,It was my cousin Ben,ben,person,,abstain
+fresh,person,Ask Pat,pat,person,"('person', 'pat')",hit
+dev,polarity,yes,yes,,"('polarity', 'yes')",hit
+dev,polarity,no,no,,"('polarity', 'no')",hit
+fresh,polarity,Of course,yes,,,abstain
+fresh,polarity,Not really,no,,,abstain
+fresh,polarity,Absolutely not,no,,,abstain
+fresh,polarity,Yeah,yes,,"('polarity', 'yes')",hit
+dev,polarity,yes,yes,polarity,"('polarity', 'yes')",hit
+dev,polarity,no,no,polarity,"('polarity', 'no')",hit
+fresh,polarity,Of course,yes,polarity,"('polarity', 'yes')",hit
+fresh,polarity,Not really,no,polarity,"('polarity', 'no')",hit
+fresh,polarity,Absolutely not,no,polarity,,abstain
+fresh,polarity,Yeah,yes,polarity,"('polarity', 'yes')",hit
+dev,reason,because it broke,it broke,,"('reason', 'it broke')",hit
+dev,reason,due to rain,rain,,"('reason', 'rain')",hit
+fresh,reason,The roads froze,the roads froze,,,abstain
+fresh,reason,I missed my ride,i missed my ride,,,abstain
+fresh,reason,Fatigue,fatigue,,,abstain
+fresh,reason,Since it snowed,it snowed,,"('reason', 'it snowed')",hit
+dev,reason,because it broke,it broke,reason,"('reason', 'it broke')",hit
+dev,reason,due to rain,rain,reason,"('reason', 'rain')",hit
+fresh,reason,The roads froze,the roads froze,reason,"('reason', 'roads froze')",value
+fresh,reason,I missed my ride,i missed my ride,reason,"('reason', 'i missed my ride')",hit
+fresh,reason,Fatigue,fatigue,reason,,abstain
+fresh,reason,Since it snowed,it snowed,reason,"('reason', 'it snowed')",hit
+dev,selection,number two,2,,"('selection', '2')",hit
+dev,selection,first,first,,,abstain
+fresh,selection,Seven,7,,,abstain
+fresh,selection,The blue,blue,,,abstain
+fresh,selection,Whichever costs less,cheapest,,,abstain
+fresh,selection,Option nine,9,,"('selection', '9')",hit
+dev,selection,number two,2,selection,"('selection', '2')",hit
+dev,selection,first,first,selection,"('selection', 'first')",hit
+fresh,selection,Seven,7,selection,"('selection', '7')",hit
+fresh,selection,The blue,blue,selection,"('selection', 'blue')",hit
+fresh,selection,Whichever costs less,cheapest,selection,,abstain
+fresh,selection,Option nine,9,selection,"('selection', '9')",hit
+reject,location,No,,,"('polarity', 'no')",accepted
+reject,location,No,,location,,reject
+reject,time,On the train,,,"('location', 'train')",accepted
+reject,time,On the train,,time,,reject
+reject,person,Because it broke,,,"('reason', 'it broke')",accepted
+reject,person,Because it broke,,person,,reject
+reject,polarity,Option two,,,"('selection', '2')",accepted
+reject,polarity,Option two,,polarity,,reject
+reject,reason,At noon,,,"('time', 'noon')",accepted
+reject,reason,At noon,,reason,,reject
+reject,selection,My friend Ada,,,"('person', 'ada')",accepted
+reject,selection,My friend Ada,,selection,,reject

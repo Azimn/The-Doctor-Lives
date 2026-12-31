@@ -1,0 +1,6 @@
+location	on the bus=bus	at school=school	The library=library	Near the station=station	Just outside the school=school	Train, I guess=train
+time	at noon=noon	tomorrow=tomorrow	Seven=7	About twelve=12	A quarter past four=4:15	Friday=friday
+person	my friend George=george	Ada=ada	May=may	I think Rose=rose	It was my cousin Ben=ben	Ask Pat=pat
+polarity	yes=yes	no=no	Of course=yes	Not really=no	Absolutely not=no	Yeah=yes
+reason	because it broke=it broke	due to rain=rain	The roads froze=the roads froze	I missed my ride=i missed my ride	Fatigue=fatigue	Since it snowed=it snowed
+selection	number two=2	first=first	Seven=7	The blue=blue	Whichever costs less=cheapest	Option nine=9
