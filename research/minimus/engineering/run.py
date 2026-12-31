@@ -66,7 +66,7 @@ def check_host():
 
 
 def compile_case(case, files):
-    extra = [str(ROOT / files[2])] if case in ("rank_order", "fancy_replay", "fancy_replay_waking") else []
+    extra = [str(ROOT / files[2])] if case in ("rank_order", "fancy_replay", "fancy_replay_night", "fancy_replay_waking") else []
     cc = os.environ.get("CC", "cc")
     with tempfile.TemporaryDirectory() as tmp:
         exe = str(Path(tmp) / "probe")

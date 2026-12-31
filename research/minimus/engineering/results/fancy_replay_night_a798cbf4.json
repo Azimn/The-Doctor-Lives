@@ -1,0 +1,29 @@
+{
+  "case": "fancy_replay_night",
+  "task": "01C",
+  "base": "a798cbf477330845daf26821c2e54e5513313bfa",
+  "command": "CC=gcc python3 research/minimus/engineering/run.py fancy_replay_night",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "result": {
+    "nights": 32,
+    "waking_records": 128,
+    "budget": 4,
+    "baseline_retained": 22,
+    "tagged_retained": 76,
+    "rng_mismatches": 0
+  },
+  "controls": [
+    "continuous RNG stream",
+    "equal raw recipe counts",
+    "tagged retention >= baseline",
+    "zero RNG divergence"
+  ],
+  "repair": "Added fancy_replay_night to the native source list in engineering/run.py; the prior dispatch linked without ph_recipe_order or ph_rng_seed.",
+  "scope": "isolated native control only",
+  "limitations": [
+    "synthetic waking epochs",
+    "no host sleep or restart persistence",
+    "resource cost not measured",
+    "Clang unavailable"
+  ]
+}
