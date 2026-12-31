@@ -1,0 +1,15 @@
+dev	positive	I like tea.|What do I like?	ack:tea|like:tea
+dev	correct	I like tea.|Actually I meant coffee.|What do I like?	ack:tea|fix:coffee|like:coffee
+dev	deny	I don't like rain.|Do I like rain?	deny:rain|no:rain
+dev	unknown	Do I like tea?|What do you like?	unknown:-|unknown:-
+dev	return	Where is my book?|I like tea.|Back to my question.	seek:book|ack:tea|seek:book
+dev	close	Goodbye.	close:-
+challenge	pronoun	I like coffee.|Do I like it?	ack:coffee|yes:coffee
+challenge	paraphrase	Tea is something I enjoy.|What do I like?	ack:tea|like:tea
+challenge	combine	I like fog.|I like rain.|Do I like fog?	ack:fog|ack:rain|yes:fog
+challenge	nested	Where is my pen?|Where is my hat?|I found my hat.|Back to my question.	seek:pen|seek:hat|done:hat|seek:pen
+challenge	scope	If I liked tea, would you care?|Do I like tea?	repair:-|unknown:-
+challenge	retract	I like tea.|I do not like tea.|Do I like tea?	ack:tea|deny:tea|no:tea
+challenge	ambiguous	I like tea.|I like coffee.|What do I like?	ack:tea|ack:coffee|like:tea,coffee
+challenge	initiative	I like books.|/idle	ack:books|ask:books
+challenge	why	Why did you say that?	repair:-
